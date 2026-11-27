@@ -31,3 +31,6 @@ Review integration and monetization changes with ads blocked, provider test mode
 ## Catalog smoke coverage
 
 Run `npm run test:browser -- catalog.spec.js` to open every catalog entry on desktop and mobile, check that the route loads and shared navigation appears, and confirm that Classics URLs open the selected mode. These checks cover game entry and navigation. The game matrix tracks deeper gameplay and progression coverage.
+
+
+Run `npm run test:browser -- classics-functional.spec.js` for deterministic Classics mechanics. The fixture controls the browser random source only during the test. Use Playwright's clock for timed cues and drive game actions through their visible controls.
