@@ -18,6 +18,10 @@ jobs:
   mobile:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [mid, low]
     steps:
       - name: Check out the PR
         uses: actions/checkout@v4
@@ -34,7 +38,7 @@ jobs:
       - run: npm run test:browser -- game-template.spec.js --project=mobile
       - name: Measure base and PR using the same browser
         env:
-          RETRO_PERF_PROFILE: mid
+          RETRO_PERF_PROFILE: ${{ matrix.profile }}
         run: |
           RETRO_PERF_ROOT="$PWD/benchmark-base" node tools/performance/arcade.cjs base-performance.json
           node tools/performance/arcade.cjs candidate-performance.json
@@ -43,5 +47,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arcade-performance
+          name: arcade-performance-${{ matrix.profile }}
           path: '*-performance.json'
