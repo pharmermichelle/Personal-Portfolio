@@ -1,0 +1,47 @@
+name: Arcade performance
+
+on:
+  pull_request:
+    paths:
+      - 'minigame/**'
+      - 'retro-*.js'
+      - 'retro-game-hub.html'
+      - 'tools/performance/**'
+      - 'tests/browser/**'
+      - '.github/workflows/arcade-performance.yml'
+      - 'package*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the PR
+        uses: actions/checkout@v4
+      - name: Check out the base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: benchmark-base
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser -- game-template.spec.js --project=mobile
+      - name: Measure base and PR using the same browser
+        env:
+          RETRO_PERF_PROFILE: mid
+        run: |
+          RETRO_PERF_ROOT="$PWD/benchmark-base" node tools/performance/arcade.cjs base-performance.json
+          node tools/performance/arcade.cjs candidate-performance.json
+          node tools/performance/compare.cjs base-performance.json candidate-performance.json
+      - name: Keep raw browser measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-performance
+          path: '*-performance.json'
