@@ -19,3 +19,5 @@ The managed environment ran out of disk space while extracting the full Supabase
 The replayed definitions matched the hosted catalog fingerprints for five public Classics and Cornhole RPCs and eight RLS policies on profiles, game saves and the XP ledger. In Chromium, the arcade's pinned Supabase SDK passed hub and Classics reloads, profile restoration, tab reopening and logout using this local GoTrue stack. An end-to-end run also restored the Brick Blitz account save and verified Whack-a-Bug account and guest separation with the rollout branch.
 
 The concurrent daily-best regression completes six distinct Heads or Tails runs for a fresh synthetic account. It checks the first award, the next tied or improved result, concurrent later completions, and the unchanged ledger total after replaying all completions.
+
+The isolated leaderboard check verifies consent and opt-out for overall XP and per-game time. It also compares rows with the account's actual ledger award and presence record, then checks that anonymous responses contain only the four public ranking fields.
