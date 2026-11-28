@@ -17,13 +17,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const aliases = new Map([["all","all"],["professional","professional"],["productivity","productivity"],["hobby","hobby"],["apps","productivity"],["games","hobby"],["writing","all"],["webdev","all"],["fav","all"]]);
   const labels = { professional: "Professional", productivity: "Productivity", hobby: "Hobbies & Creative Technology", archive: "Archive" };
   const order = ["professional", "productivity", "hobby", "archive"];
+  const categories = card => (card.dataset.categories || card.dataset.section || "").split(/\s+/).filter(Boolean);
   cards.sort((a,b) => order.indexOf(a.dataset.section) - order.indexOf(b.dataset.section));
   cards.forEach(card => {
     registry.append(card);
     if (card.dataset.visibility !== "listed") return;
     const label = document.createElement("p");
     label.className = "portfolio-category-label";
-    label.textContent = labels[card.dataset.section] || "Project";
+    label.textContent = categories(card).map(category => labels[category]).filter(Boolean).join(" · ") || "Project";
     card.prepend(label);
   });
   function applyFilter(value) {
@@ -35,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     cards.forEach(card => {
       card.hidden = card.dataset.visibility !== "listed" ||
-        (category !== "all" && card.dataset.section !== category);
+        (category !== "all" && !categories(card).includes(category));
     });
   }
   buttons.forEach(button => button.addEventListener("click", () => applyFilter(button.dataset.filter)));
