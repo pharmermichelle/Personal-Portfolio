@@ -4,7 +4,8 @@ const path = require('node:path');
 const { writeFile } = require('node:fs/promises');
 const { chromium } = require('@playwright/test');
 
-const origin = 'http://127.0.0.1:4183';
+const port = Number(process.env.RETRO_PERF_PORT || 4183);
+const origin = 'http://127.0.0.1:' + port;
 const profiles = {
   low: { width: 360, height: 800, cpu: 6, latency: 180, down: 160000, up: 75000 },
   mid: { width: 390, height: 844, cpu: 4, latency: 100, down: 500000, up: 125000 },
@@ -13,6 +14,7 @@ const profileName = process.env.RETRO_PERF_PROFILE || 'mid';
 const profile = profiles[profileName];
 assert(profile, 'RETRO_PERF_PROFILE must be low or mid');
 const root = process.env.RETRO_PERF_ROOT || process.cwd();
+const timeout = Number(process.env.RETRO_PERF_TIMEOUT_MS || 20000);
 
 async function prepare(context) {
   const page = await context.newPage();
@@ -94,7 +96,7 @@ async function measure(context, game) {
   page.on('pageerror', (error) => pageErrors.push(error.message));
   let timedOut = false;
   try {
-    const response = await page.goto(game.url, { waitUntil: 'load', timeout: 20000 });
+    const response = await page.goto(game.url, { waitUntil: 'load', timeout });
     assert(response?.ok(), 'Catalog route did not return a successful response');
   } catch (error) {
     if (error.name !== 'TimeoutError') throw error;
@@ -148,7 +150,7 @@ async function measure(context, game) {
 }
 
 async function main() {
-  const server = spawn('python3', ['-m', 'http.server', '4183', '--bind', '127.0.0.1', '--directory', root], { stdio: 'ignore' });
+  const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', root], { stdio: 'ignore' });
   let browser;
   try {
     for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -162,9 +164,9 @@ async function main() {
       args: ['--proxy-server=http://127.0.0.1:1', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'],
     });
     const output = { profileName, profile, browserVersion: browser.version(), games: [] };
-    const filter = process.env.RETRO_PERF_FILTER?.toLowerCase();
+    const filter = process.env.RETRO_PERF_FILTER?.toLowerCase().split(',').map((term) => term.trim());
     for (const game of await listGames(browser)) {
-      if (filter && !game.name.toLowerCase().includes(filter)) continue;
+      if (filter && !filter.some((term) => game.name.toLowerCase().includes(term))) continue;
       const context = await browser.newContext({
         viewport: { width: profile.width, height: profile.height },
         deviceScaleFactor: 2,

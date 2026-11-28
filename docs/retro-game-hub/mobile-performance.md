@@ -8,7 +8,7 @@ RETRO_PERF_PROFILE=mid node tools/performance/arcade.cjs arcade-mid.json
 node tools/performance/compare.cjs baseline.json candidate.json
 ```
 
-Use `RETRO_PERF_ROOT` to serve another checkout, `RETRO_PERF_FILTER` to select titles by substring, and `RETRO_TEST_CHROMIUM` to use an installed Chromium. Keep browser version, hardware and profile constant for comparisons. Repeat navigation at least three times when interpreting timing changes. The default server is bound to loopback.
+Use `RETRO_PERF_ROOT` to serve another checkout, `RETRO_PERF_FILTER` to select titles by comma-separated substrings, and `RETRO_TEST_CHROMIUM` to use an installed Chromium. Keep browser version, hardware and profile constant for comparisons. Repeat navigation at least three times when interpreting timing changes. The default server is bound to loopback.
 
 | Profile | Viewport | Device scale | CPU slowdown | Network |
 | --- | --- | --- | --- | --- |
@@ -19,4 +19,4 @@ The script discovers titles from the rendered catalog. Each route gets a fresh b
 
 All outbound services are blocked during measurements. Catalog discovery uses a local Supabase mock. Use the established browser fixtures to verify authentication flows against a mock or an isolated service. Compare blocked and local-fixture runs to size external dependencies and evaluate startup coupling. Real production timings require authorized field data. Keep analytics asynchronous, leave authentication and progression contracts intact, and preserve approved advertising slots and placement. Keep public static assets versioned and exclude account-specific responses from shared caches. Never generate live ad traffic in automation.
 
-The comparison script gates transfer only when both runs completed. A cold budget regression is more than 10% and more than 50 KB above the baseline. Review timing, layout and error details in the raw results before release.
+The comparison script flags removed routes and completed baselines that time out on the candidate. New routes need a complete startup, a playable mark, and a transfer of at most 1 MB. A cold budget regression is more than 10% and more than 50 KB above the baseline. Review timing, layout and error details in the raw results before release.
