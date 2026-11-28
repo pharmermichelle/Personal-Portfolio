@@ -21,3 +21,13 @@ The replayed definitions matched the hosted catalog fingerprints for five public
 The concurrent daily-best regression completes six distinct Heads or Tails runs for a fresh synthetic account. It checks the first award, the next tied or improved result, concurrent later completions, and the unchanged ledger total after replaying all completions.
 
 The isolated leaderboard check verifies consent and opt-out for overall XP and per-game time. It also compares rows with the account's actual ledger award and presence record, then checks that anonymous responses contain only the four public ranking fields.
+
+
+Verify wardrobe eligibility with the rollback-only fixture against the existing isolated Docker container. Do not run this fixture through a hosted SQL console.
+
+```sh
+{ printf 'SET retro.test_only = on;\n'; cat tests/supabase/wearable-eligibility.sql; } |
+  docker exec -i retro-arcade-db psql -U postgres -v ON_ERROR_STOP=1
+```
+
+The fixture checks Hockey Gear Rush level 5, the account-level shirt threshold, duplicate grants, owner-only inventory and badge visibility, and rejection of unearned equipment. It seeds a badge to verify visibility. Earning the badge through gameplay is a separate check.
