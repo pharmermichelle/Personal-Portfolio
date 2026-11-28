@@ -189,18 +189,10 @@
     }
   }
   async function loadAccountXP(account) {
-    const rows=[];
-    let afterId=null;
-    while(user?.id===account){
-      let query=client.from("xp_ledger").select("id,game_id,amount").eq("user_id",account).order("id").limit(250);
-      if(afterId!==null)query=query.gt("id",afterId);
-      const {data,error}=await query;
-      if(error)throw error;
-      if(!data?.length)return {data:rows};
-      rows.push(...data);
-      afterId=data[data.length-1].id;
-    }
-    return {data:[]};
+    const {readAccountXP}=await import("./retro-xp-ledger.js?v=1");
+    const result=await readAccountXP(client,account,()=>user?.id===account);
+    if(result.error)throw result.error;
+    return result;
   }
   async function loadGameStats(account){
     if(!client||!account)return;
