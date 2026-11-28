@@ -18,8 +18,9 @@ async function request(path, { token, method = 'GET', body } = {}) {
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const data = await response.json();
-  assert.ok(response.ok, `${method} ${new URL(path, api).pathname}: HTTP ${response.status} (${data.code || data.error_code || 'request failed'})`);
+  const content = await response.text();
+  const data = content ? JSON.parse(content) : null;
+  assert.ok(response.ok, `${method} ${new URL(path, api).pathname}: HTTP ${response.status} (${data?.code || data?.error_code || 'request failed'})`);
   return data;
 }
 
@@ -112,4 +113,41 @@ test('concurrent unique coin runs only award progress beyond the daily best', { 
 
   await Promise.all(runs.map(run => run.complete()));
   assert.equal(await getTotal(), 2 + best - baseline.score);
+});
+
+test('public XP and per-game time rankings honor consent and expose only public fields', { timeout: 60_000 }, async () => {
+  const { session: { access_token: token, user } } = await newAccount();
+  const alias = 'Player_' + randomUUID().slice(0, 8);
+  await request('/rest/v1/profiles?id=eq.' + user.id, {
+    token, method: 'PATCH', body: { username: alias },
+  });
+
+  const reward = p_action => rpc('retro_classic_daily_xp', token, { p_game_id: 'memory-match', p_action });
+  const presence = p_mode => rpc('record_game_presence', token, { p_game_id: 'brick-blitz', p_mode });
+  await reward('start');
+  await presence('start');
+  await new Promise(resolve => setTimeout(resolve, 12_100));
+  assert.equal((await reward('complete')).awarded_xp, 2);
+  await presence('heartbeat');
+  const activity = await request('/rest/v1/game_activity?game_id=eq.brick-blitz&select=active_seconds', { token });
+  const seconds = activity[0].active_seconds;
+  assert.ok(seconds > 0);
+
+  const board = (p_metric, p_game_id) => rpc('arcade_leaderboard', undefined, { p_metric, p_game_id, p_limit: 50 });
+  const entry = async (metric, gameId) => (await board(metric, gameId)).find(row => row.display_name === alias);
+  assert.equal(await entry('xp', null), undefined);
+  assert.equal(await entry('playtime', 'brick-blitz'), undefined);
+
+  const preferences = '/rest/v1/leaderboard_preferences';
+  await request(preferences, { token, method: 'POST', body: { user_id: user.id, opted_in: true } });
+  const overall = await entry('xp', null);
+  assert.equal(Number(overall.metric_value), 2);
+  assert.deepEqual(Object.keys(overall).sort(), ['display_name', 'metric_value', 'proof_tier', 'rank_number']);
+  assert.equal(Number((await entry('playtime', 'brick-blitz')).metric_value), Number(seconds));
+
+  await request(preferences + '?user_id=eq.' + user.id, {
+    token, method: 'PATCH', body: { opted_in: false },
+  });
+  assert.equal(await entry('xp', null), undefined);
+  assert.equal(await entry('playtime', 'brick-blitz'), undefined);
 });
