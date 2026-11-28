@@ -1,5 +1,5 @@
 /* Captain's Book app-shell cache ONLY. Never caches or uploads user PNGs. */
-const CACHE = 'captains-book-shell-v2';
+const CACHE = 'captains-book-shell-v3';
 const SHELL = [
   './index.html',
   './manifest.webmanifest',
