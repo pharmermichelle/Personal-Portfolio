@@ -207,9 +207,10 @@
    const request=++profileRequest;
    const id=user.id;
    try{
+     const {readAccountXP}=await import(url("retro-xp-ledger.js?v=1"));
      const [p,x,equipped,inventory]=await Promise.all([
        client.from("profiles").select("username,avatar_key").eq("id",id).maybeSingle(),
-       client.from("xp_ledger").select("amount").eq("user_id",id),
+       readAccountXP(client,id,()=>request===profileRequest&&player?.id===id),
        client.from("equipped_cosmetics").select("cosmetic_id,slot").eq("user_id",id),
        client.from("player_inventory").select("cosmetic_id").eq("user_id",id)
      ]);

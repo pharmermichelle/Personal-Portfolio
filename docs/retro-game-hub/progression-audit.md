@@ -9,3 +9,5 @@
 | Wearables and badges | Existing migrations grant catalog entitlements from server-owned milestones and constrain equipping through ownership policies. | Verify thresholds and equip persistence in isolated end-to-end tests, starting with Cornhole GH-119. |
 
 Prioritize account persistence and isolation, reward consistency and retries, then gameplay blockers and mobile controls. Keep unreproduced Jira QA cases open. The profile changes do not introduce new awards or alter eligibility.
+
+The cross-surface follow-up shares one owner-scoped ledger reader across the hub, game header and profile. It reads through short API pages and stops when the account or request changes. The regression checks that all three surfaces display 520 XP for the same 260-entry ledger with a 100-row API cap.
