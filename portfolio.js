@@ -10,24 +10,39 @@ badges.forEach((badge) => {
   });
 });
 document.addEventListener("DOMContentLoaded", () => {
-  const filterButtons = document.querySelectorAll(".project-filter-nav button");
-  const projectCards = document.querySelectorAll(".project-card");
-
-  filterButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      // Remove 'active' class from all buttons
-      filterButtons.forEach((btn) => btn.classList.remove("active"));
-      button.classList.add("active");
-
-      const filter = button.getAttribute("data-filter");
-
-      projectCards.forEach((card) => {
-        const tags = card.getAttribute("data-tags");
-        const matches = filter === "all" || tags.includes(filter);
-        card.style.display = matches ? "block" : "none";
-      });
-    });
+  const registry = document.getElementById("portfolio-project-list");
+  if (!registry) return;
+  const buttons = Array.from(document.querySelectorAll(".project-filter-nav button[data-filter]"));
+  const cards = Array.from(registry.querySelectorAll(".project-card[data-project-id]"));
+  const aliases = new Map([["all","all"],["professional","professional"],["productivity","productivity"],["hobby","hobby"],["apps","productivity"],["games","hobby"],["writing","all"],["webdev","all"],["fav","all"]]);
+  const labels = { professional: "Professional", productivity: "Productivity", hobby: "Hobbies & Creative Technology", archive: "Archive" };
+  const order = ["professional", "productivity", "hobby", "archive"];
+  const categories = card => (card.dataset.categories || card.dataset.section || "").split(/\s+/).filter(Boolean);
+  cards.sort((a,b) => order.indexOf(a.dataset.section) - order.indexOf(b.dataset.section));
+  cards.forEach(card => {
+    registry.append(card);
+    if (card.dataset.visibility !== "listed") return;
+    const label = document.createElement("p");
+    label.className = "portfolio-category-label";
+    label.textContent = categories(card).map(category => labels[category]).filter(Boolean).join(" · ") || "Project";
+    card.prepend(label);
   });
+  function applyFilter(value) {
+    const category = aliases.get(value) || "all";
+    buttons.forEach(button => {
+      const active = button.dataset.filter === category;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    cards.forEach(card => {
+      card.hidden = card.dataset.visibility !== "listed" ||
+        (category !== "all" && !categories(card).includes(category));
+    });
+  }
+  buttons.forEach(button => button.addEventListener("click", () => applyFilter(button.dataset.filter)));
+  const requested = new URLSearchParams(window.location.search).get("filter");
+  const anchored = cards.find(card => card.id && "#" + card.id === window.location.hash && card.dataset.visibility === "listed");
+  applyFilter(anchored ? anchored.dataset.section : requested || "all");
 });
 
 document.addEventListener("DOMContentLoaded", () => {
