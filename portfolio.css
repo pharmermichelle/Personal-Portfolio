@@ -2136,3 +2136,53 @@ body .dev-note strong { color: var(--accent-light); }
 body .footer-col a.footer-cta, body .footer-col a.footer-cta:hover { color: var(--on-signature); }
 body :is(a,button,input,textarea,select,[tabindex]):focus-visible { outline: 3px solid var(--accent-light); outline-offset: 3px; }
 body ::selection { background: var(--accent); color: var(--on-signature); }
+
+/* Shared portfolio navigation only; legacy arcade CSS is untouched. */
+body .portfolio-nav { padding-inline: clamp(12px, 2.5vw, 32px); }
+.portfolio-nav .nav-inner { gap: 12px; min-height: 64px; height: auto; padding-block: 8px; }
+.portfolio-nav .nav-logo, .portfolio-nav .nav-actions { flex-shrink: 0; }
+.portfolio-nav .nav-actions { gap: 8px; }
+.portfolio-nav .nav-links { align-items: center; gap: 4px; margin: 0; }
+.portfolio-nav .nav-links li { margin: 0; }
+.portfolio-nav .nav-links li a { display: block; padding: 11px 12px; min-height: 44px; white-space: nowrap; }
+body .portfolio-nav .nav-links li a.portfolio-contact-link { color: var(--on-signature); background: var(--accent); border-radius: var(--radius-pill); font-weight: 700; }
+body .portfolio-nav .nav-links li a.portfolio-contact-link:hover { background: var(--accent-hover); color: var(--on-signature); }
+body .portfolio-nav .nav-links li a.portfolio-contact-link.active::after { background: var(--on-signature); }
+.portfolio-nav .theme-toggle-btn { min-height: 44px; padding-inline: 12px; white-space: nowrap; }
+.portfolio-nav .nav-mobile-toggle { min-width: 44px; min-height: 44px; border-radius: var(--radius-sm); }
+@media (max-width: 960px) {
+  .portfolio-nav .nav-inner { position: relative; }
+  .portfolio-nav .nav-mobile-toggle { display: block; }
+  .portfolio-nav .nav-links {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 4px;
+    padding: 12px; margin: 0; background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle); border-radius: 0 0 var(--radius-md) var(--radius-md);
+    box-shadow: var(--shadow-card); max-height: 75vh; overflow-y: auto;
+  }
+  .portfolio-nav .nav-links.nav-open { display: flex; }
+  .portfolio-nav .nav-links li a { padding: 12px 14px; white-space: normal; }
+}
+@media (max-width: 400px) {
+  .portfolio-nav .nav-logo-text { display: none; }
+  .portfolio-nav .theme-toggle-btn { padding-inline: 10px; }
+}
+/* Hobbies is a dedicated portfolio page, not an arcade redesign. */
+.portfolio-hobbies .hobbies-hero-inner { width: min(820px, 100%); margin-inline: auto; text-align: left; }
+.portfolio-hobbies h1 { font-size: clamp(2rem, 4.5vw, 3.4rem); line-height: 1.15; color: var(--text-primary); }
+.portfolio-hobbies .hobbies-collection { max-width: var(--max-width); padding: 48px clamp(16px, 4vw, 32px) 64px; }
+.portfolio-hobbies h2 { font-size: clamp(1.5rem, 3vw, 2rem); color: var(--text-primary); }
+.portfolio-hobbies .hobbies-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.portfolio-hobbies .hobbies-card { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: clamp(20px, 4vw, 32px); background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.portfolio-hobbies .hobbies-card h3 { font-size: 1.4rem; color: var(--text-primary); }
+.portfolio-hobbies .hobbies-card p, .portfolio-hobbies .hobbies-more { font-size: 1.05rem; color: var(--text-secondary); }
+.portfolio-hobbies .hobbies-card .hobbies-kicker { color: var(--accent-light); font-size: .9rem; font-weight: 700; }
+.portfolio-hobbies .hobbies-card > .button, .portfolio-hobbies .hobbies-actions { margin-top: auto; }
+.portfolio-hobbies .hobbies-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.portfolio-hobbies .button { min-height: 44px; text-align: center; white-space: normal; }
+.portfolio-hobbies .hobbies-more { margin-top: 32px; }
+@media (max-width: 680px) {
+  .portfolio-hobbies .hobbies-grid { grid-template-columns: 1fr; }
+  .portfolio-hobbies .hobbies-actions { flex-direction: column; width: 100%; align-items: stretch; }
+  .portfolio-hobbies .hobbies-card > .button { width: 100%; }
+}

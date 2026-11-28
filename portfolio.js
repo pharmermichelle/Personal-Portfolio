@@ -109,14 +109,24 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("DOMContentLoaded", () => {
   const mobileToggle = document.querySelector(".nav-mobile-toggle");
   const navLinks = document.querySelector(".nav-links");
-
   if (!mobileToggle || !navLinks) return;
-
-  mobileToggle.addEventListener("click", () => {
-    navLinks.classList.toggle("nav-open");
-
-    const isOpen = navLinks.classList.contains("nav-open");
-    mobileToggle.setAttribute("aria-expanded", isOpen);
-    mobileToggle.textContent = isOpen ? "✕" : "☰";
+  const mobile = window.matchMedia("(max-width: 960px)");
+  function setOpen(open) {
+    navLinks.classList.toggle("nav-open", open);
+    mobileToggle.setAttribute("aria-expanded", String(open));
+    mobileToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    mobileToggle.textContent = open ? "✕" : "☰";
+  }
+  mobileToggle.addEventListener("click", () => setOpen(!navLinks.classList.contains("nav-open")));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && navLinks.classList.contains("nav-open")) {
+      setOpen(false); mobileToggle.focus();
+    }
   });
+  navLinks.addEventListener("click", event => {
+    if (event.target.closest("a") && mobile.matches) setOpen(false);
+  });
+  const closeOnResize = () => setOpen(false);
+  if (mobile.addEventListener) mobile.addEventListener("change", closeOnResize);
+  else if (mobile.addListener) mobile.addListener(closeOnResize);
 });
