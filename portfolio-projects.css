@@ -633,3 +633,9 @@ body .project-badge { background: var(--accent-soft); color: var(--accent-light)
 body .beta-form-wrapper, body .beta-form { background: var(--bg-card); }
 body .project-card:focus, body .project-link:focus, body .project-card a:focus,
 body .featured-projects a:focus, body .project-filter-nav button:focus { outline-color: var(--accent-light); }
+
+/* Visibility registry: archived cards cannot be exposed by layout or filter changes. */
+#portfolio-project-list .project-card[hidden],
+#portfolio-project-list .project-card[data-visibility="hidden"] { display: none !important; }
+#portfolio-project-list .portfolio-category-label { color: var(--accent-light); font-size: .8rem; font-weight: 700; margin-bottom: .65rem; }
+#portfolio-project-list .project-card { scroll-margin-top: 90px; }

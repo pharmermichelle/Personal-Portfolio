@@ -82,17 +82,16 @@
         <div class="hero-inner">
           <div class="hero-text">
             <span class="hero-badge">
-              PROJECTS · GAMES · WEB TOOLS · CREATIVE EXPERIMENTS
+              PROFESSIONAL · PRODUCTIVITY · CREATIVE TECHNOLOGY
             </span>
 
             <h1>
-              Projects, prototypes, and things I’m figuring out as I build.
+              Selected projects and practical tools.
             </h1>
 
             <p class="tagline">
-              A mix of web projects, browser games, creative tools, client work,
-              and experiments shaped by real-world feedback, curiosity, and
-              iteration.
+              A focused collection of professional work, productivity tools,
+              and creative technology shaped by real-world feedback and iteration.
             </p>
 
             <div class="hero-buttons">
@@ -110,10 +109,9 @@
           </div>
 
           <div class="hero-tags">
-            <span class="hero-tag">🎮 Browser Games</span>
-            <span class="hero-tag">🛠️ Web Tools</span>
-            <span class="hero-tag">💬 Community Ideas</span>
-            <span class="hero-tag">🎨 Creative Builds</span>
+            <span class="hero-tag">Professional Work</span>
+            <span class="hero-tag">Productivity Tools</span>
+            <span class="hero-tag">Creative Technology</span>
           </div>
         </div>
       </section>
@@ -152,21 +150,13 @@
       </section>
 
       <section class="projects section" id="projects">
-        <nav class="project-filter-nav">
+        <nav class="project-filter-nav" aria-label="Project categories">
           <p>Browse by category</p>
           <ul>
-            <li>
-              <button data-filter="all" class="active">Everything</button>
-            </li>
-            <li><button data-filter="games">Games</button></li>
-            <li><button data-filter="apps">Apps</button></li>
-            <li><button data-filter="writing">Creative Writing</button></li>
-            <li><button data-filter="webdev">Web Development</button></li>
-            <li>
-              <button data-filter="fav">
-                <strong>Personal Favorites</strong>
-              </button>
-            </li>
+            <li><button type="button" data-filter="all" class="active" aria-pressed="true" aria-controls="portfolio-project-list">All projects</button></li>
+            <li><button type="button" data-filter="professional" aria-pressed="false" aria-controls="portfolio-project-list">Professional</button></li>
+            <li><button type="button" data-filter="productivity" aria-pressed="false" aria-controls="portfolio-project-list">Productivity</button></li>
+            <li><button type="button" data-filter="hobby" aria-pressed="false" aria-controls="portfolio-project-list">Hobbies &amp; Creative Technology</button></li>
           </ul>
         </nav>
 
@@ -190,9 +180,56 @@
           </p>
         </div>
 
-        <div class="projects-grid">
-          <!-- Captain's Book Viewer PWA -->
-          <div class="project-card" data-tags="apps writing webdev fav">
+        <div class="projects-grid" id="portfolio-project-list">
+          <!-- Registry: retain every existing card. Restore by changing visibility to listed and removing hidden. -->
+          <div class="project-card" id="puck-in-play" data-tags="webdev fav" data-project-id="puck-in-play" data-section="professional" data-visibility="listed" data-featured="true">
+            <h3>Puck in Play</h3>
+            <p>
+              A real-time hockey arena display system built for live game operations.
+              I developed and refined the game-state controls and local-network displays,
+              improving layouts and readability through hands-on arena use.
+            </p>
+            <p class="project-meta">
+              <strong>Focus:</strong> Live event operations · Real-time displays ·
+              Local networking · Game-state controls · Iterative UX
+            </p>
+            <div class="card-actions">
+              <a href="https://hopeandhotfixes.wordpress.com/2026/04/20/hope-hotfixes-the-css-pile-up/"
+                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Read the Build Story →</a>
+              <a href="https://www.facebook.com/share/p/197DVt4nPj/"
+                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Post 1 →</a>
+              <a href="https://www.facebook.com/share/p/19NAdSfPzp/"
+                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Post 2 →</a>
+              <a href="https://www.facebook.com/share/v/1C9Po57qZU/"
+                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Watch the Reel →</a>
+              <!-- ScreenITology external link hidden while website is offline. -->
+            </div>
+          </div>
+
+          <div class="project-card" data-tags="writing webdev fav" data-project-id="hope-blog" data-section="professional" data-visibility="listed" data-featured="false">
+            <h3>Hope & Hotfixes: A Blog</h3>
+            <p>
+              A short-form writing project where I document real-world web
+              development decisions, client feedback loops, and calm fixes that
+              keep projects moving without chaos.
+            </p>
+            <p class="project-meta">
+              <strong>Focus:</strong> WordPress · Client communication · UX
+              decisions · Debugging in production · Shipping with care
+            </p>
+
+            <div class="card-actions">
+              <a
+                href="https://hopeandhotfixes.wordpress.com"
+                target="_blank"
+                class="project-link secondary-link"
+              >
+                Read the Blog →
+              </a>
+            </div>
+          </div>
+
+          <div class="project-card" data-tags="apps writing webdev fav" data-project-id="captains-book" data-section="productivity" data-visibility="listed" data-featured="true">
             <span class="project-status">Free Web App · Installable PWA</span>
 
             <h3>Captain's Book Viewer</h3>
@@ -221,33 +258,7 @@
             </div>
           </div>
 
-          <!-- Story Generator -->
-          <div class="project-card" data-tags="writing webdev fav">
-            <h3>Short Story Generator</h3>
-
-            <p>
-              A playful web app that creates randomized short stories from user
-              prompts and AI-generated text.
-            </p>
-
-            <p class="project-meta">
-              <strong>Focus:</strong> AI text generation · User prompts ·
-              Creative writing · Interactive web design
-            </p>
-
-            <div class="card-actions">
-              <a
-                href="https://aimadlibstory.netlify.app/"
-                target="_blank"
-                class="project-link secondary-link"
-              >
-                Try the Story Generator →
-              </a>
-            </div>
-          </div>
-
-          <!-- Rambling Android App -->
-          <div class="project-card" data-tags="apps fav">
+          <div class="project-card" data-tags="apps fav" data-project-id="rambling" data-section="productivity" data-visibility="listed" data-featured="true">
             <span class="project-status">Closed Beta Testing</span>
 
             <h3>Rambling</h3>
@@ -282,9 +293,38 @@
               <a href="https://www.facebook.com/share/p/192AqAbsuJ/" target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Beta Post →</a>
             </div>
           </div>
+          <div class="project-card" data-tags="games fav" data-project-id="retro-hub" data-section="hobby" data-visibility="listed" data-featured="false">
+            <h3>Retro Game Hub</h3>
+            <p>A personal browser arcade featuring a collection of games, player profiles, rewards and progression. Explore my ongoing work in interactive design, game development and player experience.</p>
+            <p class="project-meta"><strong>Focus:</strong> Creative technology · Platform development · User experience · Iterative testing</p>
+            <div class="card-actions"><a href="retro-game-hub.html" class="project-link secondary-link">Explore Retro Game Hub →</a></div>
+          </div>
+          <!-- Archived listings: excluded from every public filter. -->
+          <div class="project-card" data-tags="writing webdev fav" data-project-id="short-story" data-section="archive" data-visibility="hidden" data-featured="false" hidden>
+            <h3>Short Story Generator</h3>
 
-          <!-- WasteLens -->
-          <!--<div class="project-card" data-tags="webdev client fav">
+            <p>
+              A playful web app that creates randomized short stories from user
+              prompts and AI-generated text.
+            </p>
+
+            <p class="project-meta">
+              <strong>Focus:</strong> AI text generation · User prompts ·
+              Creative writing · Interactive web design
+            </p>
+
+            <div class="card-actions">
+              <a
+                href="https://aimadlibstory.netlify.app/"
+                target="_blank"
+                class="project-link secondary-link"
+              >
+                Try the Story Generator →
+              </a>
+            </div>
+          </div>
+
+          <div class="project-card" data-tags="webdev client fav" data-project-id="wastelens" data-section="archive" data-visibility="hidden" data-featured="false" hidden>
             <h3>WasteLens™ Prototype</h3>
             <p>
               AI-powered waste analysis prototype focused on guided user flows,
@@ -309,10 +349,8 @@
               </a>
             </div>
           </div>
-        -->
 
-          <!-- Southern Layers 3D Printing -->
-          <div class="project-card" data-tags="webdev fav">
+          <div class="project-card" data-tags="webdev fav" data-project-id="southern-layers" data-section="archive" data-visibility="hidden" data-featured="false" hidden>
             <h3>Southern Layers 3D Printing</h3>
             <p>
               Small business website for a veteran-owned 3D printing company.
@@ -335,8 +373,7 @@
             </div>
           </div>
 
-          <!-- ScreenITology project card hidden while website is offline; restore by removing these comment markers.
-          <div class="project-card" data-tags="webdev fav">
+          <div class="project-card" data-tags="webdev fav" data-project-id="screenitology" data-section="archive" data-visibility="hidden" data-featured="false" hidden>
             <h3>ScreenITology</h3>
             <p>
               Founder-built website for ScreenITology LLC, a connected event
@@ -363,35 +400,7 @@
             </div>
           </div>
 
-          -->
-
-          <!-- Puck in Play: live arena software and development story -->
-          <div class="project-card" id="puck-in-play" data-tags="webdev fav">
-            <h3>Puck in Play</h3>
-            <p>
-              A real-time hockey arena display system built for live game operations.
-              I developed and refined the game-state controls and local-network displays,
-              improving layouts and readability through hands-on arena use.
-            </p>
-            <p class="project-meta">
-              <strong>Focus:</strong> Live event operations · Real-time displays ·
-              Local networking · Game-state controls · Iterative UX
-            </p>
-            <div class="card-actions">
-              <a href="https://hopeandhotfixes.wordpress.com/2026/04/20/hope-hotfixes-the-css-pile-up/"
-                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Read the Build Story →</a>
-              <a href="https://www.facebook.com/share/p/197DVt4nPj/"
-                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Post 1 →</a>
-              <a href="https://www.facebook.com/share/p/19NAdSfPzp/"
-                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Post 2 →</a>
-              <a href="https://www.facebook.com/share/v/1C9Po57qZU/"
-                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Watch the Reel →</a>
-              <!-- ScreenITology external link hidden while website is offline. -->
-            </div>
-          </div>
-
-          <!-- Acorn Ascent -->
-          <div class="project-card" data-tags="games fav">
+          <div class="project-card" data-tags="games fav" data-project-id="acorn-ascent" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Acorn Ascent</h3>
             <img src="images/acorn-ascent-gameplay-thumb.webp"
                  alt="Acorn Ascent gameplay: wood-framed shape puzzle board with colorful forest pieces alongside it."
@@ -424,8 +433,7 @@
             </div>
           </div>
 
-          <!-- Hockey Gear Rush: game with launch post -->
-          <div class="project-card" data-tags="games">
+          <div class="project-card" data-tags="games" data-project-id="hockey-gear-rush" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Hockey Gear Rush</h3>
             <p>
               A hockey-themed hidden-object game where players hunt through
@@ -443,8 +451,7 @@
             </div>
           </div>
 
-          <!-- Claws vs. Paws — Castle Clash -->
-          <div class="project-card" data-tags="games fav">
+          <div class="project-card" data-tags="games fav" data-project-id="claws-vs-paws" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Claws vs. Paws: Castle Clash</h3>
 
             <p>
@@ -469,8 +476,7 @@
             </div>
           </div>
 
-          <!-- Ferret Life -->
-          <div class="project-card" data-tags="games">
+          <div class="project-card" data-tags="games" data-project-id="ferret-life" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Ferret Life</h3>
 
             <p>
@@ -495,30 +501,7 @@
             </div>
           </div>
 
-          <!-- Hope & Hotfixes Blog and Social Channel -->
-          <div class="project-card" data-tags="writing webdev fav">
-            <h3>Hope & Hotfixes: A Blog</h3>
-            <p>
-              A short-form writing project where I document real-world web
-              development decisions, client feedback loops, and calm fixes that
-              keep projects moving without chaos.
-            </p>
-            <p class="project-meta">
-              <strong>Focus:</strong> WordPress · Client communication · UX
-              decisions · Debugging in production · Shipping with care
-            </p>
-
-            <div class="card-actions">
-              <a
-                href="https://hopeandhotfixes.wordpress.com"
-                target="_blank"
-                class="project-link secondary-link"
-              >
-                Read the Blog →
-              </a>
-            </div>
-          </div>
-          <div class="project-card" data-tags="writing webdev fav">
+          <div class="project-card" data-tags="writing webdev fav" data-project-id="hope-social" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Hope & Hotfixes: Social Channel</h3>
             <p>
               Short-form updates, build logs, reels, and behind-the-scenes clips
@@ -536,8 +519,7 @@
             </div>
           </div>
 
-          <!-- Rink Putt -->
-          <div class="project-card" data-tags="apps games fav">
+          <div class="project-card" data-tags="apps games fav" data-project-id="rink-putt" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <span class="project-status">In Development</span>
 
             <h3>Rink Putt</h3>
@@ -565,8 +547,7 @@
             </div>
           </div>
 
-          <!-- Lemon Pound Cake Double Take -->
-          <div class="project-card" data-tags="games fav">
+          <div class="project-card" data-tags="games fav" data-project-id="lemon-pound-cake" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Lemon Pound Cake Double Take</h3>
 
             <p>
@@ -590,8 +571,7 @@
             </div>
           </div>
 
-          <!-- Save My Putt Android App -->
-          <div class="project-card" data-tags="apps">
+          <div class="project-card" data-tags="apps" data-project-id="save-my-putt" data-section="archive" data-visibility="hidden" data-featured="false" hidden>
             <span class="project-status">Internal Testing</span>
 
             <h3>Save My Putt</h3>
@@ -608,8 +588,7 @@
             </p>
           </div>
 
-          <!-- Boomwave -->
-          <div class="project-card" data-tags="webdev fav">
+          <div class="project-card" data-tags="webdev fav" data-project-id="boomwave" data-section="professional" data-visibility="hidden" data-featured="false" hidden>
             <span class="project-status">In Development</span>
 
             <h3>Boomwave</h3>
@@ -635,8 +614,7 @@
             </div>
           </div>
 
-          <!-- AI Portrait -->
-          <div class="project-card" data-tags="writing">
+          <div class="project-card" data-tags="writing" data-project-id="gen-ai" data-section="archive" data-visibility="hidden" data-featured="false" hidden>
             <h3>Gen-AI Portrait Experiment</h3>
 
             <p>
@@ -656,8 +634,7 @@
             </div>
           </div>
 
-          <!-- Weather Forecast App -->
-          <div class="project-card" data-tags="webdev">
+          <div class="project-card" data-tags="webdev" data-project-id="weather" data-section="archive" data-visibility="hidden" data-featured="false" hidden>
             <h3>Weather Forecast App</h3>
 
             <p>
@@ -681,8 +658,7 @@
             </div>
           </div>
 
-          <!-- Cut the Cheese -->
-          <div class="project-card" data-tags="games fav">
+          <div class="project-card" data-tags="games fav" data-project-id="cut-cheese" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Cut the Cheese</h3>
 
             <p>
@@ -706,8 +682,7 @@
             </div>
           </div>
 
-          <!-- Fallen Grid -->
-          <div class="project-card" data-tags="games">
+          <div class="project-card" data-tags="games" data-project-id="fallen-grid" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Fallen Grid</h3>
 
             <p>
@@ -731,8 +706,7 @@
             </div>
           </div>
 
-          <!-- Revive Nature -->
-          <div class="project-card" data-tags="games fav">
+          <div class="project-card" data-tags="games fav" data-project-id="revive-nature" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Revive Nature</h3>
 
             <p>
@@ -756,8 +730,7 @@
             </div>
           </div>
 
-          <!-- CYO Adventure -->
-          <div class="project-card" data-tags="games writing">
+          <div class="project-card" data-tags="games writing" data-project-id="adventure" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Choose Your Adventure</h3>
 
             <p>
@@ -777,8 +750,7 @@
             </div>
           </div>
 
-          <!-- Wizard's Mana Forge -->
-          <div class="project-card" data-tags="games fav">
+          <div class="project-card" data-tags="games fav" data-project-id="mana-forge" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Wizard's Mana Forge</h3>
 
             <p>
@@ -801,8 +773,7 @@
             </div>
           </div>
 
-          <!-- Whack-a-Bug -->
-          <div class="project-card" data-tags="games">
+          <div class="project-card" data-tags="games" data-project-id="whack-bug" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Whack-a-Bug</h3>
 
             <p>
@@ -825,8 +796,7 @@
             </div>
           </div>
 
-          <!-- AI Trip Planner -->
-          <div class="project-card" data-tags="writing webdev">
+          <div class="project-card" data-tags="writing webdev" data-project-id="trip" data-section="archive" data-visibility="hidden" data-featured="false" hidden>
             <h3>AI Trip Planner</h3>
 
             <p>
@@ -847,8 +817,7 @@
             </div>
           </div>
 
-          <!-- World Clock -->
-          <div class="project-card" data-tags="webdev fav">
+          <div class="project-card" data-tags="webdev fav" data-project-id="world-clock" data-section="archive" data-visibility="hidden" data-featured="false" hidden>
             <h3>World Clock</h3>
 
             <p>
@@ -872,8 +841,7 @@
             </div>
           </div>
 
-          <!-- Inbox Hero -->
-          <div class="project-card" data-tags="games">
+          <div class="project-card" data-tags="games" data-project-id="inbox-hero" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Inbox Hero</h3>
 
             <p>
@@ -896,8 +864,7 @@
             </div>
           </div>
 
-          <!-- Community Garden -->
-          <div class="project-card" data-tags="games">
+          <div class="project-card" data-tags="games" data-project-id="community-garden" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Community Garden</h3>
 
             <p>
@@ -920,8 +887,7 @@
             </div>
           </div>
 
-          <!-- Coastline Cruiser -->
-          <div class="project-card" data-tags="games">
+          <div class="project-card" data-tags="games" data-project-id="coastline" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Coastline Cruiser</h3>
 
             <p>
@@ -946,8 +912,7 @@
             </div>
           </div>
 
-          <!-- Bugged Out -->
-          <div class="project-card" data-tags="games fav">
+          <div class="project-card" data-tags="games fav" data-project-id="bugged-out" data-section="hobby" data-visibility="hidden" data-featured="false" hidden>
             <h3>Bugged Out!</h3>
 
             <p>
@@ -1107,24 +1072,6 @@
     </main>
   </body>
   <script src="portfolio.js"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const params = new URLSearchParams(window.location.search);
-      const requestedFilter = params.get("filter");
-
-      if (!requestedFilter) {
-        return;
-      }
-
-      const filterButton = document.querySelector(
-        `[data-filter="${requestedFilter}"]`,
-      );
-
-      if (filterButton) {
-        filterButton.click();
-      }
-    });
-  </script>
 
   <script
     src="https://kit.fontawesome.com/a076d05399.js"
