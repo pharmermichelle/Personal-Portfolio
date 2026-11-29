@@ -9,5 +9,5 @@ test('Cornhole shows confirmed records and the next eligible opponent', async ({
   await expect(page.locator('[data-progression="run_xp"]')).toHaveText('0');
   await expect(page.getByText(/Next unplayed opponent today: Tailgate Tiger/)).toBeVisible();
   await page.getByText('How to Earn XP', { exact: true }).click();
-  await expect(page.getByText(/1 XP per net point/).last()).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Account progression' }).getByText(/1 XP per net point/)).toBeVisible();
 });
