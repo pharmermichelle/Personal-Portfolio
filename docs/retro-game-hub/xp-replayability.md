@@ -11,7 +11,7 @@ The common daily path awards a single 2 XP after an eligible run and server timi
 | Game | Existing XP and record | Replay rule and status |
 | --- | --- | --- |
 | Simon Says | 2 daily, 10 sequences, device best | 2 at ten, +1 per newly cleared round past ten to round 40. Continue at ten. Server sequence, daily and lifetime tracking, and confirmed XP UI in GH-76. |
-| Heads or Tails | 2 daily at ten flips and +1 per daily record point | Preserve server flips and current formula. Add shared confirmed record display after Simon. |
+| Heads or Tails | 2 daily at ten flips and +1 per daily record point | Preserve server flips and current formula. Shared confirmed record display in the Coin follow-up. Reward rules unchanged. |
 | Higher or Lower | 2 daily, ten guesses | Preserve base reward, then +1 per new two-correct threshold using a server deck. Proposed. |
 | Rock Paper Scissors | 2 daily, ten throws | Award +1 per two new wins above four using server opponents. Proposed. |
 | Tic-Tac-Toe | 2 daily, five boards | Award newly achieved win milestones in the series. Avoid rewarding intentional draws or quick resets. Proposed. |

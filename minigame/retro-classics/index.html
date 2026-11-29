@@ -61,7 +61,41 @@ const headerScript=document.createElement("script");headerScript.src="../../retr
 let rewardStart=null,rewardOwner=null,rewardEpoch=0,rewardBusyEpoch=-1,rewardTimer=0,rewardCompleted=false;
 function xpMessage(t){$("xp-state").textContent=t}
 let coinRunId=null,coinOwner=null,coinPendingGuess=null;
-function coinBegin(){coinRunId=crypto.randomUUID();coinOwner=null;coinPendingGuess=null;xpMessage("Sign in for 2 XP on your first completed game each UTC day, plus 1 XP per improvement point.")}
+let coinPanel, coinRecordClient, coinRecordOwner, coinRecordRevision=0, coinRunXP=0;
+async function refreshCoinRecord(){
+ const revision=++coinRecordRevision,client=window.retroArcadeSupabaseClient;
+ if(!coinPanel||!client)return;
+ try{
+  const {data:auth,error:authError}=await client.auth.getSession();
+  if(revision!==coinRecordRevision)return;
+  if(authError||!auth.session){coinPanel.update(null);return;}
+  const {data,error}=await client.rpc("retro_coin_record");
+  if(revision===coinRecordRevision)coinPanel.update(error?null:{...data,run_xp:coinRunXP});
+ }catch{if(revision===coinRecordRevision)coinPanel.update(null);}
+}
+function connectCoinRecord(){
+ const client=window.retroArcadeSupabaseClient;
+ if(client&&coinRecordClient!==client){
+  coinRecordClient=client;
+  client.auth.onAuthStateChange((_event,session)=>{
+   const owner=session?.user?.id;
+   if(owner!==coinRecordOwner){
+    coinRecordOwner=owner;coinRunXP=0;++coinRecordRevision;coinPanel?.update(null);
+   }
+   setTimeout(()=>void refreshCoinRecord(),0);
+  });
+ }
+ void refreshCoinRecord();
+}
+if(game==="coin"){
+ window.addEventListener("retro-arcade-auth-ready",connectCoinRecord);
+ import("./progression-panel.js?v=1").then(({createProgressionPanel})=>{
+  coinPanel=createProgressionPanel($("xp-state"),"Finish all 10 flips to earn 2 XP once per UTC day. After your first completed run, earn 1 XP for each point above today's account best.");
+  coinPanel.update(null);
+  connectCoinRecord();
+ }).catch(()=>{});
+}
+function coinBegin(){coinRunId=crypto.randomUUID();coinOwner=null;coinPendingGuess=null;coinRunXP=0;void refreshCoinRecord();xpMessage("Sign in for 2 XP on your first completed game each UTC day, plus 1 XP per improvement point.")}
 async function coinFlip(guess,seq,run){
  const client=window.retroArcadeSupabaseClient;
  if(!client)throw Error("Account connection unavailable; retry the flip.");
@@ -82,7 +116,7 @@ async function coinComplete(){
  try{const client=window.retroArcadeSupabaseClient;if(!client)throw Error("Account connection unavailable");const {data,error}=await client.auth.getSession();if(error)throw error;if(run!==coinRunId)return;if(!coinOwner||data?.session?.user?.id!==coinOwner)throw Error("Sign back in to bank your XP.");const res=await client.rpc("retro_coin_daily_xp",{p_run_id:run,p_action:"complete"});if(res.error)throw res.error;if(run!==coinRunId)return;
  if(res.data?.status==="too_soon"){xpMessage("Game complete! Banking XP after the 10-second minimum…");rewardTimer=setTimeout(()=>{if(run===coinRunId)void coinComplete()},10500);rewardRetry("Check XP now");return}
  if(res.data?.status==="day_changed"){xpMessage("A new UTC day began. Start a new game for today's XP.");$("reset").disabled=false;return}
- if(res.data?.status!=="complete")throw Error(res.data?.status||"XP not confirmed");const xp=res.data.awarded_xp||0;xpMessage((xp?"★ +"+xp+" XP banked! ":"No additional XP this game. ")+"Today's account best: "+res.data.daily_best+"/10. Beat it for +1 XP per point.");window.dispatchEvent(new Event("retro-arcade-xp-updated"));$("reset").disabled=false;
+ if(res.data?.status!=="complete")throw Error(res.data?.status||"XP not confirmed");const xp=res.data.awarded_xp||0;coinRunXP=xp;void refreshCoinRecord();xpMessage((xp?"★ +"+xp+" XP banked! ":"No additional XP this game. ")+"Today's account best: "+res.data.daily_best+"/10. Beat it for +1 XP per point.");window.dispatchEvent(new Event("retro-arcade-xp-updated"));$("reset").disabled=false;
  }catch(e){if(run===coinRunId){xpMessage("XP could not be saved. "+(e.message||"Please retry."));rewardRetry("Retry XP");$("reset").disabled=false;}}finally{if(rewardBusyEpoch===token)rewardBusyEpoch=-1}
 }
 function rewardRetry(label){const b=document.createElement("button");b.textContent=label;b.addEventListener("click",()=>void completeReward());$("xp-state").append(" ",b)}
