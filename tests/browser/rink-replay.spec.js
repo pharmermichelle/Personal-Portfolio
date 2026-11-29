@@ -77,7 +77,16 @@ test('first-hole Rink Putt replay produces the same goal tick and strokes at dif
 
 test('Rink Putt pointer and touch release use the same delayed skill timing', async ({ page, context, isMobile }) => {
   const inputs = `
+let fixtureRelease;
+canvas.addEventListener("pointerup", event => {
+  const bounds = canvas.getBoundingClientRect();
+  fixtureRelease = {
+    dx: state.puck.x - (event.clientX - bounds.left) * canvas.width / bounds.width,
+    dy: state.puck.y - (event.clientY - bounds.top) * canvas.height / bounds.height,
+  };
+});
 window.RinkInputProof = {
+  release: () => fixtureRelease,
   start() {
     levelIndex = 0;
     state.phase = "play";
@@ -116,6 +125,9 @@ window.RinkInputProof = {
   }
   const snapshot = () => page.evaluate(() => window.RinkInputProof.snapshot());
   await expect.poll(snapshot).toMatchObject({ active: true, strokes: 0, position: 0 });
+  const { dx, dy } = await page.evaluate(() => window.RinkInputProof.release());
+  expect(Math.abs(dx - 34)).toBeLessThan(4);
+  expect(Math.abs(dy + 18)).toBeLessThan(4);
   await page.evaluate(() => window.RinkInputProof.delay());
   const timing = Math.sin(15 * 6.5 / 120);
   expect((await snapshot()).position).toBeCloseTo(timing);
@@ -123,8 +135,8 @@ window.RinkInputProof = {
   else await page.mouse.click(puck.x, puck.y);
   const shot = await snapshot();
   expect(shot).toMatchObject({ active: false, strokes: 1 });
-  const angle = Math.atan2(-18, 34) + Math.PI / 15 * timing;
-  const speed = Math.hypot(34, 18) * 10.5;
-  expect(Math.abs(shot.vx - speed * Math.cos(angle))).toBeLessThan(4);
-  expect(Math.abs(shot.vy - speed * Math.sin(angle))).toBeLessThan(4);
+  const angle = Math.atan2(dy, dx) + Math.PI / 15 * timing;
+  const speed = Math.min(470, Math.hypot(dx, dy) * 10.5);
+  expect(shot.vx).toBeCloseTo(speed * Math.cos(angle), 5);
+  expect(shot.vy).toBeCloseTo(speed * Math.sin(angle), 5);
 });
