@@ -3,13 +3,13 @@ const path = require('node:path');
 
 const url = 'http://care-journey.test/projects/patient-care-journey/';
 const types = {
-  'index.html': 'text/html', 'styles.css': 'text/css', 'app.mjs': 'text/javascript', 'model.mjs': 'text/javascript', 'operations.mjs': 'text/javascript'
+  'index.html': 'text/html', 'styles.css': 'text/css', 'case-study.css': 'text/css', 'case-study.html': 'text/html', 'app.mjs': 'text/javascript', 'model.mjs': 'text/javascript', 'operations.mjs': 'text/javascript'
 };
 
 test.beforeEach(async ({ page }) => {
   // Serve only this app's files in the browser. Fail closed on any external URL.
   await page.route('**/*', route => {
-    const requested = route.request().url();
+    const requested = route.request().url().split('?')[0];
     const file = requested === url ? 'index.html' : requested.replace(url, '');
     return Object.hasOwn(types, file) ? route.fulfill({ path: path.join(__dirname, file), contentType: types[file] }) : route.abort();
   });
@@ -126,6 +126,16 @@ test('recruiter guide, disclaimer, dark mode, and large text are usable', async 
   await expect(page.getByRole('button', { name: 'Open coverage form' })).toBeFocused();
   const size = await page.getByRole('button', { name: 'Open coverage form' }).boundingBox();
   expect(size.height).toBeGreaterThanOrEqual(44);
+});
+
+test('case study links into the guided referral on desktop and mobile', async ({ page }) => {
+  await page.getByRole('link', { name: 'Read Case Study' }).click();
+  await expect(page.getByRole('heading', { name: 'Patient Care Journey Sandbox', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Portfolio Projects' })).toHaveAttribute('href', '../../projects.html');
+  await noHorizontalOverflow(page);
+  await page.getByRole('link', { name: 'Launch Demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Clear the authorization denial' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open coverage form' })).toBeVisible();
 });
 
 test('exceptions update the journey and performance drill-downs', async ({ page }) => {

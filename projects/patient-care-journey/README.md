@@ -41,3 +41,4 @@ Use **Performance** to review median calendar days from referral receipt to the 
 Stage targets are 2, 4, 3, 2, and 3 calendar days for Intake through Follow-up. An item is past target after it exceeds the allowed days, and work is overdue after its due date. Bottlenecks rank by count past target, then by active volume.
 
 Patient records support denial appeal submissions and decisions, changed payers, cancellation and no-show outcomes, and explicit transfers between departments. Task assignments stay with their assigned staff when patient ownership changes. A no-show requires an elapsed visit start. A payer change invalidates existing coverage and releases future bookings.
+See [Healthcare portfolio release](RELEASE.md) for the approval sequence, smoke tests, rollback, and USB Android preview.

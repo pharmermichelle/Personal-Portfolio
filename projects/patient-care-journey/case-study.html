@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102841">
+  <title>Patient Care Journey Sandbox Case Study | Michelle Waite</title>
+  <link rel="stylesheet" href="./case-study.css">
+</head>
+<body>
+  <header><nav aria-label="Case study navigation"><a href="../../projects.html">Portfolio Projects</a><a href="#main">Skip to case study</a></nav></header>
+  <main id="main" tabindex="-1">
+    <article>
+      <p>Healthcare operations case study · Michelle Waite</p>
+      <h1>Patient Care Journey Sandbox</h1>
+      <h2>Executive overview</h2>
+      <p class="lead">An interactive specialty-care operations prototype that shows how one patient referral moves from intake through coverage, scheduling, onboarding and follow-up.</p>
+      <p class="notice"><strong>Synthetic demonstration.</strong> All records and scenarios are fictional. Do not enter real patient, staff or facility information.</p>
+      <a class="launch" href="./?guide=1">Launch Demo</a>
+      <section>
+        <h2>Business problem</h2>
+        <p>A referral can stall when intake, benefits review, scheduling, and follow-up sit in different queues. Staff need to see who owns the next step and what is missing. Patients need a clear path from referral to their first visit.</p>
+      </section>
+      <section>
+        <h2>Proposed solution</h2>
+        <p>A browser workspace connects a patient timeline, a prioritizable work queue, an appointment schedule, and an operations dashboard. The recruiter scenario begins with a fictional authorization denial, so reviewers can see how the workflow handles an exception.</p>
+      </section>
+      <section>
+        <h2>Operational workflows</h2>
+        <ul><li>Review and accept a referral, simulate eligibility and prior authorization, and record the reason for a coverage decision.</li><li>Book or reschedule a visit after coverage review, complete the onboarding checklist, and record a simulated patient contact.</li><li>Assign work and escalate delays. Complete follow-up and close the journey once open work has been cleared.</li><li>Record an appeal, payer change, cancelled or missed visit, or transfer of responsibility between departments. Review the resulting timeline and staff queues.</li></ul>
+      </section>
+      <section>
+        <h2>Professional competencies</h2>
+        <p>Michelle’s oncology pharmacy and healthcare operations background includes reviewing treatment plans and orders in an EMR, coordinating schedule changes and urgent cases, and collaborating with clinical staff and schedulers. This project translates that perspective into workflow mapping, queue prioritization, handoff design, and patient-centered coordination.</p><p><a href="../../resume.html">View Michelle’s healthcare experience</a></p>
+      </section>
+      <section>
+        <h2>Design decisions</h2>
+        <p>The record shows the current stage, the reason advancement is blocked, and the next action together. Duplicate start times in the same specialty are checked before booking. Dashboard links take staff to the underlying records so they can act on the counts.</p>
+      </section>
+      <section>
+        <h2>Performance indicators and methodology</h2>
+        <ul><li>Current workload counts active records and records in coverage review by stage. Upcoming visit counts use the current booked dates.</li><li>Open escalations are unresolved escalation work items. Work becomes overdue after its due date in the browser’s local calendar. Pipeline counts include all demo stages.</li><li>Performance shows median calendar days from referral receipt to the first scheduled visit and to first booking. Authorization turnaround measures submission to initial decision when both events exist. Queue age uses creation dates, and bottlenecks rank by service-level breaches then active volume.</li></ul>
+      </section>
+      <section>
+        <h2>Accessibility</h2>
+        <p>The interface uses semantic headings, labeled form controls, visible focus, status text alongside color, and a layout that adapts to narrow screens. Light, dark, and system themes are available. Automated tests cover keyboard focus, large text, and responsive layouts. A physical-device and assistive-technology review remains pending.</p>
+      </section>
+      <section>
+        <h2>Technical implementation</h2>
+        <p>Static HTML and CSS with native JavaScript modules. Workflow rules and state transitions live in a separately tested model. Browser storage retains synthetic edits, and Reset Demo restores the original scenarios.</p>
+      </section>
+      <section>
+        <h2>Current limitations</h2>
+        <p>The demo models a single operator, one specialty and one initial visit per referral. Coverage, contact and scheduling actions are simulations. The dashboard illustrates measurement logic using synthetic activity. No clinical or business results were measured.</p>
+      </section>
+      <section>
+        <h2>Future production considerations</h2>
+        <p>Validate the workflow with patient access, pharmacy, nursing and scheduling teams. Define ownership, escalation and access controls. Before using real data, establish authorized integrations, audit and retention policies, security testing, and review by privacy and compliance stakeholders.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

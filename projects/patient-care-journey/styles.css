@@ -218,3 +218,4 @@ tbody tr:focus-within { background: var(--canvas); }
 @media (prefers-color-scheme: dark) { :root[data-theme='System'] .subtle, :root[data-theme='System'] .steps li span { color: var(--ink); } }
 
 @media (min-width: 42.01rem) and (max-width: 51rem) { .sidebar nav { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.sidebar footer { flex-wrap: wrap; }
