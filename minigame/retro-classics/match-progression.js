@@ -252,7 +252,9 @@ export function createClassicMatch({ gameId, arena, round, score, best, status, 
       }
       if (result.status !== "complete") throw new Error("XP not confirmed.");
       current.phase = "complete";
-      const improved = record?.daily_best != null && result.daily_best > record.daily_best;
+      // Another device can advance today’s record before this result arrives.
+      const improved = result.run_xp > 0 && record?.daily_best != null &&
+        current.score === result.daily_best && current.score > record.daily_best;
       current.xp = result.run_xp;
       record = result;
       xp.textContent = (improved ? "New daily record! " : "") +
