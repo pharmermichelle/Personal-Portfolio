@@ -2,11 +2,11 @@
 (() => {
   'use strict';
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-  let preview = false;
+  let preview = window.RETRO_ARCADE_AUDIO_PREVIEW === true;
   if (local) {
     try {
       if (new URLSearchParams(location.search).get('audio-preview') === '1') sessionStorage.setItem('retro-audio-preview', '1');
-      preview = sessionStorage.getItem('retro-audio-preview') === '1';
+      preview ||= sessionStorage.getItem('retro-audio-preview') === '1';
     } catch {}
   }
   if (window.RetroArcadeAudio || (!preview && window.RETRO_ARCADE_AUDIO_ENABLED !== true)) return;

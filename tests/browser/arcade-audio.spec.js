@@ -2,7 +2,7 @@ const { expect, test } = require('./fixtures');
 
 async function recordAudio(page) {
   await page.addInitScript(() => {
-    const state = window.testAudio = { contexts: 0, buses: [], notes: [], hidden: false };
+    const state = window.testAudio = { contexts: 0, buses: [], notes: [], sources: [], hidden: false };
     Object.defineProperty(document, 'hidden', { get: () => state.hidden });
     function node() {
       return {
@@ -29,7 +29,7 @@ async function recordAudio(page) {
         const source = Object.assign(new EventTarget(), node(), {playbackRate: { value: 1 }});
         const end = () => { source.onended?.(); source.dispatchEvent(new Event('ended')); };
         let timer;
-        source.start = () => { if (!source.loop) timer = setTimeout(end, 400); };
+        source.start = () => { state.sources.push({loop: source.loop, end: source.loopEnd}); if (!source.loop) timer = setTimeout(end, 400); };
         source.stop = () => { clearTimeout(timer); queueMicrotask(end); };
         return source;
       }
@@ -67,6 +67,7 @@ test('audio preferences persist across arcade pages and playback waits for inter
   await page.getByLabel('Music', { exact: true }).check();
   await expect.poll(() => activeMusic(page)).toEqual([.32]);
   expect(scoreRequests).toHaveLength(1);
+  expect(await page.evaluate(() => window.testAudio.sources[0])).toEqual({loop: true, end: 60});
   await expect(page.getByLabel('Sound effects', { exact: true })).not.toBeChecked();
   await page.getByLabel('Sound effects', { exact: true }).check();
   expect(await page.evaluate(() => window.testAudio.buses[0].gain.value)).toBe(.81);
@@ -192,4 +193,27 @@ test('confirmed reward cues deduplicate and priority suppresses ordinary XP', as
   });
   await expect.poll(() => paths.filter(path => path.endsWith('/daily-record.wav')).length).toBe(1);
   expect(paths.some(path => path.endsWith('/xp-earned.wav'))).toBe(false);
+});
+
+test('only a fresh authoritative badge result plays the achievement cue', async ({ page }) => {
+  await page.goto('/retro-game-hub.html?audio-preview=1');
+  await page.addScriptTag({ url: '/retro-rewards.js' });
+  const receipts = await page.evaluate(async () => {
+    const seen = [];
+    window.RetroArcadeAudio = { cue: (name, id) => seen.push([name, id]) };
+    const reward = window.RetroRewards.create({ gameId: 'acorn-ascent', version: 'v2' });
+    reward.setClient({}, { id: 'fixture-user' });
+    reward.request = async () => ({ badge_id: 'acorn-complete', badge_earned: false });
+    reward.active = 10;
+    reward.attempt = 'old';
+    await reward.completed(10, []);
+    reward.request = async () => ({ badge_id: 'acorn-complete', badge_earned: true });
+    reward.active = 10;
+    reward.attempt = 'new';
+    await reward.completed(10, []);
+    localStorage.setItem('retro:reward-pending:fixture-user:acorn-ascent:v1', JSON.stringify({ level: 10, attempt_id: 'restored' }));
+    await reward.retryPending();
+    return seen;
+  });
+  expect(receipts).toEqual([['achievement-unlocked', 'fixture-user:acorn-complete']]);
 });
