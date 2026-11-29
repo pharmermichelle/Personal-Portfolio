@@ -94,5 +94,36 @@ test('intake persists after reload, supports filters, and reset restores the dem
   await page.reload();
   await page.getByRole('navigation').getByRole('button', { name: 'Patients' }).click();
   await page.getByLabel('Search patients').fill('Casey Example');
-  await expect(page.getByText('No patients match these filters.')).toBeVisible();
+  await expect(page.getByText('No patients match these filters.', { exact: false })).toBeVisible();
+});
+
+test('recruiter guide, disclaimer, dark mode, and large text are usable', async ({ page }, info) => {
+  await expect(page.getByText('Do not enter real patient information.', { exact: false })).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  const theme = page.getByRole('button', { name: /Theme/ });
+  await theme.click();
+  await expect(theme).toHaveText('Theme · Light');
+  if (process.env.CARE_SCREENSHOTS && info.project.name === 'desktop') {
+    await page.screenshot({ path: path.join(process.env.CARE_SCREENSHOTS, 'care-desktop.png'), fullPage: true });
+  }
+  await theme.click();
+  await expect(theme).toHaveText('Theme · Dark');
+  await page.reload();
+  await expect(theme).toHaveText('Theme · Dark');
+  await page.getByRole('button', { name: 'Start guided demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Clear the authorization denial' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Maya Bennett' })).toBeFocused();
+  if (process.env.CARE_SCREENSHOTS && info.project.name === 'mobile') {
+    await page.screenshot({ path: path.join(process.env.CARE_SCREENSHOTS, 'care-mobile.png'), fullPage: true });
+  }
+  await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+  await noHorizontalOverflow(page);
+  await page.getByRole('button', { name: 'Record coverage' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await noHorizontalOverflow(page);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Record coverage' })).toBeFocused();
+  const size = await page.getByRole('button', { name: 'Record coverage' }).boundingBox();
+  expect(size.height).toBeGreaterThanOrEqual(44);
 });

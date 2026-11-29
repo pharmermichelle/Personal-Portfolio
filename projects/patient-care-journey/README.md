@@ -27,3 +27,9 @@ Start with **New referral** to try intake and a missing-information scenario. Ac
 ## Tests
 
 From the repository root, run `node --test projects/patient-care-journey/model.test.mjs`. The independent browser suite uses the root Playwright dependency. After installing dependencies and Playwright Chromium, run `npx playwright test --config projects/patient-care-journey/playwright.config.cjs`. Set `CARE_DEMO_CHROMIUM` to use a system Chromium binary.
+
+## Recruiter walkthrough and accessibility
+
+Choose **Start guided demo** on the overview to work through Maya’s authorization denial, scheduling, onboarding, and follow-up with in-context prompts. The guide uses the same records and controls as the rest of the workspace. Reset restores the sample case for another run.
+
+The theme control cycles through System, Light, and Dark. Set `CARE_CROSS_BROWSER=1` to include Firefox and WebKit in the Playwright suite after installing their browser binaries and system libraries. The mobile projects simulate viewports and touch in Chromium.

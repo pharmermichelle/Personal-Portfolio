@@ -21,6 +21,14 @@ let workState = 'Open';
 let state = readState();
 let toastTimer;
 let returnFocus;
+let guided = false;
+const themeKey = storageKey + '.theme';
+const themeButton = document.querySelector('#theme');
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.textContent = 'Theme · ' + theme;
+}
+try { setTheme(localStorage.getItem(themeKey) || 'System'); } catch { setTheme('System'); }
 
 const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const badge = (value, tone = '') => `<span class="badge ${tone}">${safe(value)}</span>`;
@@ -84,7 +92,8 @@ function dashboard() {
   const attention = workItems(state).filter(task => !task.done).slice(0, 5);
   const counts = stages.map((_, index) => state.patients.filter(patient => patient.stage === index).length);
   const max = Math.max(1, ...counts);
-  return heading('Operations overview', descriptions[0], button('+ New referral', 'intake', '', 'primary')) +
+  return heading('Operations overview', descriptions[0], button('+ New referral', 'intake', '', 'subtle')) +
+    `<section class="panel guide"><div><h2>Try a guided demo</h2><p>Help Maya Bennett move from an insurance denial to a scheduled visit and coordinated follow-up.</p></div>${button('Start guided demo', 'guide', '', 'primary')}</section>` +
     `<div class="metrics">${cards.map(([label, value, detail, target, selection], index) => `
       <button type="button" class="metric" data-action="view" data-view="${target}" data-filter="${selection}">
         <span class="metric-icon ${index === 3 ? 'warning' : ''}" aria-hidden="true">${['◎', '◇', '▣', '!'][index]}</span>
@@ -114,7 +123,7 @@ function patientTable(patients) {
   return table(['Patient', 'Specialty', 'Stage', 'Priority', 'Assigned to'], patients.map(patient => [
     patientButton(patient) + `<small>${patient.id}</small>`, safe(patient.service),
     badge(stages[patient.stage], patient.stage === 5 ? '' : 'teal'), priorityBadge(patient.priority), safe(patient.owner)
-  ]), 'No patients match these filters.');
+  ]), 'No patients match these filters. Try a name, patient ID, or a broader stage filter.');
 }
 
 function filterForm(body) {
@@ -141,14 +150,14 @@ function listResults() {
         date(task.due), task.done ? badge(task.type === 'Escalation' ? 'Resolved' : 'Completed', 'teal') : task.overdue ? badge('Overdue', 'amber') : badge('Open'),
         task.done ? '—' : `<div class="actions">${button('Edit', 'edit-task', attrs, 'subtle')} ${button(task.type === 'Escalation' ? 'Resolve' : 'Complete', 'complete', attrs, 'subtle')}</div>`
       ];
-    }), 'No work items match these filters.');
+    }), 'No work items match these filters. Change the status or assignee to see other work.');
   }
   const patients = state.patients.filter(patient => patient.appointment &&
     matches(patient.name, patient.id, patient.service) && (filter !== 'Upcoming' || patient.appointment.slot >= day()))
     .sort((a, b) => a.appointment.slot.localeCompare(b.appointment.slot));
   return table(['Patient', 'Specialty', 'Visit time', 'Format', 'Journey stage'], patients.map(patient => [
     patientButton(patient), safe(patient.service), visitDate(patient.appointment.slot), safe(patient.appointment.mode), badge(stages[patient.stage], 'teal')
-  ]), 'No booked visits match these filters.');
+  ]), 'No booked visits match these filters. Choose All visits or book a visit from a patient record.');
 }
 
 function listView() {
@@ -163,6 +172,19 @@ function listView() {
   const actions = view === 'Patients' ? button('+ New referral', 'intake', '', 'primary') : '';
   return heading(view, descriptions[views.indexOf(view)], actions) +
     `<section class="panel">${filterForm(controls[view])}<div id="results">${listResults()}</div></section>`;
+}
+
+function guidePanel(patient, blocked) {
+  if (!guided || patient.id !== 'PC-1001') return '';
+  const steps = {
+    1: ['Clear the authorization denial', 'Open Record coverage and change Prior authorization to Approved. Use a fictional reference such as DEMO-42.'],
+    2: ['Coordinate an appointment', 'Book a future visit. Choose in person or telehealth and save the booking.'],
+    3: ['Prepare the patient for their visit', 'Complete all three onboarding items. Log a fictional welcome call if you want to see it in the timeline.'],
+    4: ['Close the loop', 'Resolve the existing escalation and complete the follow-up in Patient work. You can edit the reminder to see staff assignment and priority.'],
+    5: ['Guided demo complete', 'Review the journey timeline to see how the team cleared the denial, prepared for the visit, and closed the loop. Reset Demo restores Maya’s original scenario.']
+  };
+  const [title, detail] = steps[patient.stage] ?? ['Review the referral', 'Accept the referral to begin coverage review.'];
+  return `<section class="panel guide" aria-label="Guided demo"><div><small>Guided demo · ${patient.stage < 5 ? 'Step ' + Math.max(1, patient.stage) + ' of 4' : 'Complete'}</small><h2>${title}</h2><p>${detail}</p>${!blocked && patient.stage < 5 ? '<p><strong>Ready to advance using the button above.</strong></p>' : ''}</div>${button('Exit guide', 'exit-guide', '', 'subtle')}</section>`;
 }
 
 function patientView(patient) {
@@ -184,7 +206,7 @@ function patientView(patient) {
     ${!task.done && open ? button('Edit', 'edit-task', attrs + ` data-task="${task.id}"`, 'subtle') + button(task.type === 'Escalation' ? 'Resolve' : 'Complete', 'complete', attrs + ` data-task="${task.id}"`, 'subtle') : ''}
     </div></li>`).join('');
   return button('Back to ' + view.toLowerCase(), 'back', '', 'subtle back') +
-    heading(patient.name, [patient.id, patient.service, patient.owner].join(' · '), actions) +
+    heading(patient.name, [patient.id, patient.service, patient.owner].join(' · '), actions) + guidePanel(patient, next) +
     `<section class="panel journey"><div class="panel-head"><div><h2>Patient journey</h2><p>${open ? safe(next || 'Ready for the next stage.') : 'Journey complete.'}</p></div>${priorityBadge(patient.priority)}</div>
     <ol class="steps">${stages.map((name, index) => `<li ${index === stage ? 'aria-current="step"' : ''} class="${index < stage ? 'passed' : ''}"><span aria-hidden="true">${index < stage ? '✓' : index + 1}</span>${name}</li>`).join('')}</ol></section>
     <div class="metrics patient-cards">${cards.map(([title, status, detail, action, label, enabled]) =>
@@ -290,12 +312,18 @@ function openForm(action, patient, task) {
     if (action === 'onboarding') values.checks = data.getAll('checks');
     try {
       if (action === 'reset') {
+        guided = false;
         save(seed(), 'Demo reset.');
         dialog.close();
         showView('Overview');
         return;
       }
-      save(update(state, { type: action === 'edit-task' ? 'task' : action, patientId: patient?.id, taskId: task?.id, values }), title + ' saved.');
+      const confirmations = {
+        intake: 'Referral created.', referral: 'Referral review saved.', coverage: 'Simulated coverage decision recorded.',
+        appointment: 'Simulated appointment saved.', onboarding: 'Onboarding checklist saved.',
+        communication: 'Simulated contact added to the timeline.', task: 'Work item added.', 'edit-task': 'Work item updated.'
+      };
+      save(update(state, { type: action === 'edit-task' ? 'task' : action, patientId: patient?.id, taskId: task?.id, values }), confirmations[action]);
       if (action === 'intake') {
         view = 'Patients';
         patientId = state.patients[0].id;
@@ -318,6 +346,23 @@ document.addEventListener('click', event => {
   if (!control) return;
   const { action, id, task: taskId } = control.dataset;
   const patient = state.patients.find(item => item.id === id);
+  if (action === 'theme') {
+    const modes = ['System', 'Light', 'Dark'];
+    const next = modes[(modes.indexOf(document.documentElement.dataset.theme) + 1) % modes.length];
+    setTheme(next);
+    try { localStorage.setItem(themeKey, next); } catch { /* Theme still applies in this tab. */ }
+    return;
+  }
+  if (action === 'guide') {
+    guided = true;
+    view = 'Overview';
+    patientId = 'PC-1001';
+    return render(true);
+  }
+  if (action === 'exit-guide') {
+    guided = false;
+    return showView('Overview');
+  }
   if (action === 'view') return showView(control.dataset.view, control.dataset.filter);
   if (action === 'cancel') return dialog.close();
   if (action === 'patient' || action === 'back') {
