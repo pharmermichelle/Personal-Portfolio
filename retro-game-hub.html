@@ -544,6 +544,10 @@ header.hub-player-header{background:linear-gradient(110deg,#0c1529,#172641 60%,#
 .hub-feedback-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
 .hub-feedback-actions a{display:grid;place-items:center;min-height:44px;padding:5px 3px;border:1px solid #75dce5;border-radius:8px;background:#24184a;color:#f4efff;text-decoration:none;text-align:center;font-size:clamp(11px,2.8vw,13px);font-weight:800;line-height:1.2}
 .hub-feedback-actions a:hover{background:#342366}
+.hub-feedback-actions #hub-coffee-link{background:linear-gradient(135deg,#ffe69a,#ffbf55);border-color:#ffe5a0;color:#30200c;box-shadow:0 2px 0 #a56b24,0 0 12px #ffc85b38;gap:3px;overflow-wrap:anywhere}
+.hub-feedback-actions #hub-coffee-link:hover{background:#fff0bd}
+.hub-feedback-actions #hub-coffee-link:active{box-shadow:none;transform:translateY(1px)}
+#hub-coffee-link .coffee-icon{font-size:16px;line-height:1}
 .hub-feedback-actions a:focus-visible{outline:2px solid #ffed56;outline-offset:2px}
 .hub-player-header .spacer{display:none}
 .player-header-card{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 330px}
@@ -859,7 +863,7 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
         <div class="brand">
           <div class="crt">RETRO GAMES HUB</div>
           <nav class="hub-feedback-actions" aria-label="Developer support and feedback">
-            <a id="hub-coffee-link" href="https://venmo.com/pharmermichelle" target="_blank" rel="noopener noreferrer">Buy a Coffee</a>
+            <a id="hub-coffee-link" href="https://venmo.com/pharmermichelle" target="_blank" rel="noopener noreferrer" title="Support the independent developer via Venmo (opens in a new tab)"><span class="coffee-icon" aria-hidden="true">☕</span><span>Buy the Dev a Coffee</span></a>
             <a href="retro-arcade-feedback.html?type=bug&amp;game=Game%20Hub">Report a Bug</a>
             <a href="retro-arcade-feedback.html?type=suggestion">Suggest a Game</a>
           </nav>
