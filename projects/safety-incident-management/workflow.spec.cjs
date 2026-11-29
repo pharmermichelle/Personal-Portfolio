@@ -2,11 +2,11 @@ const { test, expect } = require('@playwright/test');
 const path = require('node:path');
 
 const url = 'http://safety-demo.test/';
-const types = { 'index.html': 'text/html', 'app.mjs': 'text/javascript', 'model.mjs': 'text/javascript', 'styles.css': 'text/css' };
+const types = { 'index.html': 'text/html', 'app.mjs': 'text/javascript', 'model.mjs': 'text/javascript', 'styles.css': 'text/css', 'case-study.css': 'text/css', 'case-study.html': 'text/html' };
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/*', route => {
-    const requested = route.request().url();
+    const requested = route.request().url().split('?')[0];
     const file = requested === url ? 'index.html' : requested.replace(url, '');
     return Object.hasOwn(types, file) ? route.fulfill({ path: path.join(__dirname, file), contentType: types[file] }) : route.abort();
   });
@@ -69,4 +69,29 @@ test('log a recurring check and acknowledge the latest SOP version', async ({ pa
   await page.getByRole('combobox', { name: 'Department' }).selectOption('Pharmacy');
   await save(page);
   await expect(page.getByText('Acknowledged by Pharmacy')).toBeVisible();
+});
+
+test('case study launches the guided near miss and walks it to resolution', async ({ page }) => {
+  await page.getByRole('link', { name: 'Read Case Study' }).click();
+  await expect(page.getByRole('heading', { name: 'Safety & Incident Management System', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('link', { name: 'Launch Demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Investigate the near miss', exact: true })).toBeVisible();
+  await button(page, 'Open investigation form').click();
+  await page.getByLabel('Findings').fill('Similar labels were staged together.');
+  await page.getByLabel('Root cause').fill('Shared staging bins.');
+  await save(page);
+  await button(page, 'Open action form').click();
+  await page.getByRole('combobox', { name: 'Action type' }).selectOption('Preventive');
+  await page.getByLabel('Action title').fill('Separate similar label stock');
+  await save(page);
+  await button(page, 'Open completion form').click();
+  await page.getByLabel('Completion evidence').fill('Separate stock verified in simulation.');
+  await save(page);
+  await button(page, 'Open resolution form').click();
+  await page.getByLabel('Resolution summary').fill('The fictional staging layout was reviewed.');
+  await save(page);
+  await expect(page.getByRole('heading', { name: 'Guided demo complete' })).toBeVisible();
+  await button(page, 'Exit guide').click();
+  await expect(page.getByRole('heading', { name: 'Safety performance' })).toBeVisible();
 });

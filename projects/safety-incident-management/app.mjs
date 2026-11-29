@@ -7,6 +7,7 @@ const status = document.querySelector('#status');
 const pages = ['Overview', 'Incidents', ...Object.keys(registers), 'SOPs'];
 let page = 'Overview';
 let selected;
+let guided = false;
 let state;
 try { state = JSON.parse(localStorage.getItem(key)); } catch { /* Seed below. */ }
 if (!state?.incidents || !state?.logs || !state?.sops) state = seed();
@@ -33,7 +34,8 @@ function incidentList(items) {
 function overview() {
   const counts = summary(state);
   return title('Safety performance', btn('Report incident', 'report', '', 'class="primary"')) +
-    `<section class="metrics" aria-label="Safety metrics">${[
+    `<section class="panel guide"><div><h2>Try a guided demo</h2><p>Investigate a fictional medication near miss and document the evidence for closure.</p></div>${btn('Start guided demo', 'guide', '', 'class="primary"')}</section>
+    <section class="metrics" aria-label="Safety metrics">${[
       ['Open reports', counts.open], ['Days since last incident', counts.daysSince ?? '—'],
       ['Overdue actions', counts.overdue], ['Near misses', counts.nearMisses], ['Resolved reports', counts.resolved]
     ].map(([label, value]) => `<div class="panel"><span>${label}</span><strong>${value}</strong></div>`).join('')}</section>
@@ -42,10 +44,37 @@ function overview() {
     <section class="panel"><h2>Recent reports</h2>${incidentList(state.incidents.slice(0, 5))}</section>`;
 }
 
+function guidePanel(item) {
+  if (!guided || item.id !== 2) return '';
+  const next = item.actions.find(action => !action.done);
+  let step;
+  if (item.status === 'Resolved') {
+    step = ['Guided demo complete', 'Review the resolution and the evidence in the activity log. Reset Demo restores the original report.'];
+  } else if (!item.findings || !item.cause) {
+    step = ['Investigate the near miss', 'Try a fictional finding such as “Similar labels were placed in the same staging area.” Record a contributing cause such as shared staging bins.', 'Open investigation form', 'investigate'];
+  } else if (!item.actions.length) {
+    step = ['Assign preventive work', 'Assign Pharmacy a preventive action to separate storage for look-alike labels.', 'Open action form', 'action'];
+  } else if (next) {
+    step = ['Record completion evidence', 'Use fictional evidence such as “Separate storage verified during a simulated shift review.”', 'Open completion form', 'complete'];
+  } else {
+    step = ['Close the investigation', 'Write a short summary of the change and how it was checked.', 'Open resolution form', 'resolve'];
+  }
+  const [heading, description, label, action] = step;
+  return `<section class="panel guide" aria-label="Guided demo"><div><small>Guided demo</small><h2>${heading}</h2><p>${description}</p></div>
+    <div class="actions">${action ? btn(label, action, item.id, `class="primary" data-task="${next?.id ?? ''}"`) : ''}${btn('Exit guide', 'exit-guide')}</div></section>`;
+}
+
+function startGuide() {
+  guided = true;
+  page = 'Incidents';
+  selected = 2;
+  render();
+}
+
 function detail(item) {
   const open = item.status !== 'Resolved';
   return title(item.title, btn('Back to incidents', 'view', '', 'data-view="Incidents"') + (open ? btn('Resolve incident', 'resolve', item.id, 'class="primary"') : '')) +
-    `<div class="columns"><section class="panel"><h2>Report</h2><p>${tag(item.type)} ${tag(item.severity)} ${tag(item.status)}</p><p>${escape(item.category)} · ${escape(item.department)} · ${item.occurred}</p><p>${escape(item.detail)}</p></section>
+    guidePanel(item) + `<div class="columns"><section class="panel"><h2>Report</h2><p>${tag(item.type)} ${tag(item.severity)} ${tag(item.status)}</p><p>${escape(item.category)} · ${escape(item.department)} · ${item.occurred}</p><p>${escape(item.detail)}</p></section>
     <section class="panel"><h2>Investigation and root cause</h2><p><strong>Findings</strong><br>${escape(item.findings || 'Investigation findings have yet to be recorded.')}</p><p><strong>Root cause</strong><br>${escape(item.cause || 'Root cause has yet to be recorded.')}</p>${open ? btn('Record investigation', 'investigate', item.id) : ''}</section>
     <section class="panel"><div class="heading"><h2>Corrective and preventive actions</h2>${open ? btn('Assign action', 'action', item.id) : ''}</div>
     ${list(item.actions.map(action => `<div><strong>${escape(action.title)}</strong><p>${escape(action.type)} · ${escape(action.owner)} · due ${action.due}</p>${action.evidence ? '<p>Evidence · ' + escape(action.evidence) + '</p>' : ''}</div>${action.done ? tag('Completed') : btn('Complete action', 'complete', item.id, `data-task="${action.id}"`)}`), 'No actions assigned. Add corrective or preventive work with a responsible department and due date.')}</section>
@@ -114,6 +143,7 @@ function openDialog(type, id, actionId) {
     try {
       if (type === 'reset') {
         page = 'Overview';
+        guided = false;
         selected = undefined;
         save(seed(), 'Demo reset.');
       } else {
@@ -135,6 +165,13 @@ document.addEventListener('click', event => {
   if (!control) return;
   const { action, id, task, view } = control.dataset;
   if (action === 'cancel') return dialog.close();
+  if (action === 'guide') return startGuide();
+  if (action === 'exit-guide') {
+    guided = false;
+    page = 'Overview';
+    selected = undefined;
+    return render();
+  }
   if (action === 'view' || action === 'open') {
     page = view || 'Incidents';
     selected = id ? Number(id) : undefined;
@@ -142,4 +179,5 @@ document.addEventListener('click', event => {
   }
   openDialog(action, Number(id), Number(task));
 });
-render(false);
+if (new URLSearchParams(window.location.search).get('guide') === '1') startGuide();
+else render(false);
