@@ -21,3 +21,9 @@ The current render loop caps a wall-clock frame delta at 33 ms and advances puck
 For the prototype, freeze one hole and normalize input into aim direction, bounded shot power, shot mode and the tick of accuracy confirmation. Derive the accuracy position, puck velocity, slap and clear allowances, goalie pauses, goal crossing and stroke counter from the simulation. Keep render timing, sound and celebrations outside the proof runner. Use a single input fixture replayed at several presentation frame rates and require identical stroke count and goal tick. Include right-wall mouth contact, a goalie rebound, overlapping or out-of-order input, shot-budget exhaustion and a restarted attempt. Measure replay cost and hard-cap its ticks before considering a reward endpoint.
 
 Use an isolated runner and synthetic attempts for this work. The existing first-clear call and production XP remain unchanged.
+
+## First-hole automated result
+
+The browser harness invokes the shipped collision, shot, goalie and goal functions with a seeded goalie and fixed 120 Hz ticks. It records successful shot intents in one run, then consumes the recorded transcript under a different presentation cadence. Desktop Chromium and Pixel 7 emulation matched the complete state result, including 9 strokes and a goal at tick 485.
+
+The harness drives normalized aim vectors and uses immediate confirmation for skill shots. It still needs real pointer and touch capture, delayed skill confirmation, multiple independent goal and rebound fixtures, and an isolated server replay boundary. The current proof is limited to the first hole and does not authorize additional XP.
