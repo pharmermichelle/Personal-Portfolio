@@ -36,7 +36,7 @@ The theme control cycles through System, Light, and Dark. Set `CARE_CROSS_BROWSE
 
 ## Phase 2 operations
 
-Use **Performance** to review median calendar days from referral receipt to first booking, median days from authorization submission to initial decision, open queue age, workload, and service-level breaches. Records without a captured start and end are excluded from turnaround samples. Reset loads a dataset with timestamped examples. Counts and medians are recalculated from the current records and event history.
+Use **Performance** to review median calendar days from referral receipt to the first scheduled appointment and to its booking, median days from authorization submission to initial decision, open queue age, workload, and service-level breaches. Records without a captured start and end are excluded from turnaround samples. The first scheduled date measures access lead time and includes subsequent cancellations or no-shows. Reset loads a dataset with timestamped examples. Counts and medians are recalculated from the current records and event history.
 
 Stage targets are 2, 4, 3, 2, and 3 calendar days for Intake through Follow-up. An item is past target after it exceeds the allowed days, and work is overdue after its due date. Bottlenecks rank by count past target, then by active volume.
 

@@ -14,12 +14,17 @@ function median(values) {
 
 export function operationsMetrics(state, today, stages, owners) {
   const referrals = [];
+  const appointments = [];
   const decisions = [];
   const open = state.patients.filter(patient => patient.stage < stages.length - 1);
   for (const patient of state.patients) {
     const firstBooking = patient.history.findLast(event => event.event === 'first-booking' ||
       (event.kind === 'Appointment' && /^(Initial visit booked|Booked ·)/.test(event.detail)));
-    if (firstBooking) referrals.push(daysBetween(patient.received, firstBooking.localDate ?? firstBooking.at));
+    if (firstBooking) {
+      referrals.push(daysBetween(patient.received, firstBooking.localDate ?? firstBooking.at));
+      const slot = firstBooking.slot ?? firstBooking.detail.match(/^Booked · (\d{4}-\d{2}-\d{2})/)?.[1];
+      if (slot) appointments.push(daysBetween(patient.received, slot));
+    }
     for (const event of patient.history) {
       if (event.event === 'authorization-decision' && event.submitted) decisions.push(daysBetween(event.submitted, event.localDate ?? event.at));
     }
@@ -35,6 +40,7 @@ export function operationsMetrics(state, today, stages, owners) {
   const bottleneck = pipeline.filter(item => item.count).sort((a, b) => b.late - a.late || b.count - a.count)[0];
   return {
     referral: { median: median(referrals), count: referrals.length },
+    appointment: { median: median(appointments), count: appointments.length },
     authorization: { median: median(decisions), count: decisions.length },
     queueAge: median(queue.map(task => task.age)), queueLength: queue.length,
     bottleneck, pipeline,

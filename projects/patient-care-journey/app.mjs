@@ -119,7 +119,7 @@ function performance() {
   const stats = operationsMetrics(state, day(), stages, owners);
   const duration = value => value === null ? '—' : value + ' d';
   const tiles = [
-    ['Referral to first booking', duration(stats.referral.median), stats.referral.count + ' recorded first bookings'],
+    ['Referral to first appointment', duration(stats.appointment.median), stats.appointment.count + ' scheduled visits · ' + duration(stats.referral.median) + ' to book'],
     ['Authorization turnaround', duration(stats.authorization.median), stats.authorization.count + ' recorded payer decisions'],
     ['Median open queue age', duration(stats.queueAge), stats.queueLength + ' open work items'],
     ['Current bottleneck', stats.bottleneck?.stage ?? '—', stats.bottleneck ? stats.bottleneck.late + ' past target · ' + stats.bottleneck.count + ' waiting' : 'No active journeys']

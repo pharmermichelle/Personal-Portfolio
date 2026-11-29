@@ -58,7 +58,7 @@ export function seed(now = new Date()) {
       if (authorization === 'Submitted') patient.authorizationSubmitted = day(-4, now);
       if (stage >= 3) {
         patient.appointment = { slot: day(stage >= 4 ? -2 : 2, now) + 'T10:30', mode: 'In person' };
-        event('Appointment', 'Initial visit booked', { event: 'first-booking' });
+        event('Appointment', 'Initial visit booked', { event: 'first-booking', slot: patient.appointment.slot });
       }
       if (stage >= 4) {
         patient.checks = [...checklist];
@@ -175,7 +175,7 @@ export function update(state, action, now = new Date()) {
       const first = !patient.history.some(event => event.event === 'first-booking' ||
         (event.kind === 'Appointment' && /^(Initial visit booked|Booked ·)/.test(event.detail)));
       patient.appointment = values;
-      log('Appointment', change + ' · ' + values.slot.replace('T', ' ') + ' · ' + values.mode, first ? { event: 'first-booking' } : {});
+      log('Appointment', change + ' · ' + values.slot.replace('T', ' ') + ' · ' + values.mode, first ? { event: 'first-booking', slot: values.slot } : {});
       break;
     }
     case 'onboarding':

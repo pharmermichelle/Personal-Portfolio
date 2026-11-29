@@ -82,6 +82,8 @@ test('operation metrics recalculate with newly recorded decisions, queue age, an
   const patient = state.patients.find(item => item.name === 'Lucas Reed');
   const before = stats();
   assert.equal(before.referral.count, 3);
+  assert.equal(before.appointment.count, 3);
+  assert.notEqual(before.appointment.median, before.referral.median);
   assert.ok(before.pipeline.find(item => item.stage === 'Coverage').late >= 1);
   state = update(state, { type: 'coverage', patientId: patient.id, values: { verification: 'Verified', authorization: 'Approved' } }, now);
   assert.equal(stats().authorization.count, before.authorization.count + 1);
