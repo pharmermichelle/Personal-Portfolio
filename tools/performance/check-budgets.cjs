@@ -24,11 +24,17 @@ function check(game, measurements, limits, phase) {
   if (measurements.lcpMs != null && measurements.lcpMs > limits.lcpMs) {
     flag(game.name, phase + ' LCP exceeded ' + limits.lcpMs + ' ms', false);
   }
+  if (measurements.loadedAt > limits.loadMs) {
+    flag(game.name, phase + ' load event exceeded ' + limits.loadMs + ' ms', false);
+  }
   if (measurements.jsHeapBytes > limits.heapBytes) {
     flag(game.name, phase + ' JS heap exceeded ' + limits.heapBytes + ' bytes', false);
   }
   if (measurements.layoutShift > limits.cls) {
     flag(game.name, phase + ' layout shift exceeded ' + limits.cls, false);
+  }
+  if (measurements.viewportWidthPx && measurements.viewportWidthPx !== report.profile?.width) {
+    flag(game.name, phase + ' CSS viewport differs from the selected device width', false);
   }
   if (measurements.horizontalOverflowPx > 0) {
     flag(game.name, phase + ' has ' + measurements.horizontalOverflowPx + ' px of horizontal overflow', false);
@@ -52,7 +58,8 @@ for (const game of report.games) {
   } else {
     if (budget.canvas && game.p95FrameMs > limits.p95FrameMs) flag(name, 'canvas frame pacing above ' + limits.p95FrameMs + ' ms p95', false);
     if (game.p95InputToCallbackMs > limits.p95InputMs) flag(name, 'input-to-frame callback exceeded ' + limits.p95InputMs + ' ms p95', false);
-    if (game.after.heap - game.before.heap > limits.heapBytes) flag(name, 'observed JS heap growth exceeds its diagnostic threshold', false);
+    if (game.firstActionCompletedMs > limits.firstActionMs) flag(name, 'first gameplay action exceeded ' + limits.firstActionMs + ' ms', false);
+    if (game.after.heap - game.before.heap > limits.heapGrowthBytes) flag(name, 'observed JS heap growth exceeds its diagnostic threshold', false);
     if (game.layoutShift > limits.cls) flag(name, 'gameplay layout shift exceeded ' + limits.cls, false);
   }
 }

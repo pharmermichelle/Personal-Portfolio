@@ -10,7 +10,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 25000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 17200000,
@@ -19,7 +22,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 25000,
+        "firstActionMs": 5500,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -34,7 +40,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 175000,
@@ -43,7 +52,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 5500,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -58,7 +70,10 @@
         "heapBytes": 6000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 125000,
@@ -67,7 +82,10 @@
         "heapBytes": 6000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 5000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -82,7 +100,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 11000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 4800000,
@@ -91,7 +112,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 25000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -106,7 +130,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 150000,
@@ -115,7 +142,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 3000000
       }
     }
   },
@@ -130,7 +160,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 21500,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 9900000,
@@ -139,7 +172,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 25000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -154,7 +190,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3500,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 1225000,
@@ -163,7 +202,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 9000,
+        "firstActionMs": 7500,
+        "heapGrowthBytes": 3500000
       }
     }
   },
@@ -178,7 +220,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 100000,
@@ -187,7 +232,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4500,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -202,7 +250,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 3000000
       },
       "low": {
         "coldBytes": 33150000,
@@ -211,7 +262,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 5500,
+        "firstActionMs": 6000,
+        "heapGrowthBytes": 3000000
       }
     }
   },
@@ -226,7 +280,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 5000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 100000,
@@ -235,7 +292,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 7000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -250,7 +310,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 7500,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 3000000,
@@ -259,7 +322,10 @@
         "heapBytes": 6000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 20500,
+        "firstActionMs": 5500,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -274,7 +340,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 175000,
@@ -283,7 +352,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 6000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -298,7 +370,10 @@
         "heapBytes": 6000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 125000,
@@ -307,7 +382,10 @@
         "heapBytes": 6000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -322,7 +400,10 @@
         "heapBytes": 4000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 12000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 5500000,
@@ -331,7 +412,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 25000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -346,7 +430,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 17000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 4000000
       },
       "low": {
         "coldBytes": 7450000,
@@ -355,7 +442,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 25000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 3000000
       }
     }
   },
@@ -370,7 +460,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 100000,
@@ -379,7 +472,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 6000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -394,7 +490,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 125000,
@@ -403,7 +502,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -418,7 +520,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 475000,
@@ -427,7 +532,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4500,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -442,7 +550,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -451,7 +562,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -466,7 +580,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 175000,
@@ -475,7 +592,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -490,7 +610,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4500,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -499,7 +622,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -514,7 +640,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -523,7 +652,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 3500000
       }
     }
   },
@@ -538,7 +670,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -547,7 +682,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -562,7 +700,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -571,7 +712,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -586,7 +730,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -595,7 +742,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -610,7 +760,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -619,7 +772,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -634,7 +790,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 175000,
@@ -643,7 +802,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -658,7 +820,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -667,7 +832,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -682,7 +850,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -691,7 +862,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -706,7 +880,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -715,7 +892,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -730,7 +910,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 175000,
@@ -739,7 +922,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -754,7 +940,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 175000,
@@ -763,7 +952,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       }
     }
   },
@@ -778,7 +970,10 @@
         "heapBytes": 4000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       },
       "low": {
         "coldBytes": 175000,
@@ -787,7 +982,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 7500,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
       }
     }
   },
@@ -802,7 +1000,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 34,
-        "p95InputMs": 125
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
       },
       "low": {
         "coldBytes": 125000,
@@ -811,7 +1012,10 @@
         "heapBytes": 5000000,
         "cls": 0.1,
         "p95FrameMs": 50,
-        "p95InputMs": 180
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 5500,
+        "heapGrowthBytes": 2500000
       }
     }
   }

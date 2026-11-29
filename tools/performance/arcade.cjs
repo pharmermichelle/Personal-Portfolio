@@ -135,6 +135,7 @@ async function measure(context, game) {
       lcpMs: window.arcadePerformance.lcp ?? null,
       layoutShift: window.arcadePerformance.shift,
       idleRafFps: frames / ((performance.now() - start) / 1000),
+      viewportWidthPx: innerWidth,
       horizontalOverflowPx: Math.max(0, document.documentElement.scrollWidth - innerWidth),
       navigationVisible: Boolean(document.querySelector('#retro-arcade-header')?.getClientRects().length),
     };
