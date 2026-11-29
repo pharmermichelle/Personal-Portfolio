@@ -128,7 +128,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Add Golem image
       const golemImg = document.createElement("img");
-      golemImg.src = "images/scribe-golem.png";
+      golemImg.addEventListener("error", () => {
+        golemImg.src = "images/scribe-golem.png";
+      }, { once: true });
+      golemImg.src = "images/scribe-golem.webp";
+      golemImg.decoding = "async";
       golemImg.alt = `Golem #${golemCount}`;
       golemImg.classList.add("golem-img");
       golemContainer.appendChild(golemImg);
