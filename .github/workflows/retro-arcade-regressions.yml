@@ -7,6 +7,7 @@ on:
       - 'arcade-floor.*'
       - 'minigame/**'
       - 'retro-*'
+      - 'retro-audio-assets/**'
       - 'style.css'
       - 'tests/**'
       - 'package.json'

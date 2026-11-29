@@ -8,7 +8,7 @@ for (let start = 0; start < catalogSize; start += batchSize) {
 
   test(`open catalog games ${start + 1}–${end} with shared navigation`, async ({ page, baseURL }) => {
     test.setTimeout(90_000);
-    await page.goto('/retro-game-hub.html');
+    await page.goto('/retro-game-hub.html?audio-preview=1');
     const links = page.locator('#gallery .game-tile-link');
     await expect(links).toHaveCount(catalogSize);
 

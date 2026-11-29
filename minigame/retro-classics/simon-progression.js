@@ -263,7 +263,11 @@ export function createSimon({ arena, status, xp, round, score, best, randomInt }
         xp.textContent = (dailyIncrease ? "New daily record! " : "") +
           (award > 0 ? "+" + award + " XP confirmed. " : "") +
           (lifetimeIncrease ? "New all-time record! " : "") + nextOpportunity();
-        if (award > 0) window.dispatchEvent(new Event("retro-arcade-xp-updated"));
+        if (award > 0) {
+          const cue = dailyIncrease ? "daily-record" : "xp-earned";
+          window.RetroArcadeAudio?.cue(cue, "simon:" + current.id + ":" + current.cleared);
+          window.dispatchEvent(new Event("retro-arcade-xp-updated"));
+        }
       }
       showScore();
       render();
@@ -271,6 +275,7 @@ export function createSimon({ arena, status, xp, round, score, best, randomInt }
     } catch {
       if (run !== current) return;
       current.phase = "submit-failed";
+      window.RetroArcadeAudio?.cue("error");
       status.textContent = "Result not confirmed. Retry to recover it.";
       render();
     }

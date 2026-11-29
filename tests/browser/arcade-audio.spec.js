@@ -24,6 +24,15 @@ async function recordAudio(page) {
         state.buses.push(gain);
         return gain;
       }
+      decodeAudioData() { return Promise.resolve({duration: 70}); }
+      createBufferSource() {
+        const source = Object.assign(new EventTarget(), node(), {playbackRate: { value: 1 }});
+        const end = () => { source.onended?.(); source.dispatchEvent(new Event('ended')); };
+        let timer;
+        source.start = () => { if (!source.loop) timer = setTimeout(end, 400); };
+        source.stop = () => { clearTimeout(timer); queueMicrotask(end); };
+        return source;
+      }
       createOscillator() {
         const oscillator = node();
         oscillator.frequency = { value: 0 };
@@ -43,9 +52,9 @@ test('audio preferences persist across arcade pages and playback waits for inter
   await recordAudio(page);
   const scoreRequests = [];
   page.on('request', request => {
-    if (request.url().includes('retro-arcade-soundtracks.js')) scoreRequests.push(request.url());
+    if (request.url().includes('/retro-audio-assets/music/')) scoreRequests.push(request.url());
   });
-  await page.goto('/retro-game-hub.html');
+  await page.goto('/retro-game-hub.html?audio-preview=1');
   await expect(audioMenu(page)).toBeVisible();
   expect(scoreRequests).toHaveLength(0);
   expect(await page.evaluate(() => window.testAudio.contexts)).toBe(0);
@@ -61,6 +70,11 @@ test('audio preferences persist across arcade pages and playback waits for inter
   await expect(page.getByLabel('Sound effects', { exact: true })).not.toBeChecked();
   await page.getByLabel('Sound effects', { exact: true }).check();
   expect(await page.evaluate(() => window.testAudio.buses[0].gain.value)).toBe(.81);
+  await page.getByRole('button', { name: 'Mute arcade audio', exact: true }).click();
+  await expect.poll(() => activeMusic(page)).toEqual([]);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Unmute arcade audio', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Unmute arcade audio', exact: true }).click();
   await page.goto('/minigame/brick-blitz/');
   await expect(audioMenu(page)).toBeVisible();
   expect(await page.evaluate(() => window.testAudio.contexts)).toBe(0);
@@ -78,7 +92,7 @@ test('audio preferences persist across arcade pages and playback waits for inter
 
 test('shuffle keeps one music track and audio pauses for ads and backgrounding', async ({ page }) => {
   await recordAudio(page);
-  await page.goto('/minigame/claws-vs-paws/');
+  await page.goto('/minigame/claws-vs-paws/?audio-preview=1');
   await audioMenu(page).click();
   await page.getByLabel('Music', { exact: true }).check();
   await page.getByLabel('Sound effects', { exact: true }).check();
@@ -132,9 +146,9 @@ test('shuffle keeps one music track and audio pauses for ads and backgrounding',
 test('native Web Audio decodes existing game effects only after opt-in', async ({ page }) => {
   const sampleRequests = [];
   page.on('request', request => {
-    if (request.url().endsWith('.wav')) sampleRequests.push(request.url());
+    if (request.url().endsWith('/puck-hit_pass.wav')) sampleRequests.push(request.url());
   });
-  await page.goto('/minigame/hockey_shooter/');
+  await page.goto('/minigame/hockey_shooter/?audio-preview=1');
   await expect(audioMenu(page)).toBeVisible();
   expect(sampleRequests).toHaveLength(0);
   await audioMenu(page).click();
@@ -144,4 +158,38 @@ test('native Web Audio decodes existing game effects only after opt-in', async (
   expect(sampleRequests).toHaveLength(1);
   await page.evaluate(() => window.RetroArcadeAudio.sample('sounds/puck-hit_pass.wav'));
   expect(sampleRequests).toHaveLength(1);
+});
+
+test('audio rollout is off by default and native playback falls back to MP3', async ({ page }) => {
+  const formats = [];
+  await page.route('**/retro-audio-assets/music/*.ogg', route => route.abort());
+  page.on('response', response => {
+    if (response.ok() && response.url().endsWith('.mp3')) formats.push(response.url());
+  });
+  await page.goto('/retro-game-hub.html');
+  await expect(audioMenu(page)).toHaveCount(0);
+  await page.goto('/retro-game-hub.html?audio-preview=1');
+  await audioMenu(page).click();
+  await page.getByLabel('Music', { exact: true }).check();
+  await expect.poll(() => formats.length).toBe(1);
+  expect(formats[0]).toContain('pixel-rodeo.mp3');
+});
+
+test('confirmed reward cues deduplicate and priority suppresses ordinary XP', async ({ page }) => {
+  await recordAudio(page);
+  const paths = [];
+  page.on('request', request => {
+    if (request.url().includes('/retro-audio-assets/sfx/')) paths.push(new URL(request.url()).pathname);
+  });
+  await page.goto('/retro-game-hub.html?audio-preview=1');
+  await audioMenu(page).click();
+  await page.getByLabel('Sound effects', { exact: true }).check();
+  await page.evaluate(() => {
+    const audio = window.RetroArcadeAudio;
+    audio.cue('daily-record', 'round-11');
+    audio.cue('xp-earned', 'round-11');
+    audio.cue('daily-record', 'round-11');
+  });
+  await expect.poll(() => paths.filter(path => path.endsWith('/daily-record.wav')).length).toBe(1);
+  expect(paths.some(path => path.endsWith('/xp-earned.wav'))).toBe(false);
 });

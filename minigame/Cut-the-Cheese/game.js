@@ -1325,6 +1325,7 @@ function loop(ts) {
       const whole=Math.floor(elapsedAccum/1000);
       seconds+=whole;
       remainingSeconds=Math.max(0,remainingSeconds-whole);
+      if(remainingSeconds>0&&remainingSeconds<=5)window.RetroArcadeAudio?.cue("countdown-tick");
       if(aimBoostSeconds>0){
         aimBoostSeconds=Math.max(0,aimBoostSeconds-whole);
         if(!aimBoostSeconds)toolStatus.textContent="Extended guide expired; the equipped knife still has its regular guide.";

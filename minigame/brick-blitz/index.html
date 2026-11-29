@@ -129,18 +129,18 @@ function prepare(){lives=3;score=0;setupBricks();resetBall();updateHUD();}
 function start(){
  if(state==="running"||state==="starting"||state==="clearing")return;
  if(state==="paused"){resume();return;}
- state="running";levelRun++;prepare();serve();hideOverlay();$("pause").disabled=false;$("pause").textContent="Ⅱ PAUSE";last=performance.now();say("Level "+level+" underway — clear every brick!");
+ state="running";window.RetroArcadeAudio?.cue("game-start");levelRun++;prepare();serve();hideOverlay();$("pause").disabled=false;$("pause").textContent="Ⅱ PAUSE";last=performance.now();say("Level "+level+" underway — clear every brick!");
  window.RetroLevelXP?.begin(level);
 }
 function pause(){if(state!=="running")return;state="paused";$("pause").textContent="▶ RESUME";overlay("PAUSED","Your ball is frozen until you resume.","▶ RESUME");}
 function resume(){if(state!=="paused")return;state="running";last=performance.now();hideOverlay();$("pause").textContent="Ⅱ PAUSE";}
 function loseBall(){
  lives--;chime(175);updateHUD();
- if(lives<=0){state="over";void startBrickCloud();$("pause").disabled=true;overlay("TRY AGAIN","No lives left. You can replay Level "+level+" without losing your unlocked levels.","↻ TRY AGAIN");say("Level not cleared. Your unlocked stages are saved.");return;}
+ if(lives<=0){window.RetroArcadeAudio?.cue("game-over");state="over";void startBrickCloud();$("pause").disabled=true;overlay("TRY AGAIN","No lives left. You can replay Level "+level+" without losing your unlocked levels.","↻ TRY AGAIN");say("Level not cleared. Your unlocked stages are saved.");return;}
  resetBall();serve();say("Ball lost. "+lives+" "+(lives===1?"life":"lives")+" left.");
 }
 function clear(){
- state="clearing";$("pause").disabled=true;progress.unlocked=Math.max(progress.unlocked,Math.min(MAX,level+1));progress.score+=score;save();chime(740);
+ state="clearing";$("pause").disabled=true;progress.unlocked=Math.max(progress.unlocked,Math.min(MAX,level+1));progress.score+=score;save();window.RetroArcadeAudio?.cue("success");
  const cleared=level;
  overlay(cleared===MAX?"ALL BRICKS CLEARED!":"LEVEL "+cleared+" CLEAR!","Score "+score.toLocaleString()+" • "+(cleared===MAX?"You finished all 12 levels!":"Level "+(cleared+1)+" unlocked.")+" Checking XP…",cleared===MAX?"↻ PLAY AGAIN":"▶ NEXT LEVEL");
  say("Cleared! Checking your account XP…");

@@ -31,7 +31,7 @@ def main():
     allowed = {
         name for name in paths
         if Path(name).suffix.lower() in STATIC_SUFFIXES
-        and (name.startswith(("minigame/", "images/", "assets/"))
+        and (name.startswith(("minigame/", "images/", "assets/", "retro-audio-assets/"))
              or ("/" not in name and name.startswith(("retro-", "arcade-floor.", "style.css"))))
     }
 
