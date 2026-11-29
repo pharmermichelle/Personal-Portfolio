@@ -62,3 +62,5 @@ after each visit. Use a physical device and renderer trace to verify
 sustained playback and graphics behavior on a release candidate.
 
 See the [hosted verification checklist](hosted-performance.md) for the approval-gated physical-device and field checks.
+
+For a targeted steady-state comparison, set `RETRO_PERF_SETTLED=1` to wait for the page load milestone before starting the gameplay observation. Compare only samples with identical settings.

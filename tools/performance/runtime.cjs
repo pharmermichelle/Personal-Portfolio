@@ -48,6 +48,7 @@ const repeat = {
   'community-garden.html': '#button-grid button',
   'acorn-ascent/index.html': 'button.piece-tile',
   'Tide-Tetris/index.html': '#leftBtn',
+  'Cut-the-Cheese/index.html': '#fireBtn',
   'grass-snake/index.html': '[data-dir="up"]',
   'coastline-cruiser/cruiser.html': '#leftBtn',
 };
@@ -217,6 +218,7 @@ async function measure(browser, game) {
       uploadThroughput: low ? 75000 : 125000,
     });
     await page.goto(game.url, { waitUntil: 'domcontentloaded', timeout: 25000 });
+    if (process.env.RETRO_PERF_SETTLED) await page.waitForLoadState('load', { timeout: 25000 });
     const before = await counters(cdp, page);
     recording = true;
     await page.evaluate(() => window.arcadeRuntimeLab.start());
@@ -332,10 +334,10 @@ async function main() {
     })));
     await context.close();
     const output = process.argv[2] || 'arcade-runtime.json';
-    const results = { profile, seconds, browser: browser.version(), instrumented: Boolean(process.env.RETRO_PERF_INSTRUMENT), games: [] };
+    const results = { profile, seconds, browser: browser.version(), instrumented: Boolean(process.env.RETRO_PERF_INSTRUMENT), settled: Boolean(process.env.RETRO_PERF_SETTLED), games: [] };
     if (process.env.RETRO_PERF_RESUME) {
       const prior = JSON.parse(await readFile(output, 'utf8'));
-      if (prior.profile !== profile || prior.seconds !== seconds || prior.browser !== results.browser || Boolean(prior.instrumented) !== results.instrumented) {
+      if (prior.profile !== profile || prior.seconds !== seconds || prior.browser !== results.browser || Boolean(prior.instrumented) !== results.instrumented || Boolean(prior.settled) !== results.settled) {
         throw new Error('Cannot resume with a different browser, profile or duration');
       }
       results.games = prior.games;
