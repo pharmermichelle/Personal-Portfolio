@@ -102,7 +102,7 @@ function dashboard() {
     <div class="dashboard-grid">
       <section class="panel"><div class="panel-head"><div><h2>Journey pipeline</h2><p>Current stage across all referrals</p></div>${badge(numbers.closed + ' closed', 'teal')}</div>
         <div class="pipeline">${stages.map((stage, index) => `
-          <button type="button" class="bar-row" data-action="view" data-view="Patients" data-filter="${stage}" aria-label="${stage}, ${counts[index]} patients">
+          <button type="button" class="bar-row" data-action="view" data-view="Patients" data-filter="${stage}">
             <span>${stage}</span><span class="track" aria-hidden="true"><span style="width:${counts[index] / max * 100}%"></span></span><strong>${counts[index]}</strong>
           </button>`).join('')}</div>
       </section>
@@ -184,7 +184,15 @@ function guidePanel(patient, blocked) {
     5: ['Guided demo complete', 'Review the journey timeline to see how the team cleared the denial, prepared for the visit, and closed the loop. Reset Demo restores Maya’s original scenario.']
   };
   const [title, detail] = steps[patient.stage] ?? ['Review the referral', 'Accept the referral to begin coverage review.'];
-  return `<section class="panel guide" aria-label="Guided demo"><div><small>Guided demo · ${patient.stage < 5 ? 'Step ' + Math.max(1, patient.stage) + ' of 4' : 'Complete'}</small><h2>${title}</h2><p>${detail}</p>${!blocked && patient.stage < 5 ? '<p><strong>Ready to advance using the button above.</strong></p>' : ''}</div>${button('Exit guide', 'exit-guide', '', 'subtle')}</section>`;
+  const actions = {
+    1: ['Open coverage form', 'coverage'],
+    2: ['Open booking form', 'appointment'],
+    3: ['Open onboarding checklist', 'onboarding'],
+    4: ['Go to patient work', 'guide-work']
+  };
+  const action = actions[patient.stage];
+  const shortcut = blocked && action ? button(action[0], action[1], `data-id="${patient.id}"`, 'primary') : '';
+  return `<section class="panel guide" aria-label="Guided demo"><div><small>Guided demo · ${patient.stage < 5 ? 'Step ' + Math.max(1, patient.stage) + ' of 4' : 'Complete'}</small><h2>${title}</h2><p>${detail}</p>${!blocked && patient.stage < 5 ? '<p><strong>Ready to advance using the button above.</strong></p>' : ''}</div><div class="actions">${shortcut}${button('Exit guide', 'exit-guide', '', 'subtle')}</div></section>`;
 }
 
 function patientView(patient) {
@@ -211,7 +219,7 @@ function patientView(patient) {
     <ol class="steps">${stages.map((name, index) => `<li ${index === stage ? 'aria-current="step"' : ''} class="${index < stage ? 'passed' : ''}"><span aria-hidden="true">${index < stage ? '✓' : index + 1}</span>${name}</li>`).join('')}</ol></section>
     <div class="metrics patient-cards">${cards.map(([title, status, detail, action, label, enabled]) =>
       `<section class="panel summary"><h2>${title}</h2><strong>${safe(status)}</strong><small>${safe(detail)}</small>${enabled ? button(label, action, attrs, 'subtle') : ''}</section>`).join('')}</div>
-    <div class="dashboard-grid record-grid"><section class="panel"><div class="panel-head"><div><h2>Patient work</h2><p>Tasks, follow-ups, and escalations</p></div>${open ? button('+ Add work', 'task', attrs, 'subtle') : ''}</div>
+    <div class="dashboard-grid record-grid"><section class="panel"><div class="panel-head"><div><h2 id="patient-work" tabindex="-1">Patient work</h2><p>Tasks, follow-ups, and escalations</p></div>${open ? button('+ Add work', 'task', attrs, 'subtle') : ''}</div>
       ${tasks ? '<ul class="attention">' + tasks + '</ul>' : empty('No work items yet.')}</section>
     <section class="panel"><div class="panel-head"><div><h2>Journey timeline</h2><p>Includes communication history</p></div>${open ? button('Log contact', 'communication', attrs, 'subtle') : ''}</div>
     <ol class="timeline">${timeline}</ol></section></div>`;
@@ -359,6 +367,7 @@ document.addEventListener('click', event => {
     patientId = 'PC-1001';
     return render(true);
   }
+  if (action === 'guide-work') return document.querySelector('#patient-work').focus();
   if (action === 'exit-guide') {
     guided = false;
     return showView('Overview');

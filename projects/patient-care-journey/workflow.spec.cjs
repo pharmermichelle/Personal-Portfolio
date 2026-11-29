@@ -119,11 +119,11 @@ test('recruiter guide, disclaimer, dark mode, and large text are usable', async 
   }
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
   await noHorizontalOverflow(page);
-  await page.getByRole('button', { name: 'Record coverage' }).click();
+  await page.getByRole('button', { name: 'Open coverage form' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await noHorizontalOverflow(page);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Record coverage' })).toBeFocused();
-  const size = await page.getByRole('button', { name: 'Record coverage' }).boundingBox();
+  await expect(page.getByRole('button', { name: 'Open coverage form' })).toBeFocused();
+  const size = await page.getByRole('button', { name: 'Open coverage form' }).boundingBox();
   expect(size.height).toBeGreaterThanOrEqual(44);
 });
