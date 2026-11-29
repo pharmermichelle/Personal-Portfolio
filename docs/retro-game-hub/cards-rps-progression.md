@@ -13,3 +13,5 @@ Repository-to-hosted timestamp mappings are PR #35 `20261129034809` → `2026112
 ## Verification
 
 Use dedicated accounts on the isolated service. Finish ten turns, improve across a milestone, repeat that score, retry a failed result and compare the ledger and profile. Verify another account cannot see the run and that a new UTC day clears daily eligibility while retaining lifetime records. Browser tests use synthetic results and block external advertisement requests. `tests/supabase/cards-rps-progression.sql` exercises the actual functions in a rollback-only local transaction.
+
+Run `node --test tests/supabase/cards-rps-concurrency.test.cjs` against the isolated `retro-arcade-db` Docker container to verify simultaneous completions and retries on separate authenticated database connections.
