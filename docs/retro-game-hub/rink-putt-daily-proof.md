@@ -13,3 +13,11 @@ Use a server-issued attempt owned by the signed-in player and the exact course v
 ## Catalog decisions
 
 The current 34-game XP matrix remains the source of per-game rules. Grass Snake leads this batch because it has server-owned elapsed-time records. Rink Putt is the next proof candidate because stroke count is a clear skill metric. Neon Pong already pays repeatable match XP and should undergo balancing before adding another reward. Level-clear-only, local-score-only and server-timing-only games remain behind their corresponding proof gates in the matrix.
+
+## Simulation boundary review
+
+The current render loop caps a wall-clock frame delta at 33 ms and advances puck collision, goalie patrol and the accuracy marker with that delta. Goalie direction at reset and its pauses at each extreme use random draws. A reproducible proof runner needs a course-and-rules version, a server-issued goalie seed, fixed simulation ticks and shared rounding before stroke comparison can be authoritative.
+
+For the prototype, freeze one hole and normalize input into aim direction, bounded shot power, shot mode and the tick of accuracy confirmation. Derive the accuracy position, puck velocity, slap and clear allowances, goalie pauses, goal crossing and stroke counter from the simulation. Keep render timing, sound and celebrations outside the proof runner. Use a single input fixture replayed at several presentation frame rates and require identical stroke count and goal tick. Include right-wall mouth contact, a goalie rebound, overlapping or out-of-order input, shot-budget exhaustion and a restarted attempt. Measure replay cost and hard-cap its ticks before considering a reward endpoint.
+
+Use an isolated runner and synthetic attempts for this work. The existing first-clear call and production XP remain unchanged.
