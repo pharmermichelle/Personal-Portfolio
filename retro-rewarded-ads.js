@@ -62,9 +62,17 @@
       let done = false, granted = false, slot = null, loadTimer = null, closeTimer = null;
       const tag = global.googletag;
       let listeners = [];
+      let showing = false;
+      function setShowing(visible) {
+        if (visible === showing) return;
+        showing = visible;
+        global.retroArcadeRewardedVisible = visible;
+        global.dispatchEvent(new CustomEvent('retro-arcade-rewarded-visibility', { detail: visible }));
+      }
       function finish(reason, message) {
         if (done) return;
         done = true;
+        setShowing(false);
         global.clearTimeout(loadTimer); global.clearTimeout(closeTimer);
         try {
           if (slot) {
@@ -92,6 +100,7 @@
             // The explicit player tap on "Watch Ad for Hint" is the opt-in.
             status("Rewarded ad ready. Showing your chosen ad…");
             closeTimer = global.setTimeout(() => finish("timeout", "The rewarded ad did not finish."), 240000);
+            setShowing(true);
             if (!event.makeRewardedVisible()) finish("unavailable", "Unable to display this ad.");
           });
           listen("rewardedSlotGranted", event => {

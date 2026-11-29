@@ -17,3 +17,10 @@ Use To Do for pending work, In Progress during active implementation, and In Rev
 | P2 | Monetization ([GH-38](https://michellew-team.atlassian.net/browse/GH-38) through [GH-41](https://michellew-team.atlassian.net/browse/GH-41)). | Run consent and no-fill tests with mocks, protect gameplay and review real aggregate metrics through approved reporting. |
 | P2 | Retention, wearable rewards and seasonal events ([GH-119](https://michellew-team.atlassian.net/browse/GH-119)). | Preserve existing inventory and verify event eligibility, one-time claims, equip persistence and accessible feedback. |
 | P3 | Hangout, catalog and social features ([GH-48](https://michellew-team.atlassian.net/browse/GH-48), [GH-50](https://michellew-team.atlassian.net/browse/GH-50), [GH-118](https://michellew-team.atlassian.net/browse/GH-118)). | Stage multiplayer and friend features behind privacy controls. Add games with original assets, accessible controls, measurable retention and documented progression. Track referrals, Facebook sharing, challenges, achievements and retention analytics as separate work packages. |
+
+## Arcade audio roadmap
+
+| Phase | Scope | Acceptance |
+| --- | --- | --- |
+| 1 | Shared Web Audio engine, four original synthesized soundtracks, shuffle, independent music and effects settings, and shared routing for existing game sounds. | Every catalog game exposes the same settings. Preferences remain on the device. Audio waits for interaction, yields to rewarded ads and background tabs, and stays out of portfolio pages. |
+| 2 | Playtest and balance the original soundtracks and existing effects. Consider dedicated sound cues in games that currently have none. | Check physical mobile Safari and Android, balance perceived loudness, and retain accessible mute and volume controls as the library grows. |
