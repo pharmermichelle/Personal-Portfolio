@@ -71,13 +71,17 @@ test('render a completed round and credit only the XP returned by the server', a
   const heads = page.getByRole('button', { name: 'Heads', exact: true });
   const round = page.locator('#round');
   const xp = page.locator('#xp-state');
-  for (const message of [/\+2 XP banked!/, /No additional XP this game/]) {
+  for (const [message, runXP] of [[/\+2 XP banked!/, '2'], [/No additional XP this game/, '0']]) {
     for (let turn = 1; turn <= 10; turn++) {
       await heads.click();
       await expect(round).toHaveText(`${turn}/10`);
     }
     await expect(page.locator('#status')).toHaveText(/Game complete! Final score: 10/);
     await expect(xp).toHaveText(message);
+    await expect(page.locator('[data-progression="daily_best"]')).toHaveText('10');
+    await expect(page.locator('[data-progression="lifetime_best"]')).toHaveText('10');
+    await expect(page.locator('[data-progression="daily_xp"]')).toHaveText('2');
+    await expect(page.locator('[data-progression="run_xp"]')).toHaveText(runXP);
     await expect(xp).toHaveText(/account best: 10\/10/);
     await page.getByRole('button', { name: 'New game' }).click();
   }

@@ -123,6 +123,11 @@
           };
         },
         async rpc(name, args) {
+          if (name === 'retro_coin_record') return ok({
+            daily_best: completedRuns ? 10 : null,
+            lifetime_best: completedRuns ? 10 : null,
+            daily_xp: completedRuns ? 2 : 0,
+          });
           if (name === 'retro_simon_progress') return simonResult(args);
           if (name === 'record_game_presence') return ok({ status: 'ok' });
           if (name !== 'retro_coin_daily_xp') throw new Error(`Unexpected test RPC: ${name}`);
