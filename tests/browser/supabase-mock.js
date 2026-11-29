@@ -128,6 +128,39 @@
             lifetime_best: completedRuns ? 10 : null,
             daily_xp: completedRuns ? 2 : 0,
           });
+          if (name === 'retro_classic_match_progress') {
+            const key = 'retro-test-match-' + args.p_game_id;
+            const saved = JSON.parse(localStorage.getItem(key)) ?? { count: 0, best: null, xp: 0 };
+            const summary = {
+              daily_best: saved.best, lifetime_best: saved.best, daily_xp: saved.xp,
+              base_earned: saved.count > 0, next_score: saved.count === 1 ? 6 : 10, run_xp: 0,
+            };
+            switch (args.p_action) {
+              case 'record': return ok({ status: 'ready', ...summary });
+              case 'start': return ok({ status: 'ready', current_card: 0, ...summary });
+              case 'play': return ok({
+                status: 'played', outcome: args.p_turn <= (saved.count === 0 ? 4 : 8) ? 'win' : 'loss',
+                next_card: args.p_turn, opponent: 2,
+              });
+              case 'complete': {
+                const requested = args.p_run_id !== saved.lastRun;
+                const awarded = requested ? (saved.count < 2 ? 2 : 0) : saved.lastXP;
+                if (requested) {
+                  saved.best = saved.count ? 8 : 4;
+                  saved.count++;
+                  saved.xp += awarded;
+                  saved.lastRun = args.p_run_id;
+                  saved.lastXP = awarded;
+                  localStorage.setItem(key, JSON.stringify(saved));
+                }
+                if (saved.count === 2 && requested) throw new Error('Simulated lost completion response');
+                return ok({
+                  status: 'complete', daily_best: saved.best, lifetime_best: saved.best,
+                  daily_xp: saved.xp, base_earned: true, next_score: saved.count === 1 ? 6 : 10, run_xp: awarded,
+                });
+              }
+            }
+          }
           if (name === 'retro_simon_progress') return simonResult(args);
           if (name === 'record_game_presence') return ok({ status: 'ok' });
           if (name !== 'retro_coin_daily_xp') throw new Error(`Unexpected test RPC: ${name}`);
