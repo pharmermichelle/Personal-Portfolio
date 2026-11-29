@@ -6,7 +6,15 @@
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826"
       crossorigin="anonymous"
     ></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+    <script>
+      const hubSdkReady = new Promise(resolve => {
+        const sdk = document.createElement("script");
+        sdk.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js";
+        sdk.onload = () => resolve(window.supabase);
+        sdk.onerror = () => resolve(null);
+        document.head.append(sdk);
+      });
+    </script>
     <script src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
     <script src="retro-hub-avatars.js?v=20261123-collection2"></script>
     <title>Retro Games Hub — Free Retro Arcade Games</title>
@@ -1074,7 +1082,7 @@ const SUPABASE_URL = "https://dxemotgroklcjsbunspg.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4ZW1vdGdyb2tsY2pzYnVuc3BnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczMjcyMjgsImV4cCI6MjA5MjkwMzIyOH0.3129v6Uc_XFv-XPfJv99jlQ9mYTuj492hM07TZdpnDo";
 
 const ARCADE_AUTH_KEY="sb-dxemotgroklcjsbunspg-auth-token";
-const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:ARCADE_AUTH_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let supabaseClient;
 function reportSessionStorage(user){
  const notice=document.getElementById("session-storage-notice");if(!notice)return;
  let available=true,stored=false;
@@ -1787,30 +1795,44 @@ logoutBtn.addEventListener("click", async () => {
   logoutBtn.disabled = false;
 });
 
-// Defer auth callback work until the SDK releases its auth lock.
-let authRevision=0;
-function applyRestoredSession(user){updateAuthUI(user);reportSessionStorage(user);if(user)resumeAfterSocialLogin(user);}
-supabaseClient.auth.onAuthStateChange((event,session)=>{
- const revision=++authRevision;
- setTimeout(()=>{
-   if(revision!==authRevision)return;
-   const user=session?.user||null;
-   if(event==="PASSWORD_RECOVERY"){updateAuthUI(user);reportSessionStorage(user);try{sessionStorage.removeItem(OAUTH_GAME_RETURN_KEY)}catch(_){}showRecoveryForm();return}
-   if(event==="INITIAL_SESSION"&&!user&&currentPlayer)return;
-   applyRestoredSession(user);
- },0);
-});
-const initialAuthRevision=authRevision;
-supabaseClient.auth.getSession().then(({data,error})=>{
- if(error){reportSessionStorage(currentPlayer);console.warn("Session restoration:",error.code||error.message);return}
- const user=data?.session?.user||null;
- if(initialAuthRevision===authRevision)applyRestoredSession(user);
- if(!user&&!currentPlayer){if(requestedAccountMode==="login"||requestedAccountMode==="signup")openAuthModal(requestedAccountMode);else inviteReturningGuest(true)}
-}).catch(error=>{reportSessionStorage(currentPlayer);console.warn("Session restoration unavailable:",error?.message)});
-window.addEventListener("pageshow",event=>{if(!event.persisted)return;const revision=authRevision;supabaseClient.auth.getSession().then(({data,error})=>{if(!error&&revision===authRevision)applyRestoredSession(data?.session?.user||null)}).catch(()=>{})});
+// Browse and launch games even while account services are loading.
+renderGallery();
+bindFilters();
 
-      renderGallery();
-      bindFilters();
+const accountEntries = [authOpenBtn, authCreateBtn, document.getElementById("intro-signup-btn"), document.getElementById("intro-login-btn"), document.getElementById("return-create-account"), document.getElementById("return-log-in")];
+accountEntries.forEach(button => { button.disabled = true; });
+
+hubSdkReady.then(sdk => {
+  if (!sdk?.createClient) {
+    const notice = document.getElementById("session-storage-notice");
+    notice.textContent = "Account services are temporarily unavailable. You can still play as a guest.";
+    notice.hidden = false;
+    return;
+  }
+  supabaseClient = sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:ARCADE_AUTH_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  accountEntries.forEach(button => { button.disabled = false; });
+  // Defer auth callback work until the SDK releases its auth lock.
+  let authRevision=0;
+  function applyRestoredSession(user){updateAuthUI(user);reportSessionStorage(user);if(user)resumeAfterSocialLogin(user);}
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+   const revision=++authRevision;
+   setTimeout(()=>{
+     if(revision!==authRevision)return;
+     const user=session?.user||null;
+     if(event==="PASSWORD_RECOVERY"){updateAuthUI(user);reportSessionStorage(user);try{sessionStorage.removeItem(OAUTH_GAME_RETURN_KEY)}catch(_){}showRecoveryForm();return}
+     if(event==="INITIAL_SESSION"&&!user&&currentPlayer)return;
+     applyRestoredSession(user);
+   },0);
+  });
+  const initialAuthRevision=authRevision;
+  supabaseClient.auth.getSession().then(({data,error})=>{
+   if(error){reportSessionStorage(currentPlayer);console.warn("Session restoration:",error.code||error.message);return}
+   const user=data?.session?.user||null;
+   if(initialAuthRevision===authRevision)applyRestoredSession(user);
+   if(!user&&!currentPlayer){if(requestedAccountMode==="login"||requestedAccountMode==="signup")openAuthModal(requestedAccountMode);else inviteReturningGuest(true)}
+  }).catch(error=>{reportSessionStorage(currentPlayer);console.warn("Session restoration unavailable:",error?.message)});
+  window.addEventListener("pageshow",event=>{if(!event.persisted)return;const revision=authRevision;supabaseClient.auth.getSession().then(({data,error})=>{if(!error&&revision===authRevision)applyRestoredSession(data?.session?.user||null)}).catch(()=>{})});
+});
     </script>
   
     <!-- Responsive ad below gameplay; never overlays game controls. -->
