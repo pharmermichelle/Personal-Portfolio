@@ -17,3 +17,7 @@ Use To Do for pending work, In Progress during active implementation, and In Rev
 | P2 | Monetization ([GH-38](https://michellew-team.atlassian.net/browse/GH-38) through [GH-41](https://michellew-team.atlassian.net/browse/GH-41)). | Run consent and no-fill tests with mocks, protect gameplay and review real aggregate metrics through approved reporting. |
 | P2 | Retention, wearable rewards and seasonal events ([GH-119](https://michellew-team.atlassian.net/browse/GH-119)). | Preserve existing inventory and verify event eligibility, one-time claims, equip persistence and accessible feedback. |
 | P3 | Hangout, catalog and social features ([GH-48](https://michellew-team.atlassian.net/browse/GH-48), [GH-50](https://michellew-team.atlassian.net/browse/GH-50), [GH-118](https://michellew-team.atlassian.net/browse/GH-118)). | Stage multiplayer and friend features behind privacy controls. Add games with original assets, accessible controls, measurable retention and documented progression. Track referrals, Facebook sharing, challenges, achievements and retention analytics as separate work packages. |
+
+## Daily-improvement batch
+
+Grass Snake is first because it already owns elapsed-time checkpoints and lifetime survival on the server. The draft limits additional daily rewards to three XP and preserves lifetime checkpoints. Rink Putt is next for proof design. Its current account timestamp verifies a qualifying clear window. A stroke score needs replay or server simulation before it can award daily XP.

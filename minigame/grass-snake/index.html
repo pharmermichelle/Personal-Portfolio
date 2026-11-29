@@ -94,6 +94,7 @@ ins.adsbygoogle.retro-compact-ad-unit{display:block;width:100%;max-width:320px;h
  </div>
  <p class="note">Swipe the grass, use the arrows, or press WASD. Edges wrap around. Only your own body ends the hunt.</p>
  <div class="reward" id="reward-status" role="status" aria-live="polite">First signed-in run: 1 XP each 10 seconds. Later: survive 60 seconds and beat your account best in new 10-second milestones. XP banks while you play.</div>
+ <details><summary>Daily replay XP</summary><p>Finish a run of at least 30 seconds to set your UTC daily baseline. Beat that record and reach new milestones at 60, 90 or 120 seconds for +1 XP each. Lifetime milestones take priority. Your lifetime best carries over each day.</p></details>
  <div class="ad-area"><p class="ad-label">Advertisement</p><ins class="adsbygoogle retro-compact-ad-unit" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins></div>
 </main>
 <script>
@@ -283,10 +284,13 @@ async function submitRun(run,seconds,bugs,challenge,account){
  claiming=true;
  try{
   status("Finalizing this run's XP…");
-  await sendCheckpoint(run,seconds,true);
+  const result=await sendCheckpoint(run,seconds,true);
   if(run!==runIndex)return;
   const msg=confirmedXp?"★ "+confirmedXp+" XP banked this run!":"No new account XP on this run.";
-  status(msg+" Account best: "+clock(accountBest||0)+".");
+  const daily=Number(result?.daily_awarded_xp)||0;
+  const dailyStatus=Number.isInteger(result?.daily_best_seconds)?
+   " Today’s best: "+clock(result.daily_best_seconds)+". "+(daily?("+"+daily+" daily replay XP."):"No new daily replay XP."):"";
+  status(msg+" Account best: "+clock(accountBest||0)+"."+dailyStatus);
   el("overlay-copy").textContent="Survived "+clock(seconds)+" • ate "+bugs+" bugs. "+msg;
  }catch(error){
   if(run!==runIndex)return;

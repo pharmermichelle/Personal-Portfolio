@@ -31,7 +31,7 @@ The common daily path awards a single 2 XP after an eligible run and server timi
 | --- | --- | --- |
 | Brick Blitz | First lifetime clear per level. Device and cloud progress. | Preserve first clears. Consider verified daily stage depth and bounded clean-clear bonuses. Proposed. |
 | Neon Pong | Per completed match adds points thresholds, win, and lifetime rally improvement. | Preserve existing rewards pending telemetry. Consider bounded daily rally or opponent progression if same-opponent repetition dominates. Proposed. |
-| Grass Snake | Server-timed lifetime 10-second checkpoints after initial gates. Device and account run records. | Trial separate UTC survival tiers above a meaningful floor. Preserve lifetime checkpoints and avoid double pay for the same milestone. Proposed. |
+| Grass Snake | Server-timed lifetime 10-second checkpoints after initial gates. Device and account run records. | Draft implementation. A finished 30-second run establishes a UTC baseline. Later completed runs can earn +1 at newly reached 60/90/120-second tiers. Lifetime priority avoids paying the same tier twice. The existing proof validates elapsed time. Physics replay remains future work. |
 | Claws vs. Paws | Local coins/unlocks, optional cloud save. No account XP path verified. | Gate daily rewards on server-validated stage completion. Proposed. |
 | Cut the Cheese | One-time level XP and ten-level hat. Device and cloud progress. | Preserve first clears and cosmetic. Consider timed replay medals with server-attested completion. Proposed. |
 | Fallen Grid | One-time XP per sector through 30. | Reward daily verified sectors or line milestones, excluding restarts. Proposed. |
