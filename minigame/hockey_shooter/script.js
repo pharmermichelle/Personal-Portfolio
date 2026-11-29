@@ -1072,13 +1072,18 @@ function drawGoalFX() {
 }
 
 // ---- Input ----
-let mouse = { x: 0, y: 0, down: false, aiming: false };
-canvas.addEventListener("mousemove", (e) => {
+let mouse = { x: 0, y: 0, aiming: false };
+let aimingPointer = null;
+function trackPointer(e) {
   const r = canvas.getBoundingClientRect();
   mouse.x = (e.clientX - r.left) * (canvas.width / r.width);
   mouse.y = (e.clientY - r.top) * (canvas.height / r.height);
+}
+canvas.addEventListener("pointermove", (e) => {
+  if (aimingPointer === e.pointerId) trackPointer(e);
 });
-canvas.addEventListener("mousedown", (e) => {
+canvas.addEventListener("pointerdown", (e) => {
+  if (!e.isPrimary || e.button !== 0 || aimingPointer !== null) return;
   const r = canvas.getBoundingClientRect();
   const mx = (e.clientX - r.left) * (canvas.width / r.width);
   const my = (e.clientY - r.top) * (canvas.height / r.height);
@@ -1101,17 +1106,20 @@ canvas.addEventListener("mousedown", (e) => {
   }
 
   // 2) Otherwise proceed with aiming logic
-  mouse.down = true;
   mouse.x = mx;
   mouse.y = my;
   const d = dist(mouse.x, mouse.y, state.puck.x, state.puck.y);
   if (d <= PUCK_R + 14 && speed(state.puck) < 3) {
+    aimingPointer = e.pointerId;
+    canvas.setPointerCapture(e.pointerId);
     mouse.aiming = true;
     state.aiming = true;
   }
 });
 
-canvas.addEventListener("mouseup", (e) => {
+canvas.addEventListener("pointerup", (e) => {
+  if (aimingPointer !== e.pointerId) return;
+  trackPointer(e);
   if (mouse.aiming) {
     const dx = state.puck.x - mouse.x,
       dy = state.puck.y - mouse.y;
@@ -1131,10 +1139,18 @@ canvas.addEventListener("mouseup", (e) => {
       }
     }
   }
-  mouse.down = false;
+  clearAim(e);
+});
+
+function clearAim(e) {
+  if (aimingPointer !== e.pointerId) return;
+  aimingPointer = null;
   mouse.aiming = false;
   state.aiming = false;
-});
+}
+
+canvas.addEventListener("pointercancel", clearAim);
+canvas.addEventListener("lostpointercapture", clearAim);
 
 addEventListener("keydown", (e) => {
   // Resolve skill check with keyboard too

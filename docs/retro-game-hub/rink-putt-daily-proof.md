@@ -27,3 +27,9 @@ Use an isolated runner and synthetic attempts for this work. The existing first-
 The browser harness invokes the shipped collision, shot, goalie and goal functions with a seeded goalie and fixed 120 Hz ticks. It records successful shot intents in one run, then consumes the recorded transcript under a different presentation cadence. Desktop Chromium and Pixel 7 emulation matched the complete state result, including 9 strokes and a goal at tick 485.
 
 The harness drives normalized aim vectors and uses immediate confirmation for skill shots. It still needs real pointer and touch capture, delayed skill confirmation, multiple independent goal and rebound fixtures, and an isolated server replay boundary. The current proof is limited to the first hole and does not authorize additional XP.
+
+## Pointer and delayed-input coverage
+
+The draft now routes mouse and touch through one primary-pointer drag path. Releasing uses the actual release position, and pointer cancellation clears the aim. Desktop mouse input and Chromium touch emulation both produced one shot with the expected launch vector after waiting 15 fixed simulation ticks to confirm the slap shot. The seeded first-hole replay still agrees across both presentation cadences.
+
+This covers one delayed shot plus the recorded first-hole run. A complete goal transcript captured from normal pointer and touch play, physical touch testing, additional hole and rebound fixtures, and an isolated server replay boundary remain open. The draft contains no XP changes.

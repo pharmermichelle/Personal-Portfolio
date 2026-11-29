@@ -74,3 +74,57 @@ test('first-hole Rink Putt replay produces the same goal tick and strokes at dif
   expect(second).toEqual(fixture.result);
   expect(second.strokes).toBe(second.shots.length);
 });
+
+test('Rink Putt pointer and touch release use the same delayed skill timing', async ({ page, context, isMobile }) => {
+  const inputs = `
+window.RinkInputProof = {
+  start() {
+    levelIndex = 0;
+    state.phase = "play";
+    resetLevel(0);
+    armShot("slap");
+    const box = canvas.getBoundingClientRect();
+    const screen = (x, y) => ({
+      x: box.left + x * box.width / canvas.width,
+      y: box.top + y * box.height / canvas.height,
+    });
+    const puck = state.puck;
+    return [screen(puck.x, puck.y), screen(puck.x - 34, puck.y + 18)];
+  },
+  delay() { for (let i = 0; i < 15; i++) update(1 / 120); },
+  snapshot() { return { active: state.skill.active, position: state.skill.pos, strokes, vx: state.puck.vx, vy: state.puck.vy }; },
+};
+`;
+  await page.route('**/minigame/hockey_shooter/script.js*', async route => {
+    const response = await route.fetch();
+    const source = await response.text();
+    await route.fulfill({ response, body: source.replace(/^requestAnimationFrame\(loop\);/m, '') + '\n' + inputs });
+  });
+  await page.goto('/minigame/hockey_shooter/');
+  await page.locator('#game').scrollIntoViewIfNeeded();
+  const [puck, release] = await page.evaluate(() => window.RinkInputProof.start());
+  if (isMobile) {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [puck] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [release] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } else {
+    await page.mouse.move(puck.x, puck.y);
+    await page.mouse.down();
+    await page.mouse.move(release.x, release.y);
+    await page.mouse.up();
+  }
+  const snapshot = () => page.evaluate(() => window.RinkInputProof.snapshot());
+  await expect.poll(snapshot).toMatchObject({ active: true, strokes: 0, position: 0 });
+  await page.evaluate(() => window.RinkInputProof.delay());
+  const timing = Math.sin(15 * 6.5 / 120);
+  expect((await snapshot()).position).toBeCloseTo(timing);
+  if (isMobile) await page.touchscreen.tap(puck.x, puck.y);
+  else await page.mouse.click(puck.x, puck.y);
+  const shot = await snapshot();
+  expect(shot).toMatchObject({ active: false, strokes: 1 });
+  const angle = Math.atan2(-18, 34) + Math.PI / 15 * timing;
+  const speed = Math.hypot(34, 18) * 10.5;
+  expect(Math.abs(shot.vx - speed * Math.cos(angle))).toBeLessThan(4);
+  expect(Math.abs(shot.vy - speed * Math.sin(angle))).toBeLessThan(4);
+});
