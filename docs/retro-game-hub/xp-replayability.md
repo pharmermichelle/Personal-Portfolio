@@ -15,7 +15,7 @@ The common daily path awards a single 2 XP after an eligible run and server timi
 | Higher or Lower | 2 daily, ten guesses | Preserve base reward, then +1 per new two-correct threshold using a server deck. Proposed. |
 | Rock Paper Scissors | 2 daily, ten throws | Award +1 per two new wins above four using server opponents. Proposed. |
 | Tic-Tac-Toe | 2 daily, five boards | Award newly achieved win milestones in the series. Avoid rewarding intentional draws or quick resets. Proposed. |
-| Backyard Cornhole | First eligible daily matchup earns points. Incremental placement awards and lifetime wearables. | Preserve rules. Present new opponents and placement improvements alongside private records. Proposed UI only. |
+| Backyard Cornhole | First eligible daily matchup earns points. Incremental placement awards and lifetime wearables. | Existing XP unchanged. Account panel reports wins per tournament, UTC daily XP and confirmed tournament XP. Shows the next unattempted opponent and placement rules. Requires the Cornhole summary migration. |
 | Five Dice Challenge | 2 daily, five categories | Award +1 per new 20-point threshold above 60, with a server-owned dice and category transcript. Proposed. |
 | Memory Match | 2 daily, eight pairs | Reward new lower attempt bands only after completing all eight pairs on a server-issued board. Proposed. |
 | Four in a Row | 2 daily | Reward new wins at each difficulty tier with server replay. Keep aborted boards ineligible. Proposed. |
