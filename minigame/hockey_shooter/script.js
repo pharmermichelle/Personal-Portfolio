@@ -869,62 +869,26 @@ function resetLevel(idx = levelIndex) {
 }
 resetLevel(0);
 // ---- Sounds ----
-// --- Puck hit sound ---
-const HIT_SOUNDS = {
-  pass: "sounds/puck-hit_pass.wav",
-  wrist: "sounds/puck-hit_wrist.wav",
-  slap: "sounds/puck-hit_slap.wav",
-  clear: "sounds/puck-hit_clear.wav",
-};
+let rinkAudioContext;
 
-// Preload + allow overlapping plays via clone
-const hitPads = {};
-for (const k in HIT_SOUNDS) {
-  const a = new Audio(HIT_SOUNDS[k]);
-  a.volume = 0.85;
-  hitPads[k] = a;
-}
-function playPuckHit(kind) {
-  const base = hitPads[kind] || hitPads.wrist;
-  const a = base.cloneNode(true);
-  a.volume = base.volume;
-  a.play().catch(() => {});
-}
-
-const HIT_VOL = { pass: 0.55, wrist: 0.6, slap: 0.7, clear: 0.65 };
-const HIT_RATE = { pass: 1.0, wrist: 1.05, slap: 0.92, clear: 0.95 };
-
-let puckHitPool = [];
-let puckHitIndex = 0;
-
-try {
-  if (PUCK_HIT_URL) {
-    const N = 5; // small pool so rapid shots don't cut off
-    for (let i = 0; i < N; i++) {
-      const a = new Audio(PUCK_HIT_URL);
-      a.volume = 0.6;
-      puckHitPool.push(a);
-    }
+function getRinkAudioContext() {
+  if (!rinkAudioContext) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    rinkAudioContext = new AudioContextClass();
   }
-} catch (e) {}
-
-function playPuckHit(kind = "pass") {
-  if (puckHitPool.length) {
-    const a = puckHitPool[puckHitIndex++ % puckHitPool.length];
-    a.currentTime = 0;
-    a.volume = HIT_VOL[kind] ?? 0.6;
-    a.playbackRate = HIT_RATE[kind] ?? 1.0;
-    a.play().catch(puckHitFallback);
-  } else {
-    puckHitFallback();
-  }
+  if (rinkAudioContext.state === "suspended") rinkAudioContext.resume().catch(() => {});
+  return rinkAudioContext;
 }
 
-// Tiny synthesized fallback if the file can't play (blocked/missing)
-function puckHitFallback() {
+window.addEventListener("pagehide", () => {
+  if (!rinkAudioContext) return;
+  rinkAudioContext.close().catch(() => {});
+  rinkAudioContext = null;
+});
+
+function playPuckHit() {
   try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const ac = new AC();
+    const ac = getRinkAudioContext();
     const g = ac.createGain();
     const o1 = ac.createOscillator();
     const o2 = ac.createOscillator();
@@ -941,24 +905,29 @@ function puckHitFallback() {
     o1.start();
     o2.start();
     o1.stop(ac.currentTime + 0.09);
+    o2.addEventListener("ended", () => {
+      o1.disconnect();
+      o2.disconnect();
+      g.disconnect();
+    }, { once: true });
     o2.stop(ac.currentTime + 0.09);
   } catch {}
 }
 
 const GOAL_HORN_URL = "sounds/goal-horn.wav";
-let goalHorn = null;
-try {
-  if (GOAL_HORN_URL) {
-    goalHorn = new Audio(GOAL_HORN_URL);
-    goalHorn.volume = 0.55;
-  }
-} catch (e) {}
+const goalHorn = new Audio();
+goalHorn.volume = 0.55;
+if (goalHorn.canPlayType("audio/flac")) {
+  goalHorn.addEventListener("error", () => { goalHorn.src = GOAL_HORN_URL; }, { once: true });
+  goalHorn.src = "sounds/goal-horn.flac";
+} else {
+  goalHorn.src = GOAL_HORN_URL;
+}
 
 const goalFX = { t: 0, dur: 1.6, hornPlayed: false, sweep: 0 };
 function beepHornFallback() {
   try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const ac = new AC();
+    const ac = getRinkAudioContext();
     const o1 = ac.createOscillator();
     const o2 = ac.createOscillator();
     const g = ac.createGain();
@@ -975,16 +944,13 @@ function beepHornFallback() {
     o1.start();
     o2.start();
     o1.stop(ac.currentTime + 1.25);
+    o2.addEventListener("ended", () => {
+      o1.disconnect();
+      o2.disconnect();
+      g.disconnect();
+    }, { once: true });
     o2.stop(ac.currentTime + 1.25);
   } catch {}
-}
-
-const horn = new Audio(GOAL_HORN_URL);
-
-function playGoalHorn() {
-  horn.currentTime = 0;
-  horn.volume = 0.85; // tweak to taste
-  horn.play().catch(() => {}); // ignore autoplay block
 }
 
 function startGoalFX() {
