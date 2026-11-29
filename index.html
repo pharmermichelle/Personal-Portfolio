@@ -37,44 +37,26 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="portfolio.css" />
   </head>
 
   <body>
-    <nav class="site-nav">
+    <nav class="site-nav portfolio-nav" aria-label="Main navigation">
       <div class="nav-inner">
-        <a href="index.html" class="nav-logo">
-          <span class="nav-logo-mark">MW</span>
+        <a href="index.html" class="nav-logo" aria-label="michellew.io home">
+          <span class="nav-logo-mark" aria-hidden="true">MW</span>
           <span class="nav-logo-text">michellew.io</span>
         </a>
-
-        <ul class="nav-links">
-          <li><a href="index.html" class="active">Home</a></li>
+        <ul class="nav-links" id="portfolio-main-menu">
+          <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+          <li><a href="resume.html">Experience</a></li>
           <li><a href="projects.html">Projects</a></li>
-          <li><a href="socials.html">Socials</a></li>
-          <li><a href="resume.html">Resumes</a></li>
-          <li><a href="contact.html">Contact</a></li>
+          <li><a href="hobbies.html">Hobbies</a></li>
+          <li><a href="contact.html" class="portfolio-contact-link">Contact</a></li>
         </ul>
-
         <div class="nav-actions">
-          <a href="contact.html" class="nav-cta">Let's Connect →</a>
-
-          <button
-            id="theme-toggle"
-            class="theme-toggle-btn"
-            aria-label="Toggle color theme"
-            type="button"
-          >
-            ☀️ Light Mode
-          </button>
-
-          <button
-            class="nav-mobile-toggle"
-            aria-label="Menu"
-            aria-expanded="false"
-          >
-            ☰
-          </button>
+          <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle color theme" type="button">☀️ Light Mode</button>
+          <button class="nav-mobile-toggle" type="button" aria-label="Open menu" aria-controls="portfolio-main-menu" aria-expanded="false">☰</button>
         </div>
       </div>
     </nav>
@@ -197,12 +179,12 @@
             </p>
           </a>
 
-          <a class="quick-link-item" href="projects.html?filter=apps#projects">
-            <h3>Apps in Development</h3>
+          <a class="quick-link-item" href="projects.html?filter=productivity#projects">
+            <h3>Productivity Tools</h3>
 
             <p>
-              Explore Rambling, Rink Putt, Save My Putt, and other mobile
-              projects moving through development, testing, and launch.
+              Explore Captain’s Book Viewer and Rambling, practical tools for
+              creative work, writing, and everyday productivity.
             </p>
           </a>
 
@@ -537,7 +519,8 @@
         <div class="footer-col footer-links">
           <h3>Quick Links</h3>
           <ul>
-            <li><a href="resume.html">📄 View Resume →</a></li>
+            <li><a href="resume.html">📄 Experience &amp; Résumés →</a></li>
+            <li><a href="hobbies.html">Hobbies &amp; Creative Technology →</a></li>
             <li>
               <a href="projects.html?filter=apps#beta-testing">
                 📱 Apps & Beta Testing →
@@ -590,6 +573,6 @@
       </div>
     </footer>
 
-    <script src="index.js"></script>
+    <script src="portfolio.js"></script>
   </body>
 </html>
