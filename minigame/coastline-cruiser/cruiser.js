@@ -517,7 +517,19 @@ const car = {
 };
 
 // --- ROAD ---
+const roadLayer = document.createElement("canvas");
+const roadContext = roadLayer.getContext("2d");
+
 function drawRoad() {
+  if (roadLayer.width !== canvas.width || roadLayer.height !== canvas.height) {
+    roadLayer.width = canvas.width;
+    roadLayer.height = canvas.height;
+    paintRoad(roadContext);
+  }
+  ctx.drawImage(roadLayer, 0, 0);
+}
+
+function paintRoad(ctx) {
   ctx.fillStyle = "#d6b88f";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   // vertical tapered planks
@@ -544,7 +556,6 @@ function gameLoop(ts) {
     drawGameOver();
     return;
   }
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawRoad();
   drawBackgroundDecor();
   drawCar();

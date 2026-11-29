@@ -36,7 +36,7 @@ function updateLevelSummary() {
     });
 }
 
-let levelName;
+const levelName = document.getElementById("levelName");
 
 // Import levels
 import { LEVELS } from "./levels.js";
@@ -276,6 +276,7 @@ export function showActionMessage(text) {
 function gotoLevel(idx) {
   currentLevelIndex = idx;
   currentRoom = LEVELS[currentLevelIndex].room;
+  updateLevelName();
 
   // Reset player position; keep your stash so progress carries over
   player.x = TILE_SIZE * 2;
@@ -305,14 +306,6 @@ function closeUpgradePanel() {
   upgradePanelOpen = false;
   document.getElementById("upgradePanel").style.display = "none";
 }
-
-window.addEventListener("DOMContentLoaded", () => {
-  document.getElementById("upgradePanel").style.display = "none"; // start hidden
-  drawHUD();
-  gameLoop();
-  updateInventoryDisplay();
-  renderUpgradeOptions();
-});
 
 function toggleUpgradePanel() {
   if (upgradePanelOpen) closeUpgradePanel();
@@ -594,7 +587,21 @@ function update() {
   wasInCage = nowInCage;
 }
 
+const tileLayer = document.createElement("canvas");
+const tileContext = tileLayer.getContext("2d");
+let drawnRoom;
+
 function drawTiles() {
+  if (drawnRoom !== currentRoom || tileLayer.width !== canvas.width || tileLayer.height !== canvas.height) {
+    tileLayer.width = canvas.width;
+    tileLayer.height = canvas.height;
+    paintTiles(tileContext);
+    drawnRoom = currentRoom;
+  }
+  ctx.drawImage(tileLayer, 0, 0);
+}
+
+function paintTiles(ctx) {
   for (let y = 0; y < currentRoom.height; y++) {
     for (let x = 0; x < currentRoom.width; x++) {
       const tile = currentRoom.tiles[y][x];
@@ -709,12 +716,10 @@ function drawHUD() {
   }
 
   ctx.restore(); // <-- restores textAlign/textBaseline/etc.
+}
 
-  // --- DOM HUD bits (unchanged) ---
-  const levelName = document.getElementById("levelName");
-  if (levelName) {
-    levelName.textContent = LEVELS[currentLevelIndex].name;
-  }
+function updateLevelName() {
+  if (levelName) levelName.textContent = LEVELS[currentLevelIndex].name;
 }
 
 function draw() {
@@ -727,16 +732,21 @@ function draw() {
 }
 
 function gameLoop() {
+  // The original two frame callbacks each advanced simulation once.
+  // Preserve that movement and timer cadence while drawing only once.
+  update();
   update();
   draw();
   requestAnimationFrame(gameLoop);
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  setupControls(); // <-- make sure this runs once
+  document.getElementById("upgradePanel").style.display = "none";
+  setupControls();
   renderUpgradeOptions(); // build buttons before any clicks
   updateInventoryDisplay();
   updateLevelSummary();
+  updateLevelName();
   drawHUD();
   gameLoop();
 });

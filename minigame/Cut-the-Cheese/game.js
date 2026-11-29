@@ -770,7 +770,18 @@ projectile = {
     if (collideProjectile()) settleProjectile();
   }
 
+  let woodLayer;
   function drawWood() {
+    if (!woodLayer) {
+      woodLayer = document.createElement("canvas");
+      woodLayer.width = W;
+      woodLayer.height = H;
+      paintWood(woodLayer.getContext("2d"));
+    }
+    ctx.drawImage(woodLayer, 0, 0);
+  }
+
+  function paintWood(ctx) {
     const grad = ctx.createLinearGradient(0,0,W,H);
     grad.addColorStop(0, "#c88a49");
     grad.addColorStop(.5, "#a86d34");
