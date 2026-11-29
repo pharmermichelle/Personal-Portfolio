@@ -149,6 +149,58 @@ const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function winner(){for(const [a,b,c] of lines)if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a];return board.every(Boolean)?"draw":null}
 function conclude(w){done=true;add(Number(w==="X"),w==="draw"?"Draw.":w==="X"?"You win!":"Computer wins.")}
 function renderBoard(){arena.replaceChildren();const grid=document.createElement("div");grid.className="board";board.forEach((v,i)=>{const b=button(v||"·",()=>{if(done||board[i]||round>=max)return;board[i]="X";let w=winner();if(w)conclude(w);else{const empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);board[empty[randomInt(empty.length)]]="O";w=winner();if(w)conclude(w);else say("Your turn.")}renderBoard()},done||!!v||round>=max);b.setAttribute("aria-label","Cell "+(i+1)+": "+(v||"empty"));grid.append(b)});arena.append(grid);if(done&&round<max)actions([["Next board",()=>{board=Array(9).fill("");done=false;say("Your turn.");renderBoard()}]])}
+let cornPanel, cornRecordClient, cornRecordOwner, cornRecordRevision=0, cornRecordStage="";
+async function refreshCornRecord(){
+ const revision=++cornRecordRevision,client=window.retroArcadeSupabaseClient;
+ if(!cornPanel||!client)return;
+ try{
+  const {data:auth,error:authError}=await client.auth.getSession();
+  if(revision!==cornRecordRevision)return;
+  const owner=auth?.session?.user?.id;
+  if(authError)throw authError;
+  if(!owner){cornPanel.update(null);cornRecordHint.textContent="Guest tournament. Sign in for account XP and personal records.";return;}
+  const {data,error}=await client.rpc("retro_cornhole_record",{
+   p_run_id:cornRunOwner===owner?cornRunId:null,
+  });
+  if(revision!==cornRecordRevision)return;
+  if(error||!data)throw error||new Error("Missing tournament record");
+  const wins=value=>value==null?null:value+" / 5 wins";
+  cornPanel.update({...data,daily_best:wins(data.daily_best),lifetime_best:wins(data.lifetime_best)});
+  const next=data.next_stage==null?"All opponents have been attempted today.":
+    "Next unplayed opponent today: "+cornOpponents[data.next_stage-1].name+".";
+  cornRecordHint.textContent=next+(data.daily_best===5?
+    " Today’s best is a championship. Eligible matches can still earn point XP.":
+    " Finish with a higher placement for bonus XP.");
+ }catch{if(revision===cornRecordRevision){cornPanel.update(null);cornRecordHint.textContent="Account records could not be confirmed.";}}
+}
+let cornRecordHint;
+function connectCornRecord(){
+ const client=window.retroArcadeSupabaseClient;
+ if(client&&cornRecordClient!==client){
+  cornRecordClient=client;
+  client.auth.onAuthStateChange((_event,session)=>{
+   const owner=session?.user?.id;
+   if(owner!==cornRecordOwner){
+    cornRecordOwner=owner;++cornRecordRevision;cornPanel?.update(null);
+    if(cornRecordHint)cornRecordHint.textContent="";
+   }
+   setTimeout(()=>void refreshCornRecord(),0);
+  });
+ }
+ void refreshCornRecord();
+}
+if(game==="cornhole"){
+ window.addEventListener("retro-arcade-auth-ready",connectCornRecord);
+ import("./progression-panel.js?v=1").then(({createProgressionPanel})=>{
+  const xp=$("xp-state");
+  cornRecordHint=document.createElement("p");
+  cornRecordHint.className="muted";
+  xp.after(cornRecordHint);
+  cornPanel=createProgressionPanel(cornRecordHint,"Best means matches won in one tournament. Your first attempt at each opponent each UTC day earns 1 XP per net point. Repeats earn no point XP. Improve your daily placement to reach the 2, 6, or 10 XP placement milestone.");
+  cornPanel.update(null);
+  connectCornRecord();
+ }).catch(()=>{});
+}
 const cornOpponents=[{name:"Rookie Raccoon",hole:12,board:43},{name:"Backyard Bear",hole:20,board:48},{name:"Boardwalk Fox",hole:32,board:45},{name:"Tailgate Tiger",hole:43,board:42},{name:"Grandmaster Owl",hole:55,board:37}];
 let tossPhase="aim",tossFrame=0,tossStart=0,tossToken=0,tossTimer=0,corn=null,cornLesson=-1,cornSeen=false,cornRunId=null,cornRunOwner=null,cornSeq=0,cornSessionXP=0,cornPending=null,cornHoles=0,cornLoading=false,cornAuthInitialized=false;
 try{cornSeen=localStorage.getItem("retro-cornhole-tutorial-v1")==="yes"}catch(_){}
@@ -162,16 +214,16 @@ function cornNextEnd(s){s.end++;s.side=1-s.side;s.raw=[0,0];s.bags=[0,0];s.lande
 function cornNextMatch(s){s.match++;s.end=1;s.player=0;s.ai=0;s.raw=[0,0];s.bags=[0,0];s.landed=[];s.turn=0;s.side=0;s.progress=null;s.last=""}
 function cornAICategory(tier,roll){const o=cornOpponents[Math.min(tier,cornOpponents.length-1)];return roll<o.hole?3:roll<o.hole+o.board?1:0}
 function cornAIResult(tier,forced,runId,seq){const pts=forced??cornAICategory(tier,randomInt(100));let seed=2166136261;for(const ch of String(runId||"")+":"+String(seq||0))seed=Math.imul(seed^ch.charCodeAt(0),16777619);const visual=n=>{if(!runId)return randomInt(n);seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};if(pts===3)return {x:(visual(9)-4)/100,y:.78+(visual(7)-3)/100,pts};if(pts===1){const x=(visual(151)-75)/100,y=(visual(49)+12)/100;return {x,y,pts}}return visual(2)?{x:(visual(2)?1:-1)*(1.12+visual(25)/100),y:.2+visual(71)/100,pts}:{x:(visual(121)-60)/100,y:visual(2)?1.17:-.25,pts}}
-function resetToss(){cornRunId=crypto.randomUUID();cornRunOwner=null;cornSeq=0;cornSessionXP=0;cornPending=null;cancelAnimationFrame(tossFrame);clearTimeout(tossTimer);tossToken++;tossPhase="aim";corn=cornNew();cornLesson=cornSeen?-1:0;cornLoading=false}
+function resetToss(){cornRecordStage="";cornRunId=crypto.randomUUID();cornRunOwner=null;cornSeq=0;cornSessionXP=0;cornPending=null;cancelAnimationFrame(tossFrame);clearTimeout(tossTimer);tossToken++;tossPhase="aim";corn=cornNew();cornLesson=cornSeen?-1:0;cornLoading=false;void refreshCornRecord()}
 function cornHud(){const heads=document.querySelectorAll(".stats small");if(heads.length===3){heads[0].textContent="MATCH";heads[1].textContent="WINS";heads[2].textContent="BEST WINS"}$("round").textContent=corn.match;$("score").textContent=corn.wins;$("best").textContent=best}
 function cornRemember(){score=corn.wins;if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}cornHud()}
 function cornRecord(s,who,result){if(s.turn!==who||s.bags[who]>=4)throw Error("Illegal turn");s.bags[who]++;s.raw[who]+=result.pts;s.landed.push({...result,who});s.turn=1-who}
 function cornFinish(){done=true;tossPhase="over";cornRemember();say(corn.champion?"Tournament champion! Five opponents defeated.":"Tournament over — two losses. You won "+corn.wins+" matches.");renderCornhole()}
 async function cornSubmitThrow(angle,strength){const run=cornRunId,token=tossToken;const stale=()=>token!==tossToken||run!==cornRunId;const client=window.retroArcadeSupabaseClient;if(!client){if(cornRunOwner!=="guest")throw Error("Account connection unavailable — reload or retry");return null}const {data,error}=await client.auth.getSession();if(error)throw error;if(stale())throw Error("Tournament changed");const owner=data?.session?.user?.id;if(!owner){if(cornRunOwner&&cornRunOwner!=="guest")throw Error("Sign back in to continue");cornRunOwner="guest";return null}if(cornRunOwner==="guest")return null;if(cornRunOwner&&cornRunOwner!==owner)throw Error("Account changed; restart tournament");if(!cornRunOwner){if(corn.landed.length||corn.end!==1||corn.match!==1){cornRunOwner="guest";return null}const start=await client.rpc("cornhole_xp_start",{p_run_id:run});if(stale())throw Error("Tournament changed");if(start.error)throw start.error;if(start.data?.status!=="started"||start.data.seq!==0)throw Error("Start rejected — reload to recover tournament");cornRunOwner=owner}const response=await client.rpc("cornhole_xp_throw",{p_run_id:run,p_seq:cornSeq+1,p_angle:angle,p_power:strength});if(stale())throw Error("Tournament changed");if(response.error)throw response.error;if(response.data?.status!=="ok")throw Error(response.data?.status||"Throw rejected");cornSeq=response.data.seq;return response.data}
-function cornCredit(res){if(!res)return;const points=res.points_xp||0,bonus=res.bonus_xp||0;cornSessionXP+=points+bonus;const stage=Number(res.xp_stage);const eligibility=res.xp_eligible===false?" • Match "+stage+" already played today — no point XP":res.xp_eligible===true?" • Match "+stage+" earns XP today":"";xpMessage("Tournament XP: "+cornSessionXP+eligibility+(points?" • +"+points+" point XP":"")+(bonus?" • +"+bonus+" placement XP":"")+(res.new_rewards?.length?" • Wearable unlocked!":""));if(points||bonus||res.new_rewards?.length)window.dispatchEvent(new Event("retro-arcade-xp-updated"))}
+function cornCredit(res){if(!res)return;const points=res.points_xp||0,bonus=res.bonus_xp||0;const recordStage=res.xp_day+":"+res.xp_stage;if(res.match_over||points||bonus||recordStage!==cornRecordStage){cornRecordStage=recordStage;void refreshCornRecord();}cornSessionXP+=points+bonus;const stage=Number(res.xp_stage);const eligibility=res.xp_eligible===false?" • Match "+stage+" already played today — no point XP":res.xp_eligible===true?" • Match "+stage+" earns XP today":"";xpMessage("Tournament XP: "+cornSessionXP+eligibility+(points?" • +"+points+" point XP":"")+(bonus?" • +"+bonus+" placement XP":"")+(res.new_rewards?.length?" • Wearable unlocked!":""));if(points||bonus||res.new_rewards?.length)window.dispatchEvent(new Event("retro-arcade-xp-updated"))}
 function cornGuestSave(){if(cornRunOwner!=="guest")return;try{localStorage.setItem("retro-cornhole-guest-v2",JSON.stringify({state:corn,phase:tossPhase,holes:cornHoles}));localStorage.setItem("retro-cornhole-guest-holes",String(cornHoles))}catch(_){}}
 function cornReplay(history,runId){const s=cornNew();let xp=0,phase="aim";for(const item of history){if(s.finished)throw Error("Invalid saved tournament");if(s.progress)cornNextMatch(s);else if(s.bags[0]===4)cornNextEnd(s);const res=item.result,land=cornholeResult(item.angle,item.power);land.pts=res.player_pts;cornRecord(s,0,land);cornRecord(s,1,cornAIResult(s.wins,res.cpu_pts,runId,item.seq));xp+=(res.points_xp||0)+(res.bonus_xp||0);if(s.bags[0]===4){const result=cornSettle(s);phase=s.finished?"over":result.matchOver?"match":"aim";if(!result.matchOver)cornNextEnd(s)}else phase="aim"}return {state:s,xp,phase}}
-async function cornLoadAccount(){if(game!=="cornhole"||cornAuthInitialized||cornLoading)return;const client=window.retroArcadeSupabaseClient;if(!client)return;cornLoading=true;const token=tossToken;renderCornhole();try{const {data,error}=await client.auth.getSession();if(error)throw error;if(token!==tossToken)return;const owner=data?.session?.user?.id;if(owner){const res=await client.rpc("cornhole_resume");if(res.error)throw res.error;if(token!==tossToken)return;cornHoles=res.data.lifetime_holes||0;if(res.data.status==="ok"&&res.data.seq>0){const recovered=cornReplay(res.data.history,res.data.run_id);corn=recovered.state;tossPhase=recovered.phase;cornRunId=res.data.run_id;cornRunOwner=owner;cornSeq=res.data.seq;cornSessionXP=recovered.xp;cornLesson=-1;cornRemember();xpMessage("Tournament resumed • "+cornSessionXP+" XP")}else{cornRunOwner=null;xpMessage("1 XP per net point on new opponents today • daily placement bonuses");if(res.data.status==="legacy")say("Older tournament cannot be resumed; earned XP is retained.")}}else{cornRunOwner="guest";try{cornHoles=Number(localStorage.getItem("retro-cornhole-guest-holes")||0);const saved=JSON.parse(localStorage.getItem("retro-cornhole-guest-v2")||"null");if(saved?.state&&saved.state.bags?.length===2){corn=saved.state;tossPhase=saved.phase==="match"||saved.phase==="over"?saved.phase:"aim";cornLesson=-1;cornRemember();say("Guest tournament resumed.")}}catch(_){}xpMessage("Guest mode — sign in to earn account XP and wearables.")}cornAuthInitialized=true}catch(e){if(token===tossToken){xpMessage("Could not load Cornhole save. Retry connection before playing.");say("Save connection unavailable.")}}finally{if(token===tossToken){cornLoading=false;renderCornhole()}}}
+async function cornLoadAccount(){if(game!=="cornhole"||cornAuthInitialized||cornLoading)return;const client=window.retroArcadeSupabaseClient;if(!client)return;cornLoading=true;const token=tossToken;renderCornhole();try{const {data,error}=await client.auth.getSession();if(error)throw error;if(token!==tossToken)return;const owner=data?.session?.user?.id;if(owner){const res=await client.rpc("cornhole_resume");if(res.error)throw res.error;if(token!==tossToken)return;cornHoles=res.data.lifetime_holes||0;if(res.data.status==="ok"&&res.data.seq>0){const recovered=cornReplay(res.data.history,res.data.run_id);corn=recovered.state;tossPhase=recovered.phase;cornRunId=res.data.run_id;cornRunOwner=owner;cornSeq=res.data.seq;cornSessionXP=recovered.xp;cornLesson=-1;cornRemember();xpMessage("Tournament resumed • "+cornSessionXP+" XP")}else{cornRunOwner=null;xpMessage("1 XP per net point on new opponents today • daily placement bonuses");if(res.data.status==="legacy")say("Older tournament cannot be resumed; earned XP is retained.")}}else{cornRunOwner="guest";try{cornHoles=Number(localStorage.getItem("retro-cornhole-guest-holes")||0);const saved=JSON.parse(localStorage.getItem("retro-cornhole-guest-v2")||"null");if(saved?.state&&saved.state.bags?.length===2){corn=saved.state;tossPhase=saved.phase==="match"||saved.phase==="over"?saved.phase:"aim";cornLesson=-1;cornRemember();say("Guest tournament resumed.")}}catch(_){}xpMessage("Guest mode — sign in to earn account XP and wearables.")}cornAuthInitialized=true;void refreshCornRecord()}catch(e){if(token===tossToken){xpMessage("Could not load Cornhole save. Retry connection before playing.");say("Save connection unavailable.")}}finally{if(token===tossToken){cornLoading=false;renderCornhole()}}}
 window.addEventListener("retro-arcade-auth-ready",()=>{if(game==="cornhole")void cornLoadAccount()});
 function cornSchedule(fn,delay){const token=tossToken;clearTimeout(tossTimer);tossTimer=setTimeout(()=>{if(token===tossToken)fn()},delay)}
 function cornPathPosition(wins,losses){return {col:Math.min(5,wins),row:losses?1:0}}

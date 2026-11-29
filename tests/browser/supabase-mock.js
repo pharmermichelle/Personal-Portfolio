@@ -123,6 +123,10 @@
           };
         },
         async rpc(name, args) {
+          if (name === 'cornhole_resume') return ok({ status: 'empty', lifetime_holes: 0 });
+          if (name === 'retro_cornhole_record') return ok({
+            daily_best: 3, lifetime_best: 5, daily_xp: 8, run_xp: 0, next_stage: 4,
+          });
           if (name === 'retro_coin_record') return ok({
             daily_best: completedRuns ? 10 : null,
             lifetime_best: completedRuns ? 10 : null,
