@@ -21,7 +21,7 @@ The route is [minigame/retro-classics/index.html](../../minigame/retro-classics/
 | Higher or Lower | `cards` | Predict the next card | Daily completion |
 | Rock Paper Scissors | `rps` | Ten computer matches | Daily completion |
 | Tic-Tac-Toe | `ttt` | Five boards against the computer | Daily completion |
-| Backyard Cornhole | `cornhole` | Toss, tournament and replay flows | Separate account-backed game state and match XP, with guest recovery and an interactive tutorial |
+| Backyard Cornhole | `cornhole` | Toss, tournament and replay flows | Existing first-opponent net points and incremental 2/6/10 placement XP. Private daily/lifetime wins and confirmed daily/tournament XP through the Cornhole summary RPC. Guest recovery and tutorial remain available. |
 
 ## Standalone titles
 
