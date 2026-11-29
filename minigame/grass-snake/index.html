@@ -212,7 +212,10 @@ async function serverAction(action,data){
  const session=sessionData?.session;if(!session?.access_token||session.user?.is_anonymous)throw Error("Sign in for account XP");
  if(activeAccount&&session.user.id!==activeAccount)throw Error("Account changed during the run");
  const r=await client.functions.invoke("retro-rewards",{body:{game_id:"grass-snake",version:"v1",action,...data}});
- if(r.error)throw Error(r.data?.error||r.error.message||"Reward service unavailable");
+ if(r.error){
+  const code=r.error.context?.status;
+  throw Object.assign(Error(r.data?.error||r.error.message||"Reward service unavailable"),{retryable:code==null||code>=500});
+ }
  if(r.data?.error)throw Error(r.data.error);
  return {result:r.data,userId:session.user.id};
 }
@@ -248,16 +251,26 @@ async function sendCheckpoint(run,seconds,final=false){
  if(run!==runIndex||activeAccount!==account||attempt!==challenge)return null;
  if(!final&&seconds<=checkpointedSecond)return null;
  const task=(async()=>{
-  const {result,userId}=await serverAction(final?"complete":"checkpoint",{attempt_id:challenge,seconds,bugs:eaten});
+  const action=final?"complete":"checkpoint";
+  const payload={attempt_id:challenge,seconds,bugs:eaten};
+  let response;
+  try{response=await serverAction(action,payload);}
+  catch(error){
+   if(!error.retryable||run!==runIndex||activeAccount!==account||attempt!==challenge)throw error;
+   response=await serverAction(action,payload);
+  }
+  const {result,userId}=response;
   if(userId!==account)throw Error("Account changed");
   if(run!==runIndex||activeAccount!==account)return result;
   checkpointedSecond=Math.max(checkpointedSecond,seconds);
   checkpointRetryAt=0;
-  confirmedXp+=Math.max(0,Number(result.awarded_xp)||0);
+  const before=confirmedXp;
+  confirmedXp=Number.isInteger(result.run_xp)?
+   Math.max(confirmedXp,result.run_xp):confirmedXp+Math.max(0,Number(result.awarded_xp)||0);
   accountBest=Math.max(accountBest||0,Number(result.best_seconds)||0);
   accountRuns=Math.max(accountRuns||0,Number(result.completed_runs)||0);
   hud();hudBest();
-  if(result.awarded_xp>0){
+  if(confirmedXp>before){
    status("★ "+confirmedXp+" Snake XP banked! "+(final?"Run finished.":"Keep slithering for more."));
    window.dispatchEvent(new Event("retro-arcade-xp-updated"));
   }

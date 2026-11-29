@@ -29,11 +29,20 @@ BEGIN
    RAISE EXCEPTION 'Unexpected daily reward at step %: %',i,result;
   END IF;
  END LOOP;
+ IF public.claim_snake_checkpoint(player,attempt,125,1,true) IS DISTINCT FROM result THEN
+  RAISE EXCEPTION 'Final retry did not return the stored receipt';
+ END IF;
  BEGIN
-  PERFORM public.claim_snake_checkpoint(player,attempt,125,1,true);
-  RAISE EXCEPTION 'Duplicate final accepted';
+  PERFORM public.claim_snake_checkpoint(player,attempt,120,1,true);
+  RAISE EXCEPTION 'Changed final input accepted';
  EXCEPTION WHEN raise_exception THEN
-  IF SQLERRM='Duplicate final accepted' THEN RAISE; END IF;
+  IF SQLERRM='Changed final input accepted' THEN RAISE; END IF;
+ END;
+ BEGIN
+  PERFORM public.claim_snake_checkpoint(other_player,attempt,125,1,true);
+  RAISE EXCEPTION 'Cross-account retry accepted';
+ EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM='Cross-account retry accepted' THEN RAISE; END IF;
  END;
  IF (SELECT sum(amount) FROM public.xp_ledger WHERE user_id=player AND source_key='grass-snake:daily-improvement')<>3 THEN
   RAISE EXCEPTION 'Unexpected daily XP sum';

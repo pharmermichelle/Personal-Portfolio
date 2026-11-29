@@ -72,3 +72,7 @@ Review median and upper-percentile XP per active minute, replay rates, game vari
 4. Verify leaderboard opt-in and mobile layouts with synthetic accounts. Compare fresh and established accounts before broad rollout.
 
 Relevant QA tickets include GH-76, GH-19, GH-20, GH-21, GH-52 and GH-64. Hosted schema and publication each require owner approval.
+
+### Grass Snake retry verification
+
+The draft stores a cumulative run total and returns the same final receipt for an identical authorized retry. A changed final payload or another player cannot recover that receipt. The client retries one transport or server failure with the original payload and displays the cumulative total once. Local tests cover UTC rollover, simultaneous attempts, final retry, and owner isolation. If this is rolled back after separate approval, restore the prior checkpoint function and retain ledger entries and private records.
