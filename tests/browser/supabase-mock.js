@@ -27,6 +27,35 @@
   const whackSave = { revision: 1, save_data: { schemaVersion: 1, payload: { highScore: 23 } } };
   let completedRuns = 0;
 
+  function simonResult(args) {
+    const key = 'retro-test-simon-record';
+    const record = JSON.parse(localStorage.getItem(key)) || { best: 0, xp: 0, runs: {} };
+    const run = record.runs[args.p_run_id] || { xp: 0, cleared: 0 };
+    const result = status => ({
+      status, run_xp: run.xp, daily_best: record.best, lifetime_best: record.best,
+      daily_xp: record.xp, base_earned: record.best >= 10,
+    });
+    if (args.p_action === 'record') return ok(result('ready'));
+    if (args.p_action === 'prepare') return ok({
+      ...result('ready'), sequence: Array(args.p_round).fill(0),
+    });
+    if (args.p_input.some(color => color !== 0)) return ok(result('lost'));
+    if (args.p_round > run.cleared) {
+      const award = args.p_round > record.best ? (args.p_round === 10 ? 2 : Number(args.p_round > 10)) : 0;
+      run.cleared = args.p_round;
+      run.xp += award;
+      record.xp += award;
+      record.best = Math.max(record.best, args.p_round);
+      record.runs[args.p_run_id] = run;
+      localStorage.setItem(key, JSON.stringify(record));
+    }
+    if (localStorage.getItem('retro-test-simon-drop-response') === String(args.p_round)) {
+      localStorage.removeItem('retro-test-simon-drop-response');
+      return { error: { message: 'Simulated lost response' } };
+    }
+    return ok(result('cleared'));
+  }
+
   window.supabase = {
     createClient() {
       return {
@@ -85,6 +114,8 @@
                 }));
               }
               if (table === 'xp_ledger') {
+                const simonXP = JSON.parse(localStorage.getItem('retro-test-simon-record'))?.xp ?? 0;
+                if (simonXP) rows = [...rows, { id: '9999', amount: simonXP, game_id: 'simon-says' }];
                 rows = rows.filter(row => nextId === null || row.id > nextId).slice(0, Math.min(limit ?? 100, 100));
               }
               return Promise.resolve(ok(rows)).then(resolve, reject);
@@ -92,6 +123,7 @@
           };
         },
         async rpc(name, args) {
+          if (name === 'retro_simon_progress') return simonResult(args);
           if (name === 'record_game_presence') return ok({ status: 'ok' });
           if (name !== 'retro_coin_daily_xp') throw new Error(`Unexpected test RPC: ${name}`);
           switch (args.p_action) {
