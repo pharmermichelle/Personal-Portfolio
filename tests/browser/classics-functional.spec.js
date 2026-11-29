@@ -119,3 +119,54 @@ test('Word Scramble accepts keyboard submission and permits replay after five ro
   await page.getByRole('button', { name: 'New game' }).click();
   await expect(input).toBeEnabled();
 });
+
+test('Higher or Lower scores a ten-guess run and keeps the record on replay', async ({ page, openClassic }) => {
+  await openClassic('cards', [0]);
+  const higher = page.getByRole('button', { name: 'Higher', exact: true });
+  await higher.click();
+  await expect(page.locator('#score')).toHaveText('1');
+  for (let round = 2; round <= 10; round++) await higher.click();
+  await expect(page.locator('#round')).toHaveText('10/10');
+  await expect(higher).toBeDisabled();
+  await page.getByRole('button', { name: 'New game' }).click();
+  await expect(higher).toBeEnabled();
+  await expect(page.locator('#best')).toHaveText('1');
+});
+
+test('Tic-Tac-Toe locks a won board and finishes a five-board series', async ({ page, openClassic }) => {
+  await openClassic('ttt', [0]);
+  const next = page.getByRole('button', { name: 'Next board' });
+  for (let number = 1; number <= 5; number++) {
+    for (const cell of [7, 8, 9]) {
+      await page.getByRole('button', { name: `Cell ${cell}: empty`, exact: true }).click();
+    }
+    await expect(page.locator('#status')).toContainText('You win!');
+    await expect(page.getByRole('button', { name: 'Cell 3: empty', exact: true })).toBeDisabled();
+    await expect(page.locator('#round')).toHaveText(`${number}/5`);
+    if (number < 5) await next.click();
+  }
+  await expect(page.locator('#score')).toHaveText('5');
+  await expect(next).toHaveCount(0);
+  await page.getByRole('button', { name: 'New game' }).click();
+  await expect(page.getByRole('button', { name: 'Cell 7: empty', exact: true })).toBeEnabled();
+});
+
+test('Five Dice Challenge holds dice and scores each category once', async ({ page, openClassic }) => {
+  await openClassic('dice', [0]);
+  const roll = page.getByRole('button', { name: 'Roll (3 left)', exact: true });
+  const chance = page.getByRole('button', { name: /^Chance/ });
+  await expect(chance).toBeDisabled();
+  await roll.click();
+  await page.getByRole('button', { name: 'Die 1: 1', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Die 1: 1, held', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await chance.click();
+  for (const category of ['Three of a kind', 'Full house', 'Large straight', 'Five of a kind']) {
+    await roll.click();
+    await expect(chance).toBeDisabled();
+    await page.getByRole('button', { name: new RegExp('^' + category) }).click();
+  }
+  await expect(page.locator('#score')).toHaveText('60');
+  await expect(page.locator('#round')).toHaveText('5/5');
+  await page.getByRole('button', { name: 'New game' }).click();
+  await expect(roll).toBeEnabled();
+});
