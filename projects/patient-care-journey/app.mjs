@@ -1,12 +1,14 @@
+import { departments, daysBetween, operationsMetrics } from './operations.mjs';
 import { stages, owners, services, payers, priorities, checklist, storageKey, day, seed, blocker, workItems, metrics, update } from './model.mjs';
 
-const views = ['Overview', 'Patients', 'Work queue', 'Appointments'];
-const icons = ['▦', '◎', '☷', '▣'];
+const views = ['Overview', 'Patients', 'Work queue', 'Appointments', 'Performance'];
+const icons = ['▦', '◎', '☷', '▣', '◫'];
 const descriptions = [
   'Monitor referrals, coverage, and the work that keeps patients moving.',
   'Find a synthetic patient and manage their care journey.',
   'Assign and prioritize tasks, follow-ups, and escalations.',
-  'Review booked visits and open a patient to reschedule.'
+  'Review booked visits and open a patient to reschedule.',
+  'Find delays, monitor service-level targets, and balance staff workload.'
 ];
 const content = document.querySelector('#content');
 const navigation = document.querySelector('#navigation');
@@ -113,6 +115,27 @@ function dashboard() {
     <section class="panel"><div class="panel-head"><div><h2>Patient directory</h2><p>Open a record to review its next step.</p></div>${button('View patients', 'view', 'data-view="Patients"', 'subtle')}</div>${patientTable(state.patients.slice(0, 5))}</section>`;
 }
 
+function performance() {
+  const stats = operationsMetrics(state, day(), stages, owners);
+  const duration = value => value === null ? '—' : value + ' d';
+  const tiles = [
+    ['Referral to first booking', duration(stats.referral.median), stats.referral.count + ' recorded first bookings'],
+    ['Authorization turnaround', duration(stats.authorization.median), stats.authorization.count + ' recorded payer decisions'],
+    ['Median open queue age', duration(stats.queueAge), stats.queueLength + ' open work items'],
+    ['Current bottleneck', stats.bottleneck?.stage ?? '—', stats.bottleneck ? stats.bottleneck.late + ' past target · ' + stats.bottleneck.count + ' waiting' : 'No active journeys']
+  ];
+  return heading('Operational performance', descriptions[4]) +
+    `<div class="metrics patient-cards">${tiles.map(([name, value, caption]) => `<section class="panel summary"><h2>${name}</h2><strong>${value}</strong><small>${caption}</small></section>`).join('')}</div>
+    <section class="panel"><div class="panel-head"><div><h2>Service-level targets</h2><p>Calendar days in stage. Bottlenecks rank by breaches, then by volume.</p></div></div>
+    ${table(['Stage', 'Active', 'Target', 'Past target'], stats.pipeline.map(item => [
+      button(item.stage, 'view', `data-view="Patients" data-filter="${item.stage}"`, 'text-button'), item.count, item.target + ' d', item.late
+    ]), 'No active journeys.')}</section>
+    <section class="panel"><div class="panel-head"><div><h2>Staff workload</h2><p>Assigned patient journeys and open work by staff member.</p></div></div>
+    ${table(['Staff member', 'Active journeys', 'Open work', 'Overdue', 'Escalations'], stats.workload.map(item => [
+      button(item.owner, 'staff', `data-owner="${item.owner}"`, 'text-button'), item.patients, item.open, item.overdue, item.escalations
+    ]), 'No workload recorded.')}</section>`;
+}
+
 function table(headers, rows, message) {
   if (!rows.length) return empty(message);
   return `<table role="table"><thead role="rowgroup"><tr role="row">${headers.map(item => `<th role="columnheader" scope="col">${item}</th>`).join('')}</tr></thead><tbody role="rowgroup">
@@ -143,11 +166,11 @@ function listResults() {
       (!filterOwner || task.owner === filterOwner) &&
       (!filter || (filter === 'Overdue' ? task.overdue : task.type === filter)) &&
       (workState === 'All' || task.done === (workState === 'Completed')));
-    return table(['Work item', 'Patient', 'Assigned to', 'Priority', 'Due', 'Status', 'Actions'], items.map(task => {
+    return table(['Work item', 'Patient', 'Assigned to', 'Priority', 'Age', 'Due', 'Status', 'Actions'], items.map(task => {
       const attrs = `data-id="${task.patient.id}" data-task="${task.id}"`;
       return [
         safe(task.title) + `<small>${task.type}</small>`, patientButton(task.patient), safe(task.owner), priorityBadge(task.priority),
-        date(task.due), task.done ? badge(task.type === 'Escalation' ? 'Resolved' : 'Completed', 'teal') : task.overdue ? badge('Overdue', 'amber') : badge('Open'),
+        daysBetween(task.createdAt ?? task.patient.received, day()) + ' d', date(task.due), task.done ? badge(task.type === 'Escalation' ? 'Resolved' : 'Completed', 'teal') : task.overdue ? badge('Overdue', 'amber') : badge('Open'),
         task.done ? '—' : `<div class="actions">${button('Edit', 'edit-task', attrs, 'subtle')} ${button(task.type === 'Escalation' ? 'Resolve' : 'Complete', 'complete', attrs, 'subtle')}</div>`
       ];
     }), 'No work items match these filters. Change the status or assignee to see other work.');
@@ -214,11 +237,15 @@ function patientView(patient) {
     ${!task.done && open ? button('Edit', 'edit-task', attrs + ` data-task="${task.id}"`, 'subtle') + button(task.type === 'Escalation' ? 'Resolve' : 'Complete', 'complete', attrs + ` data-task="${task.id}"`, 'subtle') : ''}
     </div></li>`).join('');
   return button('Back to ' + view.toLowerCase(), 'back', '', 'subtle back') +
-    heading(patient.name, [patient.id, patient.service, patient.owner].join(' · '), actions) + guidePanel(patient, next) +
+    heading(patient.name, [patient.id, patient.service, patient.department ?? departments[0], patient.owner].join(' · '), actions) + guidePanel(patient, next) +
     `<section class="panel journey"><div class="panel-head"><div><h2>Patient journey</h2><p>${open ? safe(next || 'Ready for the next stage.') : 'Journey complete.'}</p></div>${priorityBadge(patient.priority)}</div>
     <ol class="steps">${stages.map((name, index) => `<li ${index === stage ? 'aria-current="step"' : ''} class="${index < stage ? 'passed' : ''}"><span aria-hidden="true">${index < stage ? '✓' : index + 1}</span>${name}</li>`).join('')}</ol></section>
     <div class="metrics patient-cards">${cards.map(([title, status, detail, action, label, enabled]) =>
       `<section class="panel summary"><h2>${title}</h2><strong>${safe(status)}</strong><small>${safe(detail)}</small>${enabled ? button(label, action, attrs, 'subtle') : ''}</section>`).join('')}</div>
+    ${open ? `<section class="panel"><div class="panel-head"><div><h2>Exceptions and handoffs</h2><p>Current plan · ${safe(patient.payer)}${patient.appeal ? ' · Appeal ' + safe(patient.appeal.status.toLowerCase()) : ''}</p></div>
+    <div class="actions">${button('Transfer ownership', 'handoff', attrs, 'subtle')}${button('Change payer', 'payer', attrs, 'subtle')}
+    ${stage === 1 && (patient.authorization === 'Denied' || patient.appeal?.status === 'Submitted') ? button(patient.appeal?.status === 'Submitted' ? 'Record appeal decision' : 'Submit appeal', 'appeal', attrs, 'subtle') : ''}
+    ${patient.appointment && stage >= 2 ? button('Record visit outcome', 'visit-outcome', attrs, 'subtle') : ''}</div></div></section>` : ''}
     <div class="dashboard-grid record-grid"><section class="panel"><div class="panel-head"><div><h2 id="patient-work" tabindex="-1">Patient work</h2><p>Tasks, follow-ups, and escalations</p></div>${open ? button('+ Add work', 'task', attrs, 'subtle') : ''}</div>
       ${tasks ? '<ul class="attention">' + tasks + '</ul>' : empty('No work items yet.')}</section>
     <section class="panel"><div class="panel-head"><div><h2>Journey timeline</h2><p>Includes communication history</p></div>${open ? button('Log contact', 'communication', attrs, 'subtle') : ''}</div>
@@ -232,7 +259,7 @@ function render(focusHeading = false) {
     `data-view="${name}" ${view === name && !patientId ? 'aria-current="page"' : ''}`
   )).join('');
   const patient = state.patients.find(item => item.id === patientId);
-  content.innerHTML = patient ? patientView(patient) : view === 'Overview' ? dashboard() : listView();
+  content.innerHTML = patient ? patientView(patient) : view === 'Overview' ? dashboard() : view === 'Performance' ? performance() : listView();
   if (focusHeading) content.querySelector('h1').focus();
 }
 
@@ -296,6 +323,26 @@ function openForm(action, patient, task) {
         select('Priority', 'priority', priorities, task?.priority ?? 'Routine') +
         input('Due date', 'due', task?.due ?? day(), 'date', 'required');
       break;
+    case 'payer':
+      title = 'Change payer';
+      fields = '<p>This returns active referrals to coverage review and releases any future appointment.</p>' +
+        select('New plan', 'payer', payers.filter(payer => payer !== patient.payer)) + note('Reason for change', 'note', true);
+      break;
+    case 'appeal':
+      title = 'Authorization appeal';
+      fields = select('Appeal status', 'status', patient.appeal?.status === 'Submitted' ? ['Overturned', 'Upheld'] : ['Submitted']) +
+        note('Appeal rationale or decision', 'note', true);
+      break;
+    case 'visit-outcome':
+      title = 'Record visit outcome';
+      fields = '<p>The existing booking will be removed and the journey will return to scheduling.</p>' +
+        select('Outcome', 'outcome', ['Cancelled', 'No-show']) + note('Outcome note', 'note', true);
+      break;
+    case 'handoff':
+      title = 'Transfer ownership';
+      fields = select('Receiving department', 'department', departments, patient.department ?? departments[0]) +
+        select('Receiving staff member', 'owner', owners, patient.owner) + note('Handoff summary', 'note', true);
+      break;
     case 'reset':
       title = 'Reset demo?';
       fields = '<p>This clears your demo changes in this browser and restores the original synthetic scenarios.</p>';
@@ -329,6 +376,8 @@ function openForm(action, patient, task) {
       const confirmations = {
         intake: 'Referral created.', referral: 'Referral review saved.', coverage: 'Simulated coverage decision recorded.',
         appointment: 'Simulated appointment saved.', onboarding: 'Onboarding checklist saved.',
+        payer: 'Simulated payer change recorded.', appeal: 'Simulated appeal updated.',
+        'visit-outcome': 'Visit outcome recorded. The case is back in scheduling.', handoff: 'Departmental handoff recorded.',
         communication: 'Simulated contact added to the timeline.', task: 'Work item added.', 'edit-task': 'Work item updated.'
       };
       save(update(state, { type: action === 'edit-task' ? 'task' : action, patientId: patient?.id, taskId: task?.id, values }), confirmations[action]);
@@ -371,6 +420,15 @@ document.addEventListener('click', event => {
   if (action === 'exit-guide') {
     guided = false;
     return showView('Overview');
+  }
+  if (action === 'staff') {
+    view = 'Work queue';
+    patientId = undefined;
+    query = '';
+    filter = '';
+    filterOwner = control.dataset.owner;
+    workState = 'Open';
+    return render(true);
   }
   if (action === 'view') return showView(control.dataset.view, control.dataset.filter);
   if (action === 'cancel') return dialog.close();

@@ -73,3 +73,45 @@ test('resolving an overdue escalation updates queue ordering and metrics', () =>
   assert.match(next.patients[0].history[0].detail, /Resolved/);
   assert.match(blocker(next.patients[0], now), /approval/);
 });
+
+test('operation metrics recalculate with newly recorded decisions, queue age, and stage breaches', async () => {
+  const { operationsMetrics } = await import('./operations.mjs');
+  const { stages } = await import('./model.mjs');
+  let state = seed(now);
+  const stats = () => operationsMetrics(state, day(0, now), stages, owners);
+  const patient = state.patients.find(item => item.name === 'Lucas Reed');
+  const before = stats();
+  assert.equal(before.referral.count, 3);
+  assert.ok(before.pipeline.find(item => item.stage === 'Coverage').late >= 1);
+  state = update(state, { type: 'coverage', patientId: patient.id, values: { verification: 'Verified', authorization: 'Approved' } }, now);
+  assert.equal(stats().authorization.count, before.authorization.count + 1);
+  state = update(state, { type: 'complete', patientId: patient.id, taskId: patient.tasks[0].id }, now);
+  assert.equal(stats().queueLength, before.queueLength - 1);
+});
+
+test('appeals, handoffs, cancellations, payer changes and no-shows preserve history', () => {
+  let state = seed(now);
+  const patientId = state.patients[0].id;
+  const patient = () => state.patients[0];
+  const change = (type, values) => { state = update(state, { type, patientId, values }, now); };
+  change('appeal', { status: 'Submitted', note: 'Fictional supporting documentation attached' });
+  assert.throws(() => change('coverage', { verification: 'Verified', authorization: 'Approved' }), /pending appeal/);
+  change('appeal', { status: 'Overturned', note: 'Simulated reversal' });
+  assert.equal(patient().authorization, 'Approved');
+  change('handoff', { department: 'Scheduling', owner: owners[2], note: 'Arrange initial appointment' });
+  assert.equal(patient().owner, owners[2]);
+  change('advance');
+  change('appointment', appointment);
+  assert.throws(() => change('visit-outcome', { outcome: 'No-show', note: 'Not yet' }), /after the booked start/);
+  change('visit-outcome', { outcome: 'Cancelled', note: 'Fictional request' });
+  assert.equal(patient().appointment, null);
+  change('appointment', appointment);
+  change('payer', { payer: payers[1], note: 'Simulated eligibility change' });
+  assert.equal(patient().stage, 1);
+  assert.equal(patient().appointment, null);
+  assert.equal(patient().verification, 'Pending');
+  const missed = state.patients.find(item => item.stage === 4);
+  state = update(state, { type: 'visit-outcome', patientId: missed.id, values: { outcome: 'No-show', note: 'Fictional outreach needed' } }, now);
+  assert.equal(state.patients.find(item => item.id === missed.id).stage, 2);
+  assert.match(patient().history[0].detail, /released/);
+});

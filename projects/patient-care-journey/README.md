@@ -33,3 +33,11 @@ From the repository root, run `node --test projects/patient-care-journey/model.t
 Choose **Start guided demo** on the overview to work through Maya’s authorization denial, scheduling, onboarding, and follow-up with in-context prompts. The guide uses the same records and controls as the rest of the workspace. Reset restores the sample case for another run.
 
 The theme control cycles through System, Light, and Dark. Set `CARE_CROSS_BROWSER=1` to include Firefox and WebKit in the Playwright suite after installing their browser binaries and system libraries. The mobile projects simulate viewports and touch in Chromium.
+
+## Phase 2 operations
+
+Use **Performance** to review median calendar days from referral receipt to first booking, median days from authorization submission to initial decision, open queue age, workload, and service-level breaches. Records without a captured start and end are excluded from turnaround samples. Reset loads a dataset with timestamped examples. Counts and medians are recalculated from the current records and event history.
+
+Stage targets are 2, 4, 3, 2, and 3 calendar days for Intake through Follow-up. An item is past target after it exceeds the allowed days, and work is overdue after its due date. Bottlenecks rank by count past target, then by active volume.
+
+Patient records support denial appeal submissions and decisions, changed payers, cancellation and no-show outcomes, and explicit transfers between departments. Task assignments stay with their assigned staff when patient ownership changes. A no-show requires an elapsed visit start. A payer change invalidates existing coverage and releases future bookings.

@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const url = 'http://care-journey.test/projects/patient-care-journey/';
 const types = {
-  'index.html': 'text/html', 'styles.css': 'text/css', 'app.mjs': 'text/javascript', 'model.mjs': 'text/javascript'
+  'index.html': 'text/html', 'styles.css': 'text/css', 'app.mjs': 'text/javascript', 'model.mjs': 'text/javascript', 'operations.mjs': 'text/javascript'
 };
 
 test.beforeEach(async ({ page }) => {
@@ -126,4 +126,26 @@ test('recruiter guide, disclaimer, dark mode, and large text are usable', async 
   await expect(page.getByRole('button', { name: 'Open coverage form' })).toBeFocused();
   const size = await page.getByRole('button', { name: 'Open coverage form' }).boundingBox();
   expect(size.height).toBeGreaterThanOrEqual(44);
+});
+
+test('exceptions update the journey and performance drill-downs', async ({ page }) => {
+  await page.getByRole('button', { name: 'Maya Bennett', exact: true }).click();
+  await page.getByRole('button', { name: 'Submit appeal' }).click();
+  await page.getByLabel('Appeal rationale or decision').fill('Fictional payer review requested.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByRole('button', { name: 'Record appeal decision' }).click();
+  await page.getByLabel('Appeal rationale or decision').fill('Simulated denial overturned.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('button', { name: 'Advance to Scheduling' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Transfer ownership' }).click();
+  await page.getByRole('combobox', { name: 'Receiving department' }).selectOption('Scheduling');
+  await page.getByRole('combobox', { name: 'Receiving staff member' }).selectOption('Jordan Ellis');
+  await page.getByLabel('Handoff summary').fill('Coordinate appointment time.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText(/Scheduling · Jordan Ellis/).first()).toBeVisible();
+  await page.getByRole('navigation').getByRole('button', { name: 'Performance' }).click();
+  await expect(page.getByRole('heading', { name: 'Service-level targets' })).toBeVisible();
+  await noHorizontalOverflow(page);
+  await page.getByRole('button', { name: 'Jordan Ellis', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Assigned to' })).toHaveValue('Jordan Ellis');
 });
