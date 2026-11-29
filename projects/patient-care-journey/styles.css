@@ -216,3 +216,5 @@ tbody tr:focus-within { background: var(--canvas); }
 
 :root[data-theme='Dark'] .subtle, :root[data-theme='Dark'] .steps li span { color: var(--ink); }
 @media (prefers-color-scheme: dark) { :root[data-theme='System'] .subtle, :root[data-theme='System'] .steps li span { color: var(--ink); } }
+
+.sidebar footer { flex-wrap: wrap; }

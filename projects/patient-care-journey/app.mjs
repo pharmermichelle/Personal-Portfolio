@@ -412,4 +412,8 @@ window.addEventListener('storage', event => {
   render();
   announce('Demo updated in another tab.');
 });
-render();
+if (new URLSearchParams(window.location.search).get('guide') === '1') {
+  guided = true;
+  patientId = 'PC-1001';
+}
+render(guided);
