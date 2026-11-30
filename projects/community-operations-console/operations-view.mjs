@@ -99,24 +99,25 @@ export function operationsView(state, ui, guide) {
       item.status === 'Second review' ? ['Complete second review', 'review-report'] :
       !item.appeal ? ['File appeal', 'appeal-report'] :
       item.appeal.status === 'Open' ? ['Resolve appeal', 'resolve-appeal'] : null;
+    const guidedReport = guide === 'moderation' && item.id === moderationExample;
     const next = !action ? ['Moderation walkthrough complete', 'The original decision and appeal outcome are both preserved.'] :
       ({
-        'investigate-report': ['Review the report', 'Record fictional evidence and explain how the guideline applies.', 'Open investigation form'],
-        'decide-report': ['Propose a decision', 'Serious reports require an independent second reviewer.', 'Open decision form'],
-        'review-report': ['Check the decision independently', 'Use a different simulated moderator to review the proposal.', 'Open second-review form'],
-        'appeal-report': ['Record a member appeal', 'Capture the fictional reason for asking the team to reconsider.', 'Open appeal form'],
-        'resolve-appeal': ['Resolve the appeal', 'Record an outcome using a fresh reviewer.', 'Open appeal resolution form']
+        'investigate-report': ['Review the report', 'Record fictional evidence and explain how the guideline applies.', 'Investigate report'],
+        'decide-report': ['Propose a decision', 'Serious reports require an independent second reviewer.', 'Propose a decision'],
+        'review-report': ['Check the decision independently', 'Use a different simulated moderator to review the proposal.', 'Review the decision'],
+        'appeal-report': ['Record a member appeal', 'Capture the fictional reason for asking the team to reconsider.', 'Record an appeal'],
+        'resolve-appeal': ['Resolve the appeal', 'Record an outcome using a fresh reviewer.', 'Resolve appeal']
       })[action[1]];
     return btn('Back to moderation', 'back', { style: 'back' }) +
       title(item.title, [item.id, memberName(item.memberId), item.owner].join(' · ')) +
-      `<p class="next-step"><strong>${esc(status)}</strong> · ${action && action[1] !== 'appeal-report' ? 'Next: ' + esc(action[0]) : 'Decision recorded'}</p>` +
-      (guide === 'moderation' && item.id === moderationExample ? instruction(next[0], next[1], next[2] ?? 'Review dashboard', action?.[1] ?? 'exit-guide', item.id) : '') +
+      (guidedReport ? instruction(next[0], next[1], next[2] ?? 'Return to Workspace', action?.[1] ?? 'exit-guide', item.id) :
+        `<p class="next-step"><strong>${esc(status)}</strong> · ${action && action[1] !== 'appeal-report' ? 'Next: ' + esc(action[0]) : 'Decision recorded'}</p>`) +
       `<div class="columns">${panel('Report and guideline', details(
-        detail('Status', tag(status, 'teal')), detail('Classification', esc(item.category)), detail('Severity and priority', esc(item.severity + ' · ' + item.priority)),
+        detail('Status', tag(status, 'teal')), detail('Category', esc(item.category)), detail('Severity and priority', esc(item.severity + ' · ' + item.priority)),
         detail('Guideline', '<strong>' + esc(key + ' · ' + name) + '</strong><p>' + esc(text) + '</p>'),
         ...(item.proposal ? [detail('Proposed decision', esc(item.proposal.disposition + ' · ' + item.proposal.actor))] : []),
         ...(decision ? [detail('Original decision', esc(decision.disposition + ' · ' + decision.actor)), detail('Current decision', esc(item.appeal?.status === 'Overturned' ? 'No action after appeal' : decision.disposition))] : [])
-      ) + links(action ? btn(action[0], action[1], { id: item.id, style: 'primary' }) : '', handoffAction(item)))}
+      ) + (guidedReport ? '' : links(action ? btn(action[0], action[1], { id: item.id, style: 'primary' }) : '', handoffAction(item))))}
       ${panel('Evidence, decisions, and appeals', timeline(item.activity))}</div>`;
   }
 
@@ -130,23 +131,24 @@ export function operationsView(state, ui, guide) {
         detail('Due', item.status === 'Pending' ? dated(item.due) : date(item.due)),
         detail('Reason', esc(item.reason)), detail('Current record owner', esc(source?.owner))) +
         (item.status === 'Pending' && !canAccept ? note('The source record changed. Cancel this transfer to remove it from pending work.') : '') +
-        links(linkedButton(item.recordId, 'Open source record'),
+        links(linkedButton(item.recordId, 'Open original record'),
           item.status === 'Pending' ? (canAccept ? btn('Accept transfer', 'accept-handoff', { id: item.id, style: 'primary' }) : '') + btn('Cancel transfer', 'cancel-handoff', { id: item.id }) : ''));
   }
 
   function articleDetail(item) {
     const published = latestArticle(item);
+    const guidedArticle = guide === 'quality' && item.id === articleExample;
     return btn('Back to help articles', 'back', { style: 'back' }) +
       title(published?.title ?? item.draft.title, item.id + ' · ' + (published ? 'Published v' + published.number : 'Draft')) +
-      (guide === 'quality' && item.id === articleExample ? instruction(
-        item.draft ? 'Publish the revised guidance' : published.number > 1 ? 'Quality walkthrough complete' : 'Improve the knowledge article',
+      (guidedArticle ? instruction(
+        item.draft ? 'Publish the revised guidance' : published.number > 1 ? 'Quality walkthrough complete' : 'Improve the help article',
         item.draft ? 'Record this revision as the current published demo version. Earlier ticket references stay on the version originally used.' :
           published.number > 1 ? 'The review, follow-up, and prior article version remain available to inspect.' : 'Draft a clearer instruction from the coaching opportunity.',
-        item.draft ? 'Open publish confirmation' : published.number > 1 ? 'Review dashboard' : 'Open article editor',
+        item.draft ? 'Publish revision' : published.number > 1 ? 'Return to Workspace' : 'Draft revision',
         item.draft ? 'publish-article' : published.number > 1 ? 'exit-guide' : 'article-draft', item.id) : '') +
       panel('Draft', item.draft ? details(detail('Title', esc(item.draft.title)), detail('Content', esc(item.draft.body))) : empty('No unpublished draft. Edit this article to start a revision.'),
-        btn(item.draft ? 'Edit draft' : 'Draft revision', 'article-draft', { id: item.id })) +
-      (item.draft ? links(btn('Publish demo version', 'publish-article', { id: item.id, style: 'primary' })) : '') +
+        guidedArticle ? '' : btn(item.draft ? 'Edit draft' : 'Draft revision', 'article-draft', { id: item.id })) +
+      (!guidedArticle && item.draft ? links(btn('Publish demo version', 'publish-article', { id: item.id, style: 'primary' })) : '') +
       panel('Published version history', list([...item.versions].reverse(), version =>
         `<div><strong>Version ${version.number} · ${esc(version.title)}</strong><small>${date(version.at)}</small><p>${esc(version.body)}</p></div>`,
         'Publish the draft to create the first version.'));
@@ -159,7 +161,7 @@ export function operationsView(state, ui, guide) {
     return report ? reportDetail(report) : handoff ? handoffDetail(handoff) : article ? articleDetail(article) : '';
   }
 
-  function ticketQuality(item) {
+  function ticketQuality(item, guidedTicket) {
     const reviews = state.reviews.filter(row => row.ticketId === item.id);
     const current = quality(item.id, item.resolvedAt);
     const body = list(reviews, review => `<div><strong>${review.id} · ${esc(review.outcome)}</strong><small>${esc(review.reviewer)} · ${date(review.at)}</small>
@@ -168,20 +170,20 @@ export function operationsView(state, ui, guide) {
       ${review.improvement ? '<p>Opportunity · ' + esc(review.improvement) + '</p><p>Owner · ' + esc(review.owner) + ' · Due ' +
         (review.followedUpAt === null ? dated(review.due) : date(review.due)) + '</p>' : ''}
       ${review.followedUpAt !== null ? '<p>Follow-up evidence · ' + esc(review.evidence) + '</p>' : ''}</div>
-      ${review.improvement && review.followedUpAt === null ? btn('Complete quality follow-up', 'quality-followup', { id: review.id }) : ''}`,
+      ${!guidedTicket && review.improvement && review.followedUpAt === null ? btn('Complete quality follow-up', 'quality-followup', { id: review.id }) : ''}`,
       'Resolve this ticket to enable a review, or review the current resolution if it is ready.');
-    return panel('Service quality', body, item.status === 'Resolved' && !current ? btn('Record quality review', 'quality-review', { id: item.id }) : '');
+    return panel('Service quality', body, !guidedTicket && item.status === 'Resolved' && !current ? btn('Record quality review', 'quality-review', { id: item.id }) : '');
   }
 
   function qualityGuide(item) {
     if (guide !== 'quality' || item.id !== qualityExample) return '';
     const review = quality(item.id, item.resolvedAt);
     if (item.status !== 'Resolved' && !item.activity.some(entry => entry.reference)) return instruction(
-      'Respond with published guidance', 'Reference the published replay article in a simulated member reply.', 'Open guidance reply form', 'communication', item.id);
-    if (item.status !== 'Resolved') return instruction('Resolve the support ticket', 'Record the outcome and close this synthetic request.', 'Open resolve ticket form', 'triage', item.id);
-    if (!review) return instruction('Review service quality', 'Score the resolution, communication, and guideline adherence, then record coaching.', 'Open quality review form', 'quality-review', item.id);
-    if (review.improvement && review.followedUpAt === null) return instruction('Document the improvement', 'Record what was checked after coaching.', 'Open follow-up form', 'quality-followup', review.id);
-    return instruction('Improve the knowledge base', 'Revise the replay article so the next member gets more precise guidance.', 'Open replay article', 'open-ops', articleExample);
+      'Respond with published guidance', 'Reference the published replay article in a simulated member reply.', 'Write a reply', 'communication', item.id);
+    if (item.status !== 'Resolved') return instruction('Resolve the support ticket', 'Record the outcome and close this synthetic request.', 'Resolve ticket', 'triage', item.id);
+    if (!review) return instruction('Review service quality', 'Score the resolution, communication, and guideline adherence, then record coaching.', 'Record quality review', 'quality-review', item.id);
+    if (review.improvement && review.followedUpAt === null) return instruction('Document the improvement', 'Record what was checked after coaching.', 'Record follow-up', 'quality-followup', review.id);
+    return instruction('Improve the help article', 'Revise the replay article so the next member gets more precise guidance.', 'Open replay article', 'open-ops', articleExample);
   }
 
   function form(action, id) {
@@ -199,7 +201,7 @@ export function operationsView(state, ui, guide) {
       case 'investigate-report':
         return modal(editReport ? 'Investigate report' : 'New member report', (editReport ? '' :
           field('Report title', 'title') + select('Synthetic member', 'memberId', state.members.map(row => [row.id, row.name]))) +
-          select('Classification', 'category', categories, report?.category) + select('Severity', 'severity', severities, report?.severity) +
+          select('Category', 'category', categories, report?.category) + select('Severity', 'severity', severities, report?.severity) +
           select('Priority', 'priority', priorities, report?.priority ?? 'Routine') + select('Owner', 'owner', editReport ? report.owner === 'Unassigned' ? team : [report.owner] : owners, report?.owner) +
           select('Community guideline', 'guideline', guidelineOptions, report?.guideline) +
           area('Fictional evidence', 'evidence', mod ? 'The synthetic thread transcript shows repeated personal remarks directed at a participant.' : '') +
@@ -207,7 +209,7 @@ export function operationsView(state, ui, guide) {
           editReport ? 'Investigation recorded.' : 'Member report recorded.');
       case 'decide-report':
         return modal('Propose decision', select('Decision', 'disposition', dispositions, mod ? 'Hide' : undefined) +
-          area('Policy rationale', 'rationale', mod ? 'Hide the fictional thread segment pending independent review under G-02.' : ''), 'Moderation decision recorded.');
+          area('Reason for the decision', 'rationale', mod ? 'Hide the fictional thread segment pending independent review under G-02.' : ''), 'Moderation decision recorded.');
       case 'review-report':
       case 'resolve-appeal':
         return modal(appeal ? 'Resolve appeal' : 'Complete second review',

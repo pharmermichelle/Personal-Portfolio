@@ -219,3 +219,11 @@ main { padding: clamp(.85rem, 3vw, 2.65rem); }
   .metric small { display: none; }
   .attention-row { padding-block: .6rem; }
 }
+
+.intro { gap: .45rem .85rem; padding: .65rem .85rem; }
+.intro h2 { font-size: 1rem; }
+.intro p { margin-top: .15rem; font-size: .9rem; }
+.guide { padding: .75rem .9rem; }
+@media (max-width: 47.99rem) {
+  .guide > div:first-child { flex-basis: 100%; }
+}

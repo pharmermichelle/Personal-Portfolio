@@ -137,10 +137,10 @@ function overview() {
   const activity = allWork().flatMap(item => item.activity.map(entry => ({ item, entry })))
     .sort((a, b) => b.entry.at - a.entry.at).slice(0, 3);
   return title('Your daily overview', "Here's what needs your attention today.", btn('New ticket', 'create', { style: 'primary' })) +
-    `<div class="metrics">${cards.map(([label, value, detail, target, icon]) =>
+    `<section class="intro panel"><div><h2>New to the workspace?</h2><p>Follow a sample support ticket from first reply to resolution.</p></div>${btn('Start walkthrough', 'guide')}</section>
+    <div class="metrics">${cards.map(([label, value, detail, target, icon]) =>
       `<button type="button" data-action="metric" data-target="${target}" class="metric"><span class="metric-icon" aria-hidden="true">${icon}</span><span>${label}</span><strong>${value}</strong><small>${detail} <span aria-hidden="true">→</span></small></button>`).join('')}</div>
     ${panel('Needs your attention', `<div id="attention">${attention(now)}</div>`)}
-    <section class="intro panel"><div><h2>New to the workspace?</h2><p>Explore a sample community support issue from initial report to resolution.</p></div>${btn('Start walkthrough', 'guide', { style: 'primary' })}</section>
     ${panel('Recent activity', `<ul class="records">${activity.map(({ item, entry }) =>
       `<li><div>${btn(item.subject ?? item.title, 'open-record', { id: item.id, style: 'text-button' })}<small>${esc(entry.kind)}</small></div><small>${date(entry.at)}</small></li>`).join('')}</ul>`)}
     <details class="panel disclosure"><summary>Demo library</summary>${ops().launchers()}</details>`;
@@ -262,7 +262,7 @@ function directory() {
 
 function instruction(heading, text, label, action, id) {
   return `<section class="guide panel" aria-label="Guided demo"><div><small>Guided demo</small><h2>${heading}</h2><p>${text}</p></div>
-    <div class="actions">${action ? btn(label, action, { id, style: 'primary' }) : ''}${btn('Exit guide', 'exit-guide')}</div></section>`;
+    <div class="actions">${action ? btn(label, action, { id, style: 'primary' }) : ''}${action === 'exit-guide' ? '' : btn('Exit walkthrough', 'exit-guide')}</div></section>`;
 }
 
 function ticketDetail(item) {
@@ -271,12 +271,13 @@ function ticketDetail(item) {
   const open = item.status !== 'Resolved';
   let guidance = '';
   if (guided && item.id === flagship) {
-    if (!open) guidance = instruction('Walkthrough complete', 'See the resolved ticket and closed incident in today’s workspace totals.', 'Review dashboard', 'exit-guide');
-    else if (!firstReply(item)) guidance = instruction('Acknowledge the member', 'Read the member report below, then send a simulated first response.', 'Open reply form', 'communication', item.id);
-    else if (linked?.status === 'Resolved') guidance = instruction('Close the member ticket', 'The incident is verified. Assign an owner if needed and record the outcome on the original ticket.', 'Open resolve ticket form', 'resolve-ticket', item.id);
+    if (!open) guidance = instruction('Walkthrough complete', 'See the resolved ticket and closed incident in today’s workspace totals.', 'Return to Workspace', 'exit-guide');
+    else if (!firstReply(item)) guidance = instruction('Reply to the member', 'Read the member report below, then send a simulated first response.', 'Write a reply', 'communication', item.id);
+    else if (linked?.status === 'Resolved') guidance = instruction('Close the member ticket', 'The incident is verified. Assign an owner if needed and record the outcome on the original ticket.', 'Resolve ticket', 'resolve-ticket', item.id);
     else if (linked) guidance = instruction('Coordinate the response', 'Open the linked incident to document impact, recovery, and updates.', 'Open linked incident', 'incident', linked.id);
-    else guidance = instruction('Recognize the pattern', 'Other members reported the same issue. Create an incident and include the related event tickets.', 'Open escalation form', 'escalate', item.id);
+    else guidance = instruction('Recognize the pattern', 'Other members reported the same issue. Create an incident and include the related event tickets.', 'Escalate to an incident', 'escalate', item.id);
   }
+  guidance ||= ops().qualityGuide(item);
   const actions = btn('Reply', 'communication', { id: item.id, style: 'primary' }) +
     (item.owner === 'Unassigned' ? btn('Assign', 'assign', { id: item.id }) : '') +
     btn('Change priority', 'priority', { id: item.id }) +
@@ -287,16 +288,16 @@ function ticketDetail(item) {
     .some(word => word.length > 4 && match.includes(word)));
   const context = panel('Ticket details', `<dl class="details"><div><dt>Status</dt><dd>${tag(item.status, 'teal')}</dd></div><div><dt>Priority</dt><dd>${tag(item.priority, item.priority === 'High' ? 'amber' : '')}</dd></div><div><dt>Owner</dt><dd>${esc(item.owner)}</dd></div><div><dt>Channel</dt><dd>${esc(item.channel)}</dd></div><div><dt>First reply target</dt><dd>${date(responseTarget(item))}${needsReply(item) ? `<span data-due="${responseTarget(item)}"${overdue(item, Date.now()) ? '' : ' hidden'}> · Overdue</span>` : ''}</dd></div>
     ${item.nextAction ? '<div><dt>Next action</dt><dd>' + esc(item.nextAction) + '</dd></div>' : ''}</dl>`) +
-    (suggestions.length ? panel('Suggested help articles', `<ul class="records">${suggestions.map(row => `<li>${btn(latestArticle(row).title, 'open-ops', { id: row.id, style: 'text-button' })}</li>`).join('')}</ul>`) : '') +
-    `<details class="panel disclosure" ${scenario === 'quality' ? 'open' : ''}><summary>More actions and history</summary><div class="panel-actions">
+    (!guidance && suggestions.length ? panel('Suggested help articles', `<ul class="records">${suggestions.map(row => `<li>${btn(latestArticle(row).title, 'open-ops', { id: row.id, style: 'text-button' })}</li>`).join('')}</ul>`) : '') +
+    `<details class="panel disclosure" ${scenario === 'quality' ? 'open' : ''}><summary>${guidance ? 'Ticket history' : 'More actions and history'}</summary>${guidance ? '' : `<div class="panel-actions">
       ${btn('Manage ticket', 'triage', { id: item.id })}${ops().handoffAction(item)}
-      ${open && active && !linked ? btn('Link existing incident', 'link', { id: item.id }) : ''}</div>
+      ${open && active && !linked ? btn('Link existing incident', 'link', { id: item.id }) : ''}</div>`}
       ${panel('Audit history', timeline(item.activity.filter(entry => !['Member reply', 'Member report', 'Internal note'].includes(entry.kind))))}
-      ${ops().ticketQuality(item)}</details>`;
+      ${ops().ticketQuality(item, Boolean(guidance))}</details>`;
   const messages = item.activity.filter(entry => ['Member reply', 'Member report', 'Internal note'].includes(entry.kind)).reverse();
   return `<div class="ticket-workspace"><aside class="desktop-queue" aria-label="Ticket list">${queue()}</aside>
     <div class="ticket-body">${btn('Back to inbox', 'back', { style: 'back' })}${title(item.subject, [item.id, memberName(item.memberId), eventName(item.eventId)].join(' · '))}
-    ${guidance}${ops().qualityGuide(item)}<div class="panel ticket-actions panel-actions">${actions}</div>
+    ${guidance || `<div class="panel ticket-actions panel-actions">${actions}</div>`}
     <div class="ticket-content">${panel('Conversation', timeline(messages))}<div class="ticket-context">${context}</div></div></div></div>`;
 }
 
@@ -306,18 +307,17 @@ function incidentDetail(item) {
   let guidance = '';
   if (guided && linked.some(row => row.id === flagship)) {
     if (item.status === 'Resolved') guidance = instruction('Return to the member', 'The incident is closed. Return to the original report to record the member’s outcome.', 'Open original ticket', 'ticket', flagship);
-    else if (!advisory) guidance = instruction('Inform the community', 'Record an advisory and set the next expected update time.', 'Open advisory form', 'advisory', item.id);
-    else if (item.status === 'Investigating') guidance = instruction('Verify the recovery signal', 'Move to monitoring after recording what changed in the simulated check-in flow.', 'Open monitoring form', 'monitor', item.id);
-    else guidance = instruction('Close the incident', 'Document a successful check-in and record the final community update.', 'Open resolution form', 'resolve', item.id);
+    else if (!advisory) guidance = instruction('Inform the community', 'Tell members what happened and when to expect another update.', 'Share a community update', 'advisory', item.id);
+    else if (item.status === 'Investigating') guidance = instruction('Check whether check-in is recovering', 'Record what changed so the team can watch for more check-in problems.', 'Record recovery progress', 'monitor', item.id);
+    else guidance = instruction('Close the incident', 'Document a successful check-in and record the final community update.', 'Close incident', 'resolve', item.id);
   }
   return btn('Back to incidents', 'back', { style: 'back' }) +
-    title(item.title, [item.id, eventName(item.eventId), item.owner].join(' · ')) + guidance +
-    `<p class="next-step"><strong>${esc(item.status)}</strong> · ${item.status === 'Resolved' ? 'Recovery verified' : !advisory || item.nextUpdate <= Date.now() ? 'Next: Share a community update' : item.status === 'Investigating' ? 'Next: Confirm the recovery signal and enter monitoring' : 'Next: Verify recovery and close the incident'}</p>` +
+    title(item.title, [item.id, eventName(item.eventId), item.owner].join(' · ')) + (guidance || `<p class="next-step"><strong>${esc(item.status)}</strong> · ${item.status === 'Resolved' ? 'Recovery verified' : !advisory || item.nextUpdate <= Date.now() ? 'Next: Share a community update' : item.status === 'Investigating' ? 'Next: Record recovery progress and monitor check-in' : 'Next: Verify recovery and close the incident'}</p>`) +
     `<div class="columns">${panel('Response details', `<dl class="details"><div><dt>Status</dt><dd>${tag(item.status, 'teal')}</dd></div><div><dt>Severity</dt><dd>${tag(item.severity, item.severity === 'Major' ? 'amber' : '')}</dd></div>
     <div><dt>Impact</dt><dd>${esc(item.impact)}</dd></div>
     ${item.nextUpdate ? '<div><dt>Next update</dt><dd>' + date(item.nextUpdate) + `<span data-due="${item.nextUpdate}"${item.nextUpdate <= Date.now() ? '' : ' hidden'}> · Overdue</span>` + '</dd></div>' : '<div><dt>Verification</dt><dd>' + esc(item.verification) + '</dd></div>'}</dl>
-    ${item.status === 'Resolved' ? '' : `<div class="panel-actions">${ops().handoffAction(item)}${btn('Record status update', 'advisory', { id: item.id })}
-    ${item.status === 'Investigating' ? btn('Enter monitoring', 'monitor', { id: item.id, disabled: !advisory }) : btn('Resolve incident', 'resolve', { id: item.id, style: 'primary' })}</div>`}`)}
+    ${guidance || item.status === 'Resolved' ? '' : `<div class="panel-actions">${ops().handoffAction(item)}${btn('Share a community update', 'advisory', { id: item.id })}
+    ${item.status === 'Investigating' ? btn('Record recovery progress', 'monitor', { id: item.id, disabled: !advisory }) : btn('Resolve incident', 'resolve', { id: item.id, style: 'primary' })}</div>`}`)}
     ${panel('Incident timeline', timeline(item.activity))}</div>${panel('Linked support tickets', ticketList(linked))}`;
 }
 
@@ -371,18 +371,18 @@ function openForm(action, id) {
     communication: ['Reply', '<p>Replies and internal notes are saved in this browser.</p>' +
       (!step && !qualityMode ? select('Response template', 'template', [['', 'Write your own'], ['acknowledge', 'Acknowledge an issue'], ['followup', 'Ask for details']]) : '') +
       select('Audience', 'kind', ['Member reply', 'Internal note']) +
-      select('Knowledge reference', 'articleId', [['', 'No article'], ...articles], qualityMode ? articleExample : '') +
+      select('Help article reference', 'articleId', [['', 'No article'], ...articles], qualityMode ? articleExample : '') +
       area('Message', 'message', qualityMode ? 'The replay is under Resources in the event summary. Please let us know if it is missing.' : step ? 'Thanks for reporting this. We are investigating the missing check-in confirmation and will share an update.' : ''), 'Simulated communication recorded.'],
     escalate: ['Escalate to incident', field('Incident title', 'title', step ? 'Workshop check-in failure' : '') +
       select('Incident owner', 'owner', owners.slice(1), 'Jordan Ellis') + select('Severity', 'severity', ['Major', 'Minor']) +
-      area('Observed impact', 'impact', step ? 'Workshop attendees report check-in confirmations are missing.' : '') +
+      area('Who is affected and how?', 'impact', step ? 'Workshop attendees report check-in confirmations are missing.' : '') +
       field('Next update time (local)', 'nextUpdate', nextTime, 'datetime-local') +
       (related.length ? `<fieldset><legend>Related tickets</legend>${related.map(row => `<label class="check"><input type="checkbox" name="related" value="${row.id}" ${step ? 'checked' : ''}>${esc(row.subject)}</label>`).join('')}</fieldset>` : ''), 'Incident opened and tickets linked.'],
     link: ['Link existing incident', select('Incident', 'incidentId', choices.map(row => [row.id, row.title])), 'Ticket linked.'],
-    advisory: ['Record community status update', area('Community update', 'message', step ? 'We are investigating missing workshop check-in confirmations. We will share a further update after checking the event flow.' : '') +
+    advisory: ['Share a community update', area('Community update', 'message', step ? 'We are investigating missing workshop check-in confirmations. We will share a further update after checking the event flow.' : '') +
       field('Next update time (local)', 'nextUpdate', nextTime, 'datetime-local'), 'Simulated community update recorded.'],
-    monitor: ['Enter monitoring', area('Observed recovery signal', 'message', step ? 'Confirmations are returning for synthetic test attendees. We are checking additional registrations.' : ''), 'Incident moved to monitoring.'],
-    resolve: ['Resolve incident', area('Verification evidence', 'verification', step ? 'Two fictional attendees completed check-in and received confirmations in the event view.' : '') +
+    monitor: ['Record recovery progress', area('What has improved?', 'message', step ? 'Confirmations are returning for synthetic test attendees. We are checking additional registrations.' : ''), 'Incident moved to monitoring.'],
+    resolve: ['Resolve incident', area('How did you verify the fix?', 'verification', step ? 'Two fictional attendees completed check-in and received confirmations in the event view.' : '') +
       area('Final community update', 'message', step ? 'Workshop check-in confirmations are restored. Please reopen your event page to verify your status.' : ''), 'Incident resolved. Final update recorded.'],
     reset: ['Reset Demo', '<p>Restore the starting cases and clear changes for this app in this browser.</p>', 'Demo reset.']
   };

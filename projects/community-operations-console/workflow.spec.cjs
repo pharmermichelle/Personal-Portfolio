@@ -19,6 +19,16 @@ const revealActions = async page => {
   if ((await disclosure.getAttribute('open')) === null) await disclosure.locator('summary').click();
 };
 const openAttention = (page, name) => page.locator('.attention-row').filter({ hasText: name }).click();
+const step = async (page, name) => {
+  const content = page.locator('#content');
+  const guide = page.getByRole('region', { name: 'Guided demo' });
+  const next = button(guide, name);
+  await expect(content.locator('button.primary')).toHaveCount(1);
+  const action = await next.getAttribute('data-action');
+  const id = await next.getAttribute('data-id');
+  if (action !== 'ticket') await expect(content.locator(`button[data-action="${action}"][data-id="${id}"]`)).toHaveCount(1);
+  await next.click();
+};
 const go = (page, view) => button(page.getByRole('navigation', { name: 'Console sections' }), view).click();
 
 async function noOverflow(page) {
@@ -26,35 +36,38 @@ async function noOverflow(page) {
 }
 
 test('guided launch traces an event report through verified incident resolution', async ({ page }) => {
-  await page.goto(url + '?guide=1');
+  await page.goto(url);
+  const start = button(page, 'Start walkthrough');
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await start.click();
   await expect(page.getByText('Synthetic data only.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Acknowledge the member' })).toBeVisible();
-  await button(page, 'Open reply form').click();
+  await expect(page.getByRole('heading', { name: 'Reply to the member' })).toBeVisible();
+  await step(page, 'Write a reply');
   await save(page);
-  await button(page, 'Open escalation form').click();
+  await step(page, 'Escalate to an incident');
   await expect(page.getByRole('checkbox', { name: 'Workshop registration stuck' })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'No check-in receipt after refresh' })).toBeChecked();
   await save(page);
-  await expect(button(page, 'Enter monitoring')).toBeDisabled();
-  await button(page, 'Open advisory form').click();
+  await expect(button(page, 'Record recovery progress')).toHaveCount(0);
+  await step(page, 'Share a community update');
   await save(page);
-  await button(page, 'Open monitoring form').click();
+  await step(page, 'Record recovery progress');
   await save(page);
-  await button(page, 'Open resolution form').click();
-  await page.getByLabel('Verification evidence').fill(' ');
+  await step(page, 'Close incident');
+  await page.getByLabel('How did you verify the fix?').fill(' ');
   await save(page);
   await expect(page.getByRole('alert')).toHaveText('Enter verification evidence.');
-  await page.getByLabel('Verification evidence').fill('Two fictional confirmations were visible.');
+  await page.getByLabel('How did you verify the fix?').fill('Two fictional confirmations were visible.');
   await save(page);
   await expect(page.getByRole('heading', { name: 'Return to the member' })).toBeVisible();
   await expect(page.getByText('Final community update', { exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Guided demo' })).toBeVisible();
   await noOverflow(page);
-  await button(page, 'Open original ticket').click();
-  await button(page, 'Open resolve ticket form').click();
+  await step(page, 'Open original ticket');
+  await step(page, 'Resolve ticket');
   await save(page);
   await expect(page.getByRole('heading', { name: 'Walkthrough complete' })).toBeVisible();
-  await button(page, 'Review dashboard').click();
+  await step(page, 'Return to Workspace');
   await expect(page.getByRole('button', { name: /Resolved today 2/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Active incidents 0/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Need a response 2/ })).toBeVisible();
@@ -115,7 +128,7 @@ test('theme persists and guided forms support keyboard and large text', async ({
   await button(page, 'Start walkthrough').click();
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
   await noOverflow(page);
-  const action = button(page, 'Open reply form');
+  const action = button(page, 'Write a reply');
   await action.click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await noOverflow(page);
@@ -131,18 +144,18 @@ test('moderation guide records independent review and an appeal', async ({ page 
   await page.goto(url + 'case-study.html');
   await page.getByRole('link', { name: 'Try moderation' }).click();
   await expect(page.getByRole('heading', { name: 'Review the report', exact: true })).toBeVisible();
-  await button(page, 'Open investigation form').click();
+  await step(page, 'Investigate report');
   await save(page);
-  await button(page, 'Open decision form').click();
+  await step(page, 'Propose a decision');
   await save(page);
-  await expect(page.locator('.next-step')).toContainText('Second review');
-  await button(page, 'Open second-review form').click();
+  await expect(page.locator('.details')).toContainText('Second review');
+  await step(page, 'Review the decision');
   await expect(page.getByRole('option', { name: 'Avery Chen' })).toHaveCount(0);
   await save(page);
-  await button(page, 'Open appeal form').click();
+  await step(page, 'Record an appeal');
   await save(page);
-  await expect(page.locator('.next-step')).toContainText('Appeal Open');
-  await button(page, 'Open appeal resolution form').click();
+  await expect(page.locator('.details')).toContainText('Appeal Open');
+  await step(page, 'Resolve appeal');
   await page.getByRole('combobox', { name: 'Outcome' }).selectOption('Overturned');
   await save(page);
   await expect(page.getByRole('heading', { name: 'Moderation walkthrough complete' })).toBeVisible();
@@ -176,7 +189,7 @@ test('handoff preserves ownership until acceptance and overdue counts refresh', 
   await expect(page.getByRole('alert')).toContainText('Only the receiving operator');
   await page.getByRole('combobox', { name: 'Acting operator' }).selectOption('Jordan Ellis');
   await save(page);
-  await button(page, 'Open source record').click();
+  await button(page, 'Open original record').click();
   await revealActions(page);
   await expect(page.getByText('Handoff accepted', { exact: true })).toBeVisible();
   await expect(page.locator('.ticket-context .details').getByText('Jordan Ellis', { exact: true })).toBeVisible();
@@ -187,26 +200,26 @@ test('handoff preserves ownership until acceptance and overdue counts refresh', 
 
 test('service quality guide references a published article and improves its next version', async ({ page }) => {
   await page.goto(url + '?guide=quality');
-  await button(page, 'Open guidance reply form').click();
-  await expect(page.getByRole('combobox', { name: 'Knowledge reference' })).toHaveValue('K-401');
+  await step(page, 'Write a reply');
+  await expect(page.getByRole('combobox', { name: 'Help article reference' })).toHaveValue('K-401');
   await save(page);
-  await button(page, 'Open resolve ticket form').click();
+  await step(page, 'Resolve ticket');
   await save(page);
-  await button(page, 'Open quality review form').click();
+  await step(page, 'Record quality review');
   await save(page);
   await expect(page.locator('#content').getByText('Needs improvement', { exact: true })).toBeVisible();
-  await button(page, 'Open follow-up form').click();
+  await step(page, 'Record follow-up');
   await save(page);
-  await button(page, 'Open replay article').click();
-  await button(page, 'Open article editor').click();
+  await step(page, 'Open replay article');
+  await step(page, 'Draft revision');
   await save(page);
-  await button(page, 'Open publish confirmation').click();
+  await step(page, 'Publish revision');
   await save(page);
   await expect(page.getByRole('heading', { name: 'Quality walkthrough complete' })).toBeVisible();
   await expect(page.getByText('Version 1 · Find the event replay', { exact: true })).toBeVisible();
   await expect(page.getByText('Version 2 · Find the event replay', { exact: true })).toBeVisible();
   await noOverflow(page);
-  await button(page, 'Review dashboard').click();
+  await step(page, 'Return to Workspace');
   await go(page, 'Reports');
   await expect(page.getByText('Resolved tickets using knowledge', { exact: true })).toBeVisible();
   await button(page.getByRole('navigation', { name: 'Reports sections' }), 'Quality and coaching').click();
@@ -243,7 +256,7 @@ test('a pending transfer must be addressed before ticket closure', async ({ page
   await button(page, 'Transfer ownership').click();
   await page.getByLabel('Reason and next action').fill('Confirm the replay location.');
   await save(page);
-  await button(page, 'Open source record').click();
+  await button(page, 'Open original record').click();
   await revealActions(page);
   await button(page, 'Manage ticket').click();
   await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('Resolved');
@@ -255,7 +268,7 @@ test('a pending transfer must be addressed before ticket closure', async ({ page
   await button(page, 'View pending transfer').click();
   await button(page, 'Cancel transfer').click();
   await save(page);
-  await button(page, 'Open source record').click();
+  await button(page, 'Open original record').click();
   await revealActions(page);
   await button(page, 'Manage ticket').click();
   await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('Resolved');
