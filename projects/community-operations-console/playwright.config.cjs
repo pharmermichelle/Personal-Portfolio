@@ -5,12 +5,12 @@ module.exports = defineConfig({
   testDir: '.',
   testMatch: 'workflow.spec.cjs',
   use: { launchOptions: { executablePath: process.env.COMMUNITY_DEMO_CHROMIUM } },
-  projects: [
-    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
-    { name: 'mobile', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
-    ...(alternate ? ['firefox', 'webkit'].map(browserName => ({
-      name: browserName, use: { browserName, launchOptions: {}, viewport: { width: 390, height: 844 } }
-    })) : []),
-    { name: 'narrow', use: { viewport: { width: 320, height: 720 }, isMobile: true, hasTouch: true } }
-  ]
+  projects: (alternate ? ['chromium', 'firefox', 'webkit'] : ['chromium']).flatMap(browserName =>
+    [{ name: 'desktop', width: 1440, height: 900 }, { name: 'tablet', width: 768, height: 1024 },
+      { name: 'mobile', width: 390, height: 844 }, { name: 'narrow', width: 320, height: 720 }].map(({ name, width, height }) => ({
+      name: browserName === 'chromium' ? name : browserName + '-' + name,
+      use: { browserName, viewport: { width, height },
+        ...(browserName !== 'chromium' ? { launchOptions: {} } : {}),
+        ...(width < 768 && browserName !== 'firefox' ? { isMobile: true, hasTouch: true } : {}) }
+    })))
 });

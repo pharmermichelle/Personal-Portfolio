@@ -41,4 +41,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npx playwright test --config projects/community-operations-console/playwright.config.cjs --project ${{ matrix.browser }} --workers 2
+      - run: npx playwright test --config projects/community-operations-console/playwright.config.cjs --project "${{ matrix.browser }}-*" --workers 2

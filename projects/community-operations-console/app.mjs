@@ -8,7 +8,14 @@ const dialog = document.querySelector('#dialog');
 const feedback = document.querySelector('#feedback');
 const theme = document.querySelector('#theme');
 const themeModes = ['System', 'Light', 'Dark'];
-const views = ['Overview', 'Support inbox', 'Incidents', ...operationViews];
+const views = ['Workspace', 'Inbox', 'Community', 'Reports'];
+const operator = owners[1];
+const communityViews = ['Moderation', 'Incidents', 'Events', 'Announcements'];
+const reportViews = ['Support performance', 'Community health', 'Team workload', 'Service quality', 'Operational trends'];
+const inboxViews = ['Support inbox', 'Handoffs', 'Knowledge base'];
+const sectionOf = name => communityViews.includes(name) ? 'Community' : reportViews.includes(name) ? 'Reports' : inboxViews.includes(name) ? 'Inbox' : 'Workspace';
+const homeView = { Workspace: 'Overview', Inbox: 'Support inbox', Community: 'Moderation', Reports: 'Support performance' };
+const labels = { 'Support inbox': 'Inbox', Handoffs: 'Ownership transfers', 'Knowledge base': 'Help articles', 'Service quality': 'Quality and coaching' };
 const themeKey = storageKey + '.theme';
 let view = 'Overview';
 let selectedId = null;
@@ -38,8 +45,8 @@ function applyTheme(value) {
 try { applyTheme(localStorage.getItem(themeKey)); } catch { applyTheme('System'); }
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-const btn = (text, action, { id = '', style = '', target = '', disabled = false } = {}) =>
-  `<button type="button" data-action="${action}" data-id="${esc(id)}" data-target="${esc(target)}" class="${style}" ${disabled ? 'disabled' : ''}>${esc(text)}</button>`;
+const btn = (text, action, { id = '', style = '', target = '', disabled = false, current = false } = {}) =>
+  `<button type="button" data-action="${action}" data-id="${esc(id)}" data-target="${esc(target)}" class="${style}" ${current ? 'aria-current="true"' : ''} ${disabled ? 'disabled' : ''}>${esc(text)}</button>`;
 const tag = (text, tone = '') => `<span class="tag ${tone}">${esc(text)}</span>`;
 const eventName = id => state.events.find(event => event.id === id)?.name ?? 'Unknown event';
 const memberName = id => state.members.find(member => member.id === id)?.name ?? 'Unknown member';
@@ -74,7 +81,7 @@ function timeline(entries) {
 
 function ticketList(items) {
   if (!items.length) return empty('No tickets match. Clear a filter or create a synthetic ticket.');
-  return `<ul class="records">${items.map(item => `<li><div>${btn(item.subject, 'ticket', { id: item.id, style: 'text-button' })}
+  return `<ul class="records">${items.map(item => `<li${item.id === selectedId ? ' class="selected-record"' : ''}><div>${btn(item.subject, 'ticket', { id: item.id, style: 'text-button', current: item.id === selectedId })}
     <small>${item.id} · ${esc(memberName(item.memberId))} · ${esc(item.channel)}</small></div>
     <div class="record-meta"><small>${esc(item.owner)}</small>${tag(item.status, 'teal')}${tag(item.priority, item.priority === 'High' ? 'amber' : '')}</div></li>`).join('')}</ul>`;
 }
@@ -86,26 +93,107 @@ function incidentList(items) {
     <div class="record-meta">${tag(item.status, 'teal')}${tag(item.severity, item.severity === 'Major' ? 'amber' : '')}</div></li>`).join('')}</ul>`;
 }
 
+const needsReply = item => item.status !== 'Resolved' && !firstReply(item);
+const resolvedToday = (item, now) => item.status === 'Resolved' && item.resolvedAt != null &&
+  item.resolvedAt <= now && new Date(item.resolvedAt).toDateString() === new Date(now).toDateString();
+const allWork = () => [...state.tickets, ...state.reports, ...state.incidents];
+
+function attention(now) {
+  const rows = [
+    ...state.tickets.filter(item => item.status !== 'Resolved').map(item => ({
+      item, reason: overdue(item, now) ? 'Overdue first response' : needsReply(item) ? 'Needs a first response' : item.status === 'Waiting' ? 'Waiting for response' : 'Open support request',
+      next: needsReply(item) ? 'Reply to member' : item.nextAction || 'Review conversation',
+      urgent: overdue(item, now), high: item.priority === 'High', actionable: needsReply(item)
+    })),
+    ...state.reports.filter(item => item.status !== 'Decided' || item.appeal?.status === 'Open').map(item => ({
+      item, reason: item.appeal?.status === 'Open' ? 'Appeal received' : item.status === 'Reported' ? 'Needs review' : item.status,
+      next: item.appeal?.status === 'Open' ? 'Review appeal' : ({ Reported: 'Review report', Investigating: 'Record decision', 'Second review': 'Review independently' })[item.status],
+      high: item.priority === 'High' || item.severity === 'Serious'
+    })),
+    ...state.incidents.filter(item => item.status !== 'Resolved').map(item => ({
+      item, reason: item.nextUpdate <= now ? 'Community update overdue' : item.status,
+      next: item.nextUpdate <= now || !item.activity.some(entry => entry.kind === 'Community update') ? 'Share community update' : item.status === 'Monitoring' ? 'Verify recovery' : 'Investigate recovery',
+      urgent: item.nextUpdate <= now, high: item.severity === 'Major'
+    }))
+  ];
+  rows.sort((a, b) => Number(!!b.urgent) - Number(!!a.urgent) || Number(b.high) - Number(a.high) || Number(!!b.actionable) - Number(!!a.actionable) || (a.item.createdAt ?? a.item.activity.at(-1)?.at ?? now) - (b.item.createdAt ?? b.item.activity.at(-1)?.at ?? now));
+  return rows.length ? '<ul class="attention-list">' + rows.slice(0, 5).map(({ item, reason, next, high }) =>
+    `<li><button type="button" class="attention-row" data-action="open-record" data-id="${esc(item.id)}">
+      <span class="record-icon" aria-hidden="true">${{ T: '✉', R: '⚑', I: '◇' }[item.id[0]]}</span>
+      <span class="attention-title"><strong>${esc(item.subject ?? item.title)}</strong><small>${esc(reason)} · ${esc(item.owner)}</small></span>
+      ${tag(high ? 'High' : 'Routine', high ? 'amber' : '')}<span class="next-action">${esc(next)} <span aria-hidden="true">→</span></span>
+    </button></li>`).join('') + '</ul>' : empty('You’re all caught up.');
+}
+
 function overview() {
   const now = Date.now();
   const stats = metrics(state, now);
   const cards = [
-    ['Open tickets', stats.open, 'Oldest · ' + duration(stats.oldestHours), 'open'],
-    ['Overdue first replies', stats.overdue, 'Open tickets past target', 'overdue'],
-    ['Active incidents', stats.activeIncidents, stats.updatesDue + ' updates due', 'active'],
-    ['Median first reply', duration(stats.firstReplyHours), stats.responseSample + ' recorded replies', 'answered']
+    ['Open tickets', stats.open, 'View all open tickets', 'open', '☷'],
+    ['Need a response', state.tickets.filter(needsReply).length, 'View tickets without a reply', 'needs-reply', '✉'],
+    ['Active incidents', stats.activeIncidents, 'View incident response', 'active', '◇'],
+    ['Resolved today', allWork().filter(item => resolvedToday(item, now)).length, 'View today’s closures', 'today', '✓']
   ];
-  const urgent = state.tickets.filter(item => item.status !== 'Resolved')
-    .slice().sort((a, b) => Number(overdue(b, now)) - Number(overdue(a, now)) || priorities.indexOf(a.priority) - priorities.indexOf(b.priority) || a.createdAt - b.createdAt);
-  return title('Operations overview', 'Coordinate member support and community incident response.', btn('New ticket', 'create', { style: 'primary' })) +
-    `<section class="guide panel"><div><h2>Walk through a check-in failure</h2><p>Follow a member report from first reply to verified incident resolution.</p></div>${btn('Start guided demo', 'guide', { style: 'primary' })}</section>
-    ${ops().launchers()}<div class="metrics">${cards.map(([label, value, detail, target]) => `<button type="button" data-action="metric" data-target="${target}" class="metric"><span>${label}</span><strong data-dashboard-value="${target}">${value}</strong><small data-dashboard-detail="${target}">${detail}</small></button>`).join('')}</div>
-    <div class="columns">
-      ${panel('Support queue', ticketList(urgent.slice(0, 4)), btn('View inbox', 'view', { target: 'Support inbox' }))}
-      ${panel('Incident activity', incidentList(state.incidents.slice(0, 4)), btn('View incidents', 'view', { target: 'Incidents' }))}
-    </div>
-    ${panel('Service measures', `<dl class="measures"><div><dt>First replies within target</dt><dd data-response-target>${stats.targetSample ? stats.withinTarget + ' of ' + stats.targetSample : 'No eligible cases'}</dd></div>
-    <div><dt>Median incident resolution</dt><dd>${duration(stats.resolutionHours)}<small>${stats.resolutionSample} resolved incidents</small></dd></div></dl><p class="panel-note">All synthetic activity. First reply targets use the current priority, with 2 hours for high and 8 hours for routine.</p>`) }` + ops().dashboard();
+  const activity = allWork().flatMap(item => item.activity.map(entry => ({ item, entry })))
+    .sort((a, b) => b.entry.at - a.entry.at).slice(0, 3);
+  return title('Your daily overview', "Here's what needs your attention today.", btn('New ticket', 'create', { style: 'primary' })) +
+    `<div class="metrics">${cards.map(([label, value, detail, target, icon]) =>
+      `<button type="button" data-action="metric" data-target="${target}" class="metric"><span class="metric-icon" aria-hidden="true">${icon}</span><span>${label}</span><strong>${value}</strong><small>${detail} <span aria-hidden="true">→</span></small></button>`).join('')}</div>
+    ${panel('Needs your attention', `<div id="attention">${attention(now)}</div>`)}
+    <section class="intro panel"><div><h2>New to the workspace?</h2><p>Explore a sample community support issue from initial report to resolution.</p></div>${btn('Start walkthrough', 'guide', { style: 'primary' })}</section>
+    ${panel('Recent activity', `<ul class="records">${activity.map(({ item, entry }) =>
+      `<li><div>${btn(item.subject ?? item.title, 'open-record', { id: item.id, style: 'text-button' })}<small>${esc(entry.kind)}</small></div><small>${date(entry.at)}</small></li>`).join('')}</ul>`)}
+    <details class="panel disclosure"><summary>Demo library</summary>${ops().launchers()}</details>`;
+}
+
+function reportPage() {
+  const stats = metrics(state);
+  const measures = rows => '<dl class="measures">' + rows.map(([label, value, sample]) =>
+    `<div><dt>${label}</dt><dd>${value}<small>${sample}</small></dd></div>`).join('') + '</dl>';
+  if (view === 'Support performance') return title(view, 'See how quickly members get a first response.') +
+    panel('Response performance', measures([
+      ['Median first reply', duration(stats.firstReplyHours), stats.responseSample ? stats.responseSample + ' recorded replies' : 'No recorded replies'],
+      ['First replies within target', stats.targetSample ? stats.withinTarget + ' of ' + stats.targetSample : '—', stats.targetSample ? 'Eligible tickets' : 'No eligible cases'],
+      ['Overdue first replies', stats.overdue, 'Open tickets past target']
+    ]) + '<p class="panel-note">First reply targets use the current priority. High priority tickets have a 2-hour target and routine tickets have an 8-hour target.</p>',
+      btn('View overdue tickets', 'ops-metric', { target: 'Support inbox', id: 'overdue' })) +
+    panel('Help article usage', measures([['Resolved tickets using knowledge', operationalMetrics(state).knowledgeUse, 'Tickets with a recorded article reference']]),
+      btn('View tickets with references', 'ops-metric', { target: 'Support inbox', id: 'knowledge' }));
+  if (view === 'Community health') {
+    const opsStats = operationalMetrics(state);
+    return title(view, 'See what the community team is handling.') +
+      panel('Moderation and incidents', measures([
+        ['Moderation backlog', opsStats.moderation, 'Open moderation work'], ['Awaiting second review', opsStats.secondReview, 'Independent decisions pending'],
+        ['Active incidents', stats.activeIncidents, stats.updatesDue + ' updates due'],
+        ['Median incident resolution', duration(stats.resolutionHours), stats.resolutionSample ? stats.resolutionSample + ' resolved incidents' : 'No resolved incidents']
+      ]));
+  }
+  if (view === 'Team workload') {
+    const open = allWork().filter(item => !['Resolved', 'Decided'].includes(item.status) || item.appeal?.status === 'Open');
+    return title(view, 'Compare current work across owners.') + panel('Open records by owner', `<ul class="workload">${owners.map(owner => {
+      const count = open.filter(item => item.owner === owner).length;
+      return `<li><span>${esc(owner)}</span><meter min="0" max="${Math.max(1, open.length)}" value="${count}" aria-label="${esc(owner)} open records"></meter><strong>${count}</strong></li>`;
+    }).join('')}</ul>`, btn('Ownership transfers', 'view', { target: 'Handoffs' })) +
+      ops().dashboard(['pending', 'overdue'], 'Ownership transfers');
+  }
+  return title(view, 'Review aging work and the operational signals worth tracking.') +
+    panel('Current bottlenecks', measures([
+      ['Oldest open ticket', duration(stats.oldestHours), stats.open ? stats.open + ' open tickets' : 'No open tickets'],
+      ['Overdue first replies', stats.overdue, 'Open tickets past target'],
+      ['Incident updates due', stats.updatesDue, 'Active incidents past their update time']
+    ]) + '<p class="panel-note">This demo shows current records. There are no historical snapshots for a time-series comparison.</p>');
+}
+
+function communityPage() {
+  if (view === 'Events') return title('Events', 'Find support and incident activity for community events.') +
+    panel('Community events', `<ul class="records">${state.events.map(event => `<li><strong>${esc(event.name)}</strong><div class="actions">
+      ${btn('View tickets', 'event-queue', { id: event.id, target: 'Support inbox' })}
+      ${btn('View incidents', 'event-queue', { id: event.id, target: 'Incidents' })}</div></li>`).join('')}</ul>`);
+  const entries = state.incidents.flatMap(item => item.activity.filter(entry => ['Community update', 'Final community update'].includes(entry.kind))
+    .map(entry => ({ item, entry }))).sort((a, b) => b.entry.at - a.entry.at);
+  return title('Announcements', 'Read simulated community updates. Record new updates inside an incident.') +
+    panel('Community updates', entries.length ? `<ul class="timeline">${entries.map(({ item, entry }) =>
+      `<li>${btn(item.title, 'incident', { id: item.id, style: 'text-button' })}<small>${date(entry.at)}</small><p>${esc(entry.text)}</p></li>`).join('')}</ul>` : empty('No community updates recorded.'));
 }
 
 function select(label, name, options, value) {
@@ -122,31 +210,54 @@ function area(label, name, value = '', required = true) {
   return `<label>${label}<textarea name="${name}" maxlength="800" ${required ? 'required' : ''}>${esc(value)}</textarea></label>`;
 }
 
+function inboxTickets() {
+  const needle = filters.query.trim().toLowerCase();
+  return state.tickets.filter(item => [item.id, item.subject, memberName(item.memberId), eventName(item.eventId), item.owner].some(value => value.toLowerCase().includes(needle)) &&
+    (!filters.priority || item.priority === filters.priority) && ({
+      open: item.status !== 'Resolved',
+      mine: item.status !== 'Resolved' && item.owner === operator,
+      unassigned: item.status !== 'Resolved' && item.owner === 'Unassigned',
+      overdue: item.status !== 'Resolved' && overdue(item, Date.now()),
+      'needs-reply': needsReply(item),
+      answered: !!firstReply(item),
+      knowledge: item.status === 'Resolved' && item.activity.some(entry => entry.reference)
+    }[filters.status] ?? (!filters.status || item.status === filters.status)));
+}
+
 function listResults() {
   if (operationViews.includes(view)) return ops().results(view, filters);
-  const needle = filters.query.trim().toLowerCase();
-  const now = Date.now();
-  const matches = (...fields) => fields.some(value => value.toLowerCase().includes(needle));
-  if (view === 'Incidents') return incidentList(state.incidents.filter(item => matches(item.id, item.title, eventName(item.eventId)) &&
-    (!filters.status || (filters.status === 'active' ? item.status !== 'Resolved' : item.status === filters.status))));
-  return ticketList(state.tickets.filter(item => matches(item.id, item.subject, memberName(item.memberId), eventName(item.eventId), item.owner) &&
-    (!filters.priority || item.priority === filters.priority) && (
-      !filters.status || (filters.status === 'open' ? item.status !== 'Resolved' :
-        filters.status === 'overdue' ? item.status !== 'Resolved' && overdue(item, now) :
-        filters.status === 'answered' ? firstReply(item) : filters.status === 'knowledge' ? item.status === 'Resolved' && item.activity.some(event => event.reference) : item.status === filters.status)
-    )));
+  if (view === 'Incidents') {
+    const needle = filters.query.trim().toLowerCase();
+    return incidentList(state.incidents.filter(item => [item.id, item.title, eventName(item.eventId)].some(value => value.toLowerCase().includes(needle)) &&
+      (!filters.status || (filters.status === 'active' ? item.status !== 'Resolved' : item.status === filters.status))));
+  }
+  return ticketList(inboxTickets());
+}
+
+function queue() {
+  const inbox = view === 'Support inbox';
+  const options = inbox ? [['open', 'All open'], ['mine', 'Assigned to me'], ['unassigned', 'Unassigned'], ['Waiting', 'Waiting for response'], 'Resolved',
+    ['needs-reply', 'Need a response'], ['overdue', 'Overdue first reply'], ['answered', 'First reply recorded'], ['knowledge', 'Resolved with article reference'], 'Open', 'In progress', ['', 'All records']] :
+    [['active', 'All active'], 'Investigating', 'Monitoring', 'Resolved'];
+  return `<section class="panel queue"><form id="filters" class="filters">${field('Search', 'query', filters.query, 'search', false)}
+    ${select('Status filter', 'status', inbox ? options : [['', 'All records'], ...options], filters.status)}
+    ${inbox ? `<details class="filter-more"${filters.priority ? ' open' : ''}><summary>Priority filter</summary>${select('Priority', 'priority', [['', 'All priorities'], ...priorities], filters.priority)}</details>` : ''}</form>
+    <div id="results">${listResults()}</div></section>`;
 }
 
 function directory() {
+  if (view === 'Resolved today') {
+    const items = allWork().filter(item => resolvedToday(item, Date.now()));
+    return title('Resolved today', 'Tickets and incidents closed today.') + panel('Today’s closures', items.length ?
+      `<ul class="records">${items.map(item => `<li>${btn(item.subject ?? item.title, 'open-record', { id: item.id, style: 'text-button' })}<small>${date(item.resolvedAt)}</small></li>`).join('')}</ul>` :
+      empty('No tickets or incidents resolved today.'));
+  }
   if (operationViews.includes(view)) return ops().directory(view, filters);
+  if (reportViews.includes(view)) return reportPage();
+  if (['Events', 'Announcements'].includes(view)) return communityPage();
   const inbox = view === 'Support inbox';
-  const options = inbox ? [['open', 'All unresolved'], ['overdue', 'Overdue first reply'], ['answered', 'First reply recorded'], ['knowledge', 'Resolved with knowledge reference'], ...statuses] :
-    [['active', 'All active'], 'Investigating', 'Monitoring', 'Resolved'];
-  return title(view, inbox ? 'Find member requests, assign responsibility, and record replies.' : 'Track escalations, community updates, and recovery.', inbox ? btn('New ticket', 'create', { style: 'primary' }) : '') +
-    `<section class="panel"><form id="filters" class="filters">${field('Search', 'query', filters.query, 'search', false)}
-    ${select('Status filter', 'status', [['', 'All records'], ...options], filters.status)}
-    ${inbox ? select('Priority filter', 'priority', [['', 'All priorities'], ...priorities], filters.priority) : ''}</form>
-    <div id="results">${listResults()}</div></section>`;
+  return title(inbox ? 'Inbox' : view, inbox ? 'Manage member requests and replies. You’re working as ' + operator + '.' : 'Track escalations, community updates, and recovery.',
+    inbox ? btn('New ticket', 'create', { style: 'primary' }) : '') + queue();
 }
 
 function instruction(heading, text, label, action, id) {
@@ -157,20 +268,36 @@ function instruction(heading, text, label, action, id) {
 function ticketDetail(item) {
   const linked = state.incidents.find(row => row.id === item.incidentId);
   const active = state.incidents.some(row => row.eventId === item.eventId && row.status !== 'Resolved');
+  const open = item.status !== 'Resolved';
   let guidance = '';
   if (guided && item.id === flagship) {
-    guidance = !firstReply(item) ? instruction('Acknowledge the member', 'Record a simulated first reply. The response timer stops when the reply is recorded.', 'Open reply form', 'communication', item.id) :
-      linked ? instruction('Coordinate the response', 'Open the linked incident to document impact, recovery, and updates.', 'Open linked incident', 'incident', linked.id) :
-      item.status === 'Resolved' ? instruction('Restore the demo scenario', 'This sample ticket is already resolved. Reset Demo restores the original open report.', 'Reset Demo', 'reset') :
-      instruction('Recognize the pattern', 'Other members reported the same issue. Create an incident and include the related event tickets.', 'Open escalation form', 'escalate', item.id);
+    if (!open) guidance = instruction('Walkthrough complete', 'See the resolved ticket and closed incident in today’s workspace totals.', 'Review dashboard', 'exit-guide');
+    else if (!firstReply(item)) guidance = instruction('Acknowledge the member', 'Read the member report below, then send a simulated first response.', 'Open reply form', 'communication', item.id);
+    else if (linked?.status === 'Resolved') guidance = instruction('Close the member ticket', 'The incident is verified. Assign an owner if needed and record the outcome on the original ticket.', 'Open resolve ticket form', 'resolve-ticket', item.id);
+    else if (linked) guidance = instruction('Coordinate the response', 'Open the linked incident to document impact, recovery, and updates.', 'Open linked incident', 'incident', linked.id);
+    else guidance = instruction('Recognize the pattern', 'Other members reported the same issue. Create an incident and include the related event tickets.', 'Open escalation form', 'escalate', item.id);
   }
-  return btn('Back to support inbox', 'back', { style: 'back' }) +
-    title(item.subject, [item.id, memberName(item.memberId), eventName(item.eventId)].join(' · '), btn('Manage ticket', 'triage', { id: item.id })) +
-    guidance + ops().qualityGuide(item) +
-    `<div class="columns">${panel('Ticket details', `<dl class="details"><div><dt>Status</dt><dd>${tag(item.status, 'teal')}</dd></div><div><dt>Priority</dt><dd>${tag(item.priority, item.priority === 'High' ? 'amber' : '')}</dd></div><div><dt>Owner</dt><dd>${esc(item.owner)}</dd></div><div><dt>Channel</dt><dd>${esc(item.channel)}</dd></div><div><dt>First reply target</dt><dd>${date(responseTarget(item))}${!firstReply(item) && item.status !== 'Resolved' ? `<span data-due="${responseTarget(item)}"${overdue(item, Date.now()) ? '' : ' hidden'}> · Overdue</span>` : ''}</dd></div>
-    ${item.nextAction ? '<div><dt>Next action</dt><dd>' + esc(item.nextAction) + '</dd></div>' : ''}</dl><div class="panel-actions">
-    ${ops().handoffAction(item)}${linked ? btn('View ' + linked.id, 'incident', { id: linked.id }) : item.status !== 'Resolved' ? btn('Escalate to incident', 'escalate', { id: item.id }) + (active ? btn('Link existing incident', 'link', { id: item.id }) : '') : ''}</div>`)}
-    ${panel('Communication and activity', timeline(item.activity), btn('Record communication', 'communication', { id: item.id }))}</div>` + ops().ticketQuality(item);
+  const actions = btn('Reply', 'communication', { id: item.id, style: 'primary' }) +
+    (item.owner === 'Unassigned' ? btn('Assign', 'assign', { id: item.id }) : '') +
+    btn('Change priority', 'priority', { id: item.id }) +
+    (linked ? btn('View incident', 'incident', { id: linked.id }) : open ? btn('Escalate', 'escalate', { id: item.id }) : '') +
+    (open ? btn('Resolve', 'resolve-ticket', { id: item.id }) : '');
+  const match = (item.subject + ' ' + item.report).toLowerCase();
+  const suggestions = state.articles.filter(row => latestArticle(row)?.title.toLowerCase().split(/\W+/)
+    .some(word => word.length > 4 && match.includes(word)));
+  const context = panel('Ticket details', `<dl class="details"><div><dt>Status</dt><dd>${tag(item.status, 'teal')}</dd></div><div><dt>Priority</dt><dd>${tag(item.priority, item.priority === 'High' ? 'amber' : '')}</dd></div><div><dt>Owner</dt><dd>${esc(item.owner)}</dd></div><div><dt>Channel</dt><dd>${esc(item.channel)}</dd></div><div><dt>First reply target</dt><dd>${date(responseTarget(item))}${needsReply(item) ? `<span data-due="${responseTarget(item)}"${overdue(item, Date.now()) ? '' : ' hidden'}> · Overdue</span>` : ''}</dd></div>
+    ${item.nextAction ? '<div><dt>Next action</dt><dd>' + esc(item.nextAction) + '</dd></div>' : ''}</dl>`) +
+    (suggestions.length ? panel('Suggested help articles', `<ul class="records">${suggestions.map(row => `<li>${btn(latestArticle(row).title, 'open-ops', { id: row.id, style: 'text-button' })}</li>`).join('')}</ul>`) : '') +
+    `<details class="panel disclosure" ${scenario === 'quality' ? 'open' : ''}><summary>More actions and history</summary><div class="panel-actions">
+      ${btn('Manage ticket', 'triage', { id: item.id })}${ops().handoffAction(item)}
+      ${open && active && !linked ? btn('Link existing incident', 'link', { id: item.id }) : ''}</div>
+      ${panel('Audit history', timeline(item.activity.filter(entry => !['Member reply', 'Member report', 'Internal note'].includes(entry.kind))))}
+      ${ops().ticketQuality(item)}</details>`;
+  const messages = item.activity.filter(entry => ['Member reply', 'Member report', 'Internal note'].includes(entry.kind)).reverse();
+  return `<div class="ticket-workspace"><aside class="desktop-queue" aria-label="Ticket list">${queue()}</aside>
+    <div class="ticket-body">${btn('Back to inbox', 'back', { style: 'back' })}${title(item.subject, [item.id, memberName(item.memberId), eventName(item.eventId)].join(' · '))}
+    ${guidance}${ops().qualityGuide(item)}<div class="panel ticket-actions panel-actions">${actions}</div>
+    <div class="ticket-content">${panel('Conversation', timeline(messages))}<div class="ticket-context">${context}</div></div></div></div>`;
 }
 
 function incidentDetail(item) {
@@ -178,13 +305,14 @@ function incidentDetail(item) {
   const advisory = item.activity.some(entry => entry.kind === 'Community update');
   let guidance = '';
   if (guided && linked.some(row => row.id === flagship)) {
-    if (item.status === 'Resolved') guidance = instruction('Guided demo complete', 'Review how a member report became a coordinated response. The overview reflects the completed incident.', 'Review dashboard', 'exit-guide');
+    if (item.status === 'Resolved') guidance = instruction('Return to the member', 'The incident is closed. Return to the original report to record the member’s outcome.', 'Open original ticket', 'ticket', flagship);
     else if (!advisory) guidance = instruction('Inform the community', 'Record an advisory and set the next expected update time.', 'Open advisory form', 'advisory', item.id);
     else if (item.status === 'Investigating') guidance = instruction('Verify the recovery signal', 'Move to monitoring after recording what changed in the simulated check-in flow.', 'Open monitoring form', 'monitor', item.id);
     else guidance = instruction('Close the incident', 'Document a successful check-in and record the final community update.', 'Open resolution form', 'resolve', item.id);
   }
   return btn('Back to incidents', 'back', { style: 'back' }) +
     title(item.title, [item.id, eventName(item.eventId), item.owner].join(' · ')) + guidance +
+    `<p class="next-step"><strong>${esc(item.status)}</strong> · ${item.status === 'Resolved' ? 'Recovery verified' : !advisory || item.nextUpdate <= Date.now() ? 'Next: Share a community update' : item.status === 'Investigating' ? 'Next: Confirm the recovery signal and enter monitoring' : 'Next: Verify recovery and close the incident'}</p>` +
     `<div class="columns">${panel('Response details', `<dl class="details"><div><dt>Status</dt><dd>${tag(item.status, 'teal')}</dd></div><div><dt>Severity</dt><dd>${tag(item.severity, item.severity === 'Major' ? 'amber' : '')}</dd></div>
     <div><dt>Impact</dt><dd>${esc(item.impact)}</dd></div>
     ${item.nextUpdate ? '<div><dt>Next update</dt><dd>' + date(item.nextUpdate) + `<span data-due="${item.nextUpdate}"${item.nextUpdate <= Date.now() ? '' : ' hidden'}> · Overdue</span>` + '</dd></div>' : '<div><dt>Verification</dt><dd>' + esc(item.verification) + '</dd></div>'}</dl>
@@ -194,17 +322,22 @@ function incidentDetail(item) {
 }
 
 function render(focus = false) {
-  nav.innerHTML = views.map((name, index) => `<button type="button" data-action="view" data-target="${name}" ${name === view ? 'aria-current="page"' : ''}><span aria-hidden="true">${['▦', '☷', '◇', '⚑', '⇄', '▤', '✓'][index]}</span>${name}</button>`).join('');
+  const section = sectionOf(view);
+  nav.innerHTML = views.map((name, index) => `<button type="button" data-action="view" data-target="${homeView[name]}" ${name === section ? 'aria-current="page"' : ''}><span aria-hidden="true">${['▦', '✉', '◇', '▥'][index]}</span>${name}</button>`).join('');
   const row = state.tickets.find(item => item.id === selectedId);
   const incident = state.incidents.find(item => item.id === selectedId);
-  content.innerHTML = row ? ticketDetail(row) : incident ? incidentDetail(incident) : (selectedId && ops().detailView(selectedId)) || (view === 'Overview' ? overview() : directory());
-  if (focus) content.querySelector('h1').focus();
+  const secondary = { Community: communityViews, Reports: reportViews, Inbox: inboxViews }[section];
+  const subnav = secondary ? `<nav class="secondary-nav" aria-label="${section} sections">${secondary.map(name =>
+    `<button type="button" data-action="view" data-target="${name}" ${name === view ? 'aria-current="page"' : ''}>${name === 'Support inbox' ? 'Tickets' : labels[name] ?? name}</button>`).join('')}</nav>` : '';
+  content.innerHTML = subnav + (row ? ticketDetail(row) : incident ? incidentDetail(incident) :
+    (selectedId && ops().detailView(selectedId)) || (view === 'Overview' ? overview() : directory()));
+  if (focus) content.querySelector('h1')?.focus();
 }
 
-function go(target, status = '') {
+function go(target, status = target === 'Support inbox' ? 'open' : '', query = '') {
   view = target;
   selectedId = null;
-  filters = { query: '', status, priority: '' };
+  filters = { query, status, priority: '' };
   render(true);
 }
 
@@ -221,14 +354,22 @@ function openForm(action, id) {
   const related = item ? state.tickets.filter(row => row.id !== id && row.eventId === item.eventId && !row.incidentId && row.status !== 'Resolved') : [];
   const choices = item ? state.incidents.filter(row => row.eventId === item.eventId && row.status !== 'Resolved') : [];
   const qualityMode = scenario === 'quality' && id === qualityExample;
+  const ticketActions = {
+    assign: ['Assign ticket', item ? select('Owner', 'owner', owners.slice(1), operator) : ''],
+    priority: ['Change priority', item ? select('Priority', 'priority', priorities, item.priority) : ''],
+    'resolve-ticket': ['Resolve ticket', item ? (item.owner === 'Unassigned' ? select('Owner', 'owner', owners.slice(1), operator) : '') +
+      area('Resolution summary', 'outcome', step ? 'Verified that workshop check-in confirmations were restored and shared the recovery update.' : '') : '']
+  };
   const articles = state.articles.filter(latestArticle).map(row => [row.id, latestArticle(row).title + ' · v' + latestArticle(row).number]);
   const forms = {
+    ...Object.fromEntries(Object.entries(ticketActions).map(([key, [heading, body]]) => [key, [heading, body, 'Ticket updated.']])),
     create: ['Create ticket', field('Subject', 'subject') + select('Synthetic member', 'memberId', state.members.map(row => [row.id, row.name])) +
       select('Event', 'eventId', state.events.map(row => [row.id, row.name])) + select('Channel', 'channel', channels) +
       select('Priority', 'priority', priorities, 'Routine') + select('Owner', 'owner', owners) + area('Member report', 'report'), 'Ticket created.'],
     triage: ['Manage ticket', select('Owner', 'owner', item?.owner && item.owner !== 'Unassigned' ? [item.owner] : owners, item?.owner) + select('Priority', 'priority', priorities, item?.priority) +
       select('Status', 'status', statuses, qualityMode ? 'Resolved' : item?.status) + area('Next action or resolution summary', 'outcome', qualityMode ? 'Shared the replay location from published guidance.' : item?.nextAction, false), 'Ticket updated.'],
-    communication: ['Record communication', '<p>Choose the audience. The entry is recorded in this simulation.</p>' +
+    communication: ['Reply', '<p>Replies and internal notes are saved in this browser.</p>' +
+      (!step && !qualityMode ? select('Response template', 'template', [['', 'Write your own'], ['acknowledge', 'Acknowledge an issue'], ['followup', 'Ask for details']]) : '') +
       select('Audience', 'kind', ['Member reply', 'Internal note']) +
       select('Knowledge reference', 'articleId', [['', 'No article'], ...articles], qualityMode ? articleExample : '') +
       area('Message', 'message', qualityMode ? 'The replay is under Resources in the event summary. Please let us know if it is missing.' : step ? 'Thanks for reporting this. We are investigating the missing check-in confirmation and will share an update.' : ''), 'Simulated communication recorded.'],
@@ -253,7 +394,11 @@ function openForm(action, id) {
   dialog.querySelector('form').addEventListener('submit', event => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const values = Object.fromEntries(data);
+    let values = Object.fromEntries(data);
+    if (Object.hasOwn(ticketActions, action)) values = {
+      owner: item.owner, priority: item.priority, status: action === 'resolve-ticket' ? 'Resolved' : item.status,
+      outcome: item.nextAction, ...values
+    };
     if (action === 'escalate') values.related = data.getAll('related');
     try {
       if (action === 'reset') {
@@ -264,7 +409,7 @@ function openForm(action, id) {
         go('Overview');
         return;
       }
-      save(update(state, { type: action, id, values }), message);
+      save(update(state, { type: Object.hasOwn(ticketActions, action) ? 'triage' : action, id, values }), message);
       if (action === 'create') { view = 'Support inbox'; selectedId = state.tickets[0].id; }
       if (action === 'escalate') { view = 'Incidents'; selectedId = state.incidents[0].id; }
       if (action === 'report') { view = 'Moderation'; selectedId = state.reports[0].id; }
@@ -275,6 +420,14 @@ function openForm(action, id) {
     } catch (error) {
       dialog.querySelector('#form-error').textContent = error.message;
     }
+  });
+  const template = dialog.querySelector('[name="template"]');
+  template?.addEventListener('change', () => {
+    const message = dialog.querySelector('[name="message"]');
+    if (!message.value.trim() && template.value) message.value = {
+      acknowledge: 'Thanks for letting us know. We’ll look into this and share an update.',
+      followup: 'Could you share what you expected to see and what appeared instead?'
+    }[template.value] ?? '';
   });
   dialog.showModal();
 }
@@ -301,13 +454,14 @@ document.addEventListener('click', event => {
   if (action === 'cancel') return dialog.close();
   if (action === 'view') return go(target);
   if (action === 'ops-metric') return go(target, id);
-  if (action === 'metric') return go(target === 'active' ? 'Incidents' : 'Support inbox', target);
+  if (action === 'metric') return target === 'today' ? go('Resolved today') : go(target === 'active' ? 'Incidents' : 'Support inbox', target);
+  if (action === 'event-queue') return go(target, '', eventName(id));
   if (action === 'guide') return startGuide();
   if (action === 'guide-moderation') return startGuide('moderation');
   if (action === 'guide-quality') return startGuide('quality');
   if (action === 'open-ops' || action === 'open-record') {
     const nextView = { R: 'Moderation', H: 'Handoffs', K: 'Knowledge base', T: 'Support inbox', I: 'Incidents' }[id[0]];
-    if (view !== nextView) filters = { query: '', status: '', priority: '' };
+    if (view !== nextView) filters = { query: '', status: nextView === 'Support inbox' ? 'open' : '', priority: '' };
     view = nextView;
     selectedId = id;
     return render(true);
@@ -351,17 +505,15 @@ window.addEventListener('storage', event => {
 function refreshTime() {
   const now = Date.now();
   for (const label of content.querySelectorAll('[data-due]')) label.hidden = now < Number(label.dataset.due);
-  if (view === 'Overview') {
-    const stats = metrics(state, now);
-    const next = operationalMetrics(state, now);
-    const values = { '[data-dashboard-value="overdue"]': stats.overdue, '[data-dashboard-detail="open"]': 'Oldest · ' + duration(stats.oldestHours),
-      '[data-dashboard-detail="active"]': stats.updatesDue + ' updates due', '[data-ops-metric="overdue"]': next.overdue,
-      '[data-response-target]': stats.targetSample ? stats.withinTarget + ' of ' + stats.targetSample : 'No eligible cases' };
-    for (const [selector, value] of Object.entries(values)) {
-      const element = content.querySelector(selector);
-      if (element && element.textContent !== String(value)) element.textContent = value;
-    }
+  const overviewAttention = document.querySelector('#attention');
+  if (overviewAttention && !overviewAttention.contains(document.activeElement)) {
+    const markup = attention(now);
+    if (overviewAttention.innerHTML !== markup) overviewAttention.innerHTML = markup;
   }
+  const today = content.querySelector('[data-target="today"] strong');
+  if (today) today.textContent = allWork().filter(item => resolvedToday(item, now)).length;
+  const transfers = content.querySelector('[data-ops-metric="overdue"]');
+  if (transfers) transfers.textContent = operationalMetrics(state, now).overdue;
   const results = document.querySelector('#results');
   if (results && ['overdue', 'Overdue'].includes(filters.status) && !results.contains(document.activeElement)) {
     const markup = listResults();
