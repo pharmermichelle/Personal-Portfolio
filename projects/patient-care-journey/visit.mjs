@@ -86,6 +86,10 @@ export function applyVisitAction(patient, action, now, log, day, advanceStage) {
       if (patient.appointment && !patient.appointment.outcome) {
         throw new Error('Record the visit outcome before administrative closure.');
       }
+      if (patient.appointment?.outcome === 'Attended' &&
+          (patient.followUp?.appointmentId !== patient.appointment.id || !patient.followUp.note)) {
+        throw new Error('Document follow-up for the attended visit before administrative closure.');
+      }
       patient.closure = { kind: 'Administrative closure', reason };
       advanceStage(5);
       log('Journey', 'Administrative closure · ' + reason);

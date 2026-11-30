@@ -99,7 +99,7 @@ function dashboard() {
   const max = Math.max(1, ...counts);
   return heading('Operations overview', descriptions[0], button('+ New referral', 'intake', '', 'subtle')) +
     `<section class="panel guide"><div><h2>Try a guided demo</h2><p>Clear Maya’s fictional authorization denial, or finish Theo’s scheduled visit and document follow-up.</p></div><div class="actions">${button('Start guided demo', 'guide', '', 'primary')}${button('Guide · Successful visit', 'guide-success', '', 'subtle')}</div></section>` +
-    `<div class="metrics">${cards.map(([label, value, detail, target, selection, key], index) => `
+    `<div class="metrics overview-metrics">${cards.map(([label, value, detail, target, selection, key], index) => `
       <button type="button" class="metric" data-action="view" data-view="${target}" data-filter="${selection}">
         <span class="metric-icon ${key === 'overdue' ? 'warning' : ''}" aria-hidden="true">${['◎', '◇', '▣', '◷', '!'][index]}</span>
         <span class="metric-label">${label}</span><strong data-live-metric="${key ?? ''}">${value}</strong><small>${detail}</small>

@@ -64,7 +64,7 @@ test('booking rejects invalid, past, and conflicting slots and allows rescheduli
   other.service = patient.service;
   other.verification = 'Verified';
   other.authorization = 'Approved';
-  assert.throws(() => update(state, { type: 'appointment', patientId: other.id, values: appointment }, now), /specialty/);
+  assert.throws(() => update(state, { type: 'appointment', patientId: other.id, values: { ...appointment, slot: appointment.slot + ':00' } }, now), /specialty/);
   book(day(3, now) + 'T11:30');
   assert.match(state.patients.find(item => item.id === patient.id).history[0].detail, /Rescheduled/);
 });
@@ -185,4 +185,10 @@ test('missing operational dates produce explicit empty samples and retain worklo
   assert.equal(result.queueAge, null);
   assert.equal(result.pipeline[1].measured, 0);
   assert.equal(result.bottleneck, undefined);
+});
+
+test('an attended visit still needs documented follow-up for administrative closure', () => {
+  const source = seed(now);
+  const state = update(source, { type: 'complete', patientId: 'PC-1005', taskId: 'seed-4' }, now);
+  assert.throws(() => update(state, { type: 'administrative-close', patientId: 'PC-1005', values: { note: 'Simulated transfer' } }, now), /Document follow-up/);
 });

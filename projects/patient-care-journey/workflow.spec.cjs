@@ -103,6 +103,13 @@ test('intake persists after reload, supports filters, and reset restores the dem
   await page.getByLabel('Search patients').fill('Fictional Clinic');
   await page.getByLabel('Journey stage').selectOption('Coverage');
   await expect(page.getByRole('button', { name: 'Casey Example' })).toBeVisible();
+  await page.getByRole('button', { name: 'Casey Example' }).click();
+  await page.getByRole('button', { name: '+ Add work' }).click();
+  await page.getByLabel('Work item title').fill('Escalate fictional document request');
+  await page.getByRole('dialog').getByRole('combobox', { name: 'Work type' }).selectOption('Escalation');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByRole('button', { name: 'Resolve', exact: true }).click();
+  await expect(page.getByText('Resolved · Escalate fictional document request')).toBeVisible();
   await noHorizontalOverflow(page);
   await page.getByRole('button', { name: 'Reset Demo' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Reset Demo' }).click();

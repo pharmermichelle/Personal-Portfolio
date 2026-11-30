@@ -193,7 +193,7 @@ export function update(state, action, now = new Date()) {
         throw new Error('Clear insurance verification and authorization before booking.');
       }
       if (!Number.isFinite(Date.parse(values.slot)) || new Date(values.slot) <= now) throw new Error('Select a future appointment time.');
-      if (next.patients.some(other => other.id !== patient.id && other.service === patient.service && appointmentWindow(other, now) === 'Upcoming' && other.appointment.slot === values.slot)) {
+      if (next.patients.some(other => other.id !== patient.id && other.service === patient.service && appointmentWindow(other, now) === 'Upcoming' && Date.parse(other.appointment.slot) === Date.parse(values.slot))) {
         throw new Error('This specialty already has an appointment at that time.');
       }
       const change = patient.appointment ? 'Rescheduled' : 'Booked';
