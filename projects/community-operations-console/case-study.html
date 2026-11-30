@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Community support, moderation, and service-quality case study by Michelle Waite.">
-  <meta name="theme-color" content="#102841">
+  <meta name="theme-color" content="#123746">
   <title>Community Operations Console Case Study | Michelle Waite</title>
   <script>
     try {
@@ -20,19 +20,24 @@
     <article>
       <p>Community operations case study · Michelle Waite</p>
       <h1>Community Operations Console</h1>
-      <p class="notice"><strong>Simulation only.</strong> Records, decisions, communications, and measured outcomes are fictional.</p>
-      <p class="lead">One workbench connects member support, incident coordination, moderation, ownership transfers, and service-quality improvement.</p>
+      <p class="notice"><strong>Simulation only.</strong> Records, decisions, and communications are fictional.</p>
+      <p class="lead">A redesign of a browser-based simulation for triaging member requests, coordinating community incidents, and improving support quality.</p>
       <p class="launch-links"><a class="launch" href="./?guide=1">Try incident response</a><a class="launch" href="./?guide=moderation">Try moderation</a><a class="launch" href="./?guide=quality">Try service quality</a></p>
       <section>
         <h2>Operational challenge</h2>
-        <p>Related requests can look like isolated support issues until a team sees the pattern. Moderation decisions need evidence and consistent policy reasoning. When ownership changes, staff need to know who is still responsible, and a resolved ticket should leave enough history to coach the next response.</p>
+        <p>A walkthrough of the earlier interface exposed a first-visit problem. Seven primary destinations gave routine queue triage the same weight as specialized work. Three guided scenarios competed for attention, and service metrics appeared before a visitor could see which record needed action. Related requests looked like isolated tickets until an operator opened the right queue.</p>
       </section>
       <section>
-        <h2>Workflows and design decisions</h2>
+        <h2>Designing around the operator’s day</h2>
+        <p>Workspace answers what needs attention with live counts and a ranked list across support, moderation, and incidents. Each item explains the reason, owner, priority, and next step. Inbox keeps replies and ticket actions beside the conversation, with a focused record view on mobile. Community groups related operational work. Reports gives performance, workload, and coaching room to be explored independently.</p>
+        <p>One optional walkthrough follows a member report through a reply, escalation, verified incident closure, and ticket resolution. A collapsed demo library keeps the other examples available. Less frequent actions sit with their records, including transfers, linked incidents, audits, and reviews.</p>
+      </section>
+      <section>
+        <h2>Operational controls preserved</h2>
         <ul>
           <li><strong>Incident response.</strong> Link individual reports to an incident, document impact and recovery, and record both an advisory and a final update. Individual tickets retain their own member follow-up.</li>
-          <li><strong>Moderation.</strong> Capture classification, severity, evidence, and guideline rationale. Serious or hide decisions require a second operator. A fresh reviewer resolves an appeal, preserving the original disposition in history.</li>
-          <li><strong>Handoffs.</strong> Keep the current owner visible until the named receiving operator accepts. Make pending and overdue transfers discoverable from the dashboard.</li>
+          <li><strong>Moderation.</strong> Capture classification, severity, evidence, and guideline rationale. Serious or hide decisions require a second operator. A fresh reviewer resolves an appeal, preserving the original decision in history.</li>
+          <li><strong>Ownership transfers.</strong> Keep the current owner visible until the named receiving operator accepts. Make pending and overdue transfers discoverable in Team workload.</li>
           <li><strong>Learning loop.</strong> Reference a published article from a support reply, review the resolution against three criteria, and record coaching. Publish revised guidance while preserving the exact version cited earlier.</li>
         </ul>
       </section>
@@ -47,12 +52,12 @@
       </section>
       <section>
         <h2>What changes in the guided demo</h2>
-        <p>Starting from Reset Demo, recording the first check-in reply moves overdue unanswered tickets from 1 to 0. Opening the workshop incident moves active incidents from 0 to 1. Verified resolution returns that count to 0. The quality guide creates one coaching follow-up, closes it with evidence, and publishes version 2 while the original reply still references version 1. These counts describe the fictional scenarios.</p>
+        <p>In a fresh demo, the first check-in reply removes the ticket from Need a response. Escalation adds an active incident. Verified incident closure and ticket resolution each add to the day’s closures. The quality guide creates and completes a coaching follow-up and publishes version 2 while the original reply still cites version 1. The demo has no historical snapshots for measuring trends or business outcomes.</p>
       </section>
       <section>
         <h2>Professional competencies and access</h2>
-        <p>The design demonstrates queue triage, moderation judgment, escalation, operations documentation, and coaching. It draws on Michelle’s documented moderation and review experience, application of evolving quality standards, and escalation of recurring issues.</p>
-        <p>The responsive console provides labeled controls, keyboard navigation, text status indicators, and system, light, and dark themes. Guided scenarios use the same controls as regular work. A reviewer can exit the guide or reset the demo.</p>
+        <p>The project connects customer success and support through contextual replies and ownership, community operations through transparent policy review, and technical operations through incident coordination and verification. The quality review and article revision loop demonstrates process improvement.</p>
+        <p>The responsive console provides labeled controls, visible keyboard focus, text status indicators, and system, light, and dark themes. Narrow layouts keep the queue separate from the selected conversation, and charts include readable counts. Guided scenarios use the same controls as regular work. A reviewer can exit the guide or reset the demo.</p>
       </section>
       <section>
         <h2>Technical scope and production considerations</h2>
