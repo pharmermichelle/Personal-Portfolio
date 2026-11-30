@@ -95,7 +95,7 @@ test('case study launches the guided near miss and walks it to resolution', asyn
   await expect(page.getByRole('heading', { name: 'Guided demo complete' })).toBeVisible();
   await button(page, 'Return to Workspace').click();
   await expect(page.getByRole('heading', { name: 'Workspace' })).toBeVisible();
-  await expect(page.locator('.recap')).toContainText('1 open reports and 1 resolved reports');
+  await expect(page.locator('.recap')).toContainText('1 open and 1 resolved');
   await expect(page.locator('.metrics [data-metric="resolved"]')).toHaveText('1');
 });
 
@@ -144,18 +144,22 @@ test('midnight and tab return refresh due work without replacing controls', asyn
   await expect(check).toContainText('Overdue');
   await expect(page.locator('[data-metric="overdue"]')).toHaveText('1');
   await expect(opener).toBeFocused();
-  await button(page, 'Open Cleaning & eyewash').click();
+  await button(page, 'Open Environment').click();
+  const readingStatus = page.locator('[data-due-label]');
+  await expect(readingStatus).toHaveText('Due today');
   await button(page, 'Log record').click();
-  const station = page.getByLabel('Station');
-  await station.fill('Preserve the synthetic draft');
+  const location = page.getByLabel('Location');
+  await location.fill('Preserve the synthetic draft');
   await page.evaluate(() => Object.defineProperty(document, 'hidden', { value: true, configurable: true }));
   await page.clock.fastForward(86_400_000);
+  await expect(readingStatus).toHaveText('Due today');
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { value: false, configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await expect(station).toBeFocused();
-  await expect(station).toHaveValue('Preserve the synthetic draft');
+  await expect(location).toBeFocused();
+  await expect(location).toHaveValue('Preserve the synthetic draft');
+  await expect(readingStatus).toHaveText('Overdue');
   const environment = page.getByRole('navigation').getByRole('button', { name: 'Workspace' });
   await button(page.getByRole('dialog'), 'Cancel').click();
   await environment.click();

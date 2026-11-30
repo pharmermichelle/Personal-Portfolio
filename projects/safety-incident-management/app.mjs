@@ -70,7 +70,7 @@ function metrics() {
 
 function workspace() {
   return title('Workspace', reportButton() + btn('Start walkthrough', 'guide')) +
-    (guideRecap ? '<p class="panel recap">Walkthrough complete. The sample near miss is resolved. The workspace now has <strong data-metric="open"></strong> open reports and <strong data-metric="resolved"></strong> resolved reports.</p>' : '') +
+    (guideRecap ? '<p class="panel recap">Walkthrough complete. The sample near miss is resolved. Report totals are now <strong data-metric="open"></strong> open and <strong data-metric="resolved"></strong> resolved.</p>' : '') +
     `<div class="columns"><section class="panel"><h2>Actions needing attention</h2>${workList()}</section>
     <section class="panel"><h2>Open incidents and near misses</h2>${incidentList(state.incidents.filter(item => item.status !== 'Resolved'), 'No open reports.')}</section>
     <section class="panel"><h2>Scheduled safety activities</h2>${list(scheduledChecks(state).map(record =>
