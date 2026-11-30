@@ -269,6 +269,17 @@ test('upheld appeal stays blocked and a plan change clears approval and a bookin
   await expect(page.getByText('Authorization · Not reviewed', { exact: true })).toBeVisible();
 
   await page.getByRole('navigation').getByRole('button', { name: 'Patients' }).click();
+  await btn('Nora Sullivan').click();
+  await btn('Record coverage').click();
+  await page.getByLabel('Prior authorization').selectOption('Approved');
+  await save();
+  await btn('Change payer').click();
+  await page.getByLabel('Reason for change').fill('Synthetic plan changed before booking.');
+  await save();
+  await expect(page.getByText('Authorization · Not reviewed', { exact: true })).toBeVisible();
+  await expect(btn('Advance to Scheduling')).toBeDisabled();
+
+  await page.getByRole('navigation').getByRole('button', { name: 'Patients' }).click();
   await btn('Rosa Alvarez').click();
   await btn('Change payer').click();
   await page.getByLabel('Reason for change').fill('Synthetic plan updated before the visit.');
@@ -331,4 +342,24 @@ test('duplicate slot, cancellation, rescheduling, no-show outreach and administr
   await save();
   await expect(page.getByText(/Administrative closure · Referred back/).first()).toBeVisible();
   await expect(btn('Advance to Closed')).toHaveCount(0);
+});
+
+
+test('an unversioned browser save is migrated without inventing attendance', async ({ page }) => {
+  const key = 'michellew.patient-care-journey.v1';
+  await page.evaluate(storageKey => {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    delete saved.version;
+    const record = saved.patients.find(patient => patient.id === 'PC-1008');
+    record.name = 'Legacy Fictional Patient';
+    delete record.closure;
+    delete record.followUp;
+    record.appointment = { slot: record.appointment.slot, mode: record.appointment.mode };
+    localStorage.setItem(storageKey, JSON.stringify(saved));
+  }, key);
+  await page.reload();
+  await page.getByRole('navigation').getByRole('button', { name: 'Patients' }).click();
+  await page.getByRole('button', { name: 'Legacy Fictional Patient', exact: true }).click();
+  await expect(page.getByText(/Legacy closure · Attendance was not tracked/)).toBeVisible();
+  await expect(await page.evaluate(storageKey => JSON.parse(localStorage.getItem(storageKey)).version, key)).toBe(2);
 });
