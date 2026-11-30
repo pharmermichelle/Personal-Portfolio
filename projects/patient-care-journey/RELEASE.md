@@ -38,3 +38,12 @@ Use the provided offline HTML review files or the static review bundle. Android 
 4. After review run `adb reverse --remove tcp:8765`, stop the server, and disable USB debugging if you enabled it for this review.
 
 The archive contains only static review files. Serve the extracted bundle folder so the browser cannot browse your repository or development credentials. The owner-only Cloud HTTP preview port currently has no browser URL.
+
+### Android acceptance checklist
+
+- In Chrome, start with Reset Demo and confirm both guides are reachable from the case study. Confirm the simulation notice is readable at a larger Android font size. Capture the browser version and exact PR SHA.
+- Follow Maya’s authorization-denial guide and book a future visit. Attempt early attendance. Confirm the form explains the visit-time guard and preserves the booking. Follow Theo’s elapsed-visit guide, record attendance, document follow-up, clear work, and verify successful closure.
+- Cancel a booking with a reason and reschedule. Record a no-show after the start and check the outreach queue. Try administrative closure with blank reason and with outstanding work. Verify the timeline retains the visit history and distinguishes administrative closure.
+- Compare Upcoming visits and Awaiting outcome totals to their queues. Reload to verify the sample dates and edits persist. Reset and confirm the original cases return.
+- On Phase 2, test both appeal outcomes, a payer change before and after booking, handoff and optional reassignment, and the Performance drill-downs. Use fictional values and reconcile median samples with the displayed event history.
+- At normal and enlarged text, verify no sideways scrolling or clipped controls. Switch themes and check the case study. Use TalkBack to check headings, labeled fields, dialog focus, error announcements, and focus return on Escape or Cancel. Record pass, fail, or blocked by step.

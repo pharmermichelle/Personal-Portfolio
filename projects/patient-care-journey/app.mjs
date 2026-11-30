@@ -1,5 +1,6 @@
-import { departments, daysBetween, operationsMetrics } from './operations.mjs';
-import { stages, owners, services, payers, priorities, checklist, storageKey, day, seed, blocker, workItems, metrics, update } from './model.mjs';
+import { departments, daysBetween, operationsMetrics, canAppeal } from './operations.mjs';
+import { visitOutcomes } from './visit.mjs';
+import { stages, owners, services, payers, priorities, checklist, storageKey, day, seed, restoreState, appointmentWindow, blocker, workItems, metrics, update } from './model.mjs';
 
 const views = ['Overview', 'Patients', 'Work queue', 'Appointments', 'Performance'];
 const icons = ['▦', '◎', '☷', '▣', '◫'];
@@ -20,10 +21,11 @@ let query = '';
 let filter = '';
 let filterOwner = '';
 let workState = 'Open';
-let state = readState();
+let state = readState(true);
 let toastTimer;
 let returnFocus;
 let guided = false;
+let guidanceCase = 'PC-1001';
 const themeKey = storageKey + '.theme';
 const themeButton = document.querySelector('#theme');
 function setTheme(theme) {
@@ -41,14 +43,14 @@ const visitDate = value => new Intl.DateTimeFormat(undefined, { dateStyle: 'medi
 const patientButton = patient => button(safe(patient.name), 'patient', `data-id="${patient.id}"`, 'text-button');
 const empty = message => `<p class="empty">${message}</p>`;
 
-function readState() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(storageKey));
-    if (stored && Number.isInteger(stored.next) && Array.isArray(stored.patients)) return stored;
-  } catch {
-    // A fresh session is usable when storage is unavailable.
+function readState(persist = false) {
+  let stored;
+  try { stored = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Use fresh fictional cases. */ }
+  const next = stored && Number.isInteger(stored.next) && Array.isArray(stored.patients) ? restoreState(stored) : seed();
+  if (persist && next !== stored) {
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Changes remain in this tab. */ }
   }
-  return seed();
+  return next;
 }
 
 function announce(message) {
@@ -88,18 +90,19 @@ function dashboard() {
   const cards = [
     ['Active journeys', numbers.active, 'Open patient records', 'Patients', 'Active'],
     ['In coverage review', numbers.coverage, 'Insurance and authorization', 'Patients', 'Coverage'],
-    ['Upcoming visits', numbers.scheduled, 'Booked for today or later', 'Appointments', ''],
-    ['Overdue work', numbers.overdue, numbers.escalations + ' open escalation(s)', 'Work queue', 'Overdue']
+    ['Upcoming visits', numbers.scheduled, 'Booked after the current time', 'Appointments', 'Upcoming', 'scheduled'],
+    ['Awaiting visit outcome', numbers.awaitingOutcome, 'Visit time has elapsed', 'Appointments', 'Awaiting outcome', 'awaitingOutcome'],
+    ['Overdue work', numbers.overdue, numbers.escalations + ' open escalation(s)', 'Work queue', 'Overdue', 'overdue']
   ];
   const attention = workItems(state).filter(task => !task.done).slice(0, 5);
   const counts = stages.map((_, index) => state.patients.filter(patient => patient.stage === index).length);
   const max = Math.max(1, ...counts);
   return heading('Operations overview', descriptions[0], button('+ New referral', 'intake', '', 'subtle')) +
-    `<section class="panel guide"><div><h2>Try a guided demo</h2><p>Help Maya Bennett move from an insurance denial to a scheduled visit and coordinated follow-up.</p></div>${button('Start guided demo', 'guide', '', 'primary')}</section>` +
-    `<div class="metrics">${cards.map(([label, value, detail, target, selection], index) => `
+    `<section class="panel guide"><div><h2>Try a guided demo</h2><p>Clear Maya’s fictional authorization denial, or finish Theo’s scheduled visit and document follow-up.</p></div><div class="actions">${button('Start guided demo', 'guide', '', 'primary')}${button('Guide · Successful visit', 'guide-success', '', 'subtle')}</div></section>` +
+    `<div class="metrics">${cards.map(([label, value, detail, target, selection, key], index) => `
       <button type="button" class="metric" data-action="view" data-view="${target}" data-filter="${selection}">
-        <span class="metric-icon ${index === 3 ? 'warning' : ''}" aria-hidden="true">${['◎', '◇', '▣', '!'][index]}</span>
-        <span class="metric-label">${label}</span><strong>${value}</strong><small>${detail}</small>
+        <span class="metric-icon ${key === 'overdue' ? 'warning' : ''}" aria-hidden="true">${['◎', '◇', '▣', '◷', '!'][index]}</span>
+        <span class="metric-label">${label}</span><strong data-live-metric="${key ?? ''}">${value}</strong><small>${detail}</small>
       </button>`).join('')}</div>
     <div class="dashboard-grid">
       <section class="panel"><div class="panel-head"><div><h2>Journey pipeline</h2><p>Current stage across all referrals</p></div>${badge(numbers.closed + ' closed', 'teal')}</div>
@@ -109,7 +112,7 @@ function dashboard() {
           </button>`).join('')}</div>
       </section>
       <section class="panel"><div class="panel-head"><div><h2>Needs attention</h2><p>Open work ordered by urgency and due date</p></div>${button('View queue', 'view', 'data-view="Work queue"', 'subtle')}</div>
-        ${attention.length ? '<ul class="attention">' + attention.map(task => `<li><div>${button(safe(task.title), 'edit-task', `data-id="${task.patient.id}" data-task="${task.id}"`, 'text-button')}<small>${safe(task.patient.name)} · ${date(task.due)}</small></div>${task.overdue ? badge('Overdue', 'amber') : priorityBadge(task.priority)}</li>`).join('') + '</ul>' : empty('All caught up.')}
+        <div data-live-panel="attention">${attention.length ? '<ul class="attention">' + attention.map(task => `<li><div>${button(safe(task.title), 'edit-task', `data-id="${task.patient.id}" data-task="${task.id}"`, 'text-button')}<small>${safe(task.patient.name)} · ${date(task.due)}</small></div>${task.overdue ? badge('Overdue', 'amber') : priorityBadge(task.priority)}</li>`).join('') + '</ul>' : empty('All caught up.')}</div>
       </section>
     </div>
     <section class="panel"><div class="panel-head"><div><h2>Patient directory</h2><p>Open a record to review its next step.</p></div>${button('View patients', 'view', 'data-view="Patients"', 'subtle')}</div>${patientTable(state.patients.slice(0, 5))}</section>`;
@@ -117,20 +120,20 @@ function dashboard() {
 
 function performance() {
   const stats = operationsMetrics(state, day(), stages, owners);
-  const duration = value => value === null ? '—' : value + ' d';
+  const duration = value => value === null ? 'Unavailable' : value + ' d';
   const tiles = [
-    ['Referral to first appointment', duration(stats.appointment.median), stats.appointment.count + ' scheduled visits · ' + duration(stats.referral.median) + ' to book'],
+    ['Referral to first appointment', duration(stats.appointment.median), stats.appointment.count + ' scheduled visits · ' + duration(stats.referral.median) + ' to book (' + stats.referral.count + ' bookings)'],
     ['Authorization turnaround', duration(stats.authorization.median), stats.authorization.count + ' recorded payer decisions'],
-    ['Median open queue age', duration(stats.queueAge), stats.queueLength + ' open work items'],
-    ['Current bottleneck', stats.bottleneck?.stage ?? '—', stats.bottleneck ? stats.bottleneck.late + ' past target · ' + stats.bottleneck.count + ' waiting' : 'No active journeys']
+    ['Median open queue age', duration(stats.queueAge), stats.ageSample + ' of ' + stats.queueLength + ' open work items have dates'],
+    ['Current bottleneck', stats.bottleneck?.stage ?? 'No known breaches', stats.bottleneck ? stats.bottleneck.late + ' past target · ' + stats.bottleneck.count + ' waiting' : 'Based on journeys with known stage dates']
   ];
   return heading('Operational performance', descriptions[4]) +
-    `<div class="metrics patient-cards">${tiles.map(([name, value, caption]) => `<section class="panel summary"><h2>${name}</h2><strong>${value}</strong><small>${caption}</small></section>`).join('')}</div>
-    <section class="panel"><div class="panel-head"><div><h2>Service-level targets</h2><p>Calendar days in stage. Bottlenecks rank by breaches, then by volume.</p></div></div>
-    ${table(['Stage', 'Active', 'Target', 'Past target'], stats.pipeline.map(item => [
-      button(item.stage, 'view', `data-view="Patients" data-filter="${item.stage}"`, 'text-button'), item.count, item.target + ' d', item.late
+    `<div class="metrics patient-cards" data-live-performance="tiles">${tiles.map(([name, value, caption]) => `<section class="panel summary"><h2>${name}</h2><strong>${value}</strong><small>${caption}</small></section>`).join('')}</div>
+    <section class="panel" data-live-performance="targets"><div class="panel-head"><div><h2>Service-level targets</h2><p>Calendar days in stage. Bottlenecks rank by breaches, then by volume.</p></div></div>
+    ${table(['Stage', 'Active', 'Measured', 'Target', 'Past target'], stats.pipeline.map(item => [
+      button(item.stage, 'view', `data-view="Patients" data-filter="${item.stage}"`, 'text-button'), item.count, item.measured, item.target + ' d', item.late
     ]), 'No active journeys.')}</section>
-    <section class="panel"><div class="panel-head"><div><h2>Staff workload</h2><p>Assigned patient journeys and open work by staff member.</p></div></div>
+    <section class="panel" data-live-performance="workload"><div class="panel-head"><div><h2>Staff workload</h2><p>Assigned patient journeys and open work by staff member.</p></div></div>
     ${table(['Staff member', 'Active journeys', 'Open work', 'Overdue', 'Escalations'], stats.workload.map(item => [
       button(item.owner, 'staff', `data-owner="${item.owner}"`, 'text-button'), item.patients, item.open, item.overdue, item.escalations
     ]), 'No workload recorded.')}</section>`;
@@ -170,16 +173,16 @@ function listResults() {
       const attrs = `data-id="${task.patient.id}" data-task="${task.id}"`;
       return [
         safe(task.title) + `<small>${task.type}</small>`, patientButton(task.patient), safe(task.owner), priorityBadge(task.priority),
-        daysBetween(task.createdAt ?? task.patient.received, day()) + ' d', date(task.due), task.done ? badge(task.type === 'Escalation' ? 'Resolved' : 'Completed', 'teal') : task.overdue ? badge('Overdue', 'amber') : badge('Open'),
+        task.createdAt ? daysBetween(task.createdAt, day()) + ' d' : 'Unavailable', date(task.due), task.done ? badge(task.type === 'Escalation' ? 'Resolved' : 'Completed', 'teal') : task.overdue ? badge('Overdue', 'amber') : badge('Open'),
         task.done ? '—' : `<div class="actions">${button('Edit', 'edit-task', attrs, 'subtle')} ${button(task.type === 'Escalation' ? 'Resolve' : 'Complete', 'complete', attrs, 'subtle')}</div>`
       ];
     }), 'No work items match these filters. Change the status or assignee to see other work.');
   }
   const patients = state.patients.filter(patient => patient.appointment &&
-    matches(patient.name, patient.id, patient.service) && (filter !== 'Upcoming' || patient.appointment.slot >= day()))
+    matches(patient.name, patient.id, patient.service) && (!filter || appointmentWindow(patient) === filter))
     .sort((a, b) => a.appointment.slot.localeCompare(b.appointment.slot));
-  return table(['Patient', 'Specialty', 'Visit time', 'Format', 'Journey stage'], patients.map(patient => [
-    patientButton(patient), safe(patient.service), visitDate(patient.appointment.slot), safe(patient.appointment.mode), badge(stages[patient.stage], 'teal')
+  return table(['Patient', 'Specialty', 'Visit time', 'Format', 'Visit status', 'Journey stage'], patients.map(patient => [
+    patientButton(patient), safe(patient.service), visitDate(patient.appointment.slot), safe(patient.appointment.mode), badge(patient.appointment.outcome ?? appointmentWindow(patient)), badge(stages[patient.stage], 'teal')
   ]), 'No booked visits match these filters. Choose All visits or book a visit from a patient record.');
 }
 
@@ -190,7 +193,7 @@ function listView() {
     Patients: search + select('Journey stage', 'filter', ['Active', ...stages], filter, 'All stages') + person,
     'Work queue': search + select('Work type', 'filter', ['Task', 'Follow-up', 'Escalation', 'Overdue'], filter, 'All work types') + person +
       select('Status', 'workState', ['Open', 'Completed', 'All'], workState),
-    Appointments: search + select('Visit window', 'filter', ['Upcoming'], filter, 'All visits')
+    Appointments: search + select('Visit window', 'filter', ['Upcoming', 'Awaiting outcome', 'Documented', 'Archived'], filter, 'All visits')
   };
   const actions = view === 'Patients' ? button('+ New referral', 'intake', '', 'primary') : '';
   return heading(view, descriptions[views.indexOf(view)], actions) +
@@ -198,24 +201,30 @@ function listView() {
 }
 
 function guidePanel(patient, blocked) {
-  if (!guided || patient.id !== 'PC-1001') return '';
+  if (!guided || patient.id !== guidanceCase) return '';
+  const visit = appointmentWindow(patient);
   const steps = {
-    1: ['Clear the authorization denial', 'Open Record coverage and change Prior authorization to Approved. Use a fictional reference such as DEMO-42.'],
-    2: ['Coordinate an appointment', 'Book a future visit. Choose in person or telehealth and save the booking.'],
-    3: ['Prepare the patient for their visit', 'Complete all three onboarding items. Log a fictional welcome call if you want to see it in the timeline.'],
-    4: ['Close the loop', 'Resolve the existing escalation and complete the follow-up in Patient work. You can edit the reminder to see staff assignment and priority.'],
-    5: ['Guided demo complete', 'Review the journey timeline to see how the team cleared the denial, prepared for the visit, and closed the loop. Reset Demo restores Maya’s original scenario.']
+    0: ['Review the referral', 'Accept the referral to begin coverage review.', 'Review referral', 'referral'],
+    1: patient.appeal?.status === 'Submitted' ?
+      ['Record the appeal outcome', 'Use the fictional payer response to record an overturned or upheld denial.', 'Open appeal decision form', 'appeal'] :
+      ['Clear the authorization denial', 'Record a fictional approval to restore eligibility. Try DEMO-42 as a reference.', 'Open coverage form', 'coverage'],
+    2: visit === 'Awaiting outcome' ?
+      ['Document the elapsed appointment', 'Record attendance, cancellation or no-show to reconcile the booking.', 'Open visit outcome form', 'visit-outcome'] :
+      ['Coordinate an appointment', 'Book a future visit, then advance to Onboarding.', 'Open booking form', 'appointment'],
+    3: patient.checks.length !== checklist.length ?
+      ['Prepare the patient for their visit', 'Complete all three onboarding items. Review the recorded referral, coverage and booking in the timeline.', 'Open onboarding checklist', 'onboarding'] :
+      patient.appointment?.outcome === 'Attended' ? ['Finish onboarding', 'Attendance is documented. Advance to Follow-up.'] :
+      visit === 'Awaiting outcome' ? ['Document the attended visit', 'The appointment has started. Record Attended and a fictional encounter note.', 'Open visit outcome form', 'visit-outcome'] :
+      ['Review the visit status', 'Attendance can be recorded once the scheduled time is reached. Try the Successful visit guide for an elapsed sample visit.', 'Try the successful visit guide', 'guide-success'],
+    4: !patient.followUp ? ['Document post-visit follow-up', 'Record a fictional follow-up contact before closing.', 'Open follow-up form', 'follow-up-note'] :
+      ['Close the loop', 'Complete remaining work in the patient queue before successful closure.', 'Go to patient work', 'guide-work'],
+    5: ['Guided demo complete', 'Review the documented visit, follow-up, and closure in the timeline. Reset Demo restores the sample.']
   };
-  const [title, detail] = steps[patient.stage] ?? ['Review the referral', 'Accept the referral to begin coverage review.'];
-  const actions = {
-    1: ['Open coverage form', 'coverage'],
-    2: ['Open booking form', 'appointment'],
-    3: ['Open onboarding checklist', 'onboarding'],
-    4: ['Go to patient work', 'guide-work']
-  };
-  const action = actions[patient.stage];
-  const shortcut = blocked && action ? button(action[0], action[1], `data-id="${patient.id}"`, 'primary') : '';
-  return `<section class="panel guide" aria-label="Guided demo"><div><small>Guided demo · ${patient.stage < 5 ? 'Step ' + Math.max(1, patient.stage) + ' of 4' : 'Complete'}</small><h2>${title}</h2><p>${detail}</p>${!blocked && patient.stage < 5 ? '<p><strong>Ready to advance using the button above.</strong></p>' : ''}</div><div class="actions">${shortcut}${button('Exit guide', 'exit-guide', '', 'subtle')}</div></section>`;
+  const [title, detail, label, action] = steps[patient.stage];
+  return `<section class="panel guide" aria-label="Guided demo"><div><small>Guided demo</small><h2>${title}</h2><p>${detail}</p>
+    ${!blocked && patient.stage < 5 ? '<p><strong>Ready to advance using the button above.</strong></p>' : ''}</div><div class="actions">
+    ${canAppeal(patient) ? button('Try an appeal', 'appeal', `data-id="${patient.id}"`, 'subtle') : ''}
+    ${blocked && action ? button(label, action, `data-id="${patient.id}"`, 'primary') : ''}${button('Exit guide', 'exit-guide', '', 'subtle')}</div></section>`;
 }
 
 function patientView(patient) {
@@ -223,29 +232,39 @@ function patientView(patient) {
   const open = stage < stages.length - 1;
   const attrs = `data-id="${patient.id}"`;
   const next = blocker(patient);
+  const window = appointmentWindow(patient);
+  const visitActions = open ? [
+    patient.appointment && !patient.appointment.outcome ? button('Record visit outcome', 'visit-outcome', attrs, 'subtle') : '',
+    patient.stage === 4 && patient.appointment?.outcome === 'Attended' ? button('Document follow-up', 'follow-up-note', attrs, 'subtle') : '',
+    button('Administrative closure', 'administrative-close', attrs, 'subtle')
+  ].join('') : '';
   const actions = open ? button('Advance to ' + stages[stage + 1], 'advance', attrs + (next ? ' disabled' : ''), 'primary') : '';
   const cards = [
     ['Referral', patient.referral, patient.source, 'referral', 'Review referral', stage === 0],
     ['Coverage', patient.verification, 'Authorization · ' + patient.authorization, 'coverage', 'Record coverage', stage === 1 || stage === 2],
-    ['Appointment', patient.appointment ? visitDate(patient.appointment.slot) : 'Unscheduled', patient.appointment?.mode ?? patient.service, 'appointment', patient.appointment ? 'Reschedule visit' : 'Book visit', stage === 2 || stage === 3],
+    ['Appointment', patient.appointment ? visitDate(patient.appointment.slot) : 'Unscheduled', patient.appointment?.mode ?? patient.service, 'appointment', patient.appointment ? 'Reschedule visit' : 'Book visit', (stage === 2 || stage === 3) && (!patient.appointment || window === 'Upcoming')],
     ['Onboarding', patient.checks.length + ' of ' + checklist.length + ' complete', 'Pre-visit checklist', 'onboarding', 'Review checklist', stage === 3]
   ];
   const timeline = patient.history.map(event => `<li><strong>${safe(event.kind)}</strong><small>${visitDate(event.at)}</small><p>${safe(event.detail)}</p></li>`).join('');
   const taskList = workItems(state).filter(task => task.patient.id === patient.id);
-  const tasks = taskList.map(task => `<li><div><strong>${safe(task.title)}</strong><small>${task.type} · ${safe(task.owner)} · ${date(task.due)}</small></div><div class="actions">
+  const tasks = taskList.map(task => `<li><div><strong>${safe(task.title)}</strong><small>${task.type} · ${safe(task.owner)} · ${date(task.due)}
+    ${task.done ? '' : `<span data-work-due="${task.due}"${task.overdue ? '' : ' hidden'}> · Overdue</span>`}</small></div><div class="actions">
     ${task.done ? badge(task.type === 'Escalation' ? 'Resolved' : 'Completed', 'teal') : priorityBadge(task.priority)}
     ${!task.done && open ? button('Edit', 'edit-task', attrs + ` data-task="${task.id}"`, 'subtle') + button(task.type === 'Escalation' ? 'Resolve' : 'Complete', 'complete', attrs + ` data-task="${task.id}"`, 'subtle') : ''}
     </div></li>`).join('');
   return button('Back to ' + view.toLowerCase(), 'back', '', 'subtle back') +
     heading(patient.name, [patient.id, patient.service, patient.department ?? departments[0], patient.owner].join(' · '), actions) + guidePanel(patient, next) +
-    `<section class="panel journey"><div class="panel-head"><div><h2>Patient journey</h2><p>${open ? safe(next || 'Ready for the next stage.') : 'Journey complete.'}</p></div>${priorityBadge(patient.priority)}</div>
+    `<section class="panel journey"><div class="panel-head"><div><h2>Patient journey</h2><p data-stage-blocker>${open ? safe(next || 'Ready for the next stage.') :
+      safe(patient.closure ? patient.closure.kind + ' · ' + patient.closure.reason : 'Journey complete.')}</p></div>${priorityBadge(patient.priority)}</div>
     <ol class="steps">${stages.map((name, index) => `<li ${index === stage ? 'aria-current="step"' : ''} class="${index < stage ? 'passed' : ''}"><span aria-hidden="true">${index < stage ? '✓' : index + 1}</span>${name}</li>`).join('')}</ol></section>
     <div class="metrics patient-cards">${cards.map(([title, status, detail, action, label, enabled]) =>
       `<section class="panel summary"><h2>${title}</h2><strong>${safe(status)}</strong><small>${safe(detail)}</small>${enabled ? button(label, action, attrs, 'subtle') : ''}</section>`).join('')}</div>
+    <section class="panel"><div class="panel-head"><div><h2>Visit outcome and closure</h2>
+    <p data-visit-status>${safe(patient.appointment?.outcome ?? (window || 'No current booking'))}</p></div><div class="actions">${visitActions}</div></div></section>
     ${open ? `<section class="panel"><div class="panel-head"><div><h2>Exceptions and handoffs</h2><p>Current plan · ${safe(patient.payer)}${patient.appeal ? ' · Appeal ' + safe(patient.appeal.status.toLowerCase()) : ''}</p></div>
     <div class="actions">${button('Transfer ownership', 'handoff', attrs, 'subtle')}${button('Change payer', 'payer', attrs, 'subtle')}
-    ${stage === 1 && (patient.authorization === 'Denied' || patient.appeal?.status === 'Submitted') ? button(patient.appeal?.status === 'Submitted' ? 'Record appeal decision' : 'Submit appeal', 'appeal', attrs, 'subtle') : ''}
-    ${patient.appointment && stage >= 2 ? button('Record visit outcome', 'visit-outcome', attrs, 'subtle') : ''}</div></div></section>` : ''}
+    ${canAppeal(patient) || patient.appeal?.status === 'Submitted' ? button(patient.appeal?.status === 'Submitted' ? 'Record appeal decision' : 'Submit appeal', 'appeal', attrs, 'subtle') : ''}
+    </div></div></section>` : ''}
     <div class="dashboard-grid record-grid"><section class="panel"><div class="panel-head"><div><h2 id="patient-work" tabindex="-1">Patient work</h2><p>Tasks, follow-ups, and escalations</p></div>${open ? button('+ Add work', 'task', attrs, 'subtle') : ''}</div>
       ${tasks ? '<ul class="attention">' + tasks + '</ul>' : empty('No work items yet.')}</section>
     <section class="panel"><div class="panel-head"><div><h2>Journey timeline</h2><p>Includes communication history</p></div>${open ? button('Log contact', 'communication', attrs, 'subtle') : ''}</div>
@@ -296,13 +315,29 @@ function openForm(action, patient, task) {
       title = 'Record coverage';
       fields = `<p>Simulated payer · ${safe(patient.payer)}</p>` +
         select('Insurance verification', 'verification', ['Pending', 'Verified', 'Inactive'], patient.verification) +
-        select('Prior authorization', 'authorization', ['Not reviewed', 'Not required', 'Required', 'Submitted', 'Approved', 'Denied'], patient.authorization) +
+        select('Prior authorization', 'authorization', ['Not reviewed', 'Not required', 'Required', 'Submitted', 'Approved', 'Denied', 'Withdrawn'], patient.authorization) +
         input('Reference or decision note (optional)', 'reference', '', 'text', 'maxlength="100"');
       break;
     case 'appointment':
       title = patient.appointment ? 'Reschedule visit' : 'Book visit';
       fields = input('Visit date and time (local)', 'slot', patient.appointment?.slot, 'datetime-local', `required min="${day()}T00:00"`) +
-        select('Visit format', 'mode', ['In person', 'Telehealth'], patient.appointment?.mode);
+        select('Visit format', 'mode', ['In person', 'Telehealth'], patient.appointment?.mode) +
+        `<input type="hidden" name="expectedId" value="${safe(patient.appointment?.id)}">`;
+      break;
+    case 'visit-outcome':
+      title = 'Record visit outcome';
+      fields = '<p>Attendance and no-show require the scheduled time to have elapsed. Cancellation releases the slot.</p>' +
+        select('Outcome', 'outcome', visitOutcomes, new Date(patient.appointment.slot) > new Date() ? 'Cancelled' : 'Attended') +
+        note('Outcome note', 'note', true) + `<input type="hidden" name="appointmentId" value="${safe(patient.appointment.id)}">`;
+      break;
+    case 'follow-up-note':
+      title = 'Document post-visit follow-up';
+      fields = note('Follow-up note', 'note', true) + `<input type="hidden" name="appointmentId" value="${safe(patient.appointment.id)}">`;
+      break;
+    case 'administrative-close':
+      title = 'Administrative closure';
+      fields = '<p>Resolve open work and document the current visit outcome before closing. This records a separate closure type.</p>' +
+        note('Closure reason', 'note', true);
       break;
     case 'onboarding':
       title = 'Onboarding checklist';
@@ -325,7 +360,7 @@ function openForm(action, patient, task) {
       break;
     case 'payer':
       title = 'Change payer';
-      fields = '<p>This returns active referrals to coverage review and releases any future appointment.</p>' +
+      fields = '<p>This resets clearance and releases a future booking. An elapsed visit needs an outcome first.</p>' +
         select('New plan', 'payer', payers.filter(payer => payer !== patient.payer)) + note('Reason for change', 'note', true);
       break;
     case 'appeal':
@@ -333,15 +368,10 @@ function openForm(action, patient, task) {
       fields = select('Appeal status', 'status', patient.appeal?.status === 'Submitted' ? ['Overturned', 'Upheld'] : ['Submitted']) +
         note('Appeal rationale or decision', 'note', true);
       break;
-    case 'visit-outcome':
-      title = 'Record visit outcome';
-      fields = '<p>The existing booking will be removed and the journey will return to scheduling.</p>' +
-        select('Outcome', 'outcome', ['Cancelled', 'No-show']) + note('Outcome note', 'note', true);
-      break;
     case 'handoff':
       title = 'Transfer ownership';
       fields = select('Receiving department', 'department', departments, patient.department ?? departments[0]) +
-        select('Receiving staff member', 'owner', owners, patient.owner) + note('Handoff summary', 'note', true);
+        select('Receiving staff member', 'owner', owners, patient.owner) + note('Handoff summary', 'note', true) + '<label class="check"><input type="checkbox" name="reassign"> Reassign open work to the receiving staff member</label>';
       break;
     case 'reset':
       title = 'Reset demo?';
@@ -374,10 +404,10 @@ function openForm(action, patient, task) {
         return;
       }
       const confirmations = {
+        payer: 'Simulated payer change recorded.', appeal: 'Simulated appeal updated.', handoff: 'Departmental handoff recorded.',
         intake: 'Referral created.', referral: 'Referral review saved.', coverage: 'Simulated coverage decision recorded.',
-        appointment: 'Simulated appointment saved.', onboarding: 'Onboarding checklist saved.',
-        payer: 'Simulated payer change recorded.', appeal: 'Simulated appeal updated.',
-        'visit-outcome': 'Visit outcome recorded. The case is back in scheduling.', handoff: 'Departmental handoff recorded.',
+        appointment: 'Simulated appointment saved.', 'visit-outcome': 'Visit outcome documented.',
+        'follow-up-note': 'Post-visit follow-up saved.', 'administrative-close': 'Administrative closure documented.', onboarding: 'Onboarding checklist saved.',
         communication: 'Simulated contact added to the timeline.', task: 'Work item added.', 'edit-task': 'Work item updated.'
       };
       save(update(state, { type: action === 'edit-task' ? 'task' : action, patientId: patient?.id, taskId: task?.id, values }), confirmations[action]);
@@ -410,10 +440,11 @@ document.addEventListener('click', event => {
     try { localStorage.setItem(themeKey, next); } catch { /* Theme still applies in this tab. */ }
     return;
   }
-  if (action === 'guide') {
+  if (action === 'guide' || action === 'guide-success') {
     guided = true;
+    guidanceCase = action === 'guide-success' ? 'PC-1004' : 'PC-1001';
     view = 'Overview';
-    patientId = 'PC-1001';
+    patientId = guidanceCase;
     return render(true);
   }
   if (action === 'guide-work') return document.querySelector('#patient-work').focus();
@@ -470,8 +501,61 @@ window.addEventListener('storage', event => {
   render();
   announce('Demo updated in another tab.');
 });
-if (new URLSearchParams(window.location.search).get('guide') === '1') {
+let lastLiveDay = day();
+let performanceDay = day();
+function refreshTime() {
+  const now = new Date();
+  const today = day(0, now);
+  const numbers = metrics(state, now);
+  for (const element of content.querySelectorAll('[data-live-metric]')) {
+    const value = numbers[element.dataset.liveMetric];
+    if (value !== undefined && element.textContent !== String(value)) element.textContent = value;
+  }
+  for (const element of content.querySelectorAll('[data-work-due]')) element.hidden = element.dataset.workDue >= today;
+  const patient = state.patients.find(item => item.id === patientId);
+  if (patient && patient.stage < 5) {
+    const reason = blocker(patient, now);
+    const advance = content.querySelector('[data-action="advance"]');
+    if (advance) advance.disabled = !!reason;
+    const blockerLabel = content.querySelector('[data-stage-blocker]');
+    const text = reason || 'Ready for the next stage.';
+    if (blockerLabel && blockerLabel.textContent !== text) blockerLabel.textContent = text;
+    const visitLabel = content.querySelector('[data-visit-status]');
+    const visit = patient.appointment?.outcome ?? (appointmentWindow(patient, now) || 'No current booking');
+    if (visitLabel && visitLabel.textContent !== visit) visitLabel.textContent = visit;
+  }
+  const results = content.querySelector('#results');
+  if (results && ['Appointments', 'Work queue'].includes(view) && !results.contains(document.activeElement)) {
+    const next = document.createElement('div');
+    next.innerHTML = listResults();
+    if (results.innerHTML !== next.innerHTML) results.replaceChildren(...next.childNodes);
+  }
+  if (view === 'Performance' && !patientId && today !== performanceDay) {
+    const existing = [...content.querySelectorAll('[data-live-performance]')];
+    const fresh = document.createElement('div');
+    fresh.innerHTML = performance();
+    for (const section of existing) {
+      if (!section.contains(document.activeElement)) {
+        section.replaceChildren(...fresh.querySelector(`[data-live-performance="${section.dataset.livePerformance}"]`).childNodes);
+      }
+    }
+    if (!existing.some(section => section.contains(document.activeElement))) performanceDay = today;
+  }
+  const attention = content.querySelector('[data-live-panel="attention"]');
+  if (attention && today !== lastLiveDay && !attention.contains(document.activeElement)) {
+    const next = document.createElement('div');
+    next.innerHTML = dashboard();
+    attention.replaceChildren(...next.querySelector('[data-live-panel="attention"]').childNodes);
+  }
+  if (!attention?.contains(document.activeElement)) lastLiveDay = today;
+}
+setInterval(() => { if (!document.hidden) refreshTime(); }, 15_000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshTime(); });
+
+const guideEntry = new URLSearchParams(window.location.search).get('guide');
+if (['1', 'success'].includes(guideEntry)) {
   guided = true;
-  patientId = 'PC-1001';
+  guidanceCase = guideEntry === 'success' ? 'PC-1004' : 'PC-1001';
+  patientId = guidanceCase;
 }
 render(guided);

@@ -3,16 +3,22 @@ const path = require('node:path');
 
 const url = 'http://care-journey.test/projects/patient-care-journey/';
 const types = {
-  'index.html': 'text/html', 'styles.css': 'text/css', 'case-study.css': 'text/css', 'case-study.html': 'text/html', 'app.mjs': 'text/javascript', 'model.mjs': 'text/javascript', 'operations.mjs': 'text/javascript'
+  'index.html': 'text/html', 'styles.css': 'text/css', 'case-study.css': 'text/css', 'case-study.html': 'text/html', 'app.mjs': 'text/javascript', 'model.mjs': 'text/javascript', 'visit.mjs': 'text/javascript', 'operations.mjs': 'text/javascript'
 };
 
 test.beforeEach(async ({ page }) => {
   // Serve only this app's files in the browser. Fail closed on any external URL.
   await page.route('**/*', route => {
     const requested = route.request().url().split('?')[0];
+    const portfolioFiles = { '/projects.html': 'text/html', '/portfolio.css': 'text/css', '/portfolio-projects.css': 'text/css', '/portfolio.js': 'text/javascript' };
+    const target = new URL(requested);
+    if (target.origin === new URL(url).origin && Object.hasOwn(portfolioFiles, target.pathname)) {
+      return route.fulfill({ path: path.resolve(__dirname, '../..' + target.pathname), contentType: portfolioFiles[target.pathname] });
+    }
     const file = requested === url ? 'index.html' : requested.replace(url, '');
     return Object.hasOwn(types, file) ? route.fulfill({ path: path.join(__dirname, file), contentType: types[file] }) : route.abort();
   });
+  await page.clock.install({ time: new Date(2026, 10, 30, 12) });
   await page.goto(url);
 });
 
@@ -47,7 +53,16 @@ test('coverage, booking, onboarding, and follow-up update the record and queue',
   await page.getByRole('button', { name: 'Log contact' }).click();
   await page.getByLabel('Contact summary').fill('Confirmed the fictional visit details.');
   await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('button', { name: 'Advance to Follow-up' })).toBeDisabled();
+  await page.clock.fastForward(2 * 86_400_000);
+  await page.getByRole('button', { name: 'Record visit outcome' }).click();
+  await page.getByRole('combobox', { name: 'Outcome' }).selectOption('Attended');
+  await page.getByLabel('Outcome note').fill('Fictional visit attended.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
   await page.getByRole('button', { name: 'Advance to Follow-up' }).click();
+  await page.getByRole('button', { name: 'Document follow-up' }).click();
+  await page.getByLabel('Follow-up note').fill('Simulated post-visit contact completed.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByRole('button', { name: 'Advance to Closed' })).toBeDisabled();
   await page.getByRole('navigation').getByRole('button', { name: 'Work queue' }).click();
   await page.getByLabel('Search tasks or patients').fill('Maya Bennett');
@@ -64,7 +79,7 @@ test('coverage, booking, onboarding, and follow-up update the record and queue',
   await page.getByRole('navigation').getByRole('button', { name: 'Patients' }).click();
   await page.getByRole('button', { name: 'Maya Bennett', exact: true }).click();
   await page.getByRole('button', { name: 'Advance to Closed' }).click();
-  await expect(page.getByText('Journey complete.')).toBeVisible();
+  await expect(page.getByText(/Successful closure ·/)).toBeVisible();
   await expect(page.getByText('Phone · Confirmed the fictional visit details.')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -138,6 +153,75 @@ test('case study links into the guided referral on desktop and mobile', async ({
   await expect(page.getByRole('button', { name: 'Open coverage form' })).toBeVisible();
 });
 
+test('successful visit guide records attendance, follow-up and closure', async ({ page }) => {
+  await page.getByRole('button', { name: 'Guide · Successful visit' }).click();
+  await expect(page.getByRole('heading', { name: 'Theo Park' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open onboarding checklist' }).click();
+  for (const checkbox of await page.getByRole('checkbox').all()) await checkbox.check();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByRole('button', { name: 'Open visit outcome form' }).click();
+  await page.getByLabel('Outcome note').fill('Fictional visit attended.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByRole('button', { name: 'Advance to Follow-up' }).click();
+  await page.getByRole('button', { name: 'Open follow-up form' }).click();
+  await page.getByLabel('Follow-up note').fill('Fictional instructions confirmed after the visit.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  const work = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Complete', exact: true }) });
+  while (await work.count()) await work.first().getByRole('button', { name: 'Complete', exact: true }).click();
+  await page.getByRole('button', { name: 'Advance to Closed' }).click();
+  await expect(page.getByRole('heading', { name: 'Guided demo complete' })).toBeVisible();
+  await expect(page.getByText(/Successful closure ·/)).toBeVisible();
+  await noHorizontalOverflow(page);
+});
+
+test('live filters track an elapsed visit without interrupting form entry', async ({ page }) => {
+  await page.clock.setSystemTime(new Date(2026, 10, 30, 10, 29));
+  await page.getByRole('button', { name: 'Reset Demo', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Reset Demo' }).click();
+  await page.getByRole('button', { name: /Upcoming visits 1/ }).click();
+  await expect(page.getByRole('button', { name: 'Rosa Alvarez' })).toBeVisible();
+  const search = page.getByRole('searchbox', { name: 'Search patients' });
+  await search.fill('Rosa');
+  await page.clock.fastForward(2 * 86_400_000 + 120_000);
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue('Rosa');
+  await expect(page.getByText(/No booked visits match/)).toBeVisible();
+  await page.getByLabel('Visit window').selectOption('Awaiting outcome');
+  await expect(page.getByRole('button', { name: 'Rosa Alvarez' })).toBeVisible();
+  await page.getByRole('navigation').getByRole('button', { name: 'Overview' }).click();
+  await expect(page.getByRole('button', { name: /Upcoming visits 0/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Awaiting visit outcome 2/ })).toBeVisible();
+});
+
+test('professional Projects card launches the fictional guide', async ({ page }) => {
+  const portfolio = new URL('../../projects.html', url).href;
+  await page.goto(portfolio + '?filter=professional');
+  const card = page.locator('#patient-care-journey');
+  await expect(card.getByText('Synthetic demonstration')).toBeVisible();
+  await card.getByRole('link', { name: /Launch Demo/ }).click();
+  await expect(page.getByRole('heading', { name: 'Clear the authorization denial' })).toBeVisible();
+});
+
+test('axe scan covers the primary workspace and case study', async ({ page }) => {
+  test.skip(!process.env.CARE_AXE_PATH, 'Set CARE_AXE_PATH to the axe-core browser script.');
+  const scan = async () => {
+    await page.addScriptTag({ path: process.env.CARE_AXE_PATH });
+    const violations = await page.evaluate(async () => (await window.axe.run()).violations.map(item => item.id));
+    expect(violations).toEqual([]);
+    await noHorizontalOverflow(page);
+  };
+  await scan();
+  await page.getByRole('button', { name: /Theme/ }).click();
+  await page.getByRole('button', { name: /Theme/ }).click();
+  for (const label of ['Patients', 'Work queue', 'Appointments', 'Performance']) {
+    await page.getByRole('navigation').getByRole('button', { name: label }).click();
+    await scan();
+  }
+  await page.getByRole('link', { name: 'Read Case Study' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await scan();
+});
+
 test('exceptions update the journey and performance drill-downs', async ({ page }) => {
   await page.getByRole('button', { name: 'Maya Bennett', exact: true }).click();
   await page.getByRole('button', { name: 'Submit appeal' }).click();
@@ -158,4 +242,82 @@ test('exceptions update the journey and performance drill-downs', async ({ page 
   await noHorizontalOverflow(page);
   await page.getByRole('button', { name: 'Jordan Ellis', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Assigned to' })).toHaveValue('Jordan Ellis');
+});
+
+test('upheld appeal stays blocked and a plan change clears approval and a booking', async ({ page }) => {
+  const btn = name => page.getByRole('button', { name, exact: true });
+  const save = () => btn('Save changes').click();
+  await btn('Maya Bennett').click();
+  await btn('Submit appeal').click();
+  await page.getByLabel('Appeal rationale or decision').fill('Synthetic documentation submitted.');
+  await save();
+  await btn('Record appeal decision').click();
+  await page.getByRole('combobox', { name: 'Appeal status' }).selectOption('Upheld');
+  await page.getByLabel('Appeal rationale or decision').fill('Simulated denial upheld.');
+  await save();
+  await expect(btn('Advance to Scheduling')).toBeDisabled();
+  await btn('Change payer').click();
+  await page.getByLabel('Reason for change').fill('Synthetic plan replaced.');
+  await save();
+  await expect(page.getByText('Authorization · Not reviewed', { exact: true })).toBeVisible();
+
+  await page.getByRole('navigation').getByRole('button', { name: 'Patients' }).click();
+  await btn('Rosa Alvarez').click();
+  await btn('Change payer').click();
+  await page.getByLabel('Reason for change').fill('Synthetic plan updated before the visit.');
+  await save();
+  await expect(page.getByText('No current booking', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Booking released after payer change/)).toBeVisible();
+  await expect(btn('Advance to Scheduling')).toBeDisabled();
+  await btn('Transfer ownership').click();
+  await page.getByRole('combobox', { name: 'Receiving staff member' }).selectOption('Jordan Ellis');
+  await page.getByLabel('Handoff summary').fill('Verify new coverage.');
+  await page.getByRole('checkbox', { name: 'Reassign open work to the receiving staff member' }).check();
+  await save();
+  await expect(page.getByText(/Confirm visit instructions reassigned/)).toBeVisible();
+});
+
+test('duplicate slot, cancellation, rescheduling, no-show outreach and administrative closure', async ({ page }) => {
+  const btn = name => page.getByRole('button', { name, exact: true });
+  const save = () => btn('Save changes').click();
+  const nav = name => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
+  await nav('Patients');
+  await btn('Rosa Alvarez').click();
+  await btn('Record visit outcome').click();
+  await page.getByRole('combobox', { name: 'Outcome' }).selectOption('Cancelled');
+  await page.getByLabel('Outcome note').fill('Fictional patient requested a new time.');
+  await save();
+  await expect(page.getByText(/Cancelled · .*Fictional patient/)).toBeVisible();
+  await btn('Book visit').click();
+  await page.getByLabel('Visit date and time (local)').fill('2026-12-02T15:00');
+  await save();
+  await btn('Reschedule visit').click();
+  await page.getByLabel('Visit date and time (local)').fill('2026-12-02T16:00');
+  await save();
+  await expect(page.getByText(/Superseded ·/)).toBeVisible();
+
+  await nav('Patients');
+  await btn('Theo Park').click();
+  await btn('Record visit outcome').click();
+  await page.getByRole('combobox', { name: 'Outcome' }).selectOption('No-show');
+  await page.getByLabel('Outcome note').fill('No arrival at elapsed fictional visit.');
+  await save();
+  await expect(page.getByText('Contact patient after missed visit', { exact: true })).toBeVisible();
+  await btn('Book visit').click();
+  await page.getByLabel('Visit date and time (local)').fill('2026-12-02T16:00');
+  await save();
+  await expect(page.getByRole('alert')).toContainText('already has an appointment');
+  await btn('Cancel').click();
+  await btn('Administrative closure').click();
+  await page.getByLabel('Closure reason').fill('Referred back after documented outreach.');
+  await save();
+  await expect(page.getByRole('alert')).toContainText('Resolve all open work');
+  await btn('Cancel').click();
+  const work = page.getByRole('listitem').filter({ has: btn('Complete') });
+  while (await work.count()) await work.first().getByRole('button', { name: 'Complete', exact: true }).click();
+  await btn('Administrative closure').click();
+  await page.getByLabel('Closure reason').fill('Referred back after documented outreach.');
+  await save();
+  await expect(page.getByText(/Administrative closure · Referred back/).first()).toBeVisible();
+  await expect(btn('Advance to Closed')).toHaveCount(0);
 });

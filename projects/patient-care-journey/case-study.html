@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102841">
   <title>Patient Care Journey Sandbox Case Study | Michelle Waite</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('michellew.patient-care-journey.v1.theme');
+      if (theme === 'Light' || theme === 'Dark') document.documentElement.dataset.theme = theme.toLowerCase();
+    } catch { /* Use the system theme when storage is unavailable. */ }
+  </script>
   <link rel="stylesheet" href="./case-study.css">
 </head>
 <body>
@@ -16,7 +22,7 @@
       <h2>Executive overview</h2>
       <p class="lead">An interactive specialty-care operations prototype that shows how one patient referral moves from intake through coverage, scheduling, onboarding and follow-up.</p>
       <p class="notice"><strong>Synthetic demonstration.</strong> All records and scenarios are fictional. Do not enter real patient, staff or facility information.</p>
-      <a class="launch" href="./?guide=1">Launch Demo</a>
+      <p class="launch-links"><a class="launch" href="./?guide=1">Launch Demo</a><a class="launch" href="./?guide=success">Try a successful visit</a></p>
       <section>
         <h2>Business problem</h2>
         <p>A referral can stall when intake, benefits review, scheduling, and follow-up sit in different queues. Staff need to see who owns the next step and what is missing. Patients need a clear path from referral to their first visit.</p>
@@ -27,7 +33,7 @@
       </section>
       <section>
         <h2>Operational workflows</h2>
-        <ul><li>Review and accept a referral, simulate eligibility and prior authorization, and record the reason for a coverage decision.</li><li>Book or reschedule a visit after coverage review, complete the onboarding checklist, and record a simulated patient contact.</li><li>Assign work and escalate delays. Complete follow-up and close the journey once open work has been cleared.</li><li>Record an appeal, payer change, cancelled or missed visit, or transfer of responsibility between departments. Review the resulting timeline and staff queues.</li></ul>
+        <ul><li>Review and accept a referral, simulate eligibility and prior authorization, and record the reason for a coverage decision.</li><li>Book or reschedule a visit after coverage review, complete the onboarding checklist, and record a simulated patient contact.</li><li>Assign work and escalate delays. Document attendance after the appointment begins. Successful closure requires a post-visit note and completion of open work. Administrative closure records a reason and preserves the appointment history.</li></ul>
       </section>
       <section>
         <h2>Professional competencies</h2>
@@ -39,7 +45,11 @@
       </section>
       <section>
         <h2>Performance indicators and methodology</h2>
-        <ul><li>Current workload counts active records and records in coverage review by stage. Upcoming visit counts use the current booked dates.</li><li>Open escalations are unresolved escalation work items. Work becomes overdue after its due date in the browser’s local calendar. Pipeline counts include all demo stages.</li><li>Performance shows median calendar days from referral receipt to the first scheduled visit and to first booking. Authorization turnaround measures submission to initial decision when both events exist. Queue age uses creation dates, and bottlenecks rank by service-level breaches then active volume.</li></ul>
+        <ul><li>Current workload counts active records and records in coverage review by stage. Upcoming visits count active appointments with start times after the current local timestamp. Elapsed appointments without an outcome appear in a separate queue.</li><li>Open escalations are unresolved escalation work items. Work becomes overdue after its due date in the browser’s local calendar. Pipeline counts include all demo stages.</li><li>Phase 2, separately under review, adds median calendar days from referral receipt to the first scheduled visit and to first booking. Authorization turnaround measures submission to initial decision when both events exist. Phase 2 tracks first-booking and first-scheduled visit separately. Queue age uses creation dates, and bottlenecks rank by service-level breaches then active volume.</li></ul>
+      </section>
+      <section>
+        <h2>What changes in the guided simulation</h2>
+        <p>Start with Theo’s elapsed appointment. Recording attendance removes that case from the awaiting-outcome count. Documenting follow-up and clearing the work queue enables successful closure. Maya’s denial scenario shows how coverage review blocks scheduling until clearance is restored.</p>
       </section>
       <section>
         <h2>Accessibility</h2>
@@ -57,6 +67,7 @@
         <h2>Future production considerations</h2>
         <p>Validate the workflow with patient access, pharmacy, nursing and scheduling teams. Define ownership, escalation and access controls. Before using real data, establish authorized integrations, audit and retention policies, security testing, and review by privacy and compliance stakeholders.</p>
       </section>
+      <section><h2>Exception workflows in Phase 2</h2><p>Resolve simulated appeals, update payer coverage, recover from cancellations and no-shows, and transfer ownership with optional reassignment of open work. The performance view shows sample sizes and uses original submitted authorization decisions. Appeal outcomes are recorded separately.</p></section>
     </article>
   </main>
 </body>
