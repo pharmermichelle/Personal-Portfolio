@@ -1,3 +1,5 @@
+import { applyOperations, upgrade } from './operations.mjs';
+
 export const storageKey = 'michellew.community-operations.v1';
 export const hour = 3_600_000;
 export const owners = ['Unassigned', 'Avery Chen', 'Jordan Ellis', 'Morgan Reed'];
@@ -33,7 +35,7 @@ export function seed(now = Date.now()) {
     activity: [{ kind: 'Final community update', text: 'The replay is available in the event library.', at: now - 28 * hour }]
   };
   tickets[3].activity.unshift({ kind: 'Member reply', text: 'We will share the replay location shortly.', at: now - 5 * hour });
-  return { version: 1, nextTicket: 105, nextIncident: 202, members, events, tickets, incidents: [incident] };
+  return upgrade({ version: 1, nextTicket: 105, nextIncident: 202, members, events, tickets, incidents: [incident] }, now);
 }
 
 export function firstReply(item) {
@@ -82,18 +84,20 @@ function choice(value, options, name) {
   return value;
 }
 
-function scheduled(value, now) {
+function scheduled(value, now, label = 'the next update') {
   const time = Date.parse(value);
-  if (!Number.isFinite(time) || time <= now) throw new Error('Choose a future time for the next update.');
+  if (!Number.isFinite(time) || time <= now) throw new Error('Choose a future time for ' + label + '.');
   return time;
 }
 
 export function update(state, action, now = Date.now()) {
-  const next = structuredClone(state);
+  const next = structuredClone(upgrade(state, now));
   const { type, id, values: input = {} } = action;
   const item = next.tickets.find(entry => entry.id === id);
   const incident = next.incidents.find(entry => entry.id === id);
-  const note = (record, kind, text) => record.activity.unshift({ kind, text, at: now });
+  const note = (record, kind, text, metadata = {}) => record.activity.unshift({ kind, text, at: now, ...metadata });
+  const useOperations = () => applyOperations(next, { ...action, record: item ?? incident ?? next.reports.find(row => row.id === id) }, now,
+    { required, choice, scheduled, owners, priorities, note });
   if (type === 'create') {
     const data = {
       subject: required(input.subject, 'a subject'), report: required(input.report, 'the member report'),
@@ -106,7 +110,12 @@ export function update(state, action, now = Date.now()) {
   } else if (type === 'triage' && item) {
     const status = choice(input.status, statuses, 'status');
     if (status === 'Resolved' && !firstReply(item)) throw new Error('Record a member reply before resolving.');
-    item.owner = choice(input.owner, owners, 'owner');
+    const owner = choice(input.owner, owners, 'owner');
+    if (owner !== item.owner && next.handoffs.some(task => task.recordId === id && task.status === 'Pending')) {
+      throw new Error('Complete the pending handoff before changing the owner.');
+    }
+    if (owner !== item.owner && item.owner !== 'Unassigned') throw new Error('Request an accepted handoff to transfer assigned ownership.');
+    item.owner = owner;
     item.priority = choice(input.priority, priorities, 'priority');
     if (status === 'Resolved' && item.owner === 'Unassigned') throw new Error('Assign an owner before resolving.');
     item.nextAction = status === 'Waiting' ? required(input.outcome, 'a next action') : '';
@@ -116,7 +125,14 @@ export function update(state, action, now = Date.now()) {
     note(item, 'Ticket updated', [item.owner, item.priority, status, outcome].filter(Boolean).join(' · '));
   } else if (type === 'communication' && item) {
     const kind = choice(input.kind, ['Member reply', 'Internal note'], 'audience');
-    note(item, kind, required(input.message, 'a message'));
+    let reference;
+    if (input.articleId) {
+      const article = next.articles.find(row => row.id === input.articleId);
+      const published = article?.versions.at(-1);
+      if (!published) throw new Error('Choose a published article.');
+      reference = { id: article.id, number: published.number, title: published.title };
+    }
+    note(item, kind, required(input.message, 'a message'), reference ? { reference } : {});
   } else if (type === 'escalate' && item) {
     if (item.incidentId || item.status === 'Resolved') throw new Error('This ticket is unavailable for escalation.');
     const linked = [...new Set([item.id, ...(input.related ?? [])])].map(ticketId => next.tickets.find(row => row.id === ticketId));
@@ -161,7 +177,7 @@ export function update(state, action, now = Date.now()) {
       incident.status = 'Resolved';
       incident.resolvedAt = now;
       incident.nextUpdate = null;
-    } else throw new Error('This action is unavailable.');
-  } else throw new Error('This record or action is unavailable.');
+    } else useOperations();
+  } else useOperations();
   return next;
 }

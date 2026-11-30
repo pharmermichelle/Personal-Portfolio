@@ -130,3 +130,9 @@ dialog .actions { justify-content: end; }
   .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.ops-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: .7rem; padding: 1rem; }
+.sidebar nav button { max-width: 100%; }
+@media (min-width: 52rem) {
+  .sidebar { overflow: auto; }
+}
