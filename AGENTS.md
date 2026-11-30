@@ -1,4 +1,11 @@
-# Retro Game Hub
+# MichelleW.io repository
+
+Start with the task's application and the [repository map](docs/repository-maintenance.md).
+Scope file discovery to that application and its documented dependencies.
+Confirm a runtime reference or deployment requirement before classifying committed
+media or generated output as disposable.
+
+## Retro Game Hub
 
 Start with [the project index](docs/retro-game-hub/README.md) and [the prioritized backlog](docs/retro-game-hub/backlog.md). This repository also hosts a personal portfolio and other apps. Scope edits to the arcade feature being worked on.
 
