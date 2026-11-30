@@ -179,7 +179,14 @@ test('missing operational dates produce explicit empty samples and retain worklo
     ...state.patients[0], history: [], stageSince: undefined,
     tasks: state.patients[0].tasks.map(({ createdAt, ...task }) => task)
   }];
-  const result = operationsMetrics(state, day(0, now), stages, owners);
+  const patient = state.patients[0];
+  const task = patient.tasks[0];
+  const edited = update(state, {
+    type: 'task', patientId: patient.id, taskId: task.id,
+    values: { ...task, title: 'Updated legacy work item' }
+  }, now);
+  assert.equal(edited.patients[0].tasks[0].title, 'Updated legacy work item');
+  const result = operationsMetrics(edited, day(0, now), stages, owners);
   assert.deepEqual(result.appointment, { median: null, count: 0 });
   assert.deepEqual(result.authorization, { median: null, count: 0 });
   assert.equal(result.queueLength, 1);

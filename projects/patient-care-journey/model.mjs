@@ -216,7 +216,7 @@ export function update(state, action, now = new Date()) {
       const previous = patient.tasks.find(task => task.id === action.taskId);
       if (action.taskId && (!previous || previous.done)) throw new Error('This work item is no longer open.');
       const { title, type, owner, priority, due } = values;
-      const task = { title, type, owner, priority, due, id: previous?.id ?? 'work-' + (patient.tasks.length + 1), done: previous?.done ?? false, createdAt: previous?.createdAt ?? day(0, now) };
+      const task = { title, type, owner, priority, due, id: previous?.id ?? 'work-' + (patient.tasks.length + 1), done: previous?.done ?? false, createdAt: previous ? previous.createdAt : day(0, now) };
       if (previous) Object.assign(previous, task);
       else patient.tasks.push(task);
       log(task.type, (previous ? 'Updated' : 'Added') + ' · ' + task.title + ' · ' + task.owner + ' · ' + task.priority + ' · due ' + task.due);
