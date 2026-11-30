@@ -64,7 +64,7 @@ test('booking rejects invalid, past, and conflicting slots and allows rescheduli
   other.service = patient.service;
   other.verification = 'Verified';
   other.authorization = 'Approved';
-  assert.throws(() => update(state, { type: 'appointment', patientId: other.id, values: appointment }, now), /specialty/);
+  assert.throws(() => update(state, { type: 'appointment', patientId: other.id, values: { ...appointment, slot: appointment.slot + ':00' } }, now), /specialty/);
   book(day(3, now) + 'T11:30');
   assert.match(state.patients.find(item => item.id === patient.id).history[0].detail, /Rescheduled/);
 });
@@ -118,4 +118,10 @@ test('legacy records retain history and never gain fabricated attendance', () =>
   assert.match(blocker(active, now), /attended/);
   assert.deepEqual(closed.history, legacy.patients.find(patient => patient.id === closed.id).history);
   assert.equal(restoreState(migrated), migrated);
+});
+
+test('an attended visit still needs documented follow-up for administrative closure', () => {
+  const source = seed(now);
+  const state = update(source, { type: 'complete', patientId: 'PC-1005', taskId: 'seed-4' }, now);
+  assert.throws(() => update(state, { type: 'administrative-close', patientId: 'PC-1005', values: { note: 'Simulated transfer' } }, now), /Document follow-up/);
 });
