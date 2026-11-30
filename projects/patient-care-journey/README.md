@@ -44,3 +44,16 @@ Patient records support denial appeal submissions and decisions, changed payers,
 See [Healthcare portfolio release](RELEASE.md) for the approval sequence, smoke tests, rollback, and USB Android preview.
 
 The overview counts active journeys by current status. Upcoming visits count active records with an undocumented booking after the current local timestamp. Awaiting outcome counts elapsed active bookings without an outcome. Both cards open the corresponding queue. Overdue work counts open tasks whose local due date has passed. Open escalations count unresolved escalation tasks. Journey pipeline counts include closed records.
+
+### Performance definitions
+
+| Measure | Definition and eligible records |
+| --- | --- |
+| Referral to first scheduled visit | Median local calendar days from referral receipt to the original booked visit start date. Includes visits later cancelled, missed or rescheduled. Only records with a known original slot contribute. |
+| Referral to first booking | Median local calendar days from referral receipt to the initial booking event. Includes records with a dated first booking even when a legacy slot is missing. |
+| Authorization turnaround | Median local calendar days from a documented submission to its original Approved or Denied decision. Count each attempt once per patient. Withdrawn or superseded attempts, appeal dispositions, and legacy events without a linked attempt are excluded. |
+| Median open queue age | Median local calendar days from task creation to today for open tasks with a known creation date on active journeys. The displayed queue size includes undated tasks, and the median sample excludes them. |
+| Stage breach and bottleneck | Count active journeys with a known stage entry that exceed their local calendar-day target. Show eligible stage counts. Rank stages with breaches by breach count, then active volume. |
+| Staff workload | Count current active patient ownership and assigned open work separately. The overdue subset uses open work due before today. The escalation subset uses open escalation tasks. |
+
+Medians are unavailable when their eligible sample is empty. Calendar-day measures are local date differences. Appointment queue status compares complete local timestamps. An outcome from an elapsed visit is required before changing payer; a future booking is released with a dated cancellation record. A completed appointment remains historical when coverage changes. Handoffs can move open work explicitly and log each reassignment.
