@@ -95,3 +95,71 @@ test('case study launches the guided near miss and walks it to resolution', asyn
   await button(page, 'Exit guide').click();
   await expect(page.getByRole('heading', { name: 'Safety performance' })).toBeVisible();
 });
+
+test('investigation changes show dated previous and updated values after reload', async ({ page }) => {
+  const openReport = async () => {
+    await button(page, 'Incidents').click();
+    await button(page, 'Infusion pump power alarm').click();
+  };
+  await openReport();
+  await expect(page.getByText('No investigation revisions recorded.')).toBeVisible();
+  await button(page, 'Record investigation').click();
+  await page.getByLabel('Findings').fill('   ');
+  await save(page);
+  await expect(page.getByRole('alert')).toHaveText('Investigation findings cannot be blank.');
+  await page.getByLabel('Findings').fill('Turnover log reviewed.');
+  await page.getByLabel('Root cause').fill('  ');
+  await save(page);
+  await expect(page.getByRole('alert')).toHaveText('Root cause cannot be blank.');
+  await page.getByLabel('Root cause').fill('Checklist example unclear.');
+  await page.getByLabel('Responsible department').selectOption('Quality & Safety');
+  await save(page);
+  const revision = page.getByRole('listitem').filter({ has: page.locator('time') });
+  const timestamp = await revision.locator('time').getAttribute('datetime');
+  await expect(revision.locator('time')).toContainText('UTC');
+  await page.reload();
+  await openReport();
+  await expect(revision.locator('time')).toHaveAttribute('datetime', timestamp);
+  await expect(revision).toContainText('Previous: Battery check omitted during equipment turnover.');
+  await expect(revision).toContainText('Previous: Turnover checklist had no battery verification step.');
+  await expect(revision).toContainText('Previous: Facilities');
+  for (const value of ['Turnover log reviewed.', 'Checklist example unclear.', 'Quality & Safety']) {
+    await expect(revision).toContainText('Updated: ' + value);
+  }
+});
+
+test('legacy missing evidence remains missing across reload and blocks resolution', async ({ page }) => {
+  await page.evaluate(async () => {
+    const { key, seed } = await import('/model.mjs');
+    const state = seed();
+    state.incidents[0].actions[0].done = true;
+    localStorage.setItem(key, JSON.stringify(state));
+  });
+  await page.reload();
+  await button(page, 'Incidents').click();
+  await button(page, 'Infusion pump power alarm').click();
+  await expect(page.getByText('Completion evidence missing')).toBeVisible();
+  await button(page, 'Resolve incident').click();
+  await page.getByLabel('Resolution summary').fill('Verified in simulation.');
+  await save(page);
+  await expect(page.getByRole('alert')).toContainText('completion evidence for every completed action');
+  await button(page, 'Cancel').click();
+  await button(page, 'Record missing evidence').click();
+  await page.getByLabel('Completion evidence').fill('   ');
+  await save(page);
+  await expect(page.getByRole('alert')).toHaveText('Completion evidence cannot be blank.');
+  await page.getByLabel('Completion evidence').fill('Fictional runtime test verified.');
+  await save(page);
+  await button(page, 'Resolve incident').click();
+  await page.getByLabel('Resolution summary').fill('   ');
+  await save(page);
+  await expect(page.getByRole('alert')).toHaveText('Resolution summary cannot be blank.');
+  await page.getByLabel('Resolution summary').fill('Verified in simulation.');
+  await save(page);
+  await page.reload();
+  await button(page, 'Incidents').click();
+  await button(page, 'Infusion pump power alarm').click();
+  await expect(page.getByText('Verified in simulation.')).toBeVisible();
+  await expect(page.getByText('Evidence · Fictional runtime test verified.')).toBeVisible();
+  await expect(button(page, 'Resolve incident')).toHaveCount(0);
+});

@@ -1,4 +1,4 @@
-import { key, categories, severities, departments, registers, date, seed, summary, latestRecords, update } from './model.mjs';
+import { key, categories, severities, departments, registers, date, seed, summary, latestRecords, update, hasText, hasCompletionEvidence } from './model.mjs';
 
 const nav = document.querySelector('#navigation');
 const content = document.querySelector('#content');
@@ -46,11 +46,11 @@ function overview() {
 
 function guidePanel(item) {
   if (!guided || item.id !== 2) return '';
-  const next = item.actions.find(action => !action.done);
+  const next = item.actions.find(action => !hasCompletionEvidence(action));
   let step;
   if (item.status === 'Resolved') {
     step = ['Guided demo complete', 'Review the resolution and the evidence in the activity log. Reset Demo restores the original report.'];
-  } else if (!item.findings || !item.cause) {
+  } else if (!hasText(item.findings) || !hasText(item.cause)) {
     step = ['Investigate the near miss', 'Try a fictional finding such as “Similar labels were placed in the same staging area.” Record a contributing cause such as shared staging bins.', 'Open investigation form', 'investigate'];
   } else if (!item.actions.length) {
     step = ['Assign preventive work', 'Assign Pharmacy a preventive action to separate storage for look-alike labels.', 'Open action form', 'action'];
@@ -71,13 +71,29 @@ function startGuide() {
   render();
 }
 
+function investigationHistory(item) {
+  const revisions = (item.investigationRevisions ?? []).map(({ timestamp, previous, updated }) =>
+    `<div><strong>Revised <time datetime="${escape(timestamp)}">${escape(timestamp.replace('T', ' ').replace(/\.\d+Z$/, ' UTC'))}</time></strong>
+      ${[['findings', 'Findings'], ['cause', 'Root cause'], ['department', 'Department']].map(([key, label]) =>
+        `<p><strong>${label}</strong><br>Previous: ${escape(previous[key] || 'Unrecorded')}<br>Updated: ${escape(updated[key])}</p>`).join('')}</div>`);
+  return `<h3>Investigation revision history</h3>${list(revisions, 'No investigation revisions recorded.')}`;
+}
+
+function actionEntry(action, incident) {
+  const status = hasCompletionEvidence(action) ? tag('Completed') : action.done ? tag('Completion evidence missing') : '';
+  const control = incident.status === 'Resolved' || hasCompletionEvidence(action) ? '' :
+    btn(action.done ? 'Record missing evidence' : 'Complete action', 'complete', incident.id, `data-task="${action.id}"`);
+  return `<div><strong>${escape(action.title)}</strong><p>${escape(action.type)} · ${escape(action.owner)} · due ${escape(action.due)}</p>
+    ${hasText(action.evidence) ? '<p>Evidence · ' + escape(action.evidence) + '</p>' : ''}</div><div>${status}${control}</div>`;
+}
+
 function detail(item) {
   const open = item.status !== 'Resolved';
   return title(item.title, btn('Back to incidents', 'view', '', 'data-view="Incidents"') + (open ? btn('Resolve incident', 'resolve', item.id, 'class="primary"') : '')) +
     guidePanel(item) + `<div class="columns"><section class="panel"><h2>Report</h2><p>${tag(item.type)} ${tag(item.severity)} ${tag(item.status)}</p><p>${escape(item.category)} · ${escape(item.department)} · ${item.occurred}</p><p>${escape(item.detail)}</p></section>
-    <section class="panel"><h2>Investigation and root cause</h2><p><strong>Findings</strong><br>${escape(item.findings || 'Investigation findings have yet to be recorded.')}</p><p><strong>Root cause</strong><br>${escape(item.cause || 'Root cause has yet to be recorded.')}</p>${open ? btn('Record investigation', 'investigate', item.id) : ''}</section>
+    <section class="panel"><h2>Investigation and root cause</h2><p><strong>Findings</strong><br>${escape(item.findings || 'Investigation findings have yet to be recorded.')}</p><p><strong>Root cause</strong><br>${escape(item.cause || 'Root cause has yet to be recorded.')}</p>${open ? btn('Record investigation', 'investigate', item.id) : ''}${investigationHistory(item)}</section>
     <section class="panel"><div class="heading"><h2>Corrective and preventive actions</h2>${open ? btn('Assign action', 'action', item.id) : ''}</div>
-    ${list(item.actions.map(action => `<div><strong>${escape(action.title)}</strong><p>${escape(action.type)} · ${escape(action.owner)} · due ${action.due}</p>${action.evidence ? '<p>Evidence · ' + escape(action.evidence) + '</p>' : ''}</div>${action.done ? tag('Completed') : btn('Complete action', 'complete', item.id, `data-task="${action.id}"`)}`), 'No actions assigned. Add corrective or preventive work with a responsible department and due date.')}</section>
+    ${list(item.actions.map(action => actionEntry(action, item)), 'No actions assigned. Add corrective or preventive work with a responsible department and due date.')}</section>
     <section class="panel"><h2>Resolution and activity</h2><p>${escape(item.resolution || 'Awaiting investigation and completed actions.')}</p>
     ${list(item.history.map(escape), 'No activity yet.')}</section></div>`;
 }
@@ -124,7 +140,7 @@ function openDialog(type, id, actionId) {
     action: ['Assign improvement action', select('Action type', 'type', ['Corrective', 'Preventive']) + field('Action title', 'title') +
       select('Responsible department', 'owner', departments, item?.department) + field('Due date', 'due', date(7), 'date')],
     complete: ['Complete action', area('Completion evidence', 'evidence')],
-    resolve: ['Resolve incident', '<p>Resolution requires documented findings, a root cause, and completed improvement actions.</p>' + area('Resolution summary', 'resolution')],
+    resolve: ['Resolve incident', '<p>Resolution requires documented findings, a root cause, and completion evidence for every improvement action.</p>' + area('Resolution summary', 'resolution')],
     register: ['Log record', labels ? field(labels[0], 'name') + area(labels[1], 'detail') + field('Recorded date', 'recorded', date(), 'date') +
       field(labels[2], 'due', date(7), 'date') : ''],
     version: [documentRecord ? 'Add SOP version' : 'Create SOP', (documentRecord ? '' : field('SOP title', 'name')) + area('Procedure or version changes', 'text')],
@@ -139,7 +155,7 @@ function openDialog(type, id, actionId) {
     event.preventDefault();
     const values = Object.fromEntries([...new FormData(event.currentTarget)].map(([key, value]) => [key, value.trim()]));
     const error = dialog.querySelector('[role=alert]');
-    if (Object.values(values).some(value => !value)) { error.textContent = 'Enter a value in every field.'; return; }
+    if (!['investigate', 'complete', 'resolve'].includes(type) && Object.values(values).some(value => !value)) { error.textContent = 'Enter a value in every field.'; return; }
     try {
       if (type === 'reset') {
         page = 'Overview';
