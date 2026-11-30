@@ -21,7 +21,7 @@ Start with **New referral** to try intake and a missing-information scenario. Ac
 - One referral, one specialty, and one initial appointment per journey. Visits use browser-local time and reserve an exact start time per specialty. Rescheduling replaces the current booking and retains the event history.
 - The sandbox models administrative status only. Insurance verification, authorization decisions, contact logs, and staff identities are simulated. The app makes no outbound requests.
 - Staff complete onboarding and document attendance before advancing to follow-up. Advancing adds a follow-up due the day after the attended visit. Reminders appear in the queue, with no background notifications.
-- Journeys progress in sequence. Successful closure requires attendance, a separate follow-up note, and completed work. Administrative closure requires a reason, any booking outcome, and completed work. The timeline preserves rescheduled, cancelled, and missed appointments. Closed records are read-only.
+- Journeys progress in sequence. Successful closure requires attendance, a separate follow-up note, and completed work. Administrative closure requires a reason, any booking outcome, and completed work. The timeline preserves rescheduled, cancelled, and missed appointments. No-show outreach requires a completion note. Closed records are read-only.
 - Initial sample dates and demo edits persist in browser-local storage. Older saves retain history and show unverified legacy closures. Time-sensitive views refresh every 15 seconds while visible and on tab return. Reset affects only this demo. The data model assumes a single operator, and edits are not synchronized between devices.
 
 ## Tests

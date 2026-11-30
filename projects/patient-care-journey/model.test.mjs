@@ -101,7 +101,9 @@ test('timestamp windows, rescheduling and stale outcomes remain consistent at mi
   assert.throws(() => change('visit-outcome', { appointmentId: original, outcome: 'Attended', note: 'Stale' }, midnight), /changed/);
   change('visit-outcome', { appointmentId: patient().appointment.id, outcome: 'No-show', note: 'Visit elapsed without attendance.' }, midnight);
   assert.equal(patient().appointment, null);
-  assert.ok(patient().tasks.some(task => task.title.includes('missed visit')));
+  const outreach = patient().tasks.find(task => task.title.includes('missed visit'));
+  assert.ok(outreach.requiresNote);
+  assert.throws(() => update(state, { type: 'complete', patientId: id, taskId: outreach.id }, midnight), /outreach note/);
   assert.throws(() => change('administrative-close', { note: 'Unable to reach patient' }, midnight), /open work/);
 });
 
