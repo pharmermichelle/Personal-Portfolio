@@ -30,6 +30,12 @@ export function upgrade(state, now = Date.now()) {
   };
 }
 
+export const pendingHandoff = (state, id) => state.handoffs.find(item => item.recordId === id && item.status === 'Pending');
+
+export function requireHandoffCleared(state, id) {
+  if (pendingHandoff(state, id)) throw new Error('Accept or cancel the pending handoff before closing this record.');
+}
+
 export const latestArticle = article => article.versions.at(-1);
 
 export function operationalMetrics(state, now = Date.now()) {
@@ -71,7 +77,7 @@ export function applyOperations(state, action, now, { required, choice, schedule
       const evidence = required(values.evidence, 'evidence');
       const finding = required(values.finding, 'investigation notes');
       const owner = choice(values.owner, team, 'moderator');
-      if (owner !== report.owner && state.handoffs.some(item => item.recordId === report.id && item.status === 'Pending')) {
+      if (owner !== report.owner && pendingHandoff(state, report.id)) {
         throw new Error('Complete the pending handoff before changing the owner.');
       }
       if (owner !== report.owner && report.owner !== 'Unassigned') throw new Error('Request an accepted handoff to transfer assigned ownership.');
@@ -89,6 +95,7 @@ export function applyOperations(state, action, now, { required, choice, schedule
       const decision = { disposition: choice(values.disposition, dispositions, 'disposition'), actor: report.owner,
         guideline: report.guideline, rationale: required(values.rationale, 'a policy rationale') };
       const serious = report.severity === 'Serious' || decision.disposition === 'Hide';
+      if (!serious) requireHandoffCleared(state, id);
       if (serious) report.proposal = decision;
       else report.decision = decision;
       report.status = serious ? 'Second review' : 'Decided';
@@ -102,7 +109,10 @@ export function applyOperations(state, action, now, { required, choice, schedule
       if (reviewer === report.proposal.actor) throw new Error('Choose a reviewer other than the proposing moderator.');
       const result = choice(values.result, ['Approve', 'Return for investigation'], 'review result');
       const rationale = required(values.rationale, 'review notes');
-      if (result === 'Approve') report.decision = { ...report.proposal, reviewer };
+      if (result === 'Approve') {
+        requireHandoffCleared(state, id);
+        report.decision = { ...report.proposal, reviewer };
+      }
       report.proposal = null;
       report.status = result === 'Approve' ? 'Decided' : 'Investigating';
       note(report, 'Second review', [reviewer, result, rationale].join(' · '));
@@ -125,7 +135,7 @@ export function applyOperations(state, action, now, { required, choice, schedule
     }
     case 'handoff': {
       if (!record || record.status === 'Resolved' || record.status === 'Decided') throw new Error('Choose an active record.');
-      if (state.handoffs.some(item => item.recordId === id && item.status === 'Pending')) throw new Error('This record already has a pending handoff.');
+      if (pendingHandoff(state, id)) throw new Error('This record already has a pending handoff.');
       const to = choice(values.to, team, 'receiving owner');
       if (to === record.owner) throw new Error('Choose a different receiving owner.');
       const task = { id: 'H-' + state.nextHandoff++, recordId: id, from: record.owner, to,

@@ -1,4 +1,4 @@
-import { applyOperations, upgrade } from './operations.mjs';
+import { applyOperations, pendingHandoff, requireHandoffCleared, upgrade } from './operations.mjs';
 
 export const storageKey = 'michellew.community-operations.v1';
 export const hour = 3_600_000;
@@ -109,9 +109,12 @@ export function update(state, action, now = Date.now()) {
     next.tickets.unshift(ticket('T-' + next.nextTicket++, data, now));
   } else if (type === 'triage' && item) {
     const status = choice(input.status, statuses, 'status');
-    if (status === 'Resolved' && !firstReply(item)) throw new Error('Record a member reply before resolving.');
+    if (status === 'Resolved') {
+      if (!firstReply(item)) throw new Error('Record a member reply before resolving.');
+      requireHandoffCleared(next, id);
+    }
     const owner = choice(input.owner, owners, 'owner');
-    if (owner !== item.owner && next.handoffs.some(task => task.recordId === id && task.status === 'Pending')) {
+    if (owner !== item.owner && pendingHandoff(next, id)) {
       throw new Error('Complete the pending handoff before changing the owner.');
     }
     if (owner !== item.owner && item.owner !== 'Unassigned') throw new Error('Request an accepted handoff to transfer assigned ownership.');
@@ -171,6 +174,7 @@ export function update(state, action, now = Date.now()) {
       note(incident, 'Monitoring started', required(input.message, 'the observed recovery signal'));
     } else if (type === 'resolve') {
       if (incident.status !== 'Monitoring') throw new Error('Enter monitoring before resolving.');
+      requireHandoffCleared(next, id);
       incident.verification = required(input.verification, 'verification evidence');
       note(incident, 'Verification recorded', incident.verification);
       note(incident, 'Final community update', required(input.message, 'a final community update'));

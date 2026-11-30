@@ -6,6 +6,12 @@
   <meta name="description" content="Community support, moderation, and service-quality case study by Michelle Waite.">
   <meta name="theme-color" content="#102841">
   <title>Community Operations Console Case Study | Michelle Waite</title>
+  <script>
+    try {
+      const preference = localStorage.getItem('michellew.community-operations.v1.theme');
+      if (preference === 'Light' || preference === 'Dark') document.documentElement.dataset.theme = preference.toLowerCase();
+    } catch { /* Follow the system theme when browser storage is unavailable. */ }
+  </script>
   <link rel="stylesheet" href="./case-study.css">
 </head>
 <body>

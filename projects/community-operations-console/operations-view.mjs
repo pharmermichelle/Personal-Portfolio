@@ -1,4 +1,4 @@
-import { categories, severities, dispositions, criteria, ratings, guidelines, moderationExample, qualityExample, articleExample, latestArticle, operationalMetrics } from './operations.mjs';
+import { categories, severities, dispositions, criteria, ratings, guidelines, moderationExample, qualityExample, articleExample, latestArticle, pendingHandoff, operationalMetrics } from './operations.mjs';
 
 export const operationViews = ['Moderation', 'Handoffs', 'Knowledge base', 'Service quality'];
 
@@ -16,7 +16,7 @@ export function operationsView(state, ui, guide) {
   const links = (...items) => '<div class="panel-actions">' + items.join('') + '</div>';
   const modal = (heading, fields, confirmation) => [heading, fields, confirmation];
   const search = (query, label) => `<form id="filters" class="filters">${field(label, 'query', query, 'search', false)}`;
-  const pending = id => state.handoffs.find(task => task.recordId === id && task.status === 'Pending');
+  const pending = id => pendingHandoff(state, id);
   const linkedButton = (id, label) => btn(label ?? recordTitle(id), 'open-record', { id, style: 'text-button' });
   const dated = (at, suffix = ' · Overdue') => date(at) + `<span data-due="${at}"${Date.now() >= at ? '' : ' hidden'}>${suffix}</span>`;
   const quality = (id, resolvedAt) => state.reviews.find(item => item.ticketId === id && item.resolvedAt === resolvedAt);
@@ -99,15 +99,15 @@ export function operationsView(state, ui, guide) {
       item.appeal.status === 'Open' ? ['Resolve appeal', 'resolve-appeal'] : null;
     const next = !action ? ['Moderation walkthrough complete', 'The original decision and appeal outcome are both preserved.'] :
       ({
-        'investigate-report': ['Review the report', 'Record fictional evidence and explain how the guideline applies.'],
-        'decide-report': ['Propose a disposition', 'Serious reports require an independent second reviewer.'],
-        'review-report': ['Check the decision independently', 'Use a different simulated moderator to review the proposal.'],
-        'appeal-report': ['Record a member appeal', 'Capture the fictional reason for asking the team to reconsider.'],
-        'resolve-appeal': ['Resolve the appeal', 'Record an outcome using a fresh reviewer.']
+        'investigate-report': ['Review the report', 'Record fictional evidence and explain how the guideline applies.', 'Open investigation form'],
+        'decide-report': ['Propose a disposition', 'Serious reports require an independent second reviewer.', 'Open decision form'],
+        'review-report': ['Check the decision independently', 'Use a different simulated moderator to review the proposal.', 'Open second-review form'],
+        'appeal-report': ['Record a member appeal', 'Capture the fictional reason for asking the team to reconsider.', 'Open appeal form'],
+        'resolve-appeal': ['Resolve the appeal', 'Record an outcome using a fresh reviewer.', 'Open appeal resolution form']
       })[action[1]];
     return btn('Back to moderation', 'back', { style: 'back' }) +
       title(item.title, [item.id, memberName(item.memberId), item.owner].join(' · ')) +
-      (guide === 'moderation' && item.id === moderationExample ? instruction(...next, action ? 'Open ' + action[0].toLowerCase() + ' form' : 'Review dashboard', action?.[1] ?? 'exit-guide', item.id) : '') +
+      (guide === 'moderation' && item.id === moderationExample ? instruction(next[0], next[1], next[2] ?? 'Review dashboard', action?.[1] ?? 'exit-guide', item.id) : '') +
       `<div class="columns">${panel('Report and guideline', details(
         detail('Status', tag(status, 'teal')), detail('Classification', esc(item.category)), detail('Severity and priority', esc(item.severity + ' · ' + item.priority)),
         detail('Guideline', '<strong>' + esc(key + ' · ' + name) + '</strong><p>' + esc(text) + '</p>'),
@@ -118,14 +118,17 @@ export function operationsView(state, ui, guide) {
   }
 
   function handoffDetail(item) {
+    const source = record(item.recordId);
+    const canAccept = source?.owner === item.from && !['Resolved', 'Decided'].includes(source.status);
     return btn('Back to handoffs', 'back', { style: 'back' }) +
       title('Handoff ' + item.id, recordTitle(item.recordId)) +
       panel('Ownership transfer', details(detail('Status', tag(item.status, 'teal')),
         detail('From', esc(item.from)), detail('Receiving owner', esc(item.to)),
         detail('Due', item.status === 'Pending' ? dated(item.due) : date(item.due)),
-        detail('Reason', esc(item.reason)), detail('Current record owner', esc(record(item.recordId)?.owner))) +
+        detail('Reason', esc(item.reason)), detail('Current record owner', esc(source?.owner))) +
+        (item.status === 'Pending' && !canAccept ? note('The source record changed. Cancel this transfer to remove it from pending work.') : '') +
         links(linkedButton(item.recordId, 'Open source record'),
-          item.status === 'Pending' ? btn('Accept handoff', 'accept-handoff', { id: item.id, style: 'primary' }) + btn('Cancel handoff', 'cancel-handoff', { id: item.id }) : ''));
+          item.status === 'Pending' ? (canAccept ? btn('Accept handoff', 'accept-handoff', { id: item.id, style: 'primary' }) : '') + btn('Cancel handoff', 'cancel-handoff', { id: item.id }) : ''));
   }
 
   function articleDetail(item) {

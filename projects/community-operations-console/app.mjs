@@ -15,16 +15,19 @@ let selectedId = null;
 let filters = { query: '', status: '', priority: '' };
 let guided = false;
 let scenario = '';
-let state = readState();
+let state = readState(true);
 let timer;
 
-function readState() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if ([1, 2].includes(saved?.version) && Array.isArray(saved.tickets) && Array.isArray(saved.incidents) &&
-        (saved.version === 1 || ['reports', 'handoffs', 'articles', 'reviews'].every(key => Array.isArray(saved[key])))) return upgrade(saved);
-  } catch { /* Start the demo with fixtures. */ }
-  return seed();
+function readState(persist = false) {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Use the fixtures. */ }
+  const valid = [1, 2].includes(saved?.version) && Array.isArray(saved.tickets) && Array.isArray(saved.incidents) &&
+    (saved.version === 1 || ['reports', 'handoffs', 'articles', 'reviews'].every(key => Array.isArray(saved[key])));
+  const next = valid ? upgrade(saved) : seed();
+  if (persist && next !== saved) {
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* The demo remains usable in this tab. */ }
+  }
+  return next;
 }
 
 function applyTheme(value) {

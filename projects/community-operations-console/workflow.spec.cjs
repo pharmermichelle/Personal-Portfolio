@@ -109,24 +109,27 @@ test('theme persists and guided forms support keyboard and large text', async ({
   await page.keyboard.press('Escape');
   await expect(action).toBeFocused();
   expect((await action.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await page.getByRole('link', { name: 'Case Study', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('link', { name: 'Try incident response' })).toBeVisible();
 });
 
 test('moderation guide records independent review and an appeal', async ({ page }) => {
   await page.goto(url + 'case-study.html');
   await page.getByRole('link', { name: 'Try moderation' }).click();
   await expect(page.getByRole('heading', { name: 'Review the report', exact: true })).toBeVisible();
-  await button(page, 'Investigate report').click();
+  await button(page, 'Open investigation form').click();
   await save(page);
-  await button(page, 'Propose decision').click();
+  await button(page, 'Open decision form').click();
   await save(page);
   await expect(page.getByText('Second review', { exact: true })).toBeVisible();
-  await button(page, 'Complete second review').click();
+  await button(page, 'Open second-review form').click();
   await expect(page.getByRole('option', { name: 'Avery Chen' })).toHaveCount(0);
   await save(page);
-  await button(page, 'File appeal').click();
+  await button(page, 'Open appeal form').click();
   await save(page);
   await expect(page.getByText('Appeal Open', { exact: true })).toBeVisible();
-  await button(page, 'Resolve appeal').click();
+  await button(page, 'Open appeal resolution form').click();
   await page.getByRole('combobox', { name: 'Outcome' }).selectOption('Overturned');
   await save(page);
   await expect(page.getByRole('heading', { name: 'Moderation walkthrough complete' })).toBeVisible();
@@ -196,4 +199,45 @@ test('service quality guide references a published article and improves its next
   await go(page, 'Knowledge base');
   await page.getByRole('searchbox', { name: 'Search articles' }).fill('replay');
   await expect(button(page, 'Find the event replay')).toBeVisible();
+});
+
+test('fresh demo timestamps and overdue indicators survive reload and reset cleanly', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-11-30T15:00:00Z') });
+  await page.goto(url);
+  await expect(page.getByRole('button', { name: /Overdue first replies 1/ })).toBeVisible();
+  await page.clock.fastForward('00:31:00');
+  await expect(page.getByRole('button', { name: /Overdue first replies 2/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Overdue first replies 2/ })).toBeVisible();
+  await button(page, 'Reset Demo').click();
+  await button(page.getByRole('dialog'), 'Reset Demo').click();
+  await expect(page.getByRole('button', { name: /Overdue first replies 1/ })).toBeVisible();
+});
+
+test('a pending transfer must be addressed before ticket closure', async ({ page }) => {
+  await page.goto(url);
+  await button(page, 'Office hours replay access').click();
+  await button(page, 'Request handoff').click();
+  await page.getByLabel('Reason and next action').fill('Confirm the replay location.');
+  await save(page);
+  await button(page, 'Open source record').click();
+  await button(page, 'Manage ticket').click();
+  await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('Resolved');
+  await page.getByLabel('Next action or resolution summary').fill('Shared replay guidance.');
+  await save(page);
+  await expect(page.getByRole('alert')).toContainText('Accept or cancel the pending handoff');
+  await page.keyboard.press('Escape');
+  await expect(button(page, 'Manage ticket')).toBeFocused();
+  await button(page, 'View pending handoff').click();
+  await button(page, 'Cancel handoff').click();
+  await save(page);
+  await button(page, 'Open source record').click();
+  await button(page, 'Manage ticket').click();
+  await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('Resolved');
+  await page.getByLabel('Next action or resolution summary').fill('Shared replay guidance.');
+  await save(page);
+  await go(page, 'Overview');
+  await expect(page.getByRole('button', { name: 'Pending handoffs 0' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pending handoffs 0' }).click();
+  await expect(page.getByText(/No matching handoffs/)).toBeVisible();
 });

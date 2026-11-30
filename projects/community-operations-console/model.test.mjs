@@ -121,3 +121,33 @@ test('Phase 1 saves migrate and knowledge and quality actions retain historical 
   change('quality-followup', state.reviews[0].id, { evidence: 'Full path verified' });
   assert.equal(operationalMetrics(state, now).improvements, 0);
 });
+
+test('closing a ticket, incident, or moderation report cannot strand a pending handoff', () => {
+  let state = seed(now);
+  const change = (type, id, values) => { state = update(state, { type, id, values }, now); };
+  const request = id => change('handoff', id, { to: 'Jordan Ellis', reason: 'Review outstanding work', due: nextUpdate });
+  const close = (type, id, values) => {
+    const before = state;
+    assert.throws(() => change(type, id, values), /Accept or cancel the pending handoff/);
+    assert.equal(state, before);
+    change('cancel-handoff', state.handoffs[0].id);
+    change(type, id, values);
+  };
+  request('T-104');
+  close('triage', 'T-104', { status: 'Resolved', outcome: 'Sent replay instructions', owner: 'Morgan Reed', priority: 'Routine' });
+
+  change('escalate', flagship, { ...escalate, owner: 'Avery Chen' });
+  const incident = state.incidents[0].id;
+  change('advisory', incident, { message: 'Service advisory', nextUpdate });
+  change('monitor', incident, { message: 'Check-in recovery confirmed' });
+  request(incident);
+  close('resolve', incident, { message: 'Check-in restored', verification: 'Two synthetic confirmations checked' });
+
+  const report = 'R-301';
+  change('investigate-report', report, { owner: 'Avery Chen', category: 'Harassment', severity: 'Serious', priority: 'High',
+    guideline: 'G-02', evidence: 'Synthetic transcript', finding: 'Repeated personal remarks' });
+  change('decide-report', report, { disposition: 'Hide', rationale: 'Guideline applies' });
+  request(report);
+  close('review-report', report, { reviewer: 'Jordan Ellis', result: 'Approve', rationale: 'Evidence reviewed' });
+  assert.ok(state.handoffs.every(task => task.status === 'Cancelled'));
+});
