@@ -16,25 +16,21 @@
     "retail-hospitality",
     "marketing-monetization"
   ],
-
   "sections_in_source_order": [
     "Opsgility – Customer Success Consulting | May 2025 – Jun 2025",
     "Oncology Pharmacy & Healthcare Operations | May 2009 – Sep 2021",
     "Hospitality & Customer Service | Sep 2011 – Aug 2024",
-
     "Puck in Play | FPHL Hockey Season 2025 - 2026",
     "Southern Layers 3D Printing | Jan 2025 – Present",
     "EcoActivators – Waste Lens | Jul 2025 – Aug 2025",
     "Independent Apps & Web Projects",
     "Backend, Hosting & Deployment",
-
     "Gala Games – Community, LiveOps & Game Design | 2020 – Dec 2024",
     "Outlier.ai – AI Data Quality",
     "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
-    "WorkAda – AI Image Review & Data Labeling"
+    "WorkAda – AI Training, Image Review & Data Labeling"
   ],
-
-  "record_count": 433,
+  "record_count": 293,
   "records": [
     {
       "id": "resume-line-0177",
@@ -43,7 +39,10 @@
       "subsection": null,
       "type": "text",
       "text": "Supported onboarding workflows, documentation tracking, and scheduling coordination across multiple client accounts, ensuring accurate records and timely follow-up",
-      "tags": ["customer-support", "operations"],
+      "tags": [
+        "customer-support",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -53,7 +52,11 @@
       "subsection": null,
       "type": "text",
       "text": "Responded to client inquiries via phone and email, maintaining accurate documentation and resolution tracking",
-      "tags": ["customer-support", "data-ai", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -63,7 +66,12 @@
       "subsection": null,
       "type": "text",
       "text": "Supported enterprise and SMB clients through onboarding, access troubleshooting, and live training coordination",
-      "tags": ["customer-support", "data-ai", "leadership", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "leadership",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -73,7 +81,10 @@
       "subsection": null,
       "type": "text",
       "text": "Responded to client inquiries via email, chat, and live sessions; documented resolutions within SLA expectations",
-      "tags": ["customer-support", "data-ai"],
+      "tags": [
+        "customer-support",
+        "data-ai"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -83,7 +94,10 @@
       "subsection": null,
       "type": "text",
       "text": "Built standardized playbooks, readiness checklists, and SOPs that reduced onboarding time by ~30%",
-      "tags": ["customer-support", "operations"],
+      "tags": [
+        "customer-support",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -93,7 +107,9 @@
       "subsection": null,
       "type": "text",
       "text": "Tracked engagement, attendance, and satisfaction metrics; contributed to a +133% improvement in CSAT",
-      "tags": ["customer-support"],
+      "tags": [
+        "customer-support"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -103,7 +119,11 @@
       "subsection": null,
       "type": "text",
       "text": "Reorganized and cleaned legacy operational data to restore reporting accuracy and improve visibility across onboarding and delivery workflows",
-      "tags": ["customer-support", "data-ai", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -113,7 +133,11 @@
       "subsection": null,
       "type": "text",
       "text": "Maintained and updated multi‑source operational and client pipelines in Excel and Google Sheets, ensuring accurate status tracking and executive visibility.",
-      "tags": ["customer-support", "data-ai", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -123,7 +147,10 @@
       "subsection": null,
       "type": "text",
       "text": "Prepared weekly reports and dashboards highlighting pipeline health, risks, and next actions for leadership review.",
-      "tags": ["leadership", "operations"],
+      "tags": [
+        "leadership",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -133,7 +160,9 @@
       "subsection": null,
       "type": "text",
       "text": "Coordinated recurring meetings by organizing agendas, tracking action items, and following up to ensure completion.",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -143,7 +172,10 @@
       "subsection": null,
       "type": "text",
       "text": "Prepared operational and invoicing‑related reports, validating data accuracy and resolving discrepancies prior to submission.",
-      "tags": ["data-ai", "operations"],
+      "tags": [
+        "data-ai",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -153,7 +185,10 @@
       "subsection": null,
       "type": "text",
       "text": "Supported client communications and follow‑ups via email, ensuring commitments were documented and met.",
-      "tags": ["customer-support", "data-ai"],
+      "tags": [
+        "customer-support",
+        "data-ai"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -163,7 +198,10 @@
       "subsection": null,
       "type": "text",
       "text": "Improved operational clarity and follow‑through, contributing to a 133% increase in customer satisfaction.",
-      "tags": ["customer-support", "operations"],
+      "tags": [
+        "customer-support",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -173,7 +211,11 @@
       "subsection": null,
       "type": "text",
       "text": "Coordinated and organized enterprise onsite training sessions (travel logistics, trainer readiness, equipment, schedules).",
-      "tags": ["data-ai", "leadership", "operations"],
+      "tags": [
+        "data-ai",
+        "leadership",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -183,7 +225,10 @@
       "subsection": null,
       "type": "text",
       "text": "Met directly with stakeholders to uncover needs, clarify expectations, and remove barriers to participation.",
-      "tags": ["customer-support", "operations"],
+      "tags": [
+        "customer-support",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -193,7 +238,11 @@
       "subsection": null,
       "type": "text",
       "text": "Managed live sessions, feedback collection, and customer insights to inform process and content improvements.",
-      "tags": ["customer-support", "leadership", "operations"],
+      "tags": [
+        "customer-support",
+        "leadership",
+        "operations"
+      ],
       "role_id": "opsgility"
     },
     {
@@ -219,7 +268,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Navigated EMR systems to verify treatment plans, confirm orders, and ensure accuracy across patient records",
-      "tags": ["customer-support", "healthcare"],
+      "tags": [
+        "customer-support",
+        "healthcare"
+      ],
       "role_id": "oncology"
     },
     {
@@ -229,10 +281,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Collaborated with providers, nurses, pharmacists, and schedulers to resolve workflow issues and prevent delays",
-      "tags": ["healthcare", "operations"],
+      "tags": [
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
-
     {
       "id": "resume-line-0253",
       "source_order": 253,
@@ -240,7 +294,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Coordinated urgent cases and schedule adjustments while maintaining compliance and operational accuracy",
-      "tags": ["compliance", "data-ai", "operations"],
+      "tags": [
+        "compliance",
+        "data-ai",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -250,7 +308,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Participated in safety and compliance reviews, contributing to process improvements and regulatory adherence",
-      "tags": ["compliance", "operations"],
+      "tags": [
+        "compliance",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -260,10 +321,14 @@
       "subsection": null,
       "type": "bullet",
       "text": "Supported provider readiness by ensuring documentation accuracy, compliance alignment, and workflow coordination across clinical operations",
-      "tags": ["compliance", "customer-support", "healthcare", "operations"],
+      "tags": [
+        "compliance",
+        "customer-support",
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
-
     {
       "id": "resume-line-0260",
       "source_order": 260,
@@ -271,7 +336,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Assisted with patient preparation and ensured treatment areas were clean, stocked, and ready for care.",
-      "tags": ["customer-support", "healthcare"],
+      "tags": [
+        "customer-support",
+        "healthcare"
+      ],
       "role_id": "oncology"
     },
     {
@@ -281,10 +349,13 @@
       "subsection": null,
       "type": "bullet",
       "text": "Assisted with triage of daily caseload, coordinating with schedulers and clinical staff to accommodate add-ons, urgent cases, and schedule changes.",
-      "tags": ["data-ai", "healthcare", "operations"],
+      "tags": [
+        "data-ai",
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
-
     {
       "id": "resume-line-0265",
       "source_order": 265,
@@ -292,7 +363,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Maintained sterile cleanroom operations and participated in monthly Safety Committee reviews to support environmental, workflow, and regulatory compliance.",
-      "tags": ["compliance", "data-ai", "healthcare", "operations"],
+      "tags": [
+        "compliance",
+        "data-ai",
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -302,7 +378,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Assisted clinical staff during active patient treatment sessions by preparing materials, verifying documentation, and supporting workflow needs.",
-      "tags": ["customer-support", "healthcare", "operations"],
+      "tags": [
+        "customer-support",
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -312,7 +392,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Completed daily opening procedures for pharmacy operations, including environmental checks, reviewing patient schedules, organizing supplies, and preparing individual workstations to ensure workflow readiness.",
-      "tags": ["customer-support", "data-ai", "healthcare", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -338,7 +423,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Coordinated urgent medication transfers between clinical sites, communicating with internal and external practices to prevent treatment delays and ensure continuity of care.",
-      "tags": ["healthcare", "operations"],
+      "tags": [
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -348,7 +436,11 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Supported high‑volume, highly regulated operations requiring exceptional accuracy, documentation, and attention to detail.",
-      "tags": ["customer-support", "data-ai", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -358,7 +450,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Coordinated staffing schedules, coverage adjustments, workload balancing, and operational tracking to maintain service levels and support leadership oversight.",
-      "tags": ["compliance", "data-ai", "leadership", "operations"],
+      "tags": [
+        "compliance",
+        "data-ai",
+        "leadership",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -368,7 +465,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Coordinated daily workflows across multidisciplinary teams, ensuring priorities were met and issues escalated appropriately.",
-      "tags": ["data-ai", "leadership", "operations"],
+      "tags": [
+        "data-ai",
+        "leadership",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -378,7 +479,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Prepared operational summaries and reports to support management decision‑making.",
-      "tags": ["customer-support", "leadership", "operations"],
+      "tags": [
+        "customer-support",
+        "leadership",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -388,7 +493,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Identified and resolved workflow bottlenecks, staffing constraints, and operational issues to improve efficiency, throughput, and continuity of patient care.",
-      "tags": ["customer-support", "data-ai", "healthcare", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -414,7 +524,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Conducted internal audits of workflows, logs, inventory, and safety procedures; implemented corrective actions to address deficiencies.",
-      "tags": ["compliance", "operations"],
+      "tags": [
+        "compliance",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -424,7 +537,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Monitored workflow efficiency, staffing utilization, error trends, and overtime, implementing process adjustments to improve consistency and throughput.",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -434,7 +549,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Served as backup leadership across multiple sites, providing staff guidance, operational support, and issue resolution as needed.",
-      "tags": ["customer-support", "data-ai", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -444,7 +563,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Collaborated with pharmacists, nurses, providers, and administrative leadership to improve efficiency and patient throughput.",
-      "tags": ["customer-support", "healthcare", "leadership"],
+      "tags": [
+        "customer-support",
+        "healthcare",
+        "leadership"
+      ],
       "role_id": "oncology"
     },
     {
@@ -470,7 +593,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Served as a trusted point of contact during high-stress situations, balancing urgency with empathy and precision.",
-      "tags": ["healthcare", "operations"],
+      "tags": [
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -480,7 +606,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Trained and mentored 15+ technicians in aseptic technique, workflow organization, documentation, compliance, accuracy, and patient safety.",
-      "tags": ["customer-support", "data-ai", "healthcare", "leadership"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "healthcare",
+        "leadership"
+      ],
       "role_id": "oncology"
     },
     {
@@ -490,7 +621,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Maintained strict compliance with HIPAA and USP 797/800 standards while managing complex, fast-paced operations.",
-      "tags": ["compliance", "data-ai", "healthcare", "operations"],
+      "tags": [
+        "compliance",
+        "data-ai",
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -500,7 +636,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Managed incoming clinical documentation, including labs, provider notes, and faxes, ensuring accurate routing to the appropriate patient record or care team member.",
-      "tags": ["customer-support", "healthcare"],
+      "tags": [
+        "customer-support",
+        "healthcare"
+      ],
       "role_id": "oncology"
     },
     {
@@ -510,7 +649,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Streamlined workflows through EHR data analysis, improving timing and safety compliance under USP 797/800 standards.",
-      "tags": ["compliance", "data-ai", "healthcare", "operations"],
+      "tags": [
+        "compliance",
+        "data-ai",
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -520,7 +664,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Coordinated oncology pharmacy workflows supporting ~200 patients per day across multiple clinics and 40 infusion chairs, ensuring medication readiness, accurate documentation, and timely communication across pharmacy, nursing, and scheduling.",
-      "tags": ["healthcare", "operations"],
+      "tags": [
+        "healthcare",
+        "operations"
+      ],
       "role_id": "oncology"
     },
     {
@@ -530,7 +677,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Collaborated with providers and clinical teams to streamline patient flow and reduce chair turnover across 40 infusion chairs.",
-      "tags": ["customer-support", "data-ai", "healthcare"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "healthcare"
+      ],
       "role_id": "oncology"
     },
     {
@@ -553,15 +704,24 @@
       "subsection": null,
       "type": "bullet",
       "text": "Served as an expediter and communication link between front-of-house and kitchen teams, coordinating timing across stations to ensure accurate, efficient order delivery during peak service.",
-      "tags": ["retail-hospitality", "operations"],
-      "role_id": ["macaroni-grill", "bjs-brewhouse"]
+      "tags": [
+        "retail-hospitality",
+        "operations"
+      ],
+      "role_id": [
+        "macaroni-grill",
+        "bjs-brewhouse"
+      ]
     },
     {
       "section": "Hospitality & Customer Service | Sep 2011 – Aug 2024",
       "subsection": null,
       "type": "bullet",
       "text": "Worked across food prep, line support, dish, expo, hosting, and serving functions, developing a broad understanding of restaurant operations.",
-      "tags": ["retail-hospitality", "operations"],
+      "tags": [
+        "retail-hospitality",
+        "operations"
+      ],
       "role_id": "macaroni-grill"
     },
     {
@@ -569,7 +729,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Adjusted staffing and coverage based on reservations, sales volume, weather, and local events to align labor with demand and control costs.",
-      "tags": ["retail-hospitality", "operations", "leadership"],
+      "tags": [
+        "retail-hospitality",
+        "operations",
+        "leadership"
+      ],
       "role_id": "macaroni-grill"
     },
     {
@@ -579,15 +743,27 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Supported high-volume dine-in, takeout, and quick-service operations, maintaining order accuracy, timing, and efficient service flow across multiple channels.",
-      "tags": ["retail-hospitality", "operations", "customer-support"],
-      "role_id": ["macaroni-grill", "bjs-brewhouse", "ninety-nine"]
+      "tags": [
+        "retail-hospitality",
+        "operations",
+        "customer-support"
+      ],
+      "role_id": [
+        "macaroni-grill",
+        "bjs-brewhouse",
+        "ninety-nine"
+      ]
     },
     {
       "section": "Hospitality & Customer Service | Sep 2011 – Aug 2024",
       "subsection": null,
       "type": "bullet",
       "text": "Adapted quickly to changing service models and operating procedures during COVID-era restaurant operations while maintaining service standards.",
-      "tags": ["retail-hospitality", "operations", "customer-support"],
+      "tags": [
+        "retail-hospitality",
+        "operations",
+        "customer-support"
+      ],
       "role_id": "ninety-nine"
     },
     {
@@ -595,7 +771,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Managed full front-of-house operations independently during solo shifts, including bartending, serving, guest service, issue resolution, and cash handling.",
-      "tags": ["retail-hospitality", "operations", "customer-support"],
+      "tags": [
+        "retail-hospitality",
+        "operations",
+        "customer-support"
+      ],
       "role_id": "excelsior-pub"
     },
     {
@@ -603,7 +783,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Received and processed deliveries, maintained inventory levels, and organized stockroom operations to support daily service readiness.",
-      "tags": ["retail-hospitality", "operations"],
+      "tags": [
+        "retail-hospitality",
+        "operations"
+      ],
       "role_id": "excelsior-pub"
     },
     {
@@ -636,8 +819,14 @@
       "subsection": null,
       "type": "bullet",
       "text": "Opened and closed restaurant and bar operations, preparing service areas, organizing supplies, completing cleaning, and performing end-of-day cash-out procedures.",
-      "tags": ["retail-hospitality", "operations"],
-      "role_id": ["macaroni-grill", "excelsior-pub"]
+      "tags": [
+        "retail-hospitality",
+        "operations"
+      ],
+      "role_id": [
+        "macaroni-grill",
+        "excelsior-pub"
+      ]
     },
     {
       "id": "resume-line-0396b",
@@ -646,7 +835,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Worked across food prep, line support, dish, expo, hosting, and serving functions, developing a broad understanding of restaurant operations.",
-      "tags": ["retail-hospitality", "operations"],
+      "tags": [
+        "retail-hospitality",
+        "operations"
+      ],
       "role_id": "hospitality-general"
     },
     {
@@ -656,15 +848,25 @@
       "subsection": null,
       "type": "bullet",
       "text": "Managed reservations, waitlists, large parties, dining-room flow, and table turnover to maintain service pacing during high-volume periods.",
-      "tags": ["retail-hospitality", "operations", "customer-support"],
-      "role_id": ["hospitality-general", "macaroni-grill"]
+      "tags": [
+        "retail-hospitality",
+        "operations",
+        "customer-support"
+      ],
+      "role_id": [
+        "hospitality-general",
+        "macaroni-grill"
+      ]
     },
     {
       "section": "Hospitality & Customer Service | Sep 2011 – Aug 2024",
       "subsection": null,
       "type": "bullet",
       "text": "Resolved guest concerns with empathy and clear communication, adapting quickly to different personalities while maintaining organized service flow.",
-      "tags": ["retail-hospitality", "customer-support"],
+      "tags": [
+        "retail-hospitality",
+        "customer-support"
+      ],
       "role_id": [
         "hospitality-general",
         "macaroni-grill",
@@ -681,7 +883,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Taught group lessons with patience, structure, and safety focus.",
-      "tags": ["compliance"],
+      "tags": [
+        "compliance"
+      ],
       "role_id": "snowboard-instructor"
     },
     {
@@ -691,7 +895,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Taught thousands of students with an emphasis on safety, confidence, and fun.",
-      "tags": ["compliance"],
+      "tags": [
+        "compliance"
+      ],
       "role_id": "snowboard-instructor"
     },
     {
@@ -701,7 +907,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Trained and supervised 20+ staff across customer-facing roles, reinforcing communication, service standards, teamwork, and consistent execution during peak periods.",
-      "tags": ["retail-hospitality", "leadership", "customer-support"],
+      "tags": [
+        "retail-hospitality",
+        "leadership",
+        "customer-support"
+      ],
       "role_id": "snowboard-instructor"
     },
     {
@@ -711,7 +921,10 @@
       "subsection": null,
       "type": "text",
       "text": "(Puck in Play, Screenitology, EcoActivators, SL3DPrinting, HTML5 game portfolio)",
-      "tags": ["development", "gaming"],
+      "tags": [
+        "development",
+        "gaming"
+      ],
       "role_id": "screenitology"
     },
     {
@@ -721,7 +934,11 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Operate a live event system at the Florence Center, supporting real-time communication during hockey games",
-      "tags": ["customer-support", "gaming", "live-events"],
+      "tags": [
+        "customer-support",
+        "gaming",
+        "live-events"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -731,7 +948,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Coordinate live updates and troubleshoot issues during events with large audiences",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -741,7 +960,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Support in-venue experience through real-time operational awareness",
-      "tags": ["customer-support", "live-events", "operations"],
+      "tags": [
+        "customer-support",
+        "live-events",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -751,7 +974,10 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Built and operated a real-time arena display system used during 18+ live hockey games",
-      "tags": ["gaming", "live-events"],
+      "tags": [
+        "gaming",
+        "live-events"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -761,7 +987,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Delivered live content and updates to audiences of up to 7,400+ attendees during record-breaking FPHL game attendance",
-      "tags": ["gaming", "live-events"],
+      "tags": [
+        "gaming",
+        "live-events"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -771,7 +1000,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Managed real-time score updates, messaging, and game state transitions across 14 connected display devices",
-      "tags": ["gaming", "leadership"],
+      "tags": [
+        "gaming",
+        "leadership"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -781,7 +1013,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed a custom admin system enabling instant updates during live events with zero disruption to user experience",
-      "tags": ["customer-support", "live-events"],
+      "tags": [
+        "customer-support",
+        "live-events"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -791,7 +1026,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Troubleshot live issues in real time to ensure uninterrupted system performance",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -801,7 +1038,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed and built the full WordPress website for sl3dprinting.com with a focus on mobile usability and clear product presentation.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "screenitology"
     },
     {
@@ -811,7 +1050,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Structured product pages and merchandising sections to highlight IceCats gear and custom items.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "screenitology"
     },
     {
@@ -821,7 +1062,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Implemented backend forms and workflows for custom order inquiries and communication.",
-      "tags": ["customer-support", "development", "operations"],
+      "tags": [
+        "customer-support",
+        "development",
+        "operations"
+      ],
       "role_id": "screenitology"
     },
     {
@@ -831,7 +1076,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Updated content, layouts, and seasonal sections based on event timing and product availability.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "screenitology"
     },
     {
@@ -841,7 +1088,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Built and deployed a connected tablet display system used during Pee Dee IceCats home games.",
-      "tags": ["gaming"],
+      "tags": [
+        "gaming"
+      ],
       "role_id": "screenitology"
     },
     {
@@ -851,7 +1100,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed live standings displays, schedule updates, sponsor messaging, and game-day content.",
-      "tags": ["gaming", "live-events", "operations"],
+      "tags": [
+        "gaming",
+        "live-events",
+        "operations"
+      ],
       "role_id": "screenitology"
     },
     {
@@ -861,7 +1114,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Created a custom admin panel for updating schedules, standings, and in-game messaging.",
-      "tags": ["gaming", "operations"],
+      "tags": [
+        "gaming",
+        "operations"
+      ],
       "role_id": "screenitology"
     },
     {
@@ -871,7 +1127,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Managed local network setup and real-time troubleshooting during events.",
-      "tags": ["customer-support", "leadership"],
+      "tags": [
+        "customer-support",
+        "leadership"
+      ],
       "role_id": "screenitology"
     },
     {
@@ -881,7 +1140,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Focused on building a system that enhances fan experience inside the arena.",
-      "tags": ["live-events"],
+      "tags": [
+        "live-events"
+      ],
       "role_id": "screenitology"
     },
     {
@@ -891,7 +1152,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Built the Waste Lens™ prototype, a climate-tech SaaS tool designed around user flows.",
-      "tags": ["customer-support"],
+      "tags": [
+        "customer-support"
+      ],
       "role_id": "ecoactivators"
     },
     {
@@ -901,7 +1164,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Collaborated with founders to translate vision into responsive, branded UI and smooth transitions.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "ecoactivators"
     },
     {
@@ -911,7 +1176,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Delivered a working product in a lean, Agile-style iteration cycle.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "ecoactivators"
     },
     {
@@ -921,7 +1188,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed a simple flow-led prototype for a climate-tech tool and created user-friendly documentation. Helped founders translate ideas into clear steps and guided experiences.",
-      "tags": ["customer-support", "leadership", "operations"],
+      "tags": [
+        "customer-support",
+        "leadership",
+        "operations"
+      ],
       "role_id": "ecoactivators"
     },
     {
@@ -931,7 +1202,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Built the Waste Lens™ prototype, a responsive front-end tool that guided users through waste sorting and sustainability flows.",
-      "tags": ["data-ai", "development"],
+      "tags": [
+        "data-ai",
+        "development"
+      ],
       "role_id": "ecoactivators"
     },
     {
@@ -941,7 +1215,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Collaborated on UI/UX strategy and created interactive user journeys that translated brand goals into actionable experiences.",
-      "tags": ["customer-support"],
+      "tags": [
+        "customer-support"
+      ],
       "role_id": "ecoactivators"
     },
     {
@@ -951,7 +1227,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed and delivered a flow-led prototype for a climate-tech SaaS platform, integrating guided steps for education and decision support",
-      "tags": ["customer-support", "leadership"],
+      "tags": [
+        "customer-support",
+        "leadership"
+      ],
       "role_id": "ecoactivators"
     },
     {
@@ -961,7 +1240,11 @@
       "subsection": null,
       "type": "text",
       "text": "Managed high-volume communication and support workflows",
-      "tags": ["customer-support", "leadership", "operations"],
+      "tags": [
+        "customer-support",
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -971,7 +1254,10 @@
       "subsection": null,
       "type": "text",
       "text": "Coordinated live events and communications",
-      "tags": ["live-events", "operations"],
+      "tags": [
+        "live-events",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -996,7 +1282,11 @@
       "subsection": null,
       "type": "text",
       "text": "Managed high-volume support and documentation workflows across multiple systems, ensuring accurate tracking and timely resolution of issues",
-      "tags": ["customer-support", "leadership", "operations"],
+      "tags": [
+        "customer-support",
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1006,7 +1296,11 @@
       "subsection": null,
       "type": "text",
       "text": "Maintained detailed tracking of issues, resolutions, and follow-ups",
-      "tags": ["data-ai", "leadership", "operations"],
+      "tags": [
+        "data-ai",
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1016,7 +1310,10 @@
       "subsection": null,
       "type": "text",
       "text": "Coordinated across teams to resolve complex operational issues and improve processes",
-      "tags": ["leadership", "operations"],
+      "tags": [
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1026,7 +1323,10 @@
       "subsection": null,
       "type": "text",
       "text": "Built structured documentation and workflows to reduce friction and improve user experience",
-      "tags": ["customer-support", "operations"],
+      "tags": [
+        "customer-support",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1036,7 +1336,10 @@
       "subsection": null,
       "type": "text",
       "text": "Served as primary contact for high-volume inquiries via chat and email",
-      "tags": ["customer-support", "data-ai"],
+      "tags": [
+        "customer-support",
+        "data-ai"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1046,7 +1349,11 @@
       "subsection": null,
       "type": "text",
       "text": "Maintained detailed documentation and ensured timely follow-up.",
-      "tags": ["data-ai", "leadership", "operations"],
+      "tags": [
+        "data-ai",
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1056,7 +1363,12 @@
       "subsection": null,
       "type": "text",
       "text": "Coordinated communication and scheduling across multiple teams to support daily operations.",
-      "tags": ["customer-support", "data-ai", "leadership", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1066,7 +1378,11 @@
       "subsection": null,
       "type": "text",
       "text": "Executed recurring LiveOps campaigns and events that increased DAU up to 6× and improved retention by +20%",
-      "tags": ["data-ai", "gaming", "marketing-monetization"],
+      "tags": [
+        "data-ai",
+        "gaming",
+        "marketing-monetization"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1076,7 +1392,10 @@
       "subsection": null,
       "type": "text",
       "text": "Owned event cadence planning, timing, and player communication across Discord, social, and in-game messaging",
-      "tags": ["community", "gaming"],
+      "tags": [
+        "community",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1086,7 +1405,9 @@
       "subsection": null,
       "type": "text",
       "text": "Coordinated with QA and engineering to test features pre-release, validate fixes, and ensure stable launches",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1096,7 +1417,11 @@
       "subsection": null,
       "type": "text",
       "text": "Monitored live events and rapidly investigated issues, communicating updates and workarounds to players",
-      "tags": ["development", "gaming", "live-events"],
+      "tags": [
+        "development",
+        "gaming",
+        "live-events"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1106,7 +1431,9 @@
       "subsection": null,
       "type": "text",
       "text": "Designed engagement loops including competitions, rewards, and limited-time events tied to gameplay systems",
-      "tags": ["gaming"],
+      "tags": [
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1116,7 +1443,10 @@
       "subsection": null,
       "type": "text",
       "text": "Managed high-volume player communication channels, ensuring clarity, segmentation, and strong player experience",
-      "tags": ["gaming", "leadership"],
+      "tags": [
+        "gaming",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1126,7 +1456,10 @@
       "subsection": null,
       "type": "text",
       "text": "Translated player feedback into actionable improvements for product, economy, and event design",
-      "tags": ["community", "gaming"],
+      "tags": [
+        "community",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1136,7 +1469,10 @@
       "subsection": null,
       "type": "text",
       "text": "Collaborated cross-functionally with Product, QA, Art, and Engineering teams on releases and live events",
-      "tags": ["leadership", "live-events"],
+      "tags": [
+        "leadership",
+        "live-events"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1146,7 +1482,9 @@
       "subsection": null,
       "type": "text",
       "text": "Built SOPs, playbooks, and documentation to improve consistency and reduce operational errors",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1156,7 +1494,10 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Led design and rollout of NFT-based features and LiveOps systems within a competitive Web3 game, collaborating cross-functionally with engineering, QA, art, and leadership.",
-      "tags": ["gaming", "leadership"],
+      "tags": [
+        "gaming",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1166,7 +1507,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed and documented in-game features using Figma wireframes and a standardized cross-functional design framework adopted across product and engineering teams.",
-      "tags": ["gaming", "leadership"],
+      "tags": [
+        "gaming",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1191,7 +1535,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed and executed recurring LiveOps programs that increased daily active users up to 6× and improved retention by +20%.",
-      "tags": ["data-ai", "gaming"],
+      "tags": [
+        "data-ai",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1201,7 +1548,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Monitored performance using retention cohorts (D1/D7/D30), LTV trends, feature adoption, conversion rates, secondary market activity, and event-to-revenue correlation to inform iteration and balance adjustments.",
-      "tags": ["gaming", "marketing-monetization"],
+      "tags": [
+        "gaming",
+        "marketing-monetization"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1211,7 +1561,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Partnered with QA and engineering to validate NFT feature releases, monitor bug trends and deployment velocity, and improve post-release stability.",
-      "tags": ["gaming"],
+      "tags": [
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1221,7 +1573,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Identified onboarding friction through player sentiment analysis and implemented structured communication updates that improved early user clarity and reduced repeated support inquiries.",
-      "tags": ["community", "customer-support", "gaming"],
+      "tags": [
+        "community",
+        "customer-support",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1231,7 +1587,12 @@
       "subsection": null,
       "type": "text",
       "text": "Served as the primary point of contact for a global gaming community supporting 5,000+ daily active users.",
-      "tags": ["community", "customer-support", "data-ai", "gaming"],
+      "tags": [
+        "community",
+        "customer-support",
+        "data-ai",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1241,7 +1602,12 @@
       "subsection": null,
       "type": "text",
       "text": "Built and maintained structured documentation, FAQs, and onboarding flows to help players understand game systems and mechanics.",
-      "tags": ["customer-support", "data-ai", "gaming", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "gaming",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1251,7 +1617,10 @@
       "subsection": null,
       "type": "text",
       "text": "Worked directly with creators to identify gameplay logic and scripting issues, document reproduction steps, and collaborate with engineering to resolve production defects.",
-      "tags": ["community", "gaming"],
+      "tags": [
+        "community",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1261,7 +1630,9 @@
       "subsection": null,
       "type": "text",
       "text": "Partnered with QA to reproduce issues, validate fixes, and coordinate testing prior to live releases.",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1271,7 +1642,9 @@
       "subsection": null,
       "type": "text",
       "text": "Designed and executed recurring LiveOps programs that increased DAU up to 6× and improved retention +20%",
-      "tags": ["gaming"],
+      "tags": [
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1281,7 +1654,10 @@
       "subsection": null,
       "type": "text",
       "text": "Moderated Discord communities, resolved conflicts, and maintained a healthy creator ecosystem.",
-      "tags": ["community", "data-ai"],
+      "tags": [
+        "community",
+        "data-ai"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1291,7 +1667,12 @@
       "subsection": null,
       "type": "text",
       "text": "Collaborated with event managers and cross-functional teams to host livestreams, community spotlights, and virtual events that strengthened creator retention and platform engagement.",
-      "tags": ["community", "gaming", "leadership", "live-events"],
+      "tags": [
+        "community",
+        "gaming",
+        "leadership",
+        "live-events"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1301,7 +1682,10 @@
       "subsection": null,
       "type": "text",
       "text": "Supported competitive and user-generated strategy ecosystems by helping players understand mechanics, balancing, and system interactions.",
-      "tags": ["customer-support", "gaming"],
+      "tags": [
+        "customer-support",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1311,7 +1695,11 @@
       "subsection": null,
       "type": "text",
       "text": "Provided hands-on technical guidance to creators troubleshooting scripting logic, asset behavior, and gameplay interactions within a live production environment.",
-      "tags": ["community", "customer-support", "gaming"],
+      "tags": [
+        "community",
+        "customer-support",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1336,7 +1724,12 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Designed and executed recurring LiveOps campaigns that created structured weekly engagement cycles tied to digital product activity.",
-      "tags": ["data-ai", "development", "gaming", "marketing-monetization"],
+      "tags": [
+        "data-ai",
+        "development",
+        "gaming",
+        "marketing-monetization"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1364,7 +1757,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Built anticipation and urgency around timed digital drops, increasing participation and repeat engagement.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1374,7 +1769,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Increased community size to over 5,500 daily active users, expanding launch reach and product visibility.",
-      "tags": ["community", "data-ai"],
+      "tags": [
+        "community",
+        "data-ai"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1384,7 +1782,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Created predictable content cadences that maintained engagement during non-peak periods.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1394,7 +1794,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Monitored participation and engagement metrics and adjusted messaging and timing to improve campaign performance.",
-      "tags": ["data-ai", "marketing-monetization"],
+      "tags": [
+        "data-ai",
+        "marketing-monetization"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1404,7 +1807,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Translated community feedback into clearer sales messaging that improved buyer confidence and product understanding.",
-      "tags": ["community", "marketing-monetization"],
+      "tags": [
+        "community",
+        "marketing-monetization"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1414,7 +1820,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Served as primary point of contact for a global digital platform supporting 5,000+ daily active users",
-      "tags": ["customer-support", "data-ai", "development"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1424,7 +1834,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Handled high-volume real-time support via chat, email, and live sessions; triaged issues and documented outcomes",
-      "tags": ["customer-support", "data-ai", "leadership", "live-events"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "leadership",
+        "live-events"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1434,7 +1849,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Coordinated live operations programs and events that increased daily active users by up to 6× and improved retention by +20%",
-      "tags": ["data-ai", "gaming", "operations"],
+      "tags": [
+        "data-ai",
+        "gaming",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1444,7 +1863,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Built and maintained SOPs, FAQs, onboarding flows, and release communications to reduce friction and support adoption",
-      "tags": ["customer-support", "data-ai"],
+      "tags": [
+        "customer-support",
+        "data-ai"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1454,7 +1876,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Collected structured user feedback and delivered actionable insights to product and engineering teams",
-      "tags": ["customer-support", "leadership"],
+      "tags": [
+        "customer-support",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1464,7 +1889,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Acted as liaison between users, moderators, and developers to resolve incidents and improve platform stability",
-      "tags": ["community", "data-ai"],
+      "tags": [
+        "community",
+        "data-ai"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1474,7 +1902,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Partnered closely with QA to reproduce bugs, validate fixes, and coordinate testing prior to live releases",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1484,7 +1914,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Coordinated live operations schedules, event cadence, and release communications supporting recurring programs and launches",
-      "tags": ["customer-support", "operations"],
+      "tags": [
+        "customer-support",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1494,7 +1927,12 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Supported executive and cross‑functional teams by maintaining project trackers, timelines, and operational reports across multiple concurrent initiatives.",
-      "tags": ["customer-support", "data-ai", "leadership", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1504,7 +1942,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Coordinated weekly operational and project meetings, tracking progress, staffing needs, and action items.",
-      "tags": ["leadership", "operations"],
+      "tags": [
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1514,7 +1955,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Maintained KPI and status dashboards used in executive reviews to support planning and decision‑making.",
-      "tags": ["customer-support", "data-ai"],
+      "tags": [
+        "customer-support",
+        "data-ai"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1524,7 +1968,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Acted as a central point of coordination between leadership, product, and support teams to keep initiatives organized and on schedule.",
-      "tags": ["customer-support", "leadership", "operations"],
+      "tags": [
+        "customer-support",
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1534,7 +1982,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Supported pricing, documentation, and proposal‑adjacent materials by compiling accurate data and maintaining version control.",
-      "tags": ["customer-support", "data-ai", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1544,7 +1996,9 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Worked cross-functionally with engineering, design, and QA teams on live product updates and feature rollouts.",
-      "tags": ["leadership"],
+      "tags": [
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1554,7 +2008,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Translated player and stakeholder feedback into actionable technical and UX improvements.",
-      "tags": ["gaming"],
+      "tags": [
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1564,7 +2020,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Supported debugging, issue triage, and release coordination in production environments.",
-      "tags": ["customer-support", "operations"],
+      "tags": [
+        "customer-support",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1574,7 +2033,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Collaborated across multiple active initiatives with minimal supervision.",
-      "tags": ["leadership"],
+      "tags": [
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1600,7 +2061,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Served as voice of the player community, translating feedback into product decisions.",
-      "tags": ["community", "gaming"],
+      "tags": [
+        "community",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1610,7 +2074,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed and launched weekly live-ops events informed by feedback, improving retention +20%.",
-      "tags": ["gaming"],
+      "tags": [
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1620,7 +2086,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Coordinated feature request & bug tracking, keeping developers and users aligned.",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1630,7 +2098,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Stepped up during a leadership gap to guide roadmap priorities and sprint alignment.",
-      "tags": ["leadership"],
+      "tags": [
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1640,7 +2110,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Produced FAQs, changelogs, livestreams, and onboarding flows to ensure adoption.",
-      "tags": ["customer-support", "live-events"],
+      "tags": [
+        "customer-support",
+        "live-events"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1650,7 +2123,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Handled high-volume real-time client communications via calls, chat, and email while documenting outcomes and next steps.",
-      "tags": ["customer-support", "data-ai", "leadership"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1660,7 +2137,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed and executed 75+ recurring operational programs and live sessions, coordinating staffing, schedules, and communications to ensure consistent execution.",
-      "tags": ["leadership", "live-events", "operations"],
+      "tags": [
+        "leadership",
+        "live-events",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1670,7 +2151,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Led structured feedback and incident-tracking initiatives; synthesized trends into regular reports used by leadership to guide operational decisions.",
-      "tags": ["leadership", "operations"],
+      "tags": [
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1680,7 +2164,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Managed social media presence across Twitter/X, Facebook, Instagram, Reddit, Discord, YouTube, and the company blog; built content calendars, event promotions, and community updates.",
-      "tags": ["community", "leadership", "marketing-monetization"],
+      "tags": [
+        "community",
+        "leadership",
+        "marketing-monetization"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1690,7 +2178,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed and executed 75+ recurring live programs and events, balancing engagement, retention, and monetization using direct community feedback.",
-      "tags": ["community", "gaming", "marketing-monetization"],
+      "tags": [
+        "community",
+        "gaming",
+        "marketing-monetization"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1700,7 +2192,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Led sentiment analysis initiatives, developing Discord bots and emoji-tagging workflows to categorize community feedback; synthesized insights into monthly reports presented to the C-suite.",
-      "tags": ["community", "leadership", "operations"],
+      "tags": [
+        "community",
+        "leadership",
+        "operations"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1726,7 +2222,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Served as the primary liaison between a 5,500+ daily user community, internal product teams, and external partners.",
-      "tags": ["community", "customer-support", "data-ai", "leadership"],
+      "tags": [
+        "community",
+        "customer-support",
+        "data-ai",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1736,7 +2237,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Built long-term relationships with community leaders, moderators, and ambassadors by listening closely, addressing concerns, and following through consistently.",
-      "tags": ["community", "leadership"],
+      "tags": [
+        "community",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1746,7 +2250,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Led live educational sessions, Q&As, and update briefings that helped users understand programs, timelines, and changes—improving retention by +20%.",
-      "tags": ["customer-support", "gaming", "leadership"],
+      "tags": [
+        "customer-support",
+        "gaming",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1756,7 +2264,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Gathered qualitative feedback from users and stakeholders, synthesized trends, and shared actionable insights with product, marketing, and leadership teams.",
-      "tags": ["leadership", "marketing-monetization"],
+      "tags": [
+        "leadership",
+        "marketing-monetization"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1766,7 +2277,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Represented the organization publicly during livestreams, events, and launches, balancing transparency with professionalism.",
-      "tags": ["live-events"],
+      "tags": [
+        "live-events"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1776,7 +2289,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Operated independently in a fast-moving environment, managing competing priorities while maintaining trust and clarity.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1786,7 +2301,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Managed communication for a global player community with 5,500+ DAU.",
-      "tags": ["community", "gaming", "leadership"],
+      "tags": [
+        "community",
+        "gaming",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1796,7 +2315,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Wrote FAQs, onboarding flows, knowledge base articles, and regular update communications.",
-      "tags": ["customer-support", "leadership"],
+      "tags": [
+        "customer-support",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1806,7 +2328,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Handled large-scale messaging (~2,000+ messages/day during peak times).",
-      "tags": ["leadership"],
+      "tags": [
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1816,7 +2340,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Improved community retention by +20% and contributed to a +175% increase in DAU through clearer education, engagement programs, and support content.",
-      "tags": ["community", "customer-support", "gaming"],
+      "tags": [
+        "community",
+        "customer-support",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1826,7 +2354,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Ran livestream Q&As, community events, and update briefings.",
-      "tags": ["community", "live-events"],
+      "tags": [
+        "community",
+        "live-events"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1836,7 +2367,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Gathered user feedback and routed it to product/design teams with clarity.",
-      "tags": ["customer-support", "leadership"],
+      "tags": [
+        "customer-support",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1846,7 +2380,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Served as the liaison between 5,500+ daily players, developers, and live-ops leadership, ensuring player feedback directly informed roadmap priorities.",
-      "tags": ["community", "data-ai", "gaming", "leadership"],
+      "tags": [
+        "community",
+        "data-ai",
+        "gaming",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1856,7 +2395,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Designed and launched weekly live-ops events that increased retention 20% and community engagement 30%.",
-      "tags": ["community", "gaming"],
+      "tags": [
+        "community",
+        "gaming"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1866,7 +2408,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Built and mentored an ambassador/moderator program across Discord, Twitter, and YouTube to amplify transparency and user-generated content (UGC).",
-      "tags": ["community", "customer-support", "leadership"],
+      "tags": [
+        "community",
+        "customer-support",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1876,7 +2422,12 @@
       "subsection": null,
       "type": "bullet",
       "text": "Hosted developer livestreams, managed event communications, and created FAQ/help-center content that strengthened trust and reduced repetitive support tickets.",
-      "tags": ["customer-support", "development", "leadership", "live-events"],
+      "tags": [
+        "customer-support",
+        "development",
+        "leadership",
+        "live-events"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1886,7 +2437,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Represented the community voice during alpha tests and feature rollouts; collected, categorized, and presented feedback to guide product and event design.",
-      "tags": ["community"],
+      "tags": [
+        "community"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1896,7 +2449,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Led communications and onboarding initiatives for a SaaS platform with 5,500+ daily active users.",
-      "tags": ["customer-support", "data-ai", "leadership"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1906,7 +2463,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Managed feedback loops, education content, and live training sessions to improve adoption (+20% retention).",
-      "tags": ["data-ai", "gaming", "leadership"],
+      "tags": [
+        "data-ai",
+        "gaming",
+        "leadership"
+      ],
       "role_id": "gala-games"
     },
     {
@@ -1916,10 +2477,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Partnered cross-functionally to build workflows and content documentation that ensured clarity and consistency.",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "role_id": "gala-games"
     },
-
     {
       "id": "resume-line-0604",
       "source_order": 604,
@@ -1927,7 +2489,9 @@
       "subsection": null,
       "type": "text",
       "text": "AI Data Quality Reviewer (Contract) Outlier.ai |nt Feb 2024 – Present",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -1937,7 +2501,9 @@
       "subsection": null,
       "type": "text",
       "text": "Evaluated outputs using structured frameworks, identifying inconsistencies and edge cases",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -1947,7 +2513,9 @@
       "subsection": null,
       "type": "text",
       "text": "Applied logical problem-solving to improve quality and reliability of systems",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -1957,7 +2525,10 @@
       "subsection": null,
       "type": "text",
       "text": "Maintained precision in high-volume review workflows",
-      "tags": ["data-ai", "operations"],
+      "tags": [
+        "data-ai",
+        "operations"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -1967,7 +2538,10 @@
       "subsection": null,
       "type": "text",
       "text": "Evaluate LLM-generated outputs using structured prompt and policy frameworks to ensure quality, safety, and consistency.",
-      "tags": ["compliance", "data-ai"],
+      "tags": [
+        "compliance",
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -1977,7 +2551,9 @@
       "subsection": null,
       "type": "text",
       "text": "Identify edge cases, inconsistencies, and prompt-related output issues.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -1987,7 +2563,9 @@
       "subsection": null,
       "type": "text",
       "text": "Provide structured feedback to improve AI response quality and reliability.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -1997,7 +2575,10 @@
       "subsection": null,
       "type": "text",
       "text": "Maintain precision and consistency in high-volume asynchronous review workflows.",
-      "tags": ["data-ai", "operations"],
+      "tags": [
+        "data-ai",
+        "operations"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2007,7 +2588,9 @@
       "subsection": null,
       "type": "text",
       "text": "AI Data Quality Reviewer (Contract) Outlier.ai | Feb 2024 – Present",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2017,7 +2600,11 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Perform policy-based data annotation and quality review for large-scale AI training workflows",
-      "tags": ["compliance", "data-ai", "operations"],
+      "tags": [
+        "compliance",
+        "data-ai",
+        "operations"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2027,7 +2614,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Evaluate content against detailed guidelines, ensuring accuracy, consistency, and compliance",
-      "tags": ["compliance", "data-ai"],
+      "tags": [
+        "compliance",
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2037,7 +2627,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Identify edge cases and quality issues; provide structured feedback to improve model outputs",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2047,7 +2639,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Maintain confidentiality and precision in a high-volume, asynchronous review environment",
-      "tags": ["compliance", "data-ai"],
+      "tags": [
+        "compliance",
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2057,7 +2652,9 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Outlier.ai - Community Reviewer / AI Training Contributor (Contract) Remote | Feb 2024 – Present",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2067,7 +2664,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Reviewed and evaluated user-generated and AI-generated content against detailed quality, safety, and policy guidelines.",
-      "tags": ["compliance", "customer-support", "data-ai"],
+      "tags": [
+        "compliance",
+        "customer-support",
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2077,7 +2678,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Contributed to large-scale feedback loops used to improve model performance, consistency, and trust outcomes.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2087,7 +2690,10 @@
       "subsection": null,
       "type": "bullet",
       "text": "Maintained accuracy, confidentiality, and adherence to evolving standards in a distributed, asynchronous work environment.",
-      "tags": ["compliance", "data-ai"],
+      "tags": [
+        "compliance",
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2097,7 +2703,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Identified edge cases and recurring issues, escalating patterns that informed guideline refinement and training improvements.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2107,7 +2715,11 @@
       "subsection": null,
       "type": "bullet",
       "text": "Collaborated within a large-scale contributor ecosystem, supporting consistency, fairness, and trust across platform moderation and review workflows.",
-      "tags": ["customer-support", "data-ai", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "operations"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2117,7 +2729,9 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Outlier.AI — Data Annotator | Remote | Feb 2025 – Present",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2127,7 +2741,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Provide accurate annotation for AI training datasets. Follow detailed guidelines, document edge cases, and review outputs for clarity and consistency.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2137,7 +2753,9 @@
       "subsection": null,
       "type": "role_or_context",
       "text": "Outlier.AI — Data Annotator | Remote – Part-Time | Feb 2025 – Present",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2147,7 +2765,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Reviewed and rated AI training responses for tone, empathy, and community alignment.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2157,7 +2777,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Ensured accuracy, readability, and inclusivity across diverse user-facing scenarios.",
-      "tags": ["customer-support"],
+      "tags": [
+        "customer-support"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2167,7 +2789,9 @@
       "subsection": null,
       "type": "bullet",
       "text": "Provided structured feedback to help improve community moderation and content authenticity.",
-      "tags": ["customer-support"],
+      "tags": [
+        "customer-support"
+      ],
       "role_id": "outlier-ai"
     },
     {
@@ -2177,7 +2801,9 @@
       "subsection": "Cloudflare and dbmb.io",
       "type": "text",
       "text": "Built and configured specialized backend tools for dbmb.io using Cloudflare Workers, connecting front-end interfaces with external APIs while keeping credentials and sensitive logic out of the browser.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2187,7 +2813,12 @@
       "subsection": "Cloudflare and dbmb.io",
       "type": "text",
       "text": "Developed serverless request-handling workflows through Cloudflare Workers to support résumé-tailoring, content-processing, and other interactive website functions.",
-      "tags": ["customer-support", "data-ai", "development", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2197,7 +2828,10 @@
       "subsection": "Cloudflare and dbmb.io",
       "type": "text",
       "text": "Diagnosed API routing, endpoint, CORS, authentication, and deployment issues across Cloudflare-hosted services and static front-end applications.",
-      "tags": ["customer-support", "development"],
+      "tags": [
+        "customer-support",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2207,7 +2841,11 @@
       "subsection": "Cloudflare and dbmb.io",
       "type": "text",
       "text": "Managed Cloudflare DNS, custom-domain configuration, SSL, worker deployment, environment variables, and production troubleshooting.",
-      "tags": ["customer-support", "data-ai", "development"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2217,7 +2855,11 @@
       "subsection": "Cloudflare and dbmb.io",
       "type": "text",
       "text": "Helped transform a static portfolio site into a more functional platform with secure backend-supported tools and administrative workflows.",
-      "tags": ["customer-support", "development", "operations"],
+      "tags": [
+        "customer-support",
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2227,7 +2869,10 @@
       "subsection": "Cloudflare and dbmb.io",
       "type": "text",
       "text": "Future tags: development operations backend cloudflare",
-      "tags": ["development", "operations"],
+      "tags": [
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2237,7 +2882,9 @@
       "subsection": "Android application development",
       "type": "text",
       "text": "Designed, built, tested, and prepared native Android applications using Kotlin and Android Studio.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2247,7 +2894,12 @@
       "subsection": "Android application development",
       "type": "text",
       "text": "Developed Android apps with local data storage, search, structured writing tools, user preferences, privacy-focused workflows, and mobile-responsive interfaces.",
-      "tags": ["customer-support", "data-ai", "development", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2257,7 +2909,10 @@
       "subsection": "Android application development",
       "type": "text",
       "text": "Built and tested app features across the full development cycle, including interface design, debugging, device testing, release builds, store assets, privacy documentation, and tester feedback.",
-      "tags": ["development", "operations"],
+      "tags": [
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2267,7 +2922,9 @@
       "subsection": "Android application development",
       "type": "text",
       "text": "Created Android application bundles and managed versioning, release notes, package configuration, icons, screenshots, and feature graphics for publication.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2277,7 +2934,10 @@
       "subsection": "Android application development",
       "type": "text",
       "text": "Integrated Google Mobile Ads into Android applications and tested banner-ad placement, consent behavior, and production readiness.",
-      "tags": ["development", "operations"],
+      "tags": [
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2287,7 +2947,9 @@
       "subsection": "Android application development",
       "type": "text",
       "text": "Used real tester feedback to identify usability issues, improve navigation, refine features, and prepare applications for wider release.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2297,7 +2959,10 @@
       "subsection": "Android application development",
       "type": "text",
       "text": "Future tags: development android apps product user-experience",
-      "tags": ["customer-support", "development"],
+      "tags": [
+        "customer-support",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2307,7 +2972,10 @@
       "subsection": "Google Play Developer Console",
       "type": "text",
       "text": "Navigated the Google Play Console to configure app listings, content declarations, testing tracks, privacy disclosures, data-safety information, and release requirements.",
-      "tags": ["data-ai", "development"],
+      "tags": [
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2317,7 +2985,10 @@
       "subsection": "Google Play Developer Console",
       "type": "text",
       "text": "Managed internal and closed-testing releases, tester lists, opt-in links, application bundles, version codes, and staged promotion between testing tracks.",
-      "tags": ["development", "marketing-monetization"],
+      "tags": [
+        "development",
+        "marketing-monetization"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2327,7 +2998,9 @@
       "subsection": "Google Play Developer Console",
       "type": "text",
       "text": "Prepared Google Play store materials including descriptions, screenshots, icons, feature graphics, privacy-policy links, and testing instructions.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2337,7 +3010,9 @@
       "subsection": "Google Play Developer Console",
       "type": "text",
       "text": "Coordinated closed beta recruitment and tester communication to meet Google Play testing requirements and collect structured feedback.",
-      "tags": ["operations"],
+      "tags": [
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2347,7 +3022,10 @@
       "subsection": "Google Play Developer Console",
       "type": "text",
       "text": "Troubleshot release-processing, testing-access, package-version, store-listing, and policy-compliance issues within the Google Play developer workflow.",
-      "tags": ["development", "operations"],
+      "tags": [
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2357,7 +3035,10 @@
       "subsection": "Google Play Developer Console",
       "type": "text",
       "text": "Future tags: development apps operations release-management",
-      "tags": ["development", "operations"],
+      "tags": [
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2367,7 +3048,10 @@
       "subsection": "AdMob and AdSense",
       "type": "text",
       "text": "Integrated Google AdMob banner advertising into Android applications and completed required consent and privacy configurations.",
-      "tags": ["development", "marketing-monetization"],
+      "tags": [
+        "development",
+        "marketing-monetization"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2377,7 +3061,10 @@
       "subsection": "AdMob and AdSense",
       "type": "text",
       "text": "Configured AdMob ad units, test ads, production IDs, app registration, and regional consent messaging for mobile releases.",
-      "tags": ["development", "marketing-monetization"],
+      "tags": [
+        "development",
+        "marketing-monetization"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2417,7 +3104,10 @@
       "subsection": "AdMob and AdSense",
       "type": "text",
       "text": "Balanced advertising placement with usability, page clarity, and the overall visitor experience across web and mobile products.",
-      "tags": ["development", "marketing-monetization"],
+      "tags": [
+        "development",
+        "marketing-monetization"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2427,7 +3117,11 @@
       "subsection": "AdMob and AdSense",
       "type": "text",
       "text": "Future tags: development monetization marketing operations",
-      "tags": ["development", "marketing-monetization", "operations"],
+      "tags": [
+        "development",
+        "marketing-monetization",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2437,7 +3131,11 @@
       "subsection": "Namecheap, domains and email",
       "type": "text",
       "text": "Managed domains, DNS records, email configuration, and website connections through Namecheap.",
-      "tags": ["customer-support", "data-ai", "development"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2447,7 +3145,10 @@
       "subsection": "Namecheap, domains and email",
       "type": "text",
       "text": "Configured custom-domain records for websites hosted through GitHub Pages, Cloudflare, and other deployment platforms.",
-      "tags": ["data-ai", "development"],
+      "tags": [
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2457,7 +3158,11 @@
       "subsection": "Namecheap, domains and email",
       "type": "text",
       "text": "Supported SSL, DNS propagation, email-client setup, IMAP configuration, and troubleshooting for domain-based business email.",
-      "tags": ["customer-support", "data-ai", "development"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2467,7 +3172,11 @@
       "subsection": "Namecheap, domains and email",
       "type": "text",
       "text": "Connected branded domains and email addresses to live websites, contact workflows, and business communications.",
-      "tags": ["customer-support", "data-ai", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2477,7 +3186,12 @@
       "subsection": "Namecheap, domains and email",
       "type": "text",
       "text": "Maintained domain settings while diagnosing conflicts between registrars, DNS providers, hosting platforms, and email services.",
-      "tags": ["customer-support", "data-ai", "development", "healthcare"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development",
+        "healthcare"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2487,7 +3201,12 @@
       "subsection": "Namecheap, domains and email",
       "type": "text",
       "text": "Future tags: development operations domains technical-support",
-      "tags": ["customer-support", "data-ai", "development", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2497,7 +3216,12 @@
       "subsection": "Supabase",
       "type": "text",
       "text": "Used Supabase to support application data, backend workflows, and interactive web-product prototypes.",
-      "tags": ["customer-support", "data-ai", "development", "operations"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2507,7 +3231,11 @@
       "subsection": "Supabase",
       "type": "text",
       "text": "Connected front-end interfaces with Supabase services to support structured data storage and application functionality.",
-      "tags": ["customer-support", "data-ai", "development"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2517,7 +3245,11 @@
       "subsection": "Supabase",
       "type": "text",
       "text": "Worked with database tables, project configuration, API credentials, and client-side integrations while troubleshooting access and data-flow issues.",
-      "tags": ["customer-support", "data-ai", "development"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2527,10 +3259,11 @@
       "subsection": "Supabase",
       "type": "text",
       "text": "Evaluated when to use cloud database storage versus local-only storage based on privacy, cost, complexity, and user needs.",
-      "tags": ["customer-support"],
+      "tags": [
+        "customer-support"
+      ],
       "role_id": "independent-digital"
     },
-
     {
       "id": "resume-line-0788",
       "source_order": 788,
@@ -2538,7 +3271,9 @@
       "subsection": "Git and GitHub",
       "type": "text",
       "text": "Use Git and GitHub to create and manage repositories, branches, commits, pull requests, releases, and production website deployments.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2548,7 +3283,11 @@
       "subsection": "Git and GitHub",
       "type": "text",
       "text": "Maintain multiple live websites and interactive projects through GitHub, including file organization, version history, deployment troubleshooting, and iterative updates.",
-      "tags": ["customer-support", "data-ai", "development"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2558,7 +3297,10 @@
       "subsection": "Git and GitHub",
       "type": "text",
       "text": "Diagnose GitHub Pages issues involving repository structure, custom domains, paths, cached assets, routing, and deployment status.",
-      "tags": ["data-ai", "development"],
+      "tags": [
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2568,7 +3310,9 @@
       "subsection": "Git and GitHub",
       "type": "text",
       "text": "Use GitHub directly from desktop and mobile development environments to update, test, commit, and publish production code.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2578,7 +3322,11 @@
       "subsection": "Git and GitHub",
       "type": "text",
       "text": "Built and deployed complete browser-game projects from an Android phone using Acode, GitHub, and mobile testing tools.",
-      "tags": ["customer-support", "development", "gaming"],
+      "tags": [
+        "customer-support",
+        "development",
+        "gaming"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2588,7 +3336,9 @@
       "subsection": "Git and GitHub",
       "type": "text",
       "text": "Review file changes, compare versions, restore prior code, resolve basic merge conflicts, and safely separate experimental work from production updates.",
-      "tags": ["development"],
+      "tags": [
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2598,7 +3348,12 @@
       "subsection": "Git and GitHub",
       "type": "text",
       "text": "Organize multi-project repositories containing websites, games, images, data files, documentation, and standalone application code.",
-      "tags": ["data-ai", "development", "gaming", "operations"],
+      "tags": [
+        "data-ai",
+        "development",
+        "gaming",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2608,7 +3363,11 @@
       "subsection": "Git and GitHub",
       "type": "text",
       "text": "Coordinate GitHub-hosted front ends with Cloudflare Workers and other external services to create full interactive workflows.",
-      "tags": ["customer-support", "development", "operations"],
+      "tags": [
+        "customer-support",
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2618,7 +3377,9 @@
       "subsection": "Git and GitHub",
       "type": "text",
       "text": "Write clear commit messages and maintain version-controlled records of fixes, content updates, feature changes, and deployment work.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2628,7 +3389,10 @@
       "subsection": "Git and GitHub",
       "type": "text",
       "text": "Future tags: development github operations version-control",
-      "tags": ["development", "operations"],
+      "tags": [
+        "development",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2638,7 +3402,10 @@
       "subsection": null,
       "type": "text",
       "text": "Created a private Android writing application with local-only storage, search, structured journal formats, simple sketching, and user-controlled content organization.",
-      "tags": ["customer-support", "development"],
+      "tags": [
+        "customer-support",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2648,7 +3415,10 @@
       "subsection": null,
       "type": "text",
       "text": "Developed app privacy policies, user disclosures, beta-testing instructions, and store-listing content to support responsible product release.",
-      "tags": ["customer-support", "development"],
+      "tags": [
+        "customer-support",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2658,7 +3428,10 @@
       "subsection": null,
       "type": "text",
       "text": "Built beta-tester recruitment and response-tracking workflows using Google Forms and Google Sheets, allowing submissions to be reviewed and exported as CSV data.",
-      "tags": ["data-ai", "operations"],
+      "tags": [
+        "data-ai",
+        "operations"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2668,7 +3441,10 @@
       "subsection": null,
       "type": "text",
       "text": "Designed and maintained responsive web portfolios, project libraries, filterable content, interactive tools, and mobile-friendly navigation.",
-      "tags": ["data-ai", "development"],
+      "tags": [
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2678,7 +3454,11 @@
       "subsection": null,
       "type": "text",
       "text": "Developed browser games and interactive prototypes using HTML, CSS, JavaScript, Canvas, structured game states, scoring systems, and user-feedback loops.",
-      "tags": ["customer-support", "development", "gaming"],
+      "tags": [
+        "customer-support",
+        "development",
+        "gaming"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2688,7 +3468,10 @@
       "subsection": null,
       "type": "text",
       "text": "Managed projects from concept through planning, development, troubleshooting, deployment, tester recruitment, feedback collection, and iterative improvement.",
-      "tags": ["customer-support", "development"],
+      "tags": [
+        "customer-support",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2698,7 +3481,11 @@
       "subsection": null,
       "type": "text",
       "text": "Used analytics, user behavior, support feedback, and live testing to identify friction and improve digital experiences.",
-      "tags": ["customer-support", "data-ai", "development"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
@@ -2708,23 +3495,57 @@
       "subsection": null,
       "type": "text",
       "text": "Created privacy-focused applications and made product decisions about local storage, account requirements, data collection, and third-party services.",
-      "tags": ["customer-support", "data-ai", "development"],
+      "tags": [
+        "customer-support",
+        "data-ai",
+        "development"
+      ],
       "role_id": "independent-digital"
     },
     {
       "id": "resume-line-0809",
       "source_order": 809,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Retail Associate / Sales Floor & Warehouse Support | Myrtle Beach, SC | 2026",
-      "tags": ["customer-support", "retail-hospitality"],
+      "tags": [
+        "customer-support",
+        "retail-hospitality"
+      ],
+      "role_id": "palmetto-goodwill"
+    },
+    {
+      "id": "resume-line-0840",
+      "source_order": 840,
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
+      "subsection": null,
+      "type": "text",
+      "text": "Welcome donors at the donation intake door, provide customer service, and prepare donation receipts.",
+      "tags": [
+        "customer-support",
+        "operations",
+        "retail-hospitality"
+      ],
+      "role_id": "palmetto-goodwill"
+    },
+    {
+      "id": "resume-line-0841",
+      "source_order": 841,
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
+      "subsection": null,
+      "type": "text",
+      "text": "Meet production KPIs and merchandise quality standards while balancing donation intake, sorting, and pricing responsibilities.",
+      "tags": [
+        "operations",
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0811",
       "source_order": 811,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Operated the point-of-sale register, processed customer purchases, handled payments, and maintained accuracy during busy retail periods.",
@@ -2739,261 +3560,368 @@
     {
       "id": "resume-line-0812",
       "source_order": 812,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Assisted customers with locating merchandise, answering questions, resolving routine concerns, and creating a welcoming shopping experience.",
-      "tags": ["customer-support", "retail-hospitality"],
+      "tags": [
+        "customer-support",
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0813",
       "source_order": 813,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Stocked and organized merchandise across the sales floor while maintaining clear aisles, logical product placement, and attractive displays.",
-      "tags": ["retail-hospitality"],
+      "tags": [
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0814",
       "source_order": 814,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Sorted incoming donations and merchandise, evaluated condition, and prepared items for pricing and placement on the sales floor.",
-      "tags": ["retail-hospitality"],
+      "tags": [
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0815",
       "source_order": 815,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Priced donated goods using store guidelines, product condition, category, and resale considerations.",
-      "tags": ["retail-hospitality"],
+      "tags": [
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0816",
       "source_order": 816,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Rotated merchandise and reorganized sections to improve visibility, accessibility, and shopping flow.",
-      "tags": ["retail-hospitality"],
+      "tags": [
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0817",
       "source_order": 817,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Supported furniture, warehouse, and sales-floor operations by moving merchandise safely and coordinating space for incoming inventory.",
-      "tags": ["customer-support", "operations", "retail-hospitality"],
+      "tags": [
+        "customer-support",
+        "operations",
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0818",
       "source_order": 818,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Monitored shelves and racks for misplaced, damaged, or unpriced merchandise and corrected issues promptly.",
-      "tags": ["retail-hospitality"],
+      "tags": [
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0819",
       "source_order": 819,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Balanced register duties, stocking, customer assistance, pricing, recovery, and warehouse support based on immediate operational needs.",
-      "tags": ["customer-support", "operations", "retail-hospitality"],
+      "tags": [
+        "customer-support",
+        "operations",
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0820",
       "source_order": 820,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Worked collaboratively with cashiers, production staff, supervisors, and warehouse employees to maintain daily store flow.",
-      "tags": ["leadership", "retail-hospitality"],
+      "tags": [
+        "leadership",
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0821",
       "source_order": 821,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Followed cash-handling, safety, loss-prevention, and donation-processing procedures.",
-      "tags": ["compliance", "operations"],
+      "tags": [
+        "compliance",
+        "operations"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0822",
       "source_order": 822,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Adapted quickly between customer-facing and behind-the-scenes tasks in a high-volume retail environment.",
-      "tags": ["customer-support", "retail-hospitality"],
+      "tags": [
+        "customer-support",
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0823",
       "source_order": 823,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
       "subsection": null,
       "type": "text",
       "text": "Future tags: retail customer-support operations inventory",
-      "tags": ["customer-support", "operations", "retail-hospitality"],
+      "tags": [
+        "customer-support",
+        "operations",
+        "retail-hospitality"
+      ],
       "role_id": "palmetto-goodwill"
     },
     {
       "id": "resume-line-0825",
       "source_order": 825,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "AI Data Quality Reviewer / Data Labeling Contributor | WorkAda",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
+      "role_id": "workada"
+    },
+    {
+      "id": "resume-line-0842",
+      "source_order": 842,
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
+      "subsection": null,
+      "type": "text",
+      "text": "Record and submit demonstrations of realistic software workflows using simulated data to help train AI systems to use business and productivity applications more effectively.",
+      "tags": [
+        "data-ai",
+        "operations"
+      ],
+      "role_id": "workada"
+    },
+    {
+      "id": "resume-line-0843",
+      "source_order": 843,
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
+      "subsection": null,
+      "type": "text",
+      "text": "Demonstrate document creation, spreadsheet and table preparation, and data visualization using Notion, Microsoft Word, Microsoft Excel, and Power BI.",
+      "tags": [
+        "data-ai",
+        "operations"
+      ],
+      "role_id": "workada"
+    },
+    {
+      "id": "resume-line-0844",
+      "source_order": 844,
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
+      "subsection": null,
+      "type": "text",
+      "text": "Simulate project planning and task management in Motion and issue tracking in Jira, capturing end-to-end workflows for AI training.",
+      "tags": [
+        "data-ai",
+        "operations"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0827",
       "source_order": 827,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Compared image pairs and datasets using detailed project guidelines to evaluate visual consistency, quality, and task-specific criteria.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0828",
       "source_order": 828,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Reviewed generated and edited images for visual artifacts, inconsistent lighting, malformed details, repeated textures, distorted text, and other indicators associated with AI generation.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0829",
       "source_order": 829,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Evaluated whether images followed prompts and labeling requirements, documenting mismatches and ambiguous cases with structured reasoning.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0830",
       "source_order": 830,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Annotated and categorized image data for use in AI-training and quality-evaluation workflows.",
-      "tags": ["data-ai", "operations"],
+      "tags": [
+        "data-ai",
+        "operations"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0831",
       "source_order": 831,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Identified subtle differences between original, edited, and generated images while maintaining accuracy across high-volume review tasks.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0832",
       "source_order": 832,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Applied evolving quality standards consistently and escalated unclear edge cases rather than making unsupported assumptions.",
-      "tags": ["compliance", "customer-support", "data-ai"],
+      "tags": [
+        "compliance",
+        "customer-support",
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0833",
       "source_order": 833,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Recorded structured labels, ratings, and written explanations to support model evaluation and dataset quality.",
-      "tags": ["customer-support", "data-ai"],
+      "tags": [
+        "customer-support",
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0834",
       "source_order": 834,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Reviewed facial details, hands, backgrounds, shadows, reflections, object boundaries, perspective, and metadata presented within the task when assessing image authenticity or generation artifacts.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0835",
       "source_order": 835,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Maintained confidentiality and attention to detail while completing asynchronous data-labeling assignments.",
-      "tags": ["compliance", "data-ai"],
+      "tags": [
+        "compliance",
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0836",
       "source_order": 836,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Followed complex rubrics and updated instructions while preserving consistency across large image-review datasets.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0837",
       "source_order": 837,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Performed quality-control review of AI-generated visual content, identifying recurring failure patterns and providing feedback useful for model improvement.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0838",
       "source_order": 838,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Distinguished between normal photographic imperfections and potential synthetic-generation artifacts using careful side-by-side comparison.",
-      "tags": ["data-ai"],
+      "tags": [
+        "data-ai"
+      ],
       "role_id": "workada"
     },
     {
       "id": "resume-line-0839",
       "source_order": 839,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Future tags: ai data quality-analysis operations",
-      "tags": ["data-ai", "operations"],
+      "tags": [
+        "data-ai",
+        "operations"
+      ],
       "role_id": "workada"
     }
   ]
