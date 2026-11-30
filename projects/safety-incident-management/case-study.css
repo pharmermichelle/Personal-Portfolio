@@ -16,3 +16,14 @@ h2 { font-size: 1.3rem; margin-top: 1.65rem; line-height: 1.25; }
 .notice { background: #fff1bb; color: #503700; border-left: .3rem solid #a87400; padding: .6rem .85rem; border-radius: .35rem; }
 .lead { font-size: 1.12rem; }
 li + li { margin-top: .4rem; }
+
+:root[data-theme='dark'] { color-scheme: dark; color: #f2f7fc; background: #10273d; }
+[data-theme='dark'] article { background: #1c344c; border-color: #5b7993; }
+[data-theme='dark'] article a:not(.launch) { color: #7ee2cc; }
+[data-theme='dark'] :focus-visible { outline-color: #ffc65a; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { color-scheme: dark; color: #f2f7fc; background: #10273d; }
+  :root:not([data-theme]) article { background: #1c344c; border-color: #5b7993; }
+  :root:not([data-theme]) article a:not(.launch) { color: #7ee2cc; }
+  :root:not([data-theme]) :focus-visible { outline-color: #ffc65a; }
+}

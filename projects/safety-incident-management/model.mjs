@@ -48,20 +48,51 @@ export function latestRecords(records) {
   return [...latest.values()];
 }
 
+export const hasText = value => typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 700;
+export const actionNeedsEvidence = action => !action.done || !hasText(action.evidence);
+
+export function scheduledChecks(state, today = date()) {
+  return Object.keys(registers).flatMap(register => latestRecords(state.logs[register] ?? [])
+    .map(record => ({ ...record, register, overdue: record.due < today })))
+    .sort((first, second) => first.due.localeCompare(second.due));
+}
+
 export function summary(state, today = date()) {
   const latest = state.incidents.filter(item => item.type === 'Incident').map(item => item.occurred).sort().at(-1);
+  const occurrenceAges = state.incidents.map(item => elapsed(item.occurred, today));
   return {
+    last30: occurrenceAges.filter(age => age >= 0 && age < 30).length,
+    preceding30: occurrenceAges.filter(age => age >= 30 && age < 60).length,
     open: state.incidents.filter(item => item.status !== 'Resolved').length,
     nearMisses: state.incidents.filter(item => item.type === 'Near miss').length,
     daysSince: latest ? elapsed(latest, today) : null,
-    overdue: state.incidents.flatMap(item => item.actions).filter(action => !action.done && action.due < today).length,
+    overdue: state.incidents.filter(item => item.status !== 'Resolved').flatMap(item => item.actions).filter(action => actionNeedsEvidence(action) && action.due < today).length,
     resolved: state.incidents.filter(item => item.status === 'Resolved').length
   };
 }
 
-export function update(state, event, today = date()) {
+function documentation(value, label) {
+  if (!hasText(value)) {
+    throw new Error(label + ' must contain 1–700 characters of text.');
+  }
+  return value.trim();
+}
+
+export function closureBlocker(incident) {
+  if (![incident.findings, incident.cause].every(hasText)) {
+    return 'Record investigation findings and root cause.';
+  }
+  if (!incident.actions.length) return 'Assign at least one corrective or preventive action.';
+  if (incident.actions.some(action => !action.done)) return 'Complete all assigned actions before resolving.';
+  if (incident.actions.some(actionNeedsEvidence)) {
+    return 'Document completion evidence for every action.';
+  }
+  return '';
+}
+
+export function update(state, event, today = date(), now = new Date()) {
   const next = structuredClone(state);
-  const values = event.values;
+  const values = event.values ?? {};
   if (event.type === 'report') {
     if (values.occurred > today) throw new Error('Choose an occurrence date of today or earlier.');
     next.incidents.unshift({ ...values, id: next.next++, status: 'Reported', findings: '', cause: '', resolution: '', actions: [], history: [values.type + ' reported · ' + today] });
@@ -93,33 +124,46 @@ export function update(state, event, today = date()) {
   if (!incident || incident.status === 'Resolved') throw new Error('This incident is read-only.');
   let log;
   switch (event.type) {
-    case 'investigate':
-      incident.findings = values.findings;
-      incident.cause = values.cause;
-      incident.department = values.department;
-      incident.status = 'Investigating';
-      log = 'Investigation and root cause recorded';
+    case 'investigate': {
+      const previous = { findings: incident.findings, cause: incident.cause, department: incident.department };
+      const updated = {
+        findings: documentation(values.findings, 'Investigation findings'),
+        cause: documentation(values.cause, 'Root cause'),
+        department: values.department
+      };
+      if (!departments.includes(updated.department)) throw new Error('Choose a responsible department.');
+      const previouslyInvestigated = incident.status === 'Investigating' || hasText(previous.findings) || hasText(previous.cause);
+      if (previouslyInvestigated && Object.keys(updated).every(field => updated[field] === previous[field])) return next;
+      if (previouslyInvestigated) {
+        (incident.investigationRevisions ??= []).unshift({ timestamp: now.toISOString(), previous, updated });
+      }
+      Object.assign(incident, updated, { status: 'Investigating' });
+      log = previouslyInvestigated ? 'Investigation revised' : 'Investigation and root cause recorded';
       break;
+    }
     case 'action':
       incident.actions.push({ ...values, id: next.next++, done: false });
       log = values.type + ' action assigned to ' + values.owner + ' · ' + values.title;
       break;
     case 'complete': {
       const action = incident.actions.find(item => item.id === event.actionId);
-      if (!action || action.done) throw new Error('This action is already closed.');
+      if (!action || !actionNeedsEvidence(action)) {
+        throw new Error('This action is already closed.');
+      }
+      const evidence = documentation(values.evidence, 'Completion evidence');
+      log = (action.done ? 'Completion evidence recorded' : 'Action completed') + ' · ' + action.title;
       action.done = true;
-      action.evidence = values.evidence;
-      log = 'Action completed · ' + action.title;
+      action.evidence = evidence;
       break;
     }
-    case 'resolve':
-      if (!incident.cause || !incident.findings || !incident.actions.length || incident.actions.some(action => !action.done)) {
-        throw new Error('Record the findings and root cause and complete at least one action before resolving.');
-      }
-      incident.resolution = values.resolution;
+    case 'resolve': {
+      const blocked = closureBlocker(incident);
+      if (blocked) throw new Error(blocked);
+      incident.resolution = documentation(values.resolution, 'Resolution summary');
       incident.status = 'Resolved';
       log = 'Incident resolved';
       break;
+    }
     default: throw new Error('Unknown operation.');
   }
   incident.history.unshift(log + ' · ' + today);

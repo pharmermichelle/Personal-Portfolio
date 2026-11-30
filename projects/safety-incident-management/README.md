@@ -10,4 +10,17 @@ Days since last incident are measured by local calendar date and exclude near mi
 
 Run the model checks with `node projects/safety-incident-management/model.test.mjs`.
 
-Run desktop and narrow Chromium checks with `npx playwright test --config projects/safety-incident-management/playwright.config.cjs` after installing the existing repository test dependencies and Playwright Chromium. Set `CARE_DEMO_CHROMIUM` to use a system Chromium binary.
+Run Chromium, Firefox, and WebKit checks at 320, 390, 768, and 1440 CSS pixels with `npx playwright test --config projects/safety-incident-management/playwright.config.cjs` after installing the existing repository test dependencies and the three Playwright browsers. Set `CARE_DEMO_CHROMIUM` to use a system Chromium binary.
+
+## Review checklist
+
+- From Workspace, report a fictional near miss. Confirm the record directs you to investigation, assignment, evidence, and resolution in order. Revise an investigation, reload, and compare the timestamped previous and updated findings, cause, and department.
+- Complete the walkthrough from a clean browser and return to Workspace. Confirm the near miss moves from open to resolved. Compare Reports counts to the open work and record history.
+- Review overdue and scheduled entries, log a recurring check, and publish and acknowledge a simulated SOP version. Confirm earlier entries and acknowledgments remain visible.
+- On Android, try portrait and landscape, light and dark themes, larger system text, TalkBack, keyboard focus, dialog dismissal, reload, and Reset Demo. Time-sensitive labels refresh on calendar rollover and tab return without rebuilding the view.
+
+Reports trends count incidents and near misses by occurrence date in two consecutive 30-day periods. The current period includes today and the previous 29 local dates. The previous period covers days 30 through 59 ago. These are counts from fictional records.
+
+## Release and rollback
+
+Keep PR #50 a draft until approval. After approval verify CI against current main, record the current Pages deployment and merge SHA, and verify the Projects card, both Safety links, walkthrough completion, and unaffected portfolio entries once Pages deploys. If a release needs rollback, open a narrow revert PR from current main and obtain approval before merging it. Use `git revert -m 1 <merge-sha>` for a merge commit, preserve other project cards, and verify the Pages rebuild. The revert leaves browser-local data in place.

@@ -13,6 +13,10 @@ jobs:
   workflow-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -20,6 +24,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: node projects/safety-incident-management/model.test.mjs
-      - run: npx playwright test --config projects/safety-incident-management/playwright.config.cjs --workers 2
+      - run: npm install --prefix "$RUNNER_TEMP/safety-axe" --no-audit --no-fund axe-core@4.14.1
+        if: matrix.browser == 'chromium'
+      - run: SAFETY_BROWSER="${{ matrix.browser }}" SAFETY_AXE_PATH="$RUNNER_TEMP/safety-axe/node_modules/axe-core/axe.min.js" npx playwright test --config projects/safety-incident-management/playwright.config.cjs --workers 2
