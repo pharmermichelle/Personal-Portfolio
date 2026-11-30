@@ -1,0 +1,64 @@
+name: Portfolio consolidation verification
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/portfolio-consolidation.yml'
+      - '.gitignore'
+      - 'apps/package*.json'
+      - 'apps/public/**'
+      - 'apps/src/**'
+
+permissions:
+  contents: read
+
+jobs:
+  portfolio-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/package-lock.json
+      - name: Verify checkout and dependency rules
+        run: |
+          test -z "$(git ls-files apps/node_modules apps/build)"
+          git check-ignore --no-index node_modules/probe apps/node_modules/probe apps/build/probe
+          test -f .nojekyll
+          test "$(cat CNAME)" = michellew.io
+      - run: npm ci --no-audit --no-fund
+        working-directory: apps
+      - name: Verify reproducible React output
+        working-directory: apps
+        run: |
+          npm run build
+          find build -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/first-build.sha256"
+          test -s "$RUNNER_TEMP/first-build.sha256"
+          npm run build
+          find build -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/second-build.sha256"
+          diff -u "$RUNNER_TEMP/first-build.sha256" "$RUNNER_TEMP/second-build.sha256"
+
+  published-guardrails:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: c3b193dae793264db0496a891a44ea66632378c9 # PR #61
+          sparse-checkout: .gitignore
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify published ignore patterns
+        run: |
+          git check-ignore --no-index node_modules/probe nested/.env.local nested/.env.production nested/.DS_Store nested/desktop.ini nested/editor.swp
+          for template in .env.example .env.sample .env.template; do
+            if git check-ignore --no-index --quiet "nested/$template"; then
+              echo "An environment template was ignored"
+              exit 1
+            fi
+          done
