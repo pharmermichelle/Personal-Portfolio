@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const url = 'http://care-journey.test/projects/patient-care-journey/';
 const types = {
-  'index.html': 'text/html', 'styles.css': 'text/css', 'case-study.css': 'text/css', 'case-study.html': 'text/html', 'app.mjs': 'text/javascript', 'model.mjs': 'text/javascript', 'visit.mjs': 'text/javascript'
+  'index.html': 'text/html', 'styles.css': 'text/css', 'case-study.css': 'text/css', 'case-study.html': 'text/html', 'app.mjs': 'text/javascript', 'model.mjs': 'text/javascript', 'visit.mjs': 'text/javascript', 'operations.mjs': 'text/javascript'
 };
 
 test.beforeEach(async ({ page }) => {
@@ -220,11 +220,146 @@ test('axe scan covers the primary workspace and case study', async ({ page }) =>
   await scan();
   await page.getByRole('button', { name: /Theme/ }).click();
   await page.getByRole('button', { name: /Theme/ }).click();
-  for (const label of ['Patients', 'Work queue', 'Appointments']) {
+  for (const label of ['Patients', 'Work queue', 'Appointments', 'Performance']) {
     await page.getByRole('navigation').getByRole('button', { name: label }).click();
     await scan();
   }
   await page.getByRole('link', { name: 'Read Case Study' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await scan();
+});
+
+test('exceptions update the journey and performance drill-downs', async ({ page }) => {
+  await page.getByRole('button', { name: 'Maya Bennett', exact: true }).click();
+  await page.getByRole('button', { name: 'Submit appeal' }).click();
+  await page.getByLabel('Appeal rationale or decision').fill('Fictional payer review requested.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await page.getByRole('button', { name: 'Record appeal decision' }).click();
+  await page.getByLabel('Appeal rationale or decision').fill('Simulated denial overturned.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('button', { name: 'Advance to Scheduling' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Transfer ownership' }).click();
+  await page.getByRole('combobox', { name: 'Receiving department' }).selectOption('Scheduling');
+  await page.getByRole('combobox', { name: 'Receiving staff member' }).selectOption('Jordan Ellis');
+  await page.getByLabel('Handoff summary').fill('Coordinate appointment time.');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText(/Scheduling · Jordan Ellis/).first()).toBeVisible();
+  await page.getByRole('navigation').getByRole('button', { name: 'Performance' }).click();
+  await expect(page.getByRole('heading', { name: 'Service-level targets' })).toBeVisible();
+  await noHorizontalOverflow(page);
+  await page.getByRole('button', { name: 'Jordan Ellis', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Assigned to' })).toHaveValue('Jordan Ellis');
+});
+
+test('upheld appeal stays blocked and a plan change clears approval and a booking', async ({ page }) => {
+  const btn = name => page.getByRole('button', { name, exact: true });
+  const save = () => btn('Save changes').click();
+  await btn('Maya Bennett').click();
+  await btn('Submit appeal').click();
+  await page.getByLabel('Appeal rationale or decision').fill('Synthetic documentation submitted.');
+  await save();
+  await btn('Record appeal decision').click();
+  await page.getByRole('combobox', { name: 'Appeal status' }).selectOption('Upheld');
+  await page.getByLabel('Appeal rationale or decision').fill('Simulated denial upheld.');
+  await save();
+  await expect(btn('Advance to Scheduling')).toBeDisabled();
+  await btn('Change payer').click();
+  await page.getByLabel('Reason for change').fill('Synthetic plan replaced.');
+  await save();
+  await expect(page.getByText('Authorization · Not reviewed', { exact: true })).toBeVisible();
+
+  await page.getByRole('navigation').getByRole('button', { name: 'Patients' }).click();
+  await btn('Nora Sullivan').click();
+  await btn('Record coverage').click();
+  await page.getByLabel('Prior authorization').selectOption('Approved');
+  await save();
+  await btn('Change payer').click();
+  await page.getByLabel('Reason for change').fill('Synthetic plan changed before booking.');
+  await save();
+  await expect(page.getByText('Authorization · Not reviewed', { exact: true })).toBeVisible();
+  await expect(btn('Advance to Scheduling')).toBeDisabled();
+
+  await page.getByRole('navigation').getByRole('button', { name: 'Patients' }).click();
+  await btn('Rosa Alvarez').click();
+  await btn('Change payer').click();
+  await page.getByLabel('Reason for change').fill('Synthetic plan updated before the visit.');
+  await save();
+  await expect(page.getByText('No current booking', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Booking released after payer change/)).toBeVisible();
+  await expect(btn('Advance to Scheduling')).toBeDisabled();
+  await btn('Transfer ownership').click();
+  await page.getByRole('combobox', { name: 'Receiving staff member' }).selectOption('Jordan Ellis');
+  await page.getByLabel('Handoff summary').fill('Verify new coverage.');
+  await page.getByRole('checkbox', { name: 'Reassign open work to the receiving staff member' }).check();
+  await save();
+  await expect(page.getByText(/Confirm visit instructions reassigned/)).toBeVisible();
+});
+
+test('duplicate slot, cancellation, rescheduling, no-show outreach and administrative closure', async ({ page }) => {
+  const btn = name => page.getByRole('button', { name, exact: true });
+  const save = () => btn('Save changes').click();
+  const nav = name => page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
+  await nav('Patients');
+  await btn('Rosa Alvarez').click();
+  await btn('Record visit outcome').click();
+  await page.getByRole('combobox', { name: 'Outcome' }).selectOption('Cancelled');
+  await page.getByLabel('Outcome note').fill('Fictional patient requested a new time.');
+  await save();
+  await expect(page.getByText(/Cancelled · .*Fictional patient/)).toBeVisible();
+  await btn('Book visit').click();
+  await page.getByLabel('Visit date and time (local)').fill('2026-12-02T15:00');
+  await save();
+  await btn('Reschedule visit').click();
+  await page.getByLabel('Visit date and time (local)').fill('2026-12-02T16:00');
+  await save();
+  await expect(page.getByText(/Superseded ·/)).toBeVisible();
+
+  await nav('Patients');
+  await btn('Theo Park').click();
+  await btn('Record visit outcome').click();
+  await page.getByRole('combobox', { name: 'Outcome' }).selectOption('No-show');
+  await page.getByLabel('Outcome note').fill('No arrival at elapsed fictional visit.');
+  await save();
+  await expect(page.getByText('Contact patient after missed visit', { exact: true })).toBeVisible();
+  await btn('Book visit').click();
+  await page.getByLabel('Visit date and time (local)').fill('2026-12-02T16:00');
+  await save();
+  await expect(page.getByRole('alert')).toContainText('already has an appointment');
+  await btn('Cancel').click();
+  await btn('Administrative closure').click();
+  await page.getByLabel('Closure reason').fill('Referred back after documented outreach.');
+  await save();
+  await expect(page.getByRole('alert')).toContainText('Resolve all open work');
+  await btn('Cancel').click();
+  await btn('Record outreach').click();
+  await page.getByLabel('Outreach note').fill('Called the fictional patient and notified the referring clinic.');
+  await save();
+  await expect(page.getByText(/Called the fictional patient/)).toBeVisible();
+  const work = page.getByRole('listitem').filter({ has: btn('Complete') });
+  while (await work.count()) await work.first().getByRole('button', { name: 'Complete', exact: true }).click();
+  await btn('Administrative closure').click();
+  await page.getByLabel('Closure reason').fill('Referred back after documented outreach.');
+  await save();
+  await expect(page.getByText(/Administrative closure · Referred back/).first()).toBeVisible();
+  await expect(btn('Advance to Closed')).toHaveCount(0);
+});
+
+
+test('an unversioned browser save is migrated without inventing attendance', async ({ page }) => {
+  const key = 'michellew.patient-care-journey.v1';
+  await page.evaluate(storageKey => {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    delete saved.version;
+    const record = saved.patients.find(patient => patient.id === 'PC-1008');
+    record.name = 'Legacy Fictional Patient';
+    delete record.closure;
+    delete record.followUp;
+    record.appointment = { slot: record.appointment.slot, mode: record.appointment.mode };
+    localStorage.setItem(storageKey, JSON.stringify(saved));
+  }, key);
+  await page.reload();
+  await page.getByRole('navigation').getByRole('button', { name: 'Patients' }).click();
+  await page.getByRole('button', { name: 'Legacy Fictional Patient', exact: true }).click();
+  await expect(page.getByText(/Legacy closure · Attendance was not tracked/)).toBeVisible();
+  await expect(await page.evaluate(storageKey => JSON.parse(localStorage.getItem(storageKey)).version, key)).toBe(2);
 });

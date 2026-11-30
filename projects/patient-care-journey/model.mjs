@@ -1,3 +1,4 @@
+import { applyException, departments, reviseAuthorization } from './operations.mjs';
 import { appointmentWindow, restoreState, applyVisitAction, archiveAppointment, requiredText } from './visit.mjs';
 export { appointmentWindow, restoreState } from './visit.mjs';
 
@@ -19,7 +20,7 @@ function record(id, data, now) {
   return {
     id, name: data.name, service: data.service, source: data.source, payer: data.payer,
     owner: data.owner, priority: data.priority, received: data.received,
-    stage: 0, referral: 'Received', verification: 'Pending', authorization: 'Not reviewed',
+    stage: 0, stageSince: data.received, department: departments[0], referral: 'Received', verification: 'Pending', authorization: 'Not reviewed',
     appointment: null, closure: null, followUp: null, checks: [], tasks: [], history: [
       { kind: 'Referral', detail: 'Referral received from ' + data.source, at: now.toISOString() }
     ]
@@ -42,21 +43,30 @@ export function seed(now = new Date()) {
     version: 2,
     next: 10,
     patients: scenarios.map(([name, stage, priority, authorization, title, type, due], index) => {
-      const received = day(-3 - index, now);
+      const received = day(-7 - index, now);
       const patient = record('PC-' + (1001 + index), {
         name, service: services[index % services.length], source: ['Westhaven Family Practice', 'Pinecrest Primary Care', 'Millstone Community Clinic'][index % 3],
         payer: payers[index % payers.length], owner: owners[index % owners.length], priority, received
       }, new Date(received + 'T09:00'));
-      const event = (kind, detail, metadata = {}, offset = -3) => patient.history.unshift({ kind, detail, at: new Date(day(offset, now) + 'T10:00').toISOString(), ...metadata });
+      const event = (kind, detail, metadata = {}, offset = -3) => patient.history.unshift({ kind, detail, at: new Date(day(offset, now) + 'T10:00').toISOString(), localDate: day(offset, now), ...metadata });
       patient.stage = stage;
+      patient.stageSince = stage ? day(index === 0 ? -5 : -3, now) : received;
+      patient.department = departments[Math.min(stage, 3)];
       patient.referral = stage ? 'Accepted' : index === 1 ? 'Needs information' : 'Received';
       patient.verification = stage ? 'Verified' : 'Pending';
       patient.authorization = authorization;
-      if (stage) event('Referral', 'Referral accepted');
-      if (stage) event('Coverage', 'Coverage verified · authorization ' + authorization.toLowerCase());
+      if (stage) event('Referral', 'Referral accepted', {}, -7);
+      const attempt = { id: 'initial-auth', submitted: day(authorization === 'Submitted' ? -4 : -6, now), payer: patient.payer };
+      if (['Submitted', 'Denied', 'Approved'].includes(authorization)) {
+        event('Coverage', 'Authorization submitted · ' + patient.payer, { event: 'authorization-submitted', attempt }, authorization === 'Submitted' ? -4 : -6);
+      }
+      if (stage) event('Coverage', 'Coverage verified · authorization ' + authorization.toLowerCase(),
+        ['Denied', 'Approved'].includes(authorization) ? { event: 'authorization-decision', submitted: attempt.submitted, attempt, decision: authorization } : {},
+        index === 0 ? -5 : -3);
+      if (authorization === 'Submitted') patient.authorizationAttempt = attempt;
       if (stage >= 3) {
         patient.appointment = { id: 'initial', slot: day(stage >= 4 || index === 3 ? -2 : 2, now) + 'T10:30', mode: 'In person' };
-        event('Appointment', 'Initial visit booked');
+        event('Appointment', 'Initial visit booked', { event: 'first-booking', slot: patient.appointment.slot });
       }
       if (stage >= 4) {
         patient.checks = [...checklist];
@@ -73,7 +83,7 @@ export function seed(now = new Date()) {
         event('Follow-up', patient.followUp.note, { event: 'follow-up-documented' }, 0);
         event('Journey', 'Moved to Closed', {}, 0);
       }
-      patient.tasks.push({ id: 'seed-' + index, title, type, due: day(due, now), owner: patient.owner, priority, done: stage === 5 });
+      patient.tasks.push({ id: 'seed-' + index, title, type, createdAt: day(-3, now), due: day(due, now), owner: patient.owner, priority, done: stage === 5 });
       return patient;
     })
   };
@@ -170,9 +180,7 @@ export function update(state, action, now = new Date()) {
       if (patient.appointment && (values.verification !== 'Verified' || !['Approved', 'Not required'].includes(values.authorization))) {
         throw new Error('Resolve the current booking before removing clearance.');
       }
-      patient.verification = values.verification;
-      patient.authorization = values.authorization;
-      log('Coverage', [values.verification, values.authorization, values.reference].filter(Boolean).join(' · '));
+      reviseAuthorization(patient, values, now, log, day);
       break;
     case 'appointment': {
       if (![2, 3].includes(patient.stage)) throw new Error('Book or reschedule from Scheduling or Onboarding.');
@@ -189,9 +197,11 @@ export function update(state, action, now = new Date()) {
         throw new Error('This specialty already has an appointment at that time.');
       }
       const change = patient.appointment ? 'Rescheduled' : 'Booked';
+      const first = !patient.history.some(event => event.event === 'first-booking' ||
+        (event.kind === 'Appointment' && /^(Initial visit booked|Booked ·)/.test(event.detail)));
       if (current) archiveAppointment(patient, 'Superseded', 'Rescheduled to ' + values.slot.replace('T', ' '), now, log);
       patient.appointment = { id: 'visit-' + (patient.history.length + 1), slot: values.slot, mode: values.mode };
-      log('Appointment', change + ' · ' + values.slot.replace('T', ' ') + ' · ' + values.mode);
+      log('Appointment', change + ' · ' + values.slot.replace('T', ' ') + ' · ' + values.mode, first ? { event: 'first-booking', slot: values.slot } : {});
       break;
     }
     case 'onboarding':
@@ -206,7 +216,7 @@ export function update(state, action, now = new Date()) {
       const previous = patient.tasks.find(task => task.id === action.taskId);
       if (action.taskId && (!previous || previous.done)) throw new Error('This work item is no longer open.');
       const { title, type, owner, priority, due } = values;
-      const task = { title, type, owner, priority, due, id: previous?.id ?? 'work-' + (patient.tasks.length + 1), done: previous?.done ?? false };
+      const task = { title, type, owner, priority, due, id: previous?.id ?? 'work-' + (patient.tasks.length + 1), done: previous?.done ?? false, createdAt: previous ? previous.createdAt : day(0, now) };
       if (previous) Object.assign(previous, task);
       else patient.tasks.push(task);
       log(task.type, (previous ? 'Updated' : 'Added') + ' · ' + task.title + ' · ' + task.owner + ' · ' + task.priority + ' · due ' + task.due);
@@ -221,6 +231,11 @@ export function update(state, action, now = new Date()) {
       log(task.type, (task.type === 'Escalation' ? 'Resolved' : 'Completed') + ' · ' + task.title + (evidence ? ' · ' + evidence : ''));
       break;
     }
+    case 'payer':
+    case 'appeal':
+    case 'handoff':
+      applyException(patient, action, now, log, day, { payers, owners, advanceStage });
+      break;
     default: applyVisitAction(patient, action, now, log, day, advanceStage);
   }
   return next;
