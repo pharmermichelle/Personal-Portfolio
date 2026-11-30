@@ -174,7 +174,7 @@ function listResults() {
       return [
         safe(task.title) + `<small>${task.type}</small>`, patientButton(task.patient), safe(task.owner), priorityBadge(task.priority),
         task.createdAt ? daysBetween(task.createdAt, day()) + ' d' : 'Unavailable', date(task.due), task.done ? badge(task.type === 'Escalation' ? 'Resolved' : 'Completed', 'teal') : task.overdue ? badge('Overdue', 'amber') : badge('Open'),
-        task.done ? '—' : `<div class="actions">${button('Edit', 'edit-task', attrs, 'subtle')} ${button(task.type === 'Escalation' ? 'Resolve' : 'Complete', 'complete', attrs, 'subtle')}</div>`
+        task.done ? '—' : `<div class="actions">${button('Edit', 'edit-task', attrs, 'subtle')} ${button(task.requiresNote ? 'Record outreach' : task.type === 'Escalation' ? 'Resolve' : 'Complete', task.requiresNote ? 'complete-outreach' : 'complete', attrs, 'subtle')}</div>`
       ];
     }), 'No work items match these filters. Change the status or assignee to see other work.');
   }
@@ -250,7 +250,7 @@ function patientView(patient) {
   const tasks = taskList.map(task => `<li><div><strong>${safe(task.title)}</strong><small>${task.type} · ${safe(task.owner)} · ${date(task.due)}
     ${task.done ? '' : `<span data-work-due="${task.due}"${task.overdue ? '' : ' hidden'}> · Overdue</span>`}</small></div><div class="actions">
     ${task.done ? badge(task.type === 'Escalation' ? 'Resolved' : 'Completed', 'teal') : priorityBadge(task.priority)}
-    ${!task.done && open ? button('Edit', 'edit-task', attrs + ` data-task="${task.id}"`, 'subtle') + button(task.type === 'Escalation' ? 'Resolve' : 'Complete', 'complete', attrs + ` data-task="${task.id}"`, 'subtle') : ''}
+    ${!task.done && open ? button('Edit', 'edit-task', attrs + ` data-task="${task.id}"`, 'subtle') + button(task.requiresNote ? 'Record outreach' : task.type === 'Escalation' ? 'Resolve' : 'Complete', task.requiresNote ? 'complete-outreach' : 'complete', attrs + ` data-task="${task.id}"`, 'subtle') : ''}
     </div></li>`).join('');
   return button('Back to ' + view.toLowerCase(), 'back', '', 'subtle back') +
     heading(patient.name, [patient.id, patient.service, patient.department ?? departments[0], patient.owner].join(' · '), actions) + guidePanel(patient, next) +
@@ -334,6 +334,10 @@ function openForm(action, patient, task) {
       title = 'Document post-visit follow-up';
       fields = note('Follow-up note', 'note', true) + `<input type="hidden" name="appointmentId" value="${safe(patient.appointment.id)}">`;
       break;
+    case 'complete-outreach':
+      title = 'Document no-show outreach';
+      fields = note('Outreach note', 'note', true);
+      break;
     case 'administrative-close':
       title = 'Administrative closure';
       fields = '<p>Resolve open work and document the current visit outcome before closing. This records a separate closure type.</p>' +
@@ -407,10 +411,10 @@ function openForm(action, patient, task) {
         payer: 'Simulated payer change recorded.', appeal: 'Simulated appeal updated.', handoff: 'Departmental handoff recorded.',
         intake: 'Referral created.', referral: 'Referral review saved.', coverage: 'Simulated coverage decision recorded.',
         appointment: 'Simulated appointment saved.', 'visit-outcome': 'Visit outcome documented.',
-        'follow-up-note': 'Post-visit follow-up saved.', 'administrative-close': 'Administrative closure documented.', onboarding: 'Onboarding checklist saved.',
+        'follow-up-note': 'Post-visit follow-up saved.', 'complete-outreach': 'Outreach documented and work completed.', 'administrative-close': 'Administrative closure documented.', onboarding: 'Onboarding checklist saved.',
         communication: 'Simulated contact added to the timeline.', task: 'Work item added.', 'edit-task': 'Work item updated.'
       };
-      save(update(state, { type: action === 'edit-task' ? 'task' : action, patientId: patient?.id, taskId: task?.id, values }), confirmations[action]);
+      save(update(state, { type: action === 'edit-task' ? 'task' : action === 'complete-outreach' ? 'complete' : action, patientId: patient?.id, taskId: task?.id, values }), confirmations[action]);
       if (action === 'intake') {
         view = 'Patients';
         patientId = state.patients[0].id;

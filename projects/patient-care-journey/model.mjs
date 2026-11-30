@@ -1,5 +1,5 @@
 import { applyException, departments, reviseAuthorization } from './operations.mjs';
-import { appointmentWindow, restoreState, applyVisitAction, archiveAppointment } from './visit.mjs';
+import { appointmentWindow, restoreState, applyVisitAction, archiveAppointment, requiredText } from './visit.mjs';
 export { appointmentWindow, restoreState } from './visit.mjs';
 
 export const stages = ['Intake', 'Coverage', 'Scheduling', 'Onboarding', 'Follow-up', 'Closed'];
@@ -214,7 +214,9 @@ export function update(state, action, now = new Date()) {
       break;
     case 'task': {
       const previous = patient.tasks.find(task => task.id === action.taskId);
-      const task = { ...values, id: previous?.id ?? 'work-' + (patient.tasks.length + 1), done: previous?.done ?? false, createdAt: previous?.createdAt ?? day(0, now) };
+      if (action.taskId && (!previous || previous.done)) throw new Error('This work item is no longer open.');
+      const { title, type, owner, priority, due } = values;
+      const task = { title, type, owner, priority, due, id: previous?.id ?? 'work-' + (patient.tasks.length + 1), done: previous?.done ?? false, createdAt: previous?.createdAt ?? day(0, now) };
       if (previous) Object.assign(previous, task);
       else patient.tasks.push(task);
       log(task.type, (previous ? 'Updated' : 'Added') + ' · ' + task.title + ' · ' + task.owner + ' · ' + task.priority + ' · due ' + task.due);
@@ -223,8 +225,10 @@ export function update(state, action, now = new Date()) {
     case 'complete': {
       const task = patient.tasks.find(item => item.id === action.taskId);
       if (!task || task.done) throw new Error('This work item is no longer open.');
+      const evidence = task.requiresNote ? requiredText(values.note, 'an outreach note') : '';
       task.done = true;
-      log(task.type, (task.type === 'Escalation' ? 'Resolved' : 'Completed') + ' · ' + task.title);
+      if (evidence) task.completionNote = evidence;
+      log(task.type, (task.type === 'Escalation' ? 'Resolved' : 'Completed') + ' · ' + task.title + (evidence ? ' · ' + evidence : ''));
       break;
     }
     case 'payer':

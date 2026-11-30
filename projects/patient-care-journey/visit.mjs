@@ -66,7 +66,7 @@ export function applyVisitAction(patient, action, now, log, day, advanceStage) {
         const title = 'Contact patient after missed visit';
         patient.tasks.push({
           id: 'work-' + (patient.tasks.length + 1), title, type: 'Follow-up', owner: patient.owner,
-          priority: 'High', due: day(0, now), createdAt: day(0, now), done: false
+          priority: 'High', due: day(0, now), createdAt: day(0, now), done: false, requiresNote: true
         });
         log('Follow-up', 'No-show outreach assigned to ' + patient.owner);
       }

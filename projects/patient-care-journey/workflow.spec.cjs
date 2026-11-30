@@ -320,6 +320,10 @@ test('duplicate slot, cancellation, rescheduling, no-show outreach and administr
   await save();
   await expect(page.getByRole('alert')).toContainText('Resolve all open work');
   await btn('Cancel').click();
+  await btn('Record outreach').click();
+  await page.getByLabel('Outreach note').fill('Called the fictional patient and notified the referring clinic.');
+  await save();
+  await expect(page.getByText(/Called the fictional patient/)).toBeVisible();
   const work = page.getByRole('listitem').filter({ has: btn('Complete') });
   while (await work.count()) await work.first().getByRole('button', { name: 'Complete', exact: true }).click();
   await btn('Administrative closure').click();
