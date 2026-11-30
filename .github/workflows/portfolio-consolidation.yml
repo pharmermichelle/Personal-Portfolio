@@ -28,7 +28,9 @@ jobs:
       - name: Verify checkout and dependency rules
         run: |
           test -z "$(git ls-files apps/node_modules apps/build)"
-          git check-ignore --no-index node_modules/probe apps/node_modules/probe apps/build/probe
+          for path in node_modules/probe apps/node_modules/probe apps/build/probe; do
+            git check-ignore --no-index "$path"
+          done
           test -f .nojekyll
           test "$(cat CNAME)" = michellew.io
       - run: npm ci --no-audit --no-fund
@@ -55,7 +57,9 @@ jobs:
           persist-credentials: false
       - name: Verify published ignore patterns
         run: |
-          git check-ignore --no-index node_modules/probe nested/.env.local nested/.env.production nested/.DS_Store nested/desktop.ini nested/editor.swp
+          for path in node_modules/probe nested/.env.local nested/.env.production nested/.DS_Store nested/desktop.ini nested/editor.swp; do
+            git check-ignore --no-index "$path"
+          done
           for template in .env.example .env.sample .env.template; do
             if git check-ignore --no-index --quiet "nested/$template"; then
               echo "An environment template was ignored"
