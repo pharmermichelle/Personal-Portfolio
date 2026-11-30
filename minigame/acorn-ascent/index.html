@@ -11,6 +11,10 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css?v=20261119-moon-sync-1" />
     <style>
+      .daily-progression{margin-top:12px;padding:12px;border:1px solid currentColor;border-radius:12px}
+      .daily-progression dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+      .daily-progression dd{margin:0;font-weight:700}
+      .daily-progression summary{cursor:pointer;padding:6px 0}
       #hint-ad-btn[hidden] { display:none !important; }
       #hint-ad-btn:not(:disabled) { cursor:pointer; background:#567242; }
       #hint-ad-btn:disabled { opacity:.75; cursor:not-allowed; }
@@ -155,6 +159,6 @@
     <script src="../../retro-rewarded-ads.js?v=20261118-2"></script>
     <script src="../../retro-save-service.js?v=20261127-auth-transition"></script>
     <script src="../../retro-rewards.js?v=20261118-1"></script>
-    <script src="main.js?v=20261119-hintfallback-1"></script>
+    <script src="main.js?v=acorn-progression-1"></script>
   </body>
 </html>

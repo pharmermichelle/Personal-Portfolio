@@ -36,6 +36,21 @@ let acornSaveService = null;
 let acornSaveInitializing = false;
 let acornSaveStarted = false;
 let acornRewards = null;
+let acornProgression, acornProgressionRun = 0;
+function countVerifiedBranches(rows) {
+ return new Set(rows.filter(row=>row.source_key==="level-clear:acorn-ascent"&&
+   /^level-(0[1-9]|10)$/.test(row.source_ref)).map(row=>row.source_ref)).size;
+}
+import("../retro-classics/ledger-progression.js?v=1").then(({mountLedgerProgression})=>{
+ acornProgression=mountLedgerProgression(document.getElementById("reward-status"),{
+  gameId:"acorn-ascent",
+  rules:"Each branch’s first verified clear earns twice its branch number in XP. Best counts distinct verified first clears today and all-time. Run XP applies to the current branch.",
+  records:(rows,today)=>({
+   daily_best:countVerifiedBranches(today)+" / 10 branches",
+   lifetime_best:countVerifiedBranches(rows)+" / 10 branches"
+  })
+ });
+}).catch(()=>{});
 let acornRewardsStarting = false;
 
 const PALETTE = ["#eeb476", "#8cbe91", "#90b8d8", "#da9da1", "#b0a4db", "#d6cc85", "#80bec1", "#db9d70", "#a9cc9a"];
@@ -759,7 +774,12 @@ function checkWin() {
   message(`Branch ${currentLevel + 1} complete! Chip found an acorn! 🌰`, "success");
   if(acornRewards) {
     const proof=placedPieces.map(p=>({id:p.shape.id,row:p.row,col:p.col,blocks:p.blocks.map(b=>[...b])}));
-    void acornRewards.completed(currentLevel+1,proof);
+    const run=acornProgressionRun, player=acornRewards.userId;
+    void acornRewards.completed(currentLevel+1,proof).then(result=>{
+      if(run===acornProgressionRun&&typeof result?.awarded_xp==="number"){
+        acornProgression?.confirmRun(player,result.awarded_xp);
+      }
+    });
   }
   if (currentLevel === levels.length - 1) {
     completed = true;
@@ -774,6 +794,8 @@ function checkWin() {
   }
 }
 function resetLevel() {
+  ++acornProgressionRun;
+  acornProgression?.resetRun();
   window.clearTimeout(transitionTimer);
   levelLocked = false;
   selection = null; hoverPlacement = null; pointerDrag = null;
