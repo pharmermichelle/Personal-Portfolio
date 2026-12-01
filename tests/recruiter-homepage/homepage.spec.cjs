@@ -1,0 +1,103 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+
+const repository = path.resolve(__dirname, '../..');
+const origin = 'http://portfolio-home.test';
+const projects = [
+  ['Patient Care Journey', 'patient-care-journey', 'Clear the authorization denial'],
+  ['Community Operations Console', 'community-operations-console', 'Reply to the member'],
+  ['Safety & Incident Management', 'safety-incident-management', 'Investigate the near miss']
+];
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    const relative = decodeURIComponent(url.pathname) + (url.pathname.endsWith('/') ? 'index.html' : '');
+    const filename = path.join(repository, relative);
+    if (!filename.startsWith(repository + path.sep)) return route.abort();
+    try { await fs.access(filename); } catch { return route.fulfill({ status: 404, body: 'Missing file' }); }
+    return route.fulfill({ path: filename, ...(filename.endsWith('.mjs') ? { contentType: 'text/javascript' } : {}) });
+  });
+  await page.goto(origin);
+});
+
+test('positions experience and guides visitors to the three flagship projects', async ({ page }, info) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Connecting people, processes and technology.');
+  const hero = page.locator('.rp-hero');
+  await expect(hero.getByRole('link', { name: 'View Experience' })).toHaveAttribute('href', 'resume.html');
+  await expect(hero.getByRole('link', { name: 'Contact me' })).toHaveAttribute('href', 'contact.html');
+  const cards = page.locator('.rp-card');
+  await expect(cards.getByRole('heading')).toHaveText(projects.map(([title]) => title));
+  for (const [index, [, id, guideHeading]] of projects.entries()) {
+    const card = cards.nth(index);
+    const base = '/projects/' + id + '/';
+    for (const [label, suffix] of [['Launch Demo', ''], ['Guided Walkthrough', '?guide=1'], ['Case Study', 'case-study.html']]) {
+      const action = card.getByRole('link', { name: new RegExp('^' + label) });
+      await expect(action).toHaveAttribute('href', base.slice(1) + suffix);
+      const response = await page.goto(origin + base + suffix);
+      expect(response.ok()).toBe(true);
+      if (suffix === '?guide=1') await expect(page.getByRole('heading', { name: guideHeading })).toBeVisible();
+      await page.goto(origin);
+    }
+  }
+  await hero.getByRole('link', { name: 'Explore Projects' }).click();
+  await expect(page).toHaveURL(origin + '/#work');
+  if (process.env.PORTFOLIO_SCREENSHOTS && ['chromium-390', 'chromium-1440'].includes(info.project.name)) {
+    await page.goto(origin);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, info.project.name + '.png'), fullPage: true });
+  }
+});
+
+test('preserves navigation, local destinations, downloads and social metadata', async ({ page }) => {
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  const menu = navigation.locator('.nav-mobile-toggle');
+  if (await menu.isVisible()) await menu.click();
+  for (const [label, target] of [['Home', 'index.html'], ['Experience', 'resume.html'], ['Projects', 'projects.html'], ['Hobbies', 'hobbies.html'], ['Contact', 'contact.html']]) {
+    await expect(navigation.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', target);
+  }
+  const links = await page.locator('a[href]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+  for (const href of new Set(links)) {
+    const url = new URL(href, origin);
+    if (url.origin !== origin || href.startsWith('#')) continue;
+    const file = decodeURIComponent(url.pathname) + (url.pathname.endsWith('/') ? 'index.html' : '');
+    await fs.access(path.join(repository, file));
+  }
+  await expect(page).toHaveTitle(/Healthcare Operations, Customer Experience & Technical Operations/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /oncology pharmacy/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://michellew.io/');
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://michellew.io/');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://michellew.io/images/portfolio-icon.png');
+  await fs.access(path.join(repository, 'images/portfolio-icon.png'));
+  await navigation.getByRole('link', { name: 'Experience', exact: true }).click();
+  const downloads = page.locator('a[download].resume-download');
+  await expect(downloads).toHaveCount(3);
+  for (const link of await downloads.all()) await fs.access(path.join(repository, await link.getAttribute('href')));
+});
+
+test('theme persists, keyboard can reach content, and large text stays within the viewport', async ({ page }, info) => {
+  const axe = process.env.PORTFOLIO_AXE_PATH;
+  const scan = async () => {
+    if (!axe || info.project.use.browserName !== 'chromium') return;
+    await page.addScriptTag({ path: axe });
+    const violations = await page.evaluate(async () => (await window.axe.run()).violations.map(issue => [issue.id, issue.nodes.map(node => node.target)]));
+    expect(violations).toEqual([]);
+  };
+
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+  await scan();
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await page.reload();
+  await expect(page.locator('body')).toHaveClass(/dark-mode/);
+  await scan();
+  if (process.env.PORTFOLIO_SCREENSHOTS && info.project.name === 'chromium-390') {
+    await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, 'chromium-390-dark.png'), fullPage: true });
+  }
+  await page.addStyleTag({ content: 'html {font-size: 200%}' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
