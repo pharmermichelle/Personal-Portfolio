@@ -121,6 +121,7 @@ body.dark-mode .recruiter-main {
   color: var(--home-link);
   font-weight: 700;
   text-underline-offset: .22em;
+  transition: none;
 }
 
 .recruiter-main .rp-button {
