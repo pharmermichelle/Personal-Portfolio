@@ -99,3 +99,10 @@ summary {
 .intro { padding: .6rem .8rem; gap: .35rem .75rem; }
 .intro h2 { font-size: 1rem; margin-bottom: .1rem; }
 .intro p { font-size: .9rem; }
+
+.heading > .actions:empty { display: none; }
+.workspace-actions { margin-bottom: .8rem; }
+@media (max-width: 480px) {
+  .notice { padding: .45rem .65rem; }
+  nav { margin-block: .45rem; }
+}

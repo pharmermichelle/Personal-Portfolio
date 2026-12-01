@@ -69,8 +69,9 @@ function metrics() {
 }
 
 function workspace() {
-  return title('Workspace', reportButton()) +
+  return title('Workspace') +
     `<section class="panel intro" aria-labelledby="intro-title"><div><h2 id="intro-title">New to the workspace?</h2><p>Follow a fictional near miss from report to resolution.</p></div>${btn('Start walkthrough', 'guide')}</section>` +
+    `<div class="actions workspace-actions">${reportButton()}</div>` +
     (guideRecap ? '<p class="panel recap">Walkthrough complete. The sample near miss is resolved. Report totals are now <strong data-metric="open"></strong> open and <strong data-metric="resolved"></strong> resolved.</p>' : '') +
     `<div class="columns"><section class="panel"><h2>Actions needing attention</h2>${workList()}</section>
     <section class="panel"><h2>Open incidents and near misses</h2>${incidentList(state.incidents.filter(item => item.status !== 'Resolved'), 'No open reports.')}</section>
