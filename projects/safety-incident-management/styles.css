@@ -58,7 +58,7 @@ textarea { min-height: 5rem; }
 [role='alert'] { color: var(--error); }
 #status:not(:empty) { margin: 0 auto 1rem; padding: .6rem 1rem; max-width: 77rem; color: var(--teal); }
 
-.guide { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; border-left: .3rem solid var(--teal); }
+.intro, .guide { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; border-left: .3rem solid var(--teal); }
 .guide h2 { margin-block: .15rem .35rem; }
 .guide small { color: var(--muted); }
 .guide > div:first-child { flex: 1 1 24rem; min-width: 0; }
@@ -95,3 +95,7 @@ summary {
   main { padding: .75rem; }
   nav { margin-block: .65rem; }
 }
+
+.intro { padding: .6rem .8rem; gap: .35rem .75rem; }
+.intro h2 { font-size: 1rem; margin-bottom: .1rem; }
+.intro p { font-size: .9rem; }

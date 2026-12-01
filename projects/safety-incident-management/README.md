@@ -6,7 +6,7 @@ Start with the simulated infusion pump alarm. Review the existing investigation,
 
 Equipment, inspections, cleaning and eyewash, environmental readings, and training use recurring registers. Each record stores a result, a completed date, and the next due date. For a recurring item, older entries remain in history and only the current entry has a due status. SOPs retain text and acknowledgment history per version.
 
-Days since last incident are measured by local calendar date and exclude near misses. With no incidents the metric is blank. This demo is single-operator and local to one browser. Training and SOP acknowledgments use fictional department identities. Registers use manual due dates and do not send notifications.
+Days since last incident are measured by local calendar date and exclude near misses. With no incidents the metric displays Unavailable. This demo is single-operator and local to one browser. Training and SOP acknowledgments use fictional department identities. Registers use manual due dates and do not send notifications.
 
 Run the model checks with `node projects/safety-incident-management/model.test.mjs`.
 
@@ -15,7 +15,7 @@ Run Chromium, Firefox, and WebKit checks at 320, 390, 768, and 1440 CSS pixels w
 ## Review checklist
 
 - From Workspace, report a fictional near miss. Confirm the record directs you to investigation, assignment, evidence, and resolution in order. Revise an investigation, reload, and compare the timestamped previous and updated findings, cause, and department.
-- Complete the walkthrough from a clean browser and return to Workspace. Confirm the near miss moves from open to resolved. Compare Reports counts to the open work and record history.
+- Select Start walkthrough near the top of Workspace from a clean browser. Review the editable fictional examples at each step and return to Workspace. Confirm the near miss moves from open to resolved. Compare Reports counts to the open work and record history.
 - Review overdue and scheduled entries, log a recurring check, and publish and acknowledge a simulated SOP version. Confirm earlier entries and acknowledgments remain visible.
 - On Android, try portrait and landscape, light and dark themes, larger system text, TalkBack, keyboard focus, dialog dismissal, reload, and Reset Demo. Time-sensitive labels refresh on calendar rollover and tab return without rebuilding the view.
 

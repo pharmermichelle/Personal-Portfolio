@@ -76,25 +76,26 @@ test('case study launches the guided near miss and walks it to resolution', asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole('link', { name: 'Launch Demo' }).click();
   await expect(page.getByRole('heading', { name: 'Investigate the near miss', exact: true })).toBeVisible();
-  await expect(page.locator('main button.primary')).toHaveCount(1);
-  await expect(button(page, 'Resolve incident')).toHaveCount(0);
-  await button(page, 'Open investigation form').click();
-  await page.getByLabel('Findings').fill('Similar labels were staged together.');
-  await page.getByLabel('Root cause').fill('Shared staging bins.');
+  const guideStep = async label => {
+    await expect(page.locator('main button.primary')).toHaveCount(1);
+    await expect(button(page, label)).toHaveCount(1);
+    await button(page, label).click();
+  };
+  await guideStep('Record investigation');
+  await expect(page.getByLabel('Findings')).toHaveValue(/Similar labels/);
   await save(page);
-  await button(page, 'Open action form').click();
-  await page.getByRole('combobox', { name: 'Action type' }).selectOption('Preventive');
-  await page.getByLabel('Action title').fill('Separate similar label stock');
+  await guideStep('Assign preventive action');
+  await expect(page.getByRole('combobox', { name: 'Action type' })).toHaveValue('Preventive');
   await save(page);
-  await button(page, 'Open completion form').click();
-  await page.getByLabel('Completion evidence').fill('Separate stock verified in simulation.');
+  await guideStep('Document action completion');
+  await expect(page.getByLabel('Completion evidence')).toHaveValue(/verified/);
   await save(page);
-  await button(page, 'Open resolution form').click();
-  await page.getByLabel('Resolution summary').fill('The fictional staging layout was reviewed.');
+  await guideStep('Resolve incident');
+  await expect(page.getByLabel('Resolution summary')).toHaveValue(/verified/);
   await save(page);
   await expect(page.getByRole('heading', { name: 'Guided demo complete' })).toBeVisible();
-  await button(page, 'Return to Workspace').click();
-  await expect(page.getByRole('heading', { name: 'Workspace' })).toBeVisible();
+  await guideStep('Return to Workspace');
+  await expect(page.getByRole('heading', { name: 'Workspace', exact: true })).toBeVisible();
   await expect(page.locator('.recap')).toContainText('1 open and 1 resolved');
   await expect(page.locator('.metrics [data-metric="resolved"]')).toHaveText('1');
 });
@@ -160,7 +161,7 @@ test('midnight and tab return refresh due work without replacing controls', asyn
   await expect(location).toBeFocused();
   await expect(location).toHaveValue('Preserve the synthetic draft');
   await expect(readingStatus).toHaveText('Overdue');
-  const environment = page.getByRole('navigation').getByRole('button', { name: 'Workspace' });
+  const environment = page.getByRole('navigation').getByRole('button', { name: 'Workspace', exact: true });
   await button(page.getByRole('dialog'), 'Cancel').click();
   await environment.click();
   await expect(page.locator('[data-metric="daysSince"]')).toHaveText('7');
@@ -172,6 +173,7 @@ test('midnight and tab return refresh due work without replacing controls', asyn
 
 test('the two themes, large text and keyboard dialogs remain accessible', async ({ page }, info) => {
   const guide = button(page, 'Start walkthrough');
+  await expect(guide).toBeInViewport({ ratio: 1 });
   const box = await guide.boundingBox();
   expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
   expect(box.height).toBeGreaterThanOrEqual(44);
@@ -191,7 +193,7 @@ test('the two themes, large text and keyboard dialogs remain accessible', async 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await guide.focus();
   await page.keyboard.press('Enter');
-  const start = button(page, 'Open investigation form');
+  const start = button(page, 'Record investigation');
   await start.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toHaveAccessibleName('Record investigation');
@@ -236,4 +238,29 @@ test('legacy missing evidence blocks closure and fields report validation errors
   await button(page, 'Infusion pump power alarm').click();
   await expect(page.getByText('Verified in simulation.')).toBeVisible();
   await expect(page.getByText('Evidence · Fictional runtime test verified.')).toBeVisible();
+});
+
+test('each safety register accepts a completed check and retains it on reload', async ({ page }) => {
+  const registers = [
+    ['Equipment', 'Asset', 'Maintenance performed'],
+    ['Inspections', 'Area', 'Inspection findings'],
+    ['Cleaning & eyewash', 'Station', 'Cleaning or flush result'],
+    ['Environment', 'Location', 'Reading and units'],
+    ['Training', 'Course', 'Learner and outcome']
+  ];
+  for (const [register, name, detail] of registers) {
+    await button(page, 'Safety & Compliance').click();
+    await button(page, register).click();
+    await button(page, 'Log record').click();
+    await page.getByLabel(name, { exact: true }).fill('Synthetic ' + register);
+    await page.getByLabel(detail, { exact: true }).fill('Reviewed in simulation.');
+    await save(page);
+    await expect(page.getByText('Synthetic ' + register, { exact: true })).toBeVisible();
+  }
+  await page.reload();
+  for (const [register] of registers) {
+    await button(page, 'Safety & Compliance').click();
+    await button(page, register).click();
+    await expect(page.getByText('Synthetic ' + register, { exact: true })).toBeVisible();
+  }
 });

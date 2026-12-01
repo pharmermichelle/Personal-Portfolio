@@ -81,3 +81,14 @@ test('model rejects invalid investigation, completion, and resolution documentat
   assert.throws(() => change(repaired, 'complete', { evidence: 'Duplicate' }), /already closed/);
   assert.equal(change(repaired, 'resolve', { resolution: '  Verified  ' }).incidents[0].resolution, 'Verified');
 });
+
+test('dashboard date ranges exclude future reports and use local-date boundaries', () => {
+  const now = new Date(2026, 10, 30, 12);
+  const state = seed(now);
+  state.incidents = [0, 29, 30, 59, 60, -1].map(age => ({
+    type: 'Near miss', status: 'Resolved', occurred: date(-age, now), actions: []
+  }));
+  assert.deepEqual(summary(state, date(0, now)), {
+    last30: 2, preceding30: 2, open: 0, nearMisses: 6, daysSince: null, overdue: 0, resolved: 6
+  });
+});

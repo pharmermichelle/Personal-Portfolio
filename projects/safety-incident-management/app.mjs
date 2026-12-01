@@ -69,7 +69,8 @@ function metrics() {
 }
 
 function workspace() {
-  return title('Workspace', reportButton() + btn('Start walkthrough', 'guide')) +
+  return title('Workspace', reportButton()) +
+    `<section class="panel intro" aria-labelledby="intro-title"><div><h2 id="intro-title">New to the workspace?</h2><p>Follow a fictional near miss from report to resolution.</p></div>${btn('Start walkthrough', 'guide')}</section>` +
     (guideRecap ? '<p class="panel recap">Walkthrough complete. The sample near miss is resolved. Report totals are now <strong data-metric="open"></strong> open and <strong data-metric="resolved"></strong> resolved.</p>' : '') +
     `<div class="columns"><section class="panel"><h2>Actions needing attention</h2>${workList()}</section>
     <section class="panel"><h2>Open incidents and near misses</h2>${incidentList(state.incidents.filter(item => item.status !== 'Resolved'), 'No open reports.')}</section>
@@ -119,13 +120,13 @@ function guidePanel(item) {
   if (item.status === 'Resolved') {
     step = ['Guided demo complete', 'Return to Workspace to see the updated counts.', 'Return to Workspace', 'finish-guide'];
   } else if (!hasText(item.findings) || !hasText(item.cause)) {
-    step = ['Investigate the near miss', 'Try a fictional finding such as “Similar labels were placed in the same staging area.” Record a contributing cause such as shared staging bins.', 'Open investigation form', 'investigate'];
+    step = ['Investigate the near miss', 'Review the example findings and root cause. You can edit either before saving.', 'Record investigation', 'investigate'];
   } else if (!item.actions.length) {
-    step = ['Assign preventive work', 'Assign Pharmacy a preventive action to separate storage for look-alike labels.', 'Open action form', 'action'];
+    step = ['Assign preventive work', 'Assign Pharmacy a preventive action to separate storage for look-alike labels.', 'Assign preventive action', 'action'];
   } else if (next) {
-    step = ['Record completion evidence', 'Use fictional evidence such as “Separate storage verified during a simulated shift review.”', 'Open completion form', 'complete'];
+    step = ['Record completion evidence', 'Review the example evidence or describe another fictional check.', 'Document action completion', 'complete'];
   } else {
-    step = ['Close the investigation', 'Write a short summary of the change and how it was checked.', 'Open resolution form', 'resolve'];
+    step = ['Close the investigation', 'Review the example summary of what changed and how it was checked.', 'Resolve incident', 'resolve'];
   }
   const [heading, description, label, action] = step;
   return `<section class="panel guide" aria-label="Guided demo"><div><small>Guided demo</small><h2>${heading}</h2><p>${description}</p></div>
@@ -210,16 +211,19 @@ function openDialog(type, id, actionId) {
   const item = state.incidents.find(incident => incident.id === id);
   const documentRecord = state.sops.find(sop => sop.id === id);
   const labels = registers[registerPage];
+  const sample = guided && item?.id === 2;
   const configs = {
     report: ['Report an incident', field('Report title', 'title') + select('Report type', 'type', ['Incident', 'Near miss']) +
       select('Classification', 'category', categories) + select('Severity', 'severity', severities) + select('Responsible department', 'department', departments) +
       field('Date occurred', 'occurred', date(), 'date') + area('What happened?', 'detail')],
     investigate: ['Record investigation', select('Responsible department', 'department', departments, item?.department) +
-      area('Findings', 'findings', item?.findings) + area('Root cause', 'cause', item?.cause)],
-    action: ['Assign improvement action', select('Action type', 'type', ['Corrective', 'Preventive']) + field('Action title', 'title') +
+      area('Findings', 'findings', item?.findings || (sample ? 'Similar labels were placed in the same staging area.' : '')) +
+      area('Root cause', 'cause', item?.cause || (sample ? 'Look-alike labels shared a staging bin.' : ''))],
+    action: ['Assign improvement action', select('Action type', 'type', ['Corrective', 'Preventive'], sample ? 'Preventive' : undefined) +
+      field('Action title', 'title', sample ? 'Separate storage for look-alike labels' : '') +
       select('Responsible department', 'owner', departments, item?.department) + field('Due date', 'due', date(7), 'date')],
-    complete: ['Complete action', area('Completion evidence', 'evidence')],
-    resolve: ['Resolve incident', '<p>Resolution requires documented findings, a root cause, and completion evidence for every improvement action.</p>' + area('Resolution summary', 'resolution')],
+    complete: ['Complete action', area('Completion evidence', 'evidence', sample ? 'Separate storage verified during a simulated shift review.' : '')],
+    resolve: ['Resolve incident', '<p>Resolution requires documented findings, a root cause, and completion evidence for every improvement action.</p>' + area('Resolution summary', 'resolution', sample ? 'Separate storage was introduced and verified during a simulated shift review.' : '')],
     register: ['Log record', labels ? field(labels[0], 'name') + area(labels[1], 'detail') + field('Recorded date', 'recorded', date(), 'date') +
       field(labels[2], 'due', date(7), 'date') : ''],
     version: [documentRecord ? 'Add SOP version' : 'Create SOP', (documentRecord ? '' : field('SOP title', 'name')) + area('Procedure or version changes', 'text')],
