@@ -15,6 +15,16 @@
     const requested = query.get("game");
     page.searchParams.set("game", games.includes(requested) ? requested : "coin");
   }
+  const sources = ["facebook","instagram","x","twitter","linkedin","tiktok","reddit","youtube","newsletter","google","bing","threads","bluesky","email"];
+  const media = ["organic_social","social","paid_social","email","referral","cpc","organic","qr"];
+  for (const [key, allowed] of [["utm_source",sources],["utm_medium",media]]) {
+    const value = query.get(key);
+    if (allowed.includes(value)) page.searchParams.set(key,value);
+  }
+  for (const key of ["utm_campaign","utm_content"]) {
+    const value = query.get(key);
+    if (value && /^[a-z][a-z0-9_-]{0,63}$/.test(value)) page.searchParams.set(key,value);
+  }
   let referrer = "";
   try {
     const source = new URL(document.referrer);
@@ -30,6 +40,70 @@
     allow_google_signals: false,
     allow_ad_personalization_signals: false
   });
+
+  const gameIds = ["simon-says","2048","minesweeper","word-scramble","hangman","reaction-time","five-dice-challenge","memory-match","four-in-a-row","heads-or-tails","higher-or-lower","rock-paper-scissors","tic-tac-toe","backyard-cornhole","brick-blitz","neon-pong","grass-snake","claws-vs-paws","cut-the-cheese","fallen-grid","revive-nature","rink-putt","hockey-gear-rush","survive-2026","acorn-ascent","bugged-out","coastline-cruiser","lemon-pound-cake","wizards-mana","whack-a-bug","choose-adventure","ferret-life","inbox-hero","community-garden"];
+  const classicIds = {coin:"heads-or-tails",cards:"higher-or-lower",rps:"rock-paper-scissors",ttt:"tic-tac-toe",cornhole:"backyard-cornhole",dice:"five-dice-challenge",memory:"memory-match",four:"four-in-a-row",simon:"simon-says","2048":"2048",mines:"minesweeper",scramble:"word-scramble",hangman:"hangman",reaction:"reaction-time"};
+  const skills = ["healthcare","operations","live-events","development","community","gaming","customer-support","leadership","compliance","data-ai","retail-hospitality","marketing-monetization"];
+  const filters = ["mobile","desktop","word","memory","reflex","dice","classics","cards","board","sports","chance","puzzle","arcade","sim","pop-culture","text","clicker"];
+  const projects = ["patient-care-journey","community-operations-console","safety-incident-management"];
+  const resumes = {"Michelle Waite Resume - 8_25.pdf":"general","Michelle_Waite_Community_Resume_2.pdf":"community","Michelle_Waite_Resume_Live-Ops.pdf":"live_ops"};
+  const schemas = {
+    game_select:{game_id:gameIds}, game_engage:{game_id:gameIds}, game_complete:{game_id:gameIds}, game_reset_click:{game_id:gameIds},
+    game_filter:{filter_name:filters}, experience_filter:{filter_name:skills}, project_filter:{filter_name:["all","professional","productivity","hobby"]},
+    project_open:{project_id:projects}, case_study_open:{project_id:projects}, resume_download:{resume_type:Object.values(resumes)},
+    login:{method:["email"]}, sign_up:{method:["email"]}, account_cta:{action:["login","signup"]},
+    contact_click:{method:["email","contact_page","form"]}, github_click:{}, linkedin_click:{}, leaderboard_click:{}, game_search_used:{}, contact_form_attempt:{}
+  };
+  window.portfolioAnalytics = function (name, data = {}) {
+    if (!Object.hasOwn(schemas,name)) return;
+    const params = {};
+    for (const [key,allowed] of Object.entries(schemas[name])) {
+      if (!allowed.includes(data[key])) return;
+      params[key]=data[key];
+    }
+    window.gtag("event",name,{...params,page_location:page.href,page_referrer:referrer});
+  };
+  const emit=window.portfolioAnalytics;
+  const onHub = page.pathname==="/retro-game-hub.html";
+  let searchUsed=false, engaged=false;
+  document.addEventListener("click",event=>{
+    const target=event.target;
+    if (!target?.closest) return;
+    const button=target.closest("button");
+    if (onHub && button) {
+      if (["auth-open-btn","intro-login-btn"].includes(button.id)) emit("account_cta",{action:"login"});
+      if (["auth-create-btn","intro-signup-btn","return-create-account"].includes(button.id)) emit("account_cta",{action:"signup"});
+      if (button.matches(".chip[data-val]")) emit("game_filter",{filter_name:button.dataset.val});
+    }
+    if (button?.dataset.resumeFilter) emit("experience_filter",{filter_name:button.dataset.resumeFilter});
+    if (page.pathname==="/projects.html" && button?.dataset.filter) emit("project_filter",{filter_name:button.dataset.filter});
+    const classic=classicIds[page.searchParams.get("game")];
+    if (classic && target.closest("#arena") && !engaged) {engaged=true;emit("game_engage",{game_id:classic});}
+    if (classic && button?.id==="reset") {engaged=false;emit("game_reset_click",{game_id:classic});}
+    const link=target.closest("a[href]");
+    if (!link) return;
+    if (onHub && link.matches(".game-tile-link")) emit("game_select",{game_id:link.closest(".game-tile")?.id});
+    let url;
+    try {url=new URL(link.href,location.origin);}catch(_){return;}
+    if (url.protocol==="mailto:") {emit("contact_click",{method:"email"});return;}
+    if (url.hostname==="github.com") {emit("github_click");return;}
+    if (["linkedin.com","www.linkedin.com"].includes(url.hostname) && url.pathname.startsWith("/in/")) {emit("linkedin_click");return;}
+    if (url.origin!==location.origin) return;
+    if (url.pathname==="/contact.html" && page.pathname!=="/contact.html") emit("contact_click",{method:"contact_page"});
+    if (url.pathname==="/contact.html" && url.hash==="#contact-form") emit("contact_click",{method:"form"});
+    if (url.pathname==="/retro-leaderboards.html") emit("leaderboard_click");
+    let file;try{file=decodeURIComponent(url.pathname.split("/").pop());}catch(_){}
+    if (Object.hasOwn(resumes,file)) emit("resume_download",{resume_type:resumes[file]});
+    const match=url.pathname.match(/^\/projects\/([^/]+)\/(index\.html|case-study\.html)?$/);
+    if (match && projects.includes(match[1])) emit(match[2]==="case-study.html"?"case_study_open":"project_open",{project_id:match[1]});
+  },true);
+  document.addEventListener("input",event=>{
+    if (onHub && !searchUsed && event.target?.id==="game-search" && event.target.value.trim()) {searchUsed=true;emit("game_search_used");}
+  });
+  document.addEventListener("submit",event=>{
+    if (page.pathname==="/contact.html" && event.target?.closest("#contact-form")) emit("contact_form_attempt");
+  },true);
+
   const script = document.createElement("script");
   script.async = true;
   script.src = "https://www.googletagmanager.com/gtag/js?id=G-9D74M6L9M7";

@@ -141,7 +141,7 @@ let round=0,score=0,best=0,deck=[],current=null,board=[],done=false,aim=0,power=
 const key="retro-classics-preview-best-"+(game==="cornhole"?"cornhole-tournament-v1":game);try{best=Math.max(0,Number(localStorage.getItem(key))||0)}catch(_){}
 function hud(){$("round").textContent=round+"/"+max;$("score").textContent=score;$("best").textContent=best}
 function say(s){$("status").textContent=s}
-function add(n,msg){score+=n;round++;if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();say(msg+(round===max?" Game complete! Final score: "+score+".":""));if(round===max)void completeReward()}
+function add(n,msg){score+=n;round++;if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();say(msg+(round===max?" Game complete! Final score: "+score+".":""));if(round===max){window.portfolioAnalytics?.("game_complete",{game_id:gameIds[game]});void completeReward()}}
 function button(label,fn,disabled=false){const b=document.createElement("button");b.textContent=label;b.disabled=disabled;b.addEventListener("click",fn);return b}
 function face(text,cls="face"){const d=document.createElement("div");d.className=cls;d.textContent=text;arena.append(d);return d}
 function actions(options){const d=document.createElement("div");d.className="actions";for(const [label,fn] of options)d.append(button(label,fn,round>=max));arena.append(d)}
@@ -354,7 +354,7 @@ function renderFour(){
 let simon=null;
 let epoch=0,tiles=[],tileOver=false,mineSet=new Set(),revealed=new Set(),flags=new Set(),flagMode=false,mineOver=false,words=[],word="",scrambled="",guesses=0,lettersUsed=new Set(),wrong=0,reactionPhase="idle",reactionStart=0,reactionTimer=null;
 const wordBank=["ARCADE","PLANET","PUZZLE","ROCKET","BANANA","GARDEN","TIGER","CASTLE","PENCIL","OCEAN","SOCCER","FOREST","TURTLE","PIXEL","COMET","GUITAR","RAINBOW","ORANGE","HARBOR","COOKIE"];
-function finishSingle(points,msg){if(done)return;done=true;round=1;score=points;if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();say(msg);void completeReward()}
+function finishSingle(points,msg){if(done)return;done=true;round=1;score=points;if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();say(msg);window.portfolioAnalytics?.("game_complete",{game_id:gameIds[game]});void completeReward()}
 function renderSimon(){simon?.reset()}
 if(game==="simon"){
  xpMessage("Loading Simon progression…");

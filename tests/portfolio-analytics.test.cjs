@@ -29,7 +29,7 @@ test('all tracked public HTML entry points have one analytics include or existin
 });
 function harness(href, referrer = '') {
   const window = {}, loaded = [];
-  const document = {title:'Test page',referrer,createElement:()=>({}),head:{appendChild:s=>loaded.push(s)}};
+  const document = {addEventListener:()=>{},title:'Test page',referrer,createElement:()=>({}),head:{appendChild:s=>loaded.push(s)}};
   const context = vm.createContext({window,document,location:new URL(href),URL,URLSearchParams,Date});
   const run = () => vm.runInContext(source,context);
   return {window,loaded,run};
@@ -51,4 +51,17 @@ test('local previews, OAuth callbacks and unknown game parameters are safe', () 
   }
   const h = harness('https://michellew.io/minigame/retro-classics/index.html?game=unknown'); h.run();
   assert.equal(h.window.dataLayer[1][2].page_location,'https://michellew.io/minigame/retro-classics/index.html?game=coin');
+});
+
+test('UTM attribution and allowlisted event fields', () => {
+  const h=harness('https://michellew.io/retro-game-hub.html?utm_source=facebook&utm_medium=organic_social&utm_campaign=cornhole_promotion&email=private');
+  h.run();
+  assert.equal(h.window.dataLayer[1][2].page_location,'https://michellew.io/retro-game-hub.html?utm_source=facebook&utm_medium=organic_social&utm_campaign=cornhole_promotion');
+  h.window.portfolioAnalytics('game_select',{game_id:'backyard-cornhole',email:'private'});
+  assert.equal(h.window.dataLayer[2][1],'game_select');
+  assert.equal(h.window.dataLayer[2][2].game_id,'backyard-cornhole');
+  assert.equal(h.window.dataLayer[2][2].email,undefined);
+  h.window.portfolioAnalytics('game_select',{game_id:'private'});
+  h.window.portfolioAnalytics('arbitrary',{email:'private'});
+  assert.equal(h.window.dataLayer.length,3);
 });
