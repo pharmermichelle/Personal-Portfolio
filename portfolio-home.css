@@ -183,3 +183,10 @@ body .recruiter-main .rp-closing { background: #123746; color: white; }
 
 .recruiter-main :is(.rp-quiet, .rp-closing) { max-width: none; }
 #work { scroll-margin-block-start: 5rem; }
+
+/* Keep the existing footer destinations usable at narrow widths and enlarged text. */
+.recruiter-main + footer :is(.footer-col, .footer-about-inner, .footer-bottom-inner) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.recruiter-main + footer a { white-space: normal; }
