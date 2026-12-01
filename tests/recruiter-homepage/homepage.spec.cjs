@@ -24,8 +24,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('positions experience and guides visitors to the three flagship projects', async ({ page }, info) => {
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Connecting people, processes and technology.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Oncology operations and workflow support.');
   const hero = page.locator('.rp-hero');
+  await expect(page.locator('.rp-hero + #work')).toHaveCount(1);
   await expect(hero.getByRole('link', { name: 'View Experience' })).toHaveAttribute('href', 'resume.html');
   await expect(hero.getByRole('link', { name: 'Contact me' })).toHaveAttribute('href', 'contact.html');
   const cards = page.locator('.rp-card');
@@ -95,9 +96,21 @@ test('theme persists, keyboard can reach content, and large text stays within th
   await page.reload();
   await expect(page.locator('body')).toHaveClass(/dark-mode/);
   await scan();
-  if (process.env.PORTFOLIO_SCREENSHOTS && info.project.name === 'chromium-390') {
-    await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, 'chromium-390-dark.png'), fullPage: true });
+  if (process.env.PORTFOLIO_SCREENSHOTS && ['chromium-390', 'chromium-1440'].includes(info.project.name)) {
+    await page.screenshot({ path: path.join(process.env.PORTFOLIO_SCREENSHOTS, info.project.name + '-dark.png'), fullPage: true });
   }
-  await page.addStyleTag({ content: 'html {font-size: 200%}' });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  for (const theme of ['dark', 'light']) {
+    await expect(page.locator('body')).toHaveClass(new RegExp(theme + '-mode'));
+    await page.addStyleTag({ content: 'html {font-size: 200%}' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    const archive = page.locator('.rp-archive details');
+    await archive.locator('summary').click();
+    await expect(archive).toHaveAttribute('open', '');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    if (theme === 'dark') {
+      await page.getByRole('button', { name: 'Switch to light mode' }).click();
+      await page.reload();
+    }
+  }
 });

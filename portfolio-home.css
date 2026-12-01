@@ -63,12 +63,12 @@ body.dark-mode .recruiter-main {
   display: grid;
   align-items: center;
   gap: 1.75rem;
-  padding-block: clamp(2.25rem, 6vw, 5.25rem);
+  padding-block: clamp(1.6rem, 4.5vw, 3.25rem);
 }
 
 .rp-hero h1 {
-  max-width: 17ch;
-  font-size: clamp(2.5rem, 5.2vw, 4.7rem);
+  max-width: 19ch;
+  font-size: clamp(2.15rem, 5vw, 4.35rem);
   font-weight: 800;
 }
 
@@ -100,7 +100,7 @@ body.dark-mode .recruiter-main {
 
 .rp-focus span { color: var(--home-link); }
 .rp-hero .rp-lede { max-width: 58ch; font-size: clamp(1.05rem, 1.65vw, 1.25rem); }
-.rp-hero figure { width: min(60vw, 20rem); margin: 0 .4rem .4rem 0; }
+.rp-hero figure { display: none; margin: 0 .4rem .4rem 0; }
 .rp-hero img { width: 100%; height: auto; display: block; border-radius: 1rem; box-shadow: .45rem .45rem 0 var(--home-yellow); }
 
 .rp-actions, .rp-card-links, .rp-section-heading, .rp-secondary {
@@ -116,6 +116,8 @@ body.dark-mode .recruiter-main {
   align-items: center;
   justify-content: center;
   min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   color: var(--home-link);
   font-weight: 700;
   text-underline-offset: .22em;
@@ -175,8 +177,8 @@ body .recruiter-main .rp-closing { background: #123746; color: white; }
 .recruiter-main .rp-closing a:focus-visible { outline-color: #f4c542; }
 
 @media (min-width: 780px) {
-  .rp-hero { grid-template-columns: 1fr minmax(14rem, 20rem); gap: 3rem; }
-  .rp-hero figure { width: 100%; }
+  .rp-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: clamp(1rem, 4vw, 3rem); }
+  .rp-hero figure { display: block; width: 100%; }
   .rp-competencies, .rp-projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rp-lower { grid-template-columns: 1.25fr 1fr; gap: 3rem; }
 }
@@ -190,3 +192,19 @@ body .recruiter-main .rp-closing { background: #123746; color: white; }
   overflow-wrap: anywhere;
 }
 .recruiter-main + footer a { white-space: normal; }
+
+/* Keep the home navigation and disclosed portfolio material in the viewport. */
+.recruiter-home .portfolio-nav .nav-inner { flex-wrap: wrap; }
+.recruiter-home .portfolio-nav .nav-actions { flex: 0 1 auto; flex-wrap: wrap; min-width: 0; }
+.recruiter-home .portfolio-nav .theme-toggle-btn { white-space: normal; }
+
+.rp-archive :is(.about-text, .hero-text, .hero-tags, .hero-tag, .stat-item, .skill-item, .skill-item > div, .quick-link-item) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.rp-archive :is(.hero-tag, .hero-buttons .button) { white-space: normal; }
+
+@media (max-width: 960px) {
+  .recruiter-home .portfolio-nav .nav-inner { gap: .4rem; }
+}
