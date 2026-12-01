@@ -1,0 +1,54 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const {execFileSync} = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const exempt = {
+  "apps/public/index.html": "Separate React application; not a root static-site runtime entry.",
+  "gaming/client-sites/boomwave/index.html": "Client-site example; separate owner/consent decision.",
+  "gaming/client-sites/wastelens/index.html": "Client-site example; separate owner/consent decision.",
+  "minigame/Revive-nature/.trashed-1789507012-index.html": "Trashed legacy file.",
+  "minigame/_template/index.html": "Developer template, not a published game; copy the analytics include when creating a public game.",
+  "minigame/revive-nature/Index.html": "Empty legacy duplicate (case differs).",
+  "privacy-policies-apps/rambling-privacy.html": "Privacy-policy page, deliberately untracked.",
+  "projects/captains-book/index.html": "Private offline viewer with explicit no-analytics contract and restrictive CSP.",
+  "sharktoothify/index.html": "Separate proprietary application; do not change without permission."
+};
+const source = fs.readFileSync(path.join(root,'portfolio-analytics.js'),'utf8');
+test('all tracked public HTML entry points have one analytics include or existing GA4 config', () => {
+  const paths = execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(p=>/\.html?$/i.test(p));
+  for (const p of paths) {
+    const html = fs.readFileSync(path.join(root,p),'utf8');
+    const shared = (html.match(/src=["']\/portfolio-analytics\.js["']/g)||[]).length;
+    const direct = (html.match(/gtag\(\s*["']config["']\s*,\s*["']G-9D74M6L9M7["']/g)||[]).length;
+    if (Object.hasOwn(exempt,p)) assert.equal(shared+direct,0,p);
+    else assert.equal(shared+direct,1,p);
+  }
+});
+function harness(href, referrer = '') {
+  const window = {}, loaded = [];
+  const document = {title:'Test page',referrer,createElement:()=>({}),head:{appendChild:s=>loaded.push(s)}};
+  const context = vm.createContext({window,document,location:new URL(href),URL,URLSearchParams,Date});
+  const run = () => vm.runInContext(source,context);
+  return {window,loaded,run};
+}
+test('production loader configures one GA4 instance and strips sensitive URL details', () => {
+  const h = harness('https://michellew.io/minigame/retro-classics/index.html?game=cornhole&email=test%40example.org#private','https://example.org/ref?private=yes#secret');
+  h.run(); h.run();
+  assert.equal(h.loaded.length,1);
+  assert.equal(h.loaded[0].src,'https://www.googletagmanager.com/gtag/js?id=G-9D74M6L9M7');
+  const config = h.window.dataLayer[1];
+  assert.equal(config[0],'config');
+  assert.equal(config[1],'G-9D74M6L9M7');
+  assert.equal(config[2].page_location,'https://michellew.io/minigame/retro-classics/index.html?game=cornhole');
+  assert.equal(config[2].page_referrer,'https://example.org/ref');
+});
+test('local previews, OAuth callbacks and unknown game parameters are safe', () => {
+  for (const href of ['http://localhost:3000/','https://example.org/','https://michellew.io/retro-player-profile.html#access_token=private','https://michellew.io/retro-player-profile.html?code=private']) {
+    const h = harness(href); h.run(); assert.equal(h.loaded.length,0,href);
+  }
+  const h = harness('https://michellew.io/minigame/retro-classics/index.html?game=unknown'); h.run();
+  assert.equal(h.window.dataLayer[1][2].page_location,'https://michellew.io/minigame/retro-classics/index.html?game=coin');
+});
