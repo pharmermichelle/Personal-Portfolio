@@ -12,13 +12,20 @@ body {
   display: grid;
   place-items: center;
   gap: 10px;
-  height: 100%;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
 }
 canvas {
   background: #cae7ff; /* ice base */
   border-radius: 16px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
   image-rendering: crisp-edges;
+  display: block;
+  width: min(100%, 980px);
+  height: auto;
+  touch-action: none;
 }
 .hud {
   opacity: 0.95;
@@ -50,4 +57,48 @@ canvas {
 }
 .toolbar button.armed {
   outline: 2px solid #6dc1ff;
+}
+
+/* Rink-specific play mode: the normal page and its advertisement remain in flow. */
+body { min-width: 0; }
+.hud { max-width: 100%; overflow-wrap: anywhere; }
+#rink-stage { width: 100%; min-width: 0; }
+.rink-stage-inner { display: grid; place-items: center; width: 100%; min-width: 0; }
+.rink-surface { width: 100%; display: grid; place-items: center; min-width: 0; }
+.rink-mode-button {
+  min-height: 44px; padding: 8px 16px; border: 1px solid #6dc1ff;
+  border-radius: 10px; background: #14243d; color: #eaf3ff;
+  font: 700 14px/1.2 system-ui, sans-serif; cursor: pointer;
+}
+.rink-mode-button:focus-visible { outline: 3px solid #ffdd74; outline-offset: 2px; }
+.rink-play-controls { display: none; }
+html.rink-playing, body.rink-playing { overflow: hidden !important; overscroll-behavior: none; }
+#rink-stage.is-playing, #rink-stage:fullscreen {
+  position: relative; width: 100%; height: 100dvh; margin: 0;
+  overflow: hidden; background: #0e1118; touch-action: none;
+  box-sizing: border-box;
+}
+#rink-stage.is-playing .rink-stage-inner {
+  display: flex; flex-direction: column; width: 100%; height: 100%;
+  gap: 4px; box-sizing: border-box; padding: 4px;
+}
+#rink-stage.is-playing .rink-play-controls {
+  display: flex; align-items: center; gap: 10px; flex: none; width: 100%;
+  font-size: 12px; box-sizing: border-box;
+}
+#rink-stage.is-playing .rink-surface {
+  flex: 1 1 0; min-height: 0; container-type: size;
+}
+#rink-stage.is-playing canvas {
+  width: min(100cqw, 175cqh); max-width: 100%; height: auto;
+  max-height: 100%; border-radius: 8px;
+}
+/* When native landscape lock is unavailable, rotate only the play surface.
+   The pointer coordinate mapper in script.js accounts for this rotation. */
+@media (orientation: portrait) {
+  #rink-stage.is-playing .rink-stage-inner {
+    position: absolute; top: 50%; left: 50%;
+    width: 100dvh; height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
 }
