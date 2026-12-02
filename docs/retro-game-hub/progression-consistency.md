@@ -22,3 +22,12 @@ These candidates follow Grass Snake and the active Rink Putt proof. Milestones a
 | 5 | 2048 | Deterministic board movement plus random spawns. Use a server seed and legal move replay, bound the transcript, and verify score and tile milestones. Preserve keyboard and touch controls. |
 
 The Memory Match and Acorn prototypes are independent and inactive. Rink Putt has a first-hole replay fixture and still needs full input parity. Never use local records as proof for XP.
+
+## XP labels and acceptance evidence
+
+- **XP this run** means the confirmed amount for the current run, excluding earlier runs.
+- **Tournament XP total** includes confirmed receipts from earlier play in the same tournament, including play before resuming. A newly banked points or placement receipt is shown separately.
+- **XP today (UTC)** is today's confirmed total for the game across eligible runs.
+- **Lifetime account XP** is the confirmed ledger total across games, as shown by the arcade header and profile.
+
+GH-64 remains open pending production receipts. The isolated reproduction explains how a 24 XP tournament total can coincide with a 22 XP increase since an observed account baseline, when 2 XP was already banked before that baseline. This does not establish the cause of that particular production observation. GH-75 tracks Simon audio. Keep hosted SQL and new XP rules behind their separate approvals.

@@ -1,4 +1,4 @@
-import { createProgressionPanel } from "./progression-panel.js?v=1";
+import { createProgressionPanel } from "./progression-panel.js?v=2";
 
 export function mountLedgerProgression(anchor, { gameId, rules, records }) {
   const panel = createProgressionPanel(anchor, rules);
