@@ -24,3 +24,75 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/portfolio-analytics.test.cjs
+
+  waste-lens-integration:
+    if: github.event.pull_request.head.ref == 'validation/pr77-ccd24f4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      WASTE_BASE: d1593b77b40b3690e8d41073ef16a27eac68cf31
+      WASTE_HEAD: ccd24f4b4ec9704ff910fff4c8c7ff21dfde457a
+      WASTE_TREE: cb3bdab191a0f10b7632aa3e0a8f5ba0270926ec
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d1593b77b40b3690e8d41073ef16a27eac68cf31
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify the unchanged candidate integrated into published security main
+        run: |
+          test "$(git rev-parse HEAD)" = "$WASTE_BASE"
+          git cat-file -e "$WASTE_HEAD^{commit}"
+          git -c user.name=Validation -c user.email=validation@example.invalid merge --no-commit --no-ff "$WASTE_HEAD"
+          test "$(git write-tree)" = "$WASTE_TREE"
+          test "$(git diff --cached --name-only)" = projects.html
+          git diff --cached --check
+          echo "Verified candidate $WASTE_HEAD against $WASTE_BASE as tree $WASTE_TREE"
+          node --test tests/portfolio-analytics.test.cjs
+      - name: Check archive visibility and both destinations in Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          RELEASE_CHROMIUM=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$RELEASE_CHROMIUM" ]; then npx playwright install --with-deps chromium; fi
+          export RELEASE_CHROMIUM
+          node - <<'JS'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const assert = require('node:assert/strict');
+          const { chromium } = require('playwright');
+          const { expect } = require('@playwright/test');
+          const origin = 'https://archive-validation.test';
+          const target = origin + '/gaming/client-sites/wastelens/index.html';
+          (async () => {
+            const browser = await chromium.launch({ executablePath: process.env.RELEASE_CHROMIUM || undefined });
+            try {
+              for (const width of [390, 1440]) {
+                const page = await browser.newPage({ viewport: { width, height: 900 } });
+                await page.route('**/*', route => {
+                  const url = new URL(route.request().url());
+                  if (url.origin !== origin) return route.abort();
+                  const file = path.resolve('.' + url.pathname);
+                  return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404, body: '' });
+                });
+                await page.goto(origin + '/projects.html');
+                const card = page.locator('[data-project-id="wastelens"]');
+                await expect(card).toHaveCount(1);
+                await expect(card).toBeHidden();
+                assert.deepEqual(await card.locator('a').evaluateAll(links => links.map(link => link.href)), [target, target]);
+                for (const filter of ['professional', 'productivity', 'hobby', 'all']) {
+                  await page.locator('button[data-filter="' + filter + '"]').click();
+                  await expect(card).toBeHidden();
+                }
+                await page.goto(target);
+                await expect(page.locator('#root > *').first()).toBeVisible();
+                await page.close();
+              }
+            } finally {
+              await browser.close();
+            }
+            console.log('Passed both isolated viewports with the prototype loaded and the catalog entry hidden');
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
