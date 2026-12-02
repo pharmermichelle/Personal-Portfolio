@@ -9,7 +9,9 @@
       preview ||= sessionStorage.getItem('retro-audio-preview') === '1';
     } catch {}
   }
-  if (window.RetroArcadeAudio || (!preview && window.RETRO_ARCADE_AUDIO_ENABLED !== true)) return;
+  const fullAudio = preview || window.RETRO_ARCADE_AUDIO_ENABLED === true;
+  const simonEffects = document.currentScript.dataset.capability === 'simon-effects';
+  if (window.RetroArcadeAudio || (!fullAudio && !simonEffects)) return;
   if (preview) document.documentElement.dataset.retroAudioPreview = '';
   const base = new URL('./', document.currentScript.src);
   const tracks = {
@@ -58,7 +60,7 @@
   const paused = () => document.hidden || pagePaused || adVisible || location.hash === '#google_vignette';
   const playable = () => activated && !settings.muted && !paused() && context?.state === 'running';
   const canPlayEffects = () => playable() && settings.effects && settings.effectsVolume > 0;
-  const canPlayMusic = () => playable() && settings.music && settings.musicVolume > 0;
+  const canPlayMusic = () => fullAudio && playable() && settings.music && settings.musicVolume > 0;
 
   function playTone(bus, { frequency, duration = .1, level = .05, type = 'square' }, at = context.currentTime) {
     const note = context.createOscillator();
@@ -199,7 +201,7 @@
   }
 
   function unlock() {
-    if (!activated || settings.muted || paused() || (!settings.music && !settings.effects)) return;
+    if (!activated || settings.muted || paused() || (!(fullAudio && settings.music) && !settings.effects)) return;
     try {
       if (!context) {
         const AudioEngine = window.AudioContext || window.webkitAudioContext;
@@ -250,7 +252,7 @@
 
   const quietForFanfares = () => activeCuePriority < 3 && (pendingCue?.priority ?? 0) < 3;
   async function sample(path, { rate = 1, level = 1, shouldPlay = quietForFanfares } = {}) {
-    if (!canPlayEffects()) return;
+    if (!fullAudio || !canPlayEffects()) return;
     const version = effectsVersion;
     const pathUrl = new URL(path, location.href);
     if (pathUrl.origin !== location.origin) return;
@@ -274,7 +276,7 @@
   }
 
   function cue(id, eventId) {
-    if (!canPlayEffects() || !Object.hasOwn(priorities, id)) return;
+    if (!fullAudio || !canPlayEffects() || !Object.hasOwn(priorities, id)) return;
     const priority = priorities[id];
     if (eventId) {
       const receipt = id + ':' + eventId;
@@ -341,15 +343,15 @@
     </style>
     <div class="quick"><button type="button" class="mute" aria-pressed="false">Mute arcade audio</button></div>
     <details><summary>Arcade audio</summary><section aria-label="Arcade audio settings">
-      <label>Music <input type="checkbox" name="music"></label>
-      <label>Music volume <input type="range" name="musicVolume" min="0" max="100"></label>
+      ${fullAudio ? `<label>Music <input type="checkbox" name="music"></label>
+      <label>Music volume <input type="range" name="musicVolume" min="0" max="100"></label>` : ""}
       <label>Sound effects <input type="checkbox" name="effects"></label>
       <label>Effects volume <input type="range" name="effectsVolume" min="0" max="100"></label>
-      <label>Soundtrack <select name="track"></select></label>
-      <label>Shuffle soundtracks <input type="checkbox" name="shuffle"></label>
+      ${fullAudio ? `<label>Soundtrack <select name="track"></select></label>
+      <label>Shuffle soundtracks <input type="checkbox" name="shuffle"></label>` : ""}
     </section></details>`;
     const soundtrackMenu = ui.querySelector('select');
-    for (const [id, title] of Object.entries(tracks)) soundtrackMenu.add(new Option(title, id));
+    if (soundtrackMenu) for (const [id, title] of Object.entries(tracks)) soundtrackMenu.add(new Option(title, id));
     const controls = ui.querySelectorAll('input, select');
     const mute = ui.querySelector('.mute');
     mute.addEventListener('click', () => configure({ muted: !settings.muted }));

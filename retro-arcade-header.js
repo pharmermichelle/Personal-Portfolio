@@ -39,7 +39,8 @@
  '<div class="share-panel" id="retro-share-panel" hidden role="dialog" aria-label="Share this game"><strong>Share this game</strong><p>Choose where to share. Nothing is posted unless you choose to.</p><input id="share-link" aria-label="Shareable game link" readonly><div class="share-actions"><a id="share-facebook" target="_blank" rel="noopener noreferrer">Facebook</a><a id="share-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="share-reddit" target="_blank" rel="noopener noreferrer">Reddit</a><a id="share-x" target="_blank" rel="noopener noreferrer">X</a><button id="share-copy" type="button">Copy link</button><button id="share-close" class="share-close" type="button">Close</button></div><p id="share-feedback" role="status" aria-live="polite"></p></div>';
  document.body.prepend(host);
  const audioScript=document.createElement("script");
- audioScript.src=url("retro-arcade-audio.js?v=1");
+ audioScript.src=url("retro-arcade-audio.js?v=2");
+ if (gameId === "simon-says") audioScript.dataset.capability = "simon-effects";
  document.head.append(audioScript);
  // Load the same original avatars as the player profile across every game.
  if(!window.RetroHubAvatars){

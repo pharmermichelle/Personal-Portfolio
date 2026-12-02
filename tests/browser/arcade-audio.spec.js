@@ -258,3 +258,35 @@ test('Simon uses a distinct matching tone for each cue and input with shared eff
   await page.getByRole('button', { name: 'Red', exact: true }).click();
   expect(await notes()).toEqual(expected);
 });
+
+test('Simon effects work without the global rollout or any audio asset requests', async ({ page }, testInfo) => {
+  await recordAudio(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('retro-arcade-audio-v1', JSON.stringify({
+      music: true, effects: true, effectsVolume: 30,
+    }));
+    crypto.getRandomValues = array => array.fill(0);
+  });
+  const assets = [];
+  page.on('request', request => {
+    if (/retro-audio-assets|retro-arcade-soundtracks/.test(request.url())) assets.push(request.url());
+  });
+  await page.goto('/minigame/retro-classics/index.html?game=simon');
+  await audioMenu(page).click();
+  await expect(page.getByLabel('Effects volume', { exact: true })).toHaveValue('30');
+  await expect(page.getByLabel('Music', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Watch sequence' }).click();
+  await expect(page.locator('#status')).toHaveText('Repeat the sequence.');
+  const red = page.getByRole('button', { name: 'Red', exact: true });
+  if (testInfo.project.use.hasTouch) await red.tap();
+  else { await red.focus(); await page.keyboard.press('Enter'); }
+  expect(await page.evaluate(() => window.testAudio.notes)).toEqual([
+    { frequency: 262, type: 'triangle' }, { frequency: 262, type: 'triangle' },
+  ]);
+  expect(await page.evaluate(() => window.testAudio.sources)).toEqual([]);
+  await page.getByRole('button', { name: 'Mute arcade audio', exact: true }).click();
+  await page.getByRole('button', { name: 'Watch sequence' }).click();
+  await expect(page.locator('#status')).toHaveText('Repeat the sequence.');
+  expect(await page.evaluate(() => window.testAudio.notes.length)).toBe(2);
+  expect(assets).toEqual([]);
+});
