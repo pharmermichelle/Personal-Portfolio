@@ -2,6 +2,7 @@ import { createProgressionPanel } from "./progression-panel.js?v=1";
 
 const COLORS = ["Red", "Blue", "Green", "Purple"];
 const BACKGROUNDS = ["#a62843", "#2459a4", "#237046", "#6741a3"];
+const COLOR_TONES = [262, 330, 392, 523];
 const LAST_ROUND = 40;
 const CUE_MS = 650;
 const DEVICE_KEY = "retro-classics-preview-best-simon";
@@ -13,6 +14,15 @@ function control(label, activate, disabled = false) {
   button.disabled = disabled;
   button.addEventListener("click", activate);
   return button;
+}
+
+function playColorTone(color) {
+  window.RetroArcadeAudio?.tone({
+    frequency: COLOR_TONES[color],
+    duration: 0.18,
+    level: 0.045,
+    type: "triangle",
+  });
 }
 
 export function createSimon({ arena, status, xp, round, score, best, randomInt }) {
@@ -155,6 +165,7 @@ export function createSimon({ arena, status, xp, round, score, best, randomInt }
       tile.classList.add("lit");
       tile.textContent = COLORS[color].toUpperCase() + " ★";
       status.textContent = COLORS[color];
+      playColorTone(color);
       timer = setTimeout(() => {
         tile.classList.remove("lit");
         tile.textContent = COLORS[color];
@@ -211,6 +222,7 @@ export function createSimon({ arena, status, xp, round, score, best, randomInt }
 
   function choose(color) {
     if (run.phase !== "input") return;
+    playColorTone(color);
     const expected = run.sequence[run.input.length];
     run.input.push(color);
     if (color !== expected || run.input.length === run.sequence.length) void submit();
@@ -263,7 +275,11 @@ export function createSimon({ arena, status, xp, round, score, best, randomInt }
         xp.textContent = (dailyIncrease ? "New daily record! " : "") +
           (award > 0 ? "+" + award + " XP confirmed. " : "") +
           (lifetimeIncrease ? "New all-time record! " : "") + nextOpportunity();
-        if (award > 0) window.dispatchEvent(new Event("retro-arcade-xp-updated"));
+        if (award > 0) {
+          const cue = dailyIncrease ? "daily-record" : "xp-earned";
+          window.RetroArcadeAudio?.cue(cue, "simon:" + current.id + ":" + current.cleared);
+          window.dispatchEvent(new Event("retro-arcade-xp-updated"));
+        }
       }
       showScore();
       render();
@@ -271,6 +287,7 @@ export function createSimon({ arena, status, xp, round, score, best, randomInt }
     } catch {
       if (run !== current) return;
       current.phase = "submit-failed";
+      window.RetroArcadeAudio?.cue("error");
       status.textContent = "Result not confirmed. Retry to recover it.";
       render();
     }

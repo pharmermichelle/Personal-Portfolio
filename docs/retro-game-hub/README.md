@@ -12,6 +12,7 @@ Audit baseline `f804a0a6` on main, inspected 2026-11-27. Engineering changes on 
 - [Testing procedures](testing.md)
 - [New game template and acceptance checklist](new-game.md)
 - [Prioritized development backlog](backlog.md)
+- [Shared arcade audio](audio.md)
 - [Release readiness for PRs #3–#7](release-pr3-7.md)
 - [Isolated Supabase baseline](supabase-baseline.md)
 - [Progression follow-up](progression-audit.md)

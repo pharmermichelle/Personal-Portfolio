@@ -146,16 +146,10 @@ canvas{width:100%;height:100%;display:block}
 .sound-toggle:focus-visible{outline:3px solid #ffc482;outline-offset:2px}
 .audio-settings{background:#e9eff6;border:2px solid #afbdcc;border-radius:15px;padding:13px;margin:0 0 18px}
 .audio-settings h3{margin:0 0 6px;font-size:21px}.audio-settings p{font-size:15px;line-height:1.4;margin:0 0 12px}
-.audio-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
-.audio-actions button{min-height:51px;font-size:16px;overflow-wrap:break-word}
-.audio-actions button[aria-pressed="false"]{background:#c9d1dc;color:#36445d}
-.audio-volume-label{display:flex;justify-content:space-between;gap:8px;margin:12px 0 5px;font-weight:950;font-size:17px}
-#audioVolume{display:block;width:100%;min-height:38px;accent-color:#496a81;cursor:pointer}
 @media(max-width:600px){
  .masthead{gap:5px}.masthead h1{font-size:clamp(20px,6.35vw,27px);white-space:nowrap}
  .mast-actions .round-tag{font-size:11px;padding:8px 6px}
  .sound-toggle{min-width:40px;width:40px;height:40px;font-size:20px}
- .audio-actions button{font-size:15px;padding:8px 5px}
 }
 
 
@@ -1122,7 +1116,7 @@ ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
 </head>
 <body>
 <main class="shell">
-<header class="masthead"><div><div class="brand-note">THE FELINE FRONTLINE</div><h1>Claws <span>vs.</span> Paws</h1><div class="subtitle">Cats march right. Dogs defend their castle.</div></div><div class="mast-actions"><div id="phaseTag" class="round-tag">🐈 READY</div><button id="soundToggle" class="sound-toggle" type="button" aria-label="Mute game audio" aria-pressed="true" title="Toggle game sound">🔊</button></div></header>
+<header class="masthead"><div><div class="brand-note">THE FELINE FRONTLINE</div><h1>Claws <span>vs.</span> Paws</h1><div class="subtitle">Cats march right. Dogs defend their castle.</div></div><div class="mast-actions"><div id="phaseTag" class="round-tag">🐈 READY</div><button id="soundToggle" data-retro-effects-toggle="icon" class="sound-toggle" type="button" aria-label="Mute game audio" aria-pressed="true" title="Toggle game sound">🔊</button></div></header>
 <div class="claws-save" role="status" aria-live="polite"><span id="clawsSaveStatus">🐾 Guest • saved on this device</span><button id="clawsSyncOptions" type="button" hidden>Sync Options</button><span id="clawsWinStreak">🏆 Victory streak: 0</span></div>
 <div class="hud" role="group" aria-label="Battle stats">
 <div class="stat"><span class="lbl">🐟 Coins</span><span class="val" id="goldStat">24</span></div>
@@ -1156,15 +1150,8 @@ ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
 <div id="panelDogs" class="drawer-panel" hidden><p class="dog-stats-legend">Current level <b id="dogPreviewLevel">1</b> · RANGE is attack reach in battlefield units. Dog stats rise each level. Longer sieges may strengthen incoming dogs. Tap the kennel to check its defenders anytime.</p><div id="dogRoster" class="enemy-roster"></div></div>
 <div id="panelHelp" class="drawer-panel help-area" hidden><section class="audio-settings" aria-label="Sound and music settings">
   <h3>🎵 Sound &amp; Music</h3>
-  <p>Original 8-bit music and cartoon cat, dog, and battle sounds. Music pauses with the game. Sound starts after your first tap.</p>
-  <div class="audio-actions">
-    <button id="audioMasterBtn" class="btn" type="button" aria-pressed="true">🔊 Sound on</button>
-    <button id="audioMusicBtn" class="btn" type="button" aria-pressed="true">🎵 Music on</button>
-    <button id="audioEffectsBtn" class="btn" type="button" aria-pressed="true">⚔️ Effects on</button>
-    <button id="audioTestBtn" class="btn primary" type="button">♪ Test sound</button>
-  </div>
-  <label class="audio-volume-label" for="audioVolume">Volume <output id="audioVolumeLabel" for="audioVolume">55%</output></label>
-  <input id="audioVolume" type="range" min="0" max="100" step="5" value="55" aria-label="Game sound volume">
+  <p>Use Arcade audio above the game to select a soundtrack and adjust music and battle sounds.</p>
+  <button id="audioTestBtn" class="btn primary" type="button">♪ Test battle sound</button>
 </section><button id="startOverBtn" class="btn start-over-btn" type="button">↻ Start Over · Level 1</button><p class="start-over-note">Testing only · starts a fresh save with just the Tabby Squire and 24 fish coins.</p><h3>⚔️ How to Play</h3><p>Pick up to five different cats. Press <strong>Start level</strong>. Every cat type marches out automatically according to its own timer.</p><p>Defeat dogs to earn <strong>🌿 catnip</strong> immediately. Tap <strong>Boost</strong> to spend it on temporary Power, Speed, Lives or Spawn upgrades for your squad. Catnip starts at zero each level. <strong>🐟 Fish coins</strong> are saved for permanent upgrades between levels.</p><p>Tap the <strong>dog castle</strong> on the battlefield or its health card to inspect enemy stats. Dogs march out as occasional single scouts and slower, stronger groups. There is no final wave to wait for: when cats reach the kennel and no dogs remain, they can damage its gate immediately. 🐾 markers on kennel health show when its guardians appear.</p><p>Castle gates take controlled strikes rather than instant damage from every cat standing nearby.</p><h3>🔎 Easier Viewing</h3><p>Use <strong>⛶</strong> to enlarge the battlefield, or turn your phone sideways for a wider battle view. The battle pauses while a menu is open. At level 5, dog bosses defend their castle once its health falls below 65%; tap Summon to deploy a purchased legendary cat.</p><button id="biggerTextBtn" class="btn settings-btn">A+ Extra-large menu text: Off</button><button id="howBtn" class="btn settings-btn">Show Quick Instructions</button><button id="replayScreenTipsBtn" class="btn settings-btn" type="button">🐾 Replay Screen Tutorials</button><p class="warning">Start Over resets coins, cat unlocks, heroes, upgrades, levels, and battle catnip. It asks you to confirm before deleting your current progress.</p></div>
 </div></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1175,77 +1162,10 @@ ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
    Web Audio uses the device's active audio output. Everything can be muted. */
 window.ClawsAudio = (() => {
   'use strict';
-  const KEY = 'claws-vs-paws-audio-v1';
-  const defaults = {enabled:true,music:true,effects:true,volume:55};
-  const state = {...defaults};
-  try {
-    const old = JSON.parse(localStorage.getItem(KEY)||'{}');
-    for (const k of ['enabled','music','effects']) if (typeof old[k] === 'boolean') state[k]=old[k];
-    if (Number.isFinite(old.volume)) state.volume=Math.min(100,Math.max(0,old.volume));
-  } catch(e) {}
-  const AC = window.AudioContext || window.webkitAudioContext;
-  let ctx=null, master=null, musicBus=null, fxBus=null, limiter=null, noiseBuffer=null;
-  let nextBeat=0, step=0, musicPlaying=false, lastGlobal=-100, lastFx={};
-  const beatSeconds=60/112/2;
-  // Hand-composed eight-bar original chiptune; pitches are MIDI note numbers.
-  const tune=[
-    [71,74,79,null,78,74,71,69],
-    [71,76,79,76,74,null,71,67],
-    [72,76,79,null,76,74,72,69],
-    [69,74,78,81,78,74,69,null],
-    [71,74,79,81,79,74,71,null],
-    [76,79,83,null,79,76,74,71],
-    [72,76,79,76,74,72,69,71],
-    [74,78,81,78,74,71,69,null]
-  ];
-  const bass=[55,52,60,62,55,52,60,62];
-  const $=id=>document.getElementById(id);
+  let ctx, fxBus, noiseBuffer;
+  let lastGlobal=-100;
+  const lastFx={};
   const freq=m=>440*Math.pow(2,(m-69)/12);
-  function remember(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
-  function updateButtons(){
-    if($('soundToggle')){
-      $('soundToggle').textContent=state.enabled?'🔊':'🔇';
-      $('soundToggle').setAttribute('aria-pressed',String(state.enabled));
-      $('soundToggle').setAttribute('aria-label',state.enabled?'Mute game audio':'Unmute game audio');
-      $('soundToggle').title=state.enabled?'Mute game audio':'Unmute game audio';
-    }
-    for(const [id,active,on,off] of [
-      ['audioMasterBtn',state.enabled,'🔊 Sound on','🔇 Sound off'],
-      ['audioMusicBtn',state.music,'🎵 Music on','🎵 Music off'],
-      ['audioEffectsBtn',state.effects,'⚔️ Effects on','⚔️ Effects off']
-    ]){
-      const b=$(id);if(b){b.textContent=active?on:off;b.setAttribute('aria-pressed',String(active));}
-    }
-    if($('audioVolume')) $('audioVolume').value=String(state.volume);
-    if($('audioVolumeLabel')) $('audioVolumeLabel').textContent=String(state.volume)+'%';
-  }
-  function apply(){
-    if(!ctx||!master)return;
-    master.gain.setTargetAtTime(state.enabled?state.volume/100*.52:0,ctx.currentTime,.04);
-    if(!state.music||!state.enabled) musicBus.gain.setTargetAtTime(.0001,ctx.currentTime,.035);
-  }
-  function unlock(){
-    if(!AC||!state.enabled)return false;
-    if(!ctx){
-      try{
-        ctx=new AC({latencyHint:'interactive'});
-        master=ctx.createGain();
-        limiter=ctx.createDynamicsCompressor();
-        limiter.threshold.value=-19;limiter.knee.value=12;limiter.ratio.value=4;
-        limiter.attack.value=.004;limiter.release.value=.12;
-        musicBus=ctx.createGain();fxBus=ctx.createGain();
-        musicBus.gain.value=.0001;fxBus.gain.value=.86;
-        musicBus.connect(master);fxBus.connect(master);
-        master.connect(limiter);limiter.connect(ctx.destination);
-        noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.22),ctx.sampleRate);
-        const samples=noiseBuffer.getChannelData(0);
-        for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*.8;
-        apply();
-      }catch(e){ctx=null;return false;}
-    }
-    if(ctx.state!=='running'){try{ctx.resume().catch(()=>{});}catch(e){}}
-    return true;
-  }
   function tone(midi,at,duration,level,type,bus,bend){
     if(!ctx||!bus)return;
     const t=Math.max(ctx.currentTime+.002,at);
@@ -1276,34 +1196,18 @@ window.ClawsAudio = (() => {
       source.start(t);source.stop(t+Math.min(duration,.20)+.005);
     }catch(e){}
   }
-  function musicStep(at){
-    const bar=Math.floor(step/8)%8,part=step%8,lead=tune[bar][part];
-    if(lead!=null)tone(lead,at,.17,.095,'square',musicBus);
-    if(part===0||part===4)tone(bass[bar],at,.29,.09,'triangle',musicBus);
-    if(part===3||part===7)tone(bass[bar]+7,at,.11,.035,'triangle',musicBus);
-    if(part===2||part===6)tone(88,at,.042,.015,'triangle',musicBus);
-    step=(step+1)%64;
-  }
-  function tick(playing){
-    if(!ctx||ctx.state!=='running')return;
-    const active=!!(playing&&state.enabled&&state.music&&state.volume>0&&!document.hidden);
-    if(!active){
-      if(musicPlaying){musicBus.gain.setTargetAtTime(.0001,ctx.currentTime,.055);musicPlaying=false;}
-      return;
-    }
-    if(!musicPlaying){
-      musicPlaying=true;nextBeat=ctx.currentTime+.07;
-      musicBus.gain.setTargetAtTime(.66,ctx.currentTime,.11);
-    }
-    if(nextBeat<ctx.currentTime-.2)nextBeat=ctx.currentTime+.02;
-    let count=0;
-    while(nextBeat<ctx.currentTime+.12&&count++<3){musicStep(nextBeat);nextBeat+=beatSeconds;}
-  }
   const gaps={sword:.18,axe:.29,bow:.28,star:.22,wand:.37,bolt:.26,hammer:.37,shield:.30,
     bite:.24,bone:.28,catHurt:.48,dogHurt:.42,catDown:.45,dogDown:.40,bossDown:.9,
     castle:.6,boss:1.3,hero:1,purchase:.30,boost:.25,coins:1,victory:2,defeat:2};
   function effect(kind,force=false){
-    if(!ctx||ctx.state!=='running'||!state.enabled||!state.effects||state.volume<=0||document.hidden)return;
+    const output=window.RetroArcadeAudio?.effectsOutput;
+    if(!output)return;
+    ({ context:ctx, bus:fxBus }=output);
+    if(!noiseBuffer){
+      noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.22),ctx.sampleRate);
+      const samples=noiseBuffer.getChannelData(0);
+      for(let i=0;i<samples.length;i++)samples[i]=(Math.random()*2-1)*.8;
+    }
     const t=ctx.currentTime;
     if(!force&&((t-(lastFx[kind]||-100)<(gaps[kind]||.25))||t-lastGlobal<.085))return;
     lastGlobal=t;lastFx[kind]=t;
@@ -1340,30 +1244,8 @@ window.ClawsAudio = (() => {
       case 'defeat':for(const [i,m] of [67,64,60,55].entries())p(m,.22,.10,'triangle',-2,i*.18);break;
     }
   }
-  function set(key,value){
-    if(!(key in state))return;
-    state[key]=key==='volume'?Math.max(0,Math.min(100,Number(value)||0)):!!value;
-    remember();apply();updateButtons();
-    if(state.enabled)unlock();
-  }
-  function test(){
-    unlock();
-    if(!ctx)return;
-    if(!state.enabled){set('enabled',true);}
-    if(!state.effects){set('effects',true);}
-    effect('purchase',true);
-  }
-  // No automatic browser sound: activate only after a real tap, click, or key press.
-  document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
-  document.addEventListener('keydown',unlock,{capture:true});
-  $('soundToggle')?.addEventListener('click',()=>set('enabled',!state.enabled));
-  $('audioMasterBtn')?.addEventListener('click',()=>set('enabled',!state.enabled));
-  $('audioMusicBtn')?.addEventListener('click',()=>set('music',!state.music));
-  $('audioEffectsBtn')?.addEventListener('click',()=>set('effects',!state.effects));
-  $('audioTestBtn')?.addEventListener('click',test);
-  $('audioVolume')?.addEventListener('input',e=>set('volume',e.target.value));
-  updateButtons();
-  return {unlock,tick,effect,set,settings:state};
+  document.getElementById('audioTestBtn')?.addEventListener('click',()=>effect('purchase',true));
+  return {effect};
 })();
 </script>
 <script>
@@ -1961,7 +1843,7 @@ function spawnDogTraffic(dt){
  }
 }
 function resetBattle(){battleSerial++;rewardedDropUsed=false;rewardedDropBusy=false;refreshRewardUi();cats=[];dogs=[];shots=[];particles=[];floaters=[];time=0;paused=false;spawnTimers={};soloDogTimer=3;groupDogTimer=activeBonus?16:battleLevel()===1?25:battleLevel()===2?20:14;groupDogGap=0;groupDogQueue=[];dogGroupsSent=0;pendingCoins=0;catnip=0;battleUpgrades=emptyBattleUpgrades();boostSelected=save.squad[0]||'tabby';heroCd=0;heroSummonsUsed=0;gateBossTriggered=false;secondBossTriggered=false;thirdBossTriggered=false;dogBossWarning=0;catBattleMax=catCastleMax();catHp=catBattleMax;dogHp=dogCastleMax();catDefenseCd=2.1;dogDefenseCd=2.1;dogCastleStrikeCd=0;catCastleStrikeCd=0;shake=0;updateUI(true);}
-function enterBattle(){if(phase!=='prepare')return;if(!save.squad.length){message('Equip at least one cat first!');return;}trailCelebration=null;trailAdvance=null;resetBattle();phase='battle';for(const id of save.squad){const delay=stat(CATMAP[id]).spawn;spawnTimers[id]=delay+save.squad.indexOf(id)*.2;}sound.unlock();message(activeBonus?'⭐ Bonus challenge!':replayLevel!==null?'🐾 Practice Level '+replayLevel+' — no coins.':'🐱 Siege started — clear dogs to damage the kennel!');updateUI(true);}
+function enterBattle(){if(phase!=='prepare')return;if(!save.squad.length){message('Equip at least one cat first!');return;}trailCelebration=null;trailAdvance=null;resetBattle();phase='battle';for(const id of save.squad){const delay=stat(CATMAP[id]).spawn;spawnTimers[id]=delay+save.squad.indexOf(id)*.2;}message(activeBonus?'⭐ Bonus challenge!':replayLevel!==null?'🐾 Practice Level '+replayLevel+' — no coins.':'🐱 Siege started — clear dogs to damage the kennel!');updateUI(true);}
 
 function endBattle(won){
  if(phase!=='battle')return;
@@ -2625,7 +2507,7 @@ function render(){const rect=canvas.getBoundingClientRect();visualAspect=rect.he
 for(const f of floaters){ctx.globalAlpha=clamp(1-f.age/f.life,0,1);ctx.font='900 18px system-ui';ctx.textAlign='center';ctx.fillStyle='#28384d';ctx.fillText(f.text,f.x+1,f.y+1);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);}ctx.globalAlpha=1;
 // castle name tags inside scene
 roundRect(10,431,142,26,9,'#2b3a67ec');roundRect(800,431,150,26,9,'#584b53ea');ctx.fillStyle='#fef5ef';ctx.textAlign='center';ctx.font='900 14px system-ui';ctx.fillText('🐱 CAT CASTLE',81,449);ctx.fillText('DOG KENNEL 🐶',875,449);ctx.restore();}
-function frame(ts){if(!lastTs)lastTs=ts;const dt=Math.min(.055,(ts-lastTs)/1000);lastTs=ts;updateBattle(dt);advanceVisuals(dt);uiAcc+=dt;if(uiAcc>.12){updateHUD();updateTimers();uiAcc=0;}render();sound.tick(phase==='battle'&&!paused&&!drawerOpen&&$('overlay').hidden);requestAnimationFrame(frame);}
+function frame(ts){if(!lastTs)lastTs=ts;const dt=Math.min(.055,(ts-lastTs)/1000);lastTs=ts;updateBattle(dt);advanceVisuals(dt);uiAcc+=dt;if(uiAcc>.12){updateHUD();updateTimers();uiAcc=0;}render();requestAnimationFrame(frame);}
 document.querySelectorAll('[data-open-panel]').forEach(b=>b.addEventListener('click',()=>openDrawer(b.dataset.openPanel,b.id==='trainNavBtn'&&phase!=='battle')));
 $('closeDrawer').addEventListener('click',closeDrawer);
 $('drawerBackdrop').addEventListener('click',e=>{if(e.target===$('drawerBackdrop'))closeDrawer();});

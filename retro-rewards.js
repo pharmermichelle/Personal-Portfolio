@@ -63,6 +63,9 @@
     if(epoch!==this.epoch)return result;
     this.pending=null;
     try{localStorage.removeItem(Rewards.key(id,this.gameId));}catch(_){}
+    if(result.badge_earned===true&&typeof result.badge_id==="string"){
+     global.RetroArcadeAudio?.cue("achievement-unlocked",id+":"+result.badge_id);
+    }
     this.onUpdate({type:"award",level,...result});
     return result;
    }catch(e){

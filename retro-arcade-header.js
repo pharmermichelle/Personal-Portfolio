@@ -38,6 +38,10 @@
  '</div>' +
  '<div class="share-panel" id="retro-share-panel" hidden role="dialog" aria-label="Share this game"><strong>Share this game</strong><p>Choose where to share. Nothing is posted unless you choose to.</p><input id="share-link" aria-label="Shareable game link" readonly><div class="share-actions"><a id="share-facebook" target="_blank" rel="noopener noreferrer">Facebook</a><a id="share-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="share-reddit" target="_blank" rel="noopener noreferrer">Reddit</a><a id="share-x" target="_blank" rel="noopener noreferrer">X</a><button id="share-copy" type="button">Copy link</button><button id="share-close" class="share-close" type="button">Close</button></div><p id="share-feedback" role="status" aria-live="polite"></p></div>';
  document.body.prepend(host);
+ const audioScript=document.createElement("script");
+ audioScript.src=url("retro-arcade-audio.js?v=2");
+ if (gameId === "simon-says") audioScript.dataset.capability = "simon-effects";
+ document.head.append(audioScript);
  // Load the same original avatars as the player profile across every game.
  if(!window.RetroHubAvatars){
    const avatarScript=document.createElement("script");
@@ -176,7 +180,7 @@
  const xpTrack=shadow.getElementById("player-track");
  const login=shadow.getElementById("login-link");
  const logout=shadow.getElementById("logout-button");
- let profileRequest=0;
+ let profileRequest=0, confirmedLevel=null;
  let displayedUserId=null;
  function clearPlayerStatus(){
    txt.textContent="Guest Player";
@@ -189,7 +193,7 @@
  function setAccount(user){
    const oldId=player?.id||null;
    player=user||null;
-   if(oldId!==player?.id){profileRequest++;displayedUserId=null;clearPlayerStatus();}
+   if(oldId!==player?.id){profileRequest++;confirmedLevel=null;displayedUserId=null;clearPlayerStatus();}
    login.hidden=!!player;
    logout.hidden=!player;
    if(!player)clearPlayerStatus();
@@ -204,7 +208,7 @@
      catch(error){console.warn("Player avatar render failed",error);}
    }
  }
- async function refreshPlayer(user){
+ async function refreshPlayer(user, rewarded=false){
    if(!user||!client)return;
    const request=++profileRequest;
    const id=user.id;
@@ -231,6 +235,8 @@
      if(x.error)throw x.error;
      const total=(x.data||[]).reduce((sum,item)=>sum+(Number(item.amount)||0),0);
      const level=Math.floor(Math.sqrt(Math.max(0,total)/50))+1;
+     if(rewarded&&confirmedLevel!==null&&level>confirmedLevel)window.RetroArcadeAudio?.cue("level-up",id+":"+level);
+     confirmedLevel=level;
      const start=50*(level-1)*(level-1),next=50*level*level;
      const progress=Math.max(0,Math.min(100,100*(total-start)/(next-start)));
      levelText.textContent="LV "+level;
@@ -244,7 +250,7 @@
      console.warn("Player stats unavailable",error?.message||error);
    }
  }
- window.addEventListener("retro-arcade-xp-updated",()=>{if(player)void refreshPlayer(player);});
+ window.addEventListener("retro-arcade-xp-updated",()=>{if(player)void refreshPlayer(player,true);});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&player)void refreshPlayer(player);});
  window.addEventListener("retro-arcade-avatar-updated",()=>{if(player)void refreshPlayer(player);});
  const visitStarted=Date.now();

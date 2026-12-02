@@ -1,0 +1,124 @@
+{
+  "version": "1.0.0",
+  "sampleRate": 44100,
+  "music": [
+    {
+      "id": "pixel-rodeo",
+      "title": "Pixel Rodeo",
+      "genre": "country",
+      "bpm": 128,
+      "bars": 32,
+      "durationSeconds": 60.0,
+      "loopStartSeconds": 0,
+      "loopEndSeconds": 60.0,
+      "sources": [
+        "music/pixel-rodeo.ogg",
+        "music/pixel-rodeo.mp3"
+      ]
+    },
+    {
+      "id": "neon-overdrive",
+      "title": "Neon Overdrive",
+      "genre": "techno",
+      "bpm": 150,
+      "bars": 40,
+      "durationSeconds": 64.0,
+      "loopStartSeconds": 0,
+      "loopEndSeconds": 64.0,
+      "sources": [
+        "music/neon-overdrive.ogg",
+        "music/neon-overdrive.mp3"
+      ]
+    },
+    {
+      "id": "heavy-pixel",
+      "title": "Heavy Pixel",
+      "genre": "metal",
+      "bpm": 160,
+      "bars": 40,
+      "durationSeconds": 60.0,
+      "loopStartSeconds": 0,
+      "loopEndSeconds": 60.0,
+      "sources": [
+        "music/heavy-pixel.ogg",
+        "music/heavy-pixel.mp3"
+      ]
+    },
+    {
+      "id": "arcade-origins",
+      "title": "Arcade Origins",
+      "genre": "classic",
+      "bpm": 132,
+      "bars": 36,
+      "durationSeconds": 65.454535,
+      "loopStartSeconds": 0,
+      "loopEndSeconds": 65.454535,
+      "sources": [
+        "music/arcade-origins.ogg",
+        "music/arcade-origins.mp3"
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "id": "ui-click",
+      "source": "sfx/ui-click.wav",
+      "durationSeconds": 0.19
+    },
+    {
+      "id": "xp-earned",
+      "source": "sfx/xp-earned.wav",
+      "durationSeconds": 0.377506
+    },
+    {
+      "id": "level-up",
+      "source": "sfx/level-up.wav",
+      "durationSeconds": 0.867506
+    },
+    {
+      "id": "daily-record",
+      "source": "sfx/daily-record.wav",
+      "durationSeconds": 0.657506
+    },
+    {
+      "id": "wearable-unlocked",
+      "source": "sfx/wearable-unlocked.wav",
+      "durationSeconds": 0.574989
+    },
+    {
+      "id": "game-over",
+      "source": "sfx/game-over.wav",
+      "durationSeconds": 0.754989
+    },
+    {
+      "id": "achievement-unlocked",
+      "source": "sfx/achievement-unlocked.wav",
+      "durationSeconds": 0.762494
+    },
+    {
+      "id": "leaderboard-first",
+      "source": "sfx/leaderboard-first.wav",
+      "durationSeconds": 1.142494
+    },
+    {
+      "id": "game-start",
+      "source": "sfx/game-start.wav",
+      "durationSeconds": 0.664989
+    },
+    {
+      "id": "success",
+      "source": "sfx/success.wav",
+      "durationSeconds": 0.304989
+    },
+    {
+      "id": "error",
+      "source": "sfx/error.wav",
+      "durationSeconds": 0.342494
+    },
+    {
+      "id": "countdown-tick",
+      "source": "sfx/countdown-tick.wav",
+      "durationSeconds": 0.192494
+    }
+  ]
+}

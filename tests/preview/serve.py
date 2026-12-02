@@ -23,6 +23,8 @@ STATIC_SUFFIXES = {
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--bind", choices=["127.0.0.1", "0.0.0.0"], default="127.0.0.1")
+    parser.add_argument("--audio-preview", action="store_true")
     parser.add_argument("--port", type=int, default=4181)
     args = parser.parse_args()
     root = args.root.resolve()
@@ -31,7 +33,7 @@ def main():
     allowed = {
         name for name in paths
         if Path(name).suffix.lower() in STATIC_SUFFIXES
-        and (name.startswith(("minigame/", "images/", "assets/"))
+        and (name.startswith(("minigame/", "images/", "assets/", "retro-audio-assets/"))
              or ("/" not in name and name.startswith(("retro-", "arcade-floor.", "style.css"))))
     }
 
@@ -50,6 +52,8 @@ def main():
             payload = path.read_bytes()
             if path.suffix in {".html", ".js"}:
                 payload = SDK_URL.sub(SDK_PATH.encode(), payload)
+            if args.audio_preview and path.suffix == ".html":
+                payload = re.sub(rb"(<head\b[^>]*>)", rb"\1<script>window.RETRO_ARCADE_AUDIO_PREVIEW=true;</script>", payload, count=1, flags=re.I)
             if name == "retro-game-hub.html":
                 payload = payload.replace(b"<body>", b'<body><p role="status">Local preview with synthetic accounts</p>', 1)
             self.send_file(payload, self.guess_type(str(path)))
@@ -70,8 +74,8 @@ def main():
             self.end_headers()
             self.wfile.write(payload)
 
-    with ThreadingHTTPServer(("127.0.0.1", args.port), Preview) as server:
-        print(f"Arcade preview at http://127.0.0.1:{args.port}", flush=True)
+    with ThreadingHTTPServer((args.bind, args.port), Preview) as server:
+        print(f"Arcade preview at http://{args.bind}:{args.port}", flush=True)
         server.serve_forever()
 
 
