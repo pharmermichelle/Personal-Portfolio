@@ -38,3 +38,19 @@ test('Rink Putt fits mobile, rotates fallback play area and restores scrolling',
   await expect(enter).toBeFocused();
   expect(await page.evaluate(() => getComputedStyle(document.body).overflowY)).not.toBe('hidden');
 });
+
+test('Rink Putt arena scoreboard and touch-sized controls reflect original game state', async ({page}) => {
+  await page.setViewportSize({width: 390,height: 740});
+  await page.goto('/minigame/hockey_shooter/index.html');
+  await expect(page.locator('#rink-level')).toHaveText('01 / 10');
+  await expect(page.locator('#rink-strokes')).toHaveText('0');
+  await page.locator('#btnWrist').click();
+  await expect(page.locator('#btnWrist')).toHaveAttribute('aria-pressed','true');
+  expect(await page.evaluate(() => state.shotMode)).toBe('wrist');
+  await page.locator('#rink-next').click();
+  await expect(page.locator('#rink-level')).toHaveText('02 / 10');
+  await page.locator('#rink-reset').click();
+  await expect(page.locator('#btnPass')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#rink-strokes')).toHaveText('0');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
