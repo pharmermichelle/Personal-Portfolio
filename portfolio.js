@@ -12,6 +12,9 @@ badges.forEach((badge) => {
 document.addEventListener("DOMContentLoaded", () => {
   const registry = document.getElementById("portfolio-project-list");
   if (!registry) return;
+  const featuredSection = document.getElementById("portfolio-featured-projects");
+  const featuredGrid = document.getElementById("portfolio-featured-grid");
+  const categoryGrid = document.getElementById("portfolio-category-grid") || registry;
   const buttons = Array.from(document.querySelectorAll(".project-filter-nav button[data-filter]"));
   const cards = Array.from(registry.querySelectorAll(".project-card[data-project-id]"));
   const aliases = new Map([["all","all"],["professional","professional"],["productivity","productivity"],["hobby","hobby"],["apps","productivity"],["games","hobby"],["writing","all"],["webdev","all"],["fav","all"]]);
@@ -20,7 +23,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const categories = card => (card.dataset.categories || card.dataset.section || "").split(/\s+/).filter(Boolean);
   cards.sort((a,b) => order.indexOf(a.dataset.section) - order.indexOf(b.dataset.section));
   cards.forEach(card => {
-    registry.append(card);
     if (card.dataset.visibility !== "listed") return;
     const label = document.createElement("p");
     label.className = "portfolio-category-label";
@@ -35,9 +37,13 @@ document.addEventListener("DOMContentLoaded", () => {
       button.setAttribute("aria-pressed", String(active));
     });
     cards.forEach(card => {
-      card.hidden = card.dataset.visibility !== "listed" ||
+      const listed = card.dataset.visibility === "listed";
+      const featured = featuredGrid && category === "all" && listed && card.dataset.featured === "true";
+      (featured ? featuredGrid : categoryGrid).append(card);
+      card.hidden = !listed ||
         (category !== "all" && !categories(card).includes(category));
     });
+    if (featuredSection) featuredSection.hidden = !featuredGrid?.childElementCount;
   }
   buttons.forEach(button => button.addEventListener("click", () => applyFilter(button.dataset.filter)));
   const requested = new URLSearchParams(window.location.search).get("filter");
@@ -98,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
     card.setAttribute("tabindex", "0");
     card.setAttribute("role", "link");
     card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
+      if (e.target === card && (e.key === "Enter" || e.key === " ")) {
         e.preventDefault();
         primaryLink.click();
       }
