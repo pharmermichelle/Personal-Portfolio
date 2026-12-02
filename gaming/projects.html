@@ -10,19 +10,7 @@
     <link rel="icon" type="images\png" href="images\portfolio-icon.png" />
     <link rel="icon" type="images\png" href="images\portfolio-icon.png" />
     <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-9D74M6L9M7"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "G-9D74M6L9M7");
-    </script>
+    <script defer src="/portfolio-analytics.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Projects - Michelle's Portfolio</title>
@@ -55,24 +43,14 @@
               <a
                 href="resume.html"
                 class="button"
-                onclick="
-                  gtag('event', 'click', {
-                    event_category: 'Navigation',
-                    event_label: 'Hero Resume Button',
-                  })
-                "
+                data-analytics-nav="resume"
               >
                 Experience & Resume
               </a>
               <a
                 href="contact.html"
                 class="button"
-                onclick="
-                  gtag('event', 'click', {
-                    event_category: 'Navigation',
-                    event_label: 'Hero Contact Button',
-                  })
-                "
+                data-analytics-nav="contact"
               >
                 Contact Me
               </a>

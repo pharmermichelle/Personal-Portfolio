@@ -1,3 +1,18 @@
+# OS and editor metadata
+.DS_Store
+[Tt]humbs.db
+[Dd]esktop.ini
+*.swp
+*~
+
+# Local environment values
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
 /node_modules/
 /test-results/
 /playwright-report/
+/apps/node_modules/

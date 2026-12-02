@@ -1,21 +1,9 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <link rel="icon" type="image/png" href="images/portfolio-icon.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png" />
     <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-9D74M6L9M7"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "G-9D74M6L9M7");
-    </script>
+    <script defer src="/portfolio-analytics.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Contact</title>
@@ -25,44 +13,26 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="contact.css" />
+    <link rel="stylesheet" href="portfolio.css" />
+    <link rel="stylesheet" href="portfolio-contact.css" />
   </head>
   <body>
-    <nav class="site-nav">
+    <nav class="site-nav portfolio-nav" aria-label="Main navigation">
       <div class="nav-inner">
-        <a href="index.html" class="nav-logo">
-          <span class="nav-logo-mark">MW</span>
+        <a href="index.html" class="nav-logo" aria-label="michellew.io home">
+          <span class="nav-logo-mark" aria-hidden="true">MW</span>
           <span class="nav-logo-text">michellew.io</span>
         </a>
-
-        <ul class="nav-links">
+        <ul class="nav-links" id="portfolio-main-menu">
           <li><a href="index.html">Home</a></li>
+          <li><a href="resume.html">Experience</a></li>
           <li><a href="projects.html">Projects</a></li>
-          <li><a href="socials.html">Socials</a></li>
-          <li><a href="resume.html">Resumes</a></li>
-          <li><a href="contact.html" class="active">Contact</a></li>
+          <li><a href="hobbies.html">Hobbies</a></li>
+          <li><a href="contact.html" class="active portfolio-contact-link" aria-current="page">Contact</a></li>
         </ul>
-
         <div class="nav-actions">
-          <a href="contact.html" class="nav-cta">Let's Connect →</a>
-
-          <button
-            id="theme-toggle"
-            class="theme-toggle-btn"
-            aria-label="Toggle color theme"
-            type="button"
-          >
-            ☀️ Light Mode
-          </button>
-
-          <button
-            class="nav-mobile-toggle"
-            aria-label="Menu"
-            aria-expanded="false"
-          >
-            ☰
-          </button>
+          <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle color theme" type="button">☀️ Light Mode</button>
+          <button class="nav-mobile-toggle" type="button" aria-label="Open menu" aria-controls="portfolio-main-menu" aria-expanded="false">☰</button>
         </div>
       </div>
     </nav>
@@ -93,7 +63,7 @@
         </div>
 
         <div class="hero-image">
-          <img src="images/selfie.jpg" alt="Michelle Waite headshot" />
+          <img src="images/selfie-480.webp" alt="Michelle Waite headshot" width="480" height="481" decoding="async" />
         </div>
 
         <div class="hero-tags">
@@ -139,7 +109,7 @@
         <div class="footer-col footer-about">
           <h3>About Me</h3>
           <div class="footer-about-inner">
-            <img src="images/photo.png" alt="Michelle" class="footer-avatar" />
+            <img src="images/photo.webp" alt="Michelle" class="footer-avatar" width="64" height="64" loading="lazy" decoding="async" />
             <p>
               I focus on how people, tools, and workflows come together—and
               build where it helps. From healthcare environments to gaming
@@ -170,7 +140,8 @@
         <div class="footer-col footer-links">
           <h3>Quick Links</h3>
           <ul>
-            <li><a href="resume.html">📄 View Resume →</a></li>
+            <li><a href="resume.html">📄 Experience &amp; Résumés →</a></li>
+            <li><a href="hobbies.html">Hobbies &amp; Creative Technology →</a></li>
             <li><a href="projects.html">🛠️ View Projects →</a></li>
             <li><a href="socials.html">📝 Hope & Hotfixes →</a></li>
             <li>
@@ -218,6 +189,6 @@
       </div>
     </footer>
 
-    <script src="index.js"></script>
+    <script src="portfolio.js"></script>
   </body>
 </html>
