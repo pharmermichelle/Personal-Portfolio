@@ -22,29 +22,13 @@
     <link rel="stylesheet" href="portfolio.css" />
     <link rel="stylesheet" href="portfolio-resume.css" />
     <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-9D74M6L9M7"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "G-9D74M6L9M7");
-    </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
-    <link rel="stylesheet" href="portfolio-resume.css" />
-    <link rel="stylesheet" href="portfolio.css" />
+    <script defer src="/portfolio-analytics.js"></script>
   </head>
-  <body>
+  <body class="experience-page">
+    <a class="experience-skip" href="#main-content">Skip to content</a>
     <nav class="site-nav portfolio-nav" aria-label="Main navigation">
       <div class="nav-inner">
-        <a href="index.html" class="nav-logo" aria-label="michellew.io home">
+        <a href="index.html" class="nav-logo" aria-label="MW michellew.io home">
           <span class="nav-logo-mark" aria-hidden="true">MW</span>
           <span class="nav-logo-text">michellew.io</span>
         </a>
@@ -62,7 +46,7 @@
       </div>
     </nav>
 
-    <main>
+    <main id="main-content" tabindex="-1">
       <section class="hero split-hero">
         <div class="hero-inner">
           <div class="hero-text">
@@ -104,53 +88,30 @@
         </div>
       </section>
 
-      <section class="resume-nav">
-        <nav class="resume-nav">
-          <ul>
-            Jump to:
-            <li class="has-tooltip">
-              <a href="live-ops.html">Live-Ops</a>
-              <div class="custom-tooltip">
-                I have a strong background in live-ops gaming. My experience
-                includes managing large-scale events, engaging with players, and
-                fostering a positive community environment. Click here to find
-                out more!
-              </div>
-            </li>
-
-            <li class="has-tooltip">
-              <a href="#resume">Resume</a>
-              <div class="custom-tooltip">
-                My résumés are available as PDFs. Click
-                here to jump to the resume section!
-              </div>
-            </li>
-            <li class="has-tooltip">
-              <a href="#experience">Experience</a>
-              <div class="custom-tooltip">
-                Spanning various industries (gaming, healthcare, web design,
-                community, social media, consultacy, etc.), I bring a wide range
-                of experience, lessons learned, and a proven ability to lead.
-              </div>
-            </li>
-            <li class="has-tooltip">
-              <a href="#certifications">Certifications</a>
-              <div class="custom-tooltip">
-                View my certifications from Microsoft, IMB, LinkedIn Learning,
-                and SheCodes.
-              </div>
-            </li>
-            <li class="has-tooltip">
-              <a href="#skills">Skills</a>
-              <div class="custom-tooltip">
-                From healthcare data compliance to community management and web
-                development, I have a diverse skill set that allows me to adapt
-                and thrive in various environments.
-              </div>
-            </li>
-          </ul>
-        </nav>
-      </section>
+      <nav class="resume-nav" aria-label="Experience page sections">
+        <ul>
+          <li><a href="live-ops.html">Live-Ops</a></li>
+          <li><a href="#resume">Resume</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#certifications">Certifications</a></li>
+          <li><a href="#skills">Skills</a></li>
+        </ul>
+        <details class="resume-section-notes">
+          <summary>About these sections</summary>
+          <dl>
+            <dt>Live-Ops</dt>
+            <dd>I have a strong background in live-ops gaming. My experience includes managing large-scale events, engaging with players, and fostering a positive community environment. Click here to find out more!</dd>
+            <dt>Resume</dt>
+            <dd>My résumés are available as PDFs. Click here to jump to the resume section!</dd>
+            <dt>Experience</dt>
+            <dd>Spanning various industries (gaming, healthcare, web design, community, social media, consultacy, etc.), I bring a wide range of experience, lessons learned, and a proven ability to lead.</dd>
+            <dt>Certifications</dt>
+            <dd>View my certifications from Microsoft, IMB, LinkedIn Learning, and SheCodes.</dd>
+            <dt>Skills</dt>
+            <dd>From healthcare data compliance to community management and web development, I have a diverse skill set that allows me to adapt and thrive in various environments.</dd>
+          </dl>
+        </details>
+      </nav>
 
       <section class="resume-intro" id="resume">
         <h2>Resume & Summary</h2>
@@ -470,6 +431,13 @@
     <script src="portfolio.js"></script>
     <script>
       document.addEventListener("DOMContentLoaded", async () => {
+        const menuToggle = document.querySelector(".nav-mobile-toggle");
+        menuToggle.addEventListener("click", () => {
+          if (menuToggle.getAttribute("aria-expanded") === "true") {
+            document.querySelector("#portfolio-main-menu a").focus();
+          }
+        });
+
         const filterButtons = document.querySelectorAll("[data-resume-filter]");
 
         const jobFilterContainer = document.querySelector(
@@ -530,6 +498,7 @@
           resumeRecords = resumeData.records.filter((record) => {
             return (
               record.text &&
+              !/^\s*Future tags\s*:/i.test(record.text) &&
               record.tags?.length &&
               !excludedSections.has(record.section) &&
               allowedTypes.has(record.type)
@@ -674,7 +643,8 @@
       `;
         }
 
-        function createSectionMarkup(sectionName, records) {
+        function createSectionMarkup(sectionName, records, index) {
+          const panelId = `resume-result-panel-${index}`;
           const visibleInitially = 8;
           const hasMore = records.length > visibleInitially;
 
@@ -693,10 +663,11 @@
 
           return `
         <article class="resume-result-group">
-          <button
+          <h3 class="resume-result-heading"><button
             class="resume-result-header"
             type="button"
             aria-expanded="true"
+            aria-controls="${panelId}"
           >
             <span>
               <strong>${escapeHtml(sectionName)}</strong>
@@ -709,10 +680,10 @@
             <span class="resume-result-arrow" aria-hidden="true">
               −
             </span>
-          </button>
+          </button></h3>
 
-          <div class="resume-result-panel">
-            <ul class="resume-result-list">
+          <div class="resume-result-panel" id="${panelId}">
+            <ul class="resume-result-list" id="${panelId}-lines">
               ${recordMarkup}
             </ul>
 
@@ -722,7 +693,8 @@
                   <button
                     type="button"
                     class="resume-show-more"
-                    data-expanded="false"
+                    aria-expanded="false"
+                    aria-controls="${panelId}-lines"
                   >
                     Show all ${records.length} lines
                   </button>
@@ -796,8 +768,8 @@
           noResults.hidden = true;
 
           results.innerHTML = Object.entries(groupedRecords)
-            .map(([sectionName, records]) =>
-              createSectionMarkup(sectionName, records),
+            .map(([sectionName, records], index) =>
+              createSectionMarkup(sectionName, records, index),
             )
             .join("");
 
@@ -810,7 +782,7 @@
             .querySelectorAll(".resume-result-header")
             .forEach((header) => {
               header.addEventListener("click", () => {
-                const panel = header.nextElementSibling;
+                const panel = document.getElementById(header.getAttribute("aria-controls"));
                 const currentlyOpen =
                   header.getAttribute("aria-expanded") === "true";
 
@@ -832,13 +804,13 @@
 
               const extraLines = group.querySelectorAll(".resume-extra-line");
 
-              const isExpanded = button.dataset.expanded === "true";
+              const isExpanded = button.getAttribute("aria-expanded") === "true";
 
               extraLines.forEach((line) => {
                 line.hidden = isExpanded;
               });
 
-              button.dataset.expanded = String(!isExpanded);
+              button.setAttribute("aria-expanded", String(!isExpanded));
 
               const totalLines = group.querySelectorAll(
                 ".resume-result-line",

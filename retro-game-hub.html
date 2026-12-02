@@ -20,19 +20,7 @@
     <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png" />
     <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-9D74M6L9M7"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "G-9D74M6L9M7");
-    </script>
+    <script defer src="/portfolio-analytics.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="style.css" />
@@ -1699,6 +1687,7 @@ loginBtn.addEventListener("click", async () => {
     storeRememberedEmail();
     const restored=await supabaseClient.auth.getSession();
     if(restored.error||!restored.data?.session?.user){setAuthMessage("Sign-in succeeded, but session restoration failed. Please try your regular browser.");reportSessionStorage(data.user);return;}
+    window.portfolioAnalytics?.("login", {method:"email"});
     updateAuthUI(restored.data.session.user);
     reportSessionStorage(restored.data.session.user);
     closeAuthModal();
@@ -1723,6 +1712,7 @@ signupBtn.addEventListener("click", async () => {
     if (error) throw error;
     storeRememberedEmail();
     if (data.session?.user) {
+      window.portfolioAnalytics?.("sign_up", {method:"email"});
       updateAuthUI(data.session.user);
       window.location.href = "retro-player-profile.html";
       return;

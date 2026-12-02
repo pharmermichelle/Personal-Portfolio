@@ -9,19 +9,7 @@
     <meta property="og:image" content="images\portfolio-icon.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png" />
     <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-9D74M6L9M7"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "G-9D74M6L9M7");
-    </script>
+    <script defer src="/portfolio-analytics.js"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Michelle Waite - Game Content & Live-Ops Portfolio</title>
@@ -95,36 +83,21 @@
           <a
             href="projects.html"
             class="button"
-            onclick="
-              gtag('event', 'click', {
-                event_category: 'Navigation',
-                event_label: 'Hero Projects Button',
-              })
-            "
+            data-analytics-nav="projects"
           >
             Projects
           </a>
           <a
             href="resume.html"
             class="button"
-            onclick="
-              gtag('event', 'click', {
-                event_category: 'Navigation',
-                event_label: 'Hero Resume Button',
-              })
-            "
+            data-analytics-nav="resume"
           >
             Experience & Resume
           </a>
           <a
             href="contact.html"
             class="button"
-            onclick="
-              gtag('event', 'click', {
-                event_category: 'Navigation',
-                event_label: 'Hero Contact Button',
-              })
-            "
+            data-analytics-nav="contact"
           >
             Contact Me
           </a>
