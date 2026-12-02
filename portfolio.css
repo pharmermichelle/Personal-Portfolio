@@ -2187,3 +2187,79 @@ a.arcade-cta { min-height: 44px; max-width: 100%; justify-content: center; text-
   .portfolio-hobbies .hobbies-actions { flex-direction: column; width: 100%; align-items: stretch; }
   .portfolio-hobbies .hobbies-card > :is(.button, .arcade-cta) { width: 100%; }
 }
+
+/* Arcade entrance: the cabinet, icon tile and PLAY colors match retro-game-hub.html.
+   Scope this palette to arcade links, independent of the professional theme. */
+body .arcade-cta.arcade-cabinet {
+  display: inline-grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 320px);
+  max-width: 100%;
+  min-height: 68px;
+  padding: 8px;
+  border: 2px solid #7959a9;
+  border-radius: 13px;
+  background: #171335;
+  color: #fff8ff;
+  box-shadow: 3px 4px 0 #09061f66;
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+body .arcade-cta.arcade-cabinet::before { display: none; }
+.arcade-cabinet-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #8270b7;
+  border-radius: 12px;
+  background: radial-gradient(circle at 35% 20%, #493572, #1b143d 77%);
+  box-shadow: inset 0 1px 0 #ffffff22, 0 3px 0 #09061d;
+  font-size: 28px;
+  line-height: 1;
+}
+.arcade-cabinet-content { display: grid; min-width: 0; gap: 5px; padding: 1px 3px 3px 0; }
+.arcade-cabinet-title { color: #4eeaff; font-size: .72rem; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; overflow-wrap: anywhere; }
+.arcade-cabinet-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #ffed56;
+  color: #27133b;
+  box-shadow: 2px 2px 0 #e7489e;
+  font-size: .83rem;
+  font-weight: 950;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+body .arcade-cta.arcade-cabinet:hover,
+body .arcade-cta.arcade-cabinet:focus-visible,
+body a.quick-link-item:is(:hover,:focus-visible) .arcade-cabinet {
+  background: #171335;
+  color: #fff8ff;
+  border-color: #4eeaff;
+  box-shadow: 0 0 0 2px #4eeaff33, 4px 5px 0 #08051e77;
+}
+.arcade-cabinet:hover .arcade-cabinet-start,
+.arcade-cabinet:focus-visible .arcade-cabinet-start { background: #fff59d; }
+body a.arcade-cabinet:focus-visible { outline: 3px solid #4eeaff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .arcade-cabinet:hover { transform: translateY(-2px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .arcade-cta.arcade-cabinet { transition: none; transform: none; }
+}
+@media (max-width: 680px) {
+  body .portfolio-hobbies .hobbies-card > .arcade-cabinet { width: 100%; }
+}
