@@ -124,6 +124,9 @@ const SHOTS = {
 
 // --- Shot buttons (clickable UI)
 const btnPass = document.getElementById("btnPass");
+const btnWrist = document.getElementById("btnWrist");
+const arenaScore = ["level", "par", "strokes", "best"].map(id => document.getElementById("rink-" + id));
+let showLegacyHud = false;
 const btnSlap = document.getElementById("btnSlap");
 const btnClear = document.getElementById("btnClear");
 [btnPass, btnSlap, btnClear].forEach((b) => {
@@ -232,6 +235,10 @@ function updateShotButtons() {
   btnClear.disabled = state.clearsLeft <= 0;
   btnClear.textContent = `Clear (${state.clearsLeft})`;
   btnClear.classList.toggle("armed", state.shotMode === "clear");
+  btnWrist?.classList.toggle("armed", state.shotMode === "wrist");
+  for (const [button, mode] of [[btnPass,"pass"],[btnWrist,"wrist"],[btnSlap,"slap"],[btnClear,"clear"]]) {
+    button?.setAttribute("aria-pressed", String(state.shotMode === mode));
+  }
 }
 function rand(a, b) {
   return a + Math.random() * (b - a);
@@ -245,6 +252,9 @@ function armShot(mode) {
 }
 
 btnPass?.addEventListener("click", () => armShot("pass"));
+btnWrist?.addEventListener("click", () => armShot("wrist"));
+document.getElementById("rink-reset")?.addEventListener("click", () => { cancelRinkAim(); resetLevel(); });
+document.getElementById("rink-next")?.addEventListener("click", () => { cancelRinkAim(); nextLevel(); });
 btnSlap?.addEventListener("click", () => {
   if (state.slapsLeft > 0) armShot("slap");
 });
@@ -1213,12 +1223,13 @@ addEventListener("keydown", (e) => {
     state.shotMode = "wrist";
     banner.text = "Shot armed: Wrist Shot";
     banner.t = 0.8;
-    // updateShotButtons() only knows pass/slap/clear; it's fine to leave it.
+    updateShotButtons();
   }
 
   if (e.key === "h" || e.key === "H") {
-    state.hudPinned = !state.hudPinned;
-    banner.text = state.hudPinned ? "HUD pinned" : "HUD auto-hide";
+    showLegacyHud = !showLegacyHud;
+    state.hudPinned = showLegacyHud;
+    banner.text = showLegacyHud ? "On-ice scoreboard on" : "On-ice scoreboard off";
     banner.t = 0.9;
   }
 });
@@ -1363,11 +1374,16 @@ function nextLevel() {
   levelIndex = (levelIndex + 1) % LEVELS.length;
   resetLevel(levelIndex);
 }
+function syncArenaScore() {
+  const values = [String(levelIndex+1).padStart(2,"0") + " / " + LEVELS.length, LEVELS[levelIndex].par, strokes, Number.isFinite(best[levelIndex]) ? best[levelIndex] : "—"];
+  arenaScore.forEach((el,i) => { if (el && el.textContent !== String(values[i])) el.textContent = String(values[i]); });
+}
 function loop(now) {
   const dt = Math.min((now - last) / 1000, 0.033);
   last = now;
   update(dt);
   render();
+  syncArenaScore();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -1832,6 +1848,10 @@ function drawGoalie(g) {
 }
 
 function drawHUD() {
+  if (arenaScore[0] && !showLegacyHud) {
+    HUD_HITS.bounds = HUD_HITS.pass = HUD_HITS.wrist = HUD_HITS.slap = HUD_HITS.clear = null;
+    return;
+  }
   const L = LEVELS[levelIndex];
 
   // --- Layout
