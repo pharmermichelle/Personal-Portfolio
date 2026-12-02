@@ -271,7 +271,7 @@ h2 {
   box-shadow: 0 0 10px 2px rgba(33, 150, 243, 0.3);
 }
 
-.project-card a {
+.project-card a:not(.arcade-cta) {
   text-decoration: none;
   color: #2196f3;
   font-weight: bold;
@@ -618,7 +618,7 @@ body .project-filter-nav button:hover, body:is(.light-mode,.dark-mode) .project-
 body .project-filter-nav button.active, body:is(.light-mode,.dark-mode) .project-filter-nav button.active {
  background: var(--accent); color: var(--on-signature); border-color: var(--on-signature);
 }
-body .project-card a, body .featured-projects a, body .projects-note a,
+body .project-card a:not(.arcade-cta), body .featured-projects a, body .projects-note a,
 body:is(.light-mode,.dark-mode) .projects-note a { color: var(--accent-light); border-color: var(--accent-light); }
 body .project-card a.project-link, body:is(.light-mode,.dark-mode) .project-card a.project-link,
 body .project-link, body:is(.light-mode,.dark-mode) .project-link {
