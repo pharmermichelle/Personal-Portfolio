@@ -1,42 +1,35 @@
 # Portfolio analytics coverage
 
-GA4 property measurement ID: `G-9D74M6L9M7`.
+The 60 tracked HTML entry points contain 51 pages using the shared GA4 loader and nine documented exceptions. The loader uses web stream measurement ID `G-9D74M6L9M7`. The candidate instruments the 25 previously untagged entries and migrates all 26 existing tag placements to the shared loader. The [per-route inventory](portfolio-analytics-inventory.csv) includes the 14 Retro Classics query routes and the home alias.
 
-This patch adds `<script defer src="/portfolio-analytics.js"></script>` to 25 previously untagged HTML entry points. Six existing direct configurations (home, experience, projects, contact, hobbies, hub) are replaced with the shared loader; 20 remain unchanged. The shared Retro Classics route preserves only recognized game IDs so the 14 games can be distinguished in page reports. Adds allowlisted engagement events without changes to account data, ads, or gameplay.
+## Collection rules
 
-The repository inventory contains 60 HTML files, of which 51 have the existing GA4 configuration or the new shared loader. The remaining nine are deliberate exclusions:
+- The loader initializes once on the production HTTPS host. It disables the configuration's automatic page view and explicitly emits one `page_view` with the sanitized page context.
+- It drops query strings and fragments other than a recognized Retro Classics mode and approved UTM values. It skips credential-bearing callbacks and keeps only the referrer origin. Campaign and content values must be explicitly listed in the loader. Use public slugs such as `utm_source=facebook&utm_medium=organic_social&utm_campaign=cornhole_promotion&utm_content=press_start`.
+- Custom events contain approved identifiers and enumerated fields. The loader excludes email, credentials, player IDs, private text, raw search terms, form values, arbitrary destination URLs and arbitrary event fields.
+- Legacy inline hero navigation now uses the same allowlisted `navigation_click` event. Existing page links, advertisements and game reward rules are preserved.
+- Captain's Book stays untracked on its own page. Its link on Projects can report only the Projects placement and project identifier. The Rambling privacy policy stays untracked.
 
-- `apps/public/index.html`: Separate React application; not a root static-site runtime entry.
-- `gaming/client-sites/boomwave/index.html`: Client-site example; separate owner/consent decision.
-- `gaming/client-sites/wastelens/index.html`: Client-site example; separate owner/consent decision.
-- `minigame/Revive-nature/.trashed-1789507012-index.html`: Trashed legacy file.
-- `minigame/_template/index.html`: Developer template, not a published game; copy the analytics include when creating a public game.
-- `minigame/revive-nature/Index.html`: Empty legacy duplicate (case differs).
-- `privacy-policies-apps/rambling-privacy.html`: Privacy-policy page, deliberately untracked.
-- `projects/captains-book/index.html`: Private offline viewer with explicit no-analytics contract and restrictive CSP.
-- `sharktoothify/index.html`: Separate proprietary application; do not change without permission.
+## Event contract
 
-For future public static pages, include the shared loader once in the HTML head. Do not add a second tag to an already tagged page. The loader is production-host-only, omits query strings and fragments except the allowlisted game parameter and safe UTM campaign codes, strips referrer query strings and fragments, and skips credential-bearing callback URLs. This does not change the 20 remaining direct tags; audit those separately for URL privacy and duplicate events. Verify property consent and enhanced-measurement configuration separately.
+| Event | Trigger and fields |
+| --- | --- |
+| `arcade_entry` | One click on a link to the hub, with `source_page`. The three cabinet buttons emit this event once per activation. |
+| `project_open`, `case_study_open` | Supported project link selections with `project_id` and `placement` (`featured`, `catalog`, or `other`). |
+| `game_select` | Hub tile selection with `game_id`. The destination page view confirms the game route loaded. |
+| `game_engage`, `game_reset_click` | First Retro Classics arena activation and reset selection, with `game_id`. |
+| `game_complete` | Retro Classics shared round-max or single-game completion path, with `game_id`. Dedicated Cornhole and Simon paths and standalone games have no completion event in this release. |
+| `game_filter`, `experience_filter`, `project_filter` | Selection with allowlisted `filter_name`. |
+| `game_search_used` | First nonempty Hub search, without its contents. |
+| `account_cta`, `login`, `sign_up` | Hub intent with `action`, restored email sign-in or immediate-session signup with `method=email`. Confirmation-pending and OAuth flows emit no success event. |
+| `navigation_click`, `github_click`, `linkedin_click`, `leaderboard_click` | Supported navigation and outbound intent. Navigation uses a fixed `destination` label. |
+| `resume_download`, `contact_click`, `contact_form_attempt` | Fixed résumé type, contact method or form intent. These events measure an action, without confirming a download or submission. |
 
-## Verification
+## Owner checklist after the approved release
 
-- Run `node --test tests/portfolio-analytics.test.cjs` on a checked-out candidate.
-- Run relevant portfolio and arcade browser regressions with external network requests blocked.
-- After approved deployment, check each live public entry point and each Retro Classics game using Tag Assistant/GA4 DebugView. Confirm the correct measurement ID and exactly one page_view for a normal navigation. Verify auth callbacks do not send analytics and exempt apps stay unchanged.
-- Check Realtime/Pages and screens in GA4, allowing for consent, blockers and reporting delay.
+1. In GA4, check **Admin → Data streams** and select the `michellew.io` web stream. Confirm the measurement ID above. Review consent and data redaction. In Enhanced measurement, review browser-history page views and automatic search, form, download and outbound events. The custom events already cover these interactions, so automatic events can duplicate reporting or carry raw URLs or search terms. Resolve those settings with separate approval before marking collection verified.
+2. Connect the live site with Google Tag Assistant and open **Admin → DebugView**. In a fresh session, visit Home, Projects and Hobbies. Activate each cabinet button once. Expect one `page_view` per navigation and one `arcade_entry` per activation, with the appropriate `source_page`.
+3. Open a featured demo and case study, select a game, and complete a Heads or Tails round. Expect `project_open`, `case_study_open`, `game_select` and `game_complete` with fixed IDs. Use a designated test account for sign-in or signup. Inspect parameters and confirm that no email, account ID, raw search, credential or private text appears. Check that the privacy-policy page, Captain's Book and credential-bearing callbacks produce no site GA4 event.
+4. In **Reports → Realtime**, confirm the same event names arrive. Verify the allowlisted UTM example in Tag Assistant/DebugView and confirm attribution in the applicable reports after processing. Add event-scoped dimensions as needed for `game_id`, `project_id`, `placement`, `source_page`, `filter_name`, `resume_type`, `action` and `destination`.
 
-No actual GA4 event receipt is established by the static source audit.
-
-## Initial event registry
-
-- game_select (game_id): catalog tile click, not proof of play.
-- game_engage and game_reset_click (game_id): first Retro Classics arena click and reset click, not exact starts/retries.
-- game_complete (game_id): shared round-max and single-game completion paths only; dedicated Cornhole/Simon and other paths require separate instrumentation.
-- game_filter, experience_filter, project_filter (filter_name); game_search_used (first nonempty search; no text).
-- project_open, case_study_open (project_id): flagship link selection.
-- resume_download (resume_type): known PDF link click; not confirmed transfer.
-- contact_click (method), contact_form_attempt: intent, not confirmed lead.
-- github_click, linkedin_click, leaderboard_click: link intent.
-- account_cta (action): hub sign-up/login prompt.
-- login, sign_up (method=email): restored email session and immediate-session signup only; email-confirmation and OAuth require follow-up.
-Register event-scoped dimensions game_id, filter_name, project_id, resume_type and action. Review GA4 consent, data redaction, automatic form/search tracking and attribution. Use public slugs for UTM campaigns, never personal data. Do not sum custom link events with automatic click/file_download as separate interactions.
+The repository tests mock the Google SDK and block external requests. They verify the commands and fields sent by the site. Actual receipt, stream settings and attribution reporting require GA4 access.

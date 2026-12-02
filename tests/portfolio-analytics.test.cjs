@@ -17,14 +17,13 @@ const exempt = {
   "sharktoothify/index.html": "Separate proprietary application; do not change without permission."
 };
 const source = fs.readFileSync(path.join(root,'portfolio-analytics.js'),'utf8');
-test('all tracked public HTML entry points have one analytics include or existing GA4 config', () => {
+test('all tracked public HTML entry points use the shared loader once except documented exemptions', () => {
   const paths = execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(p=>/\.html?$/i.test(p));
   for (const p of paths) {
     const html = fs.readFileSync(path.join(root,p),'utf8');
     const shared = (html.match(/src=["']\/portfolio-analytics\.js["']/g)||[]).length;
-    const direct = (html.match(/gtag\(\s*["']config["']\s*,\s*["']G-9D74M6L9M7["']/g)||[]).length;
-    if (Object.hasOwn(exempt,p)) assert.equal(shared+direct,0,p);
-    else assert.equal(shared+direct,1,p);
+    assert.doesNotMatch(html, /googletagmanager\.com\/gtag\/js|\bgtag\(/, p);
+    assert.equal(shared, Object.hasOwn(exempt,p) ? 0 : 1, p);
   }
 });
 function harness(href, referrer = '') {
@@ -39,29 +38,34 @@ test('production loader configures one GA4 instance and strips sensitive URL det
   h.run(); h.run();
   assert.equal(h.loaded.length,1);
   assert.equal(h.loaded[0].src,'https://www.googletagmanager.com/gtag/js?id=G-9D74M6L9M7');
-  const config = h.window.dataLayer[1];
+  const config = h.window.dataLayer.find(row => row[0] === 'config');
   assert.equal(config[0],'config');
   assert.equal(config[1],'G-9D74M6L9M7');
-  assert.equal(config[2].page_location,'https://michellew.io/minigame/retro-classics/index.html?game=cornhole');
-  assert.equal(config[2].page_referrer,'https://example.org/ref');
+  assert.equal(config[2].send_page_view,false);
+  assert.equal(h.window.dataLayer.filter(row => row[0] === 'config').length,1);
+  const views = h.window.dataLayer.filter(row => row[0] === 'event' && row[1] === 'page_view');
+  assert.equal(views.length,1);
+  assert.equal(views[0][2].page_location,'https://michellew.io/minigame/retro-classics/index.html?game=cornhole');
+  assert.equal(views[0][2].page_referrer,'https://example.org');
 });
 test('local previews, OAuth callbacks and unknown game parameters are safe', () => {
-  for (const href of ['http://localhost:3000/','https://example.org/','https://michellew.io/retro-player-profile.html#access_token=private','https://michellew.io/retro-player-profile.html?code=private']) {
+  for (const href of ['http://localhost:3000/','https://example.org/','https://michellew.io/retro-player-profile.html#access_token=private','https://michellew.io/retro-player-profile.html?Code=private']) {
     const h = harness(href); h.run(); assert.equal(h.loaded.length,0,href);
   }
   const h = harness('https://michellew.io/minigame/retro-classics/index.html?game=unknown'); h.run();
-  assert.equal(h.window.dataLayer[1][2].page_location,'https://michellew.io/minigame/retro-classics/index.html?game=coin');
+  assert.equal(h.window.dataLayer.find(row => row[1] === 'page_view')[2].page_location,'https://michellew.io/minigame/retro-classics/index.html?game=coin');
 });
 
 test('UTM attribution and allowlisted event fields', () => {
-  const h=harness('https://michellew.io/retro-game-hub.html?utm_source=facebook&utm_medium=organic_social&utm_campaign=cornhole_promotion&email=private');
+  const h=harness('https://michellew.io/retro-game-hub.html?utm_source=facebook&utm_medium=organic_social&utm_campaign=cornhole_promotion&utm_content=private-user-text&email=private');
   h.run();
-  assert.equal(h.window.dataLayer[1][2].page_location,'https://michellew.io/retro-game-hub.html?utm_source=facebook&utm_medium=organic_social&utm_campaign=cornhole_promotion');
+  assert.equal(h.window.dataLayer.find(row => row[1] === 'page_view')[2].page_location,'https://michellew.io/retro-game-hub.html?utm_source=facebook&utm_medium=organic_social&utm_campaign=cornhole_promotion');
   h.window.portfolioAnalytics('game_select',{game_id:'backyard-cornhole',email:'private'});
-  assert.equal(h.window.dataLayer[2][1],'game_select');
-  assert.equal(h.window.dataLayer[2][2].game_id,'backyard-cornhole');
-  assert.equal(h.window.dataLayer[2][2].email,undefined);
+  assert.equal(h.window.dataLayer.at(-1)[1],'game_select');
+  assert.equal(h.window.dataLayer.at(-1)[2].game_id,'backyard-cornhole');
+  assert.equal(h.window.dataLayer.at(-1)[2].email,undefined);
+  const count = h.window.dataLayer.length;
   h.window.portfolioAnalytics('game_select',{game_id:'private'});
   h.window.portfolioAnalytics('arbitrary',{email:'private'});
-  assert.equal(h.window.dataLayer.length,3);
+  assert.equal(h.window.dataLayer.length,count);
 });
