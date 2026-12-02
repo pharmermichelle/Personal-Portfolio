@@ -74,7 +74,7 @@ body { min-width: 0; }
 .rink-play-controls { display: none; }
 html.rink-playing, body.rink-playing { overflow: hidden !important; overscroll-behavior: none; }
 #rink-stage.is-playing, #rink-stage:fullscreen {
-  position: relative; width: 100%; height: 100dvh; margin: 0;
+  position: relative; width: 100vw; height: 100dvh; margin: 0; justify-self: center;
   overflow: hidden; background: #0e1118; touch-action: none;
   box-sizing: border-box;
 }
