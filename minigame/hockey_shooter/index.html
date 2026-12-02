@@ -6,7 +6,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rink Putt | Retro Game Hub</title>
-    <link rel="stylesheet" href="style.css?v=arena-ui-2" />
+    <link rel="stylesheet" href="style.css?v=arena-ui-3" />
   
     <!-- AdSense: responsive display advertisement -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
@@ -35,13 +35,13 @@
         <button type="button" id="rink-play-mode" class="rink-mode-button rink-primary" aria-controls="rink-stage">⛶ Play fullscreen</button>
       </header>
       <section id="rink-stage" aria-label="Rink Putt play area">
+        <button type="button" id="rink-exit-mode" class="rink-mode-button">Exit fullscreen</button>
         <div class="rink-stage-inner">
           <div class="rink-scoreboard" aria-label="Scoreboard">
             <div class="rink-score"><span>LEVEL</span><strong id="rink-level">01 / 10</strong></div>
             <div class="rink-score"><span>PAR</span><strong id="rink-par">3</strong></div>
             <div class="rink-score"><span>STROKES</span><strong id="rink-strokes">0</strong></div>
             <div class="rink-score"><span>BEST</span><strong id="rink-best">—</strong></div>
-            <button type="button" id="rink-exit-mode" class="rink-mode-button">Exit fullscreen</button>
           </div>
           <div class="rink-surface">
             <canvas id="game" width="980" height="560" aria-label="Rink Putt ice rink. Drag back from the puck and release to shoot."></canvas>

@@ -49,9 +49,9 @@ html.rink-playing,body.rink-playing { overflow:hidden!important; overscroll-beha
 #rink-stage.is-playing { position:fixed; inset:0; z-index:2000; width:100vw; height:100dvh; margin:0; border:0; border-radius:0; overflow:hidden; background:#091324; touch-action:none; }
 #rink-stage:fullscreen { width:100%; height:100%; }
 #rink-stage.is-playing .rink-stage-inner { width:100%; height:100%; grid-template-columns:minmax(0,1fr) clamp(112px,19%,165px); grid-template-rows:auto minmax(0,1fr); gap:6px; padding:6px; }
-#rink-stage.is-playing .rink-scoreboard { grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)) auto; align-items:center; padding:4px; }
+#rink-stage.is-playing .rink-scoreboard { grid-column:1/-1; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:center; padding:4px 154px 4px 4px; }
 #rink-stage.is-playing .rink-score strong { font-size:20px; }
-#rink-stage.is-playing #rink-exit-mode { display:block; min-height:44px; }
+#rink-stage.is-playing #rink-exit-mode { display:block; position:absolute; z-index:1; top:6px; right:6px; min-width:136px; min-height:44px; }
 #rink-stage.is-playing .rink-surface { container-type:size; height:100%; }
 #rink-stage.is-playing canvas { width:min(100cqw,175cqh); height:auto; max-height:100%; border-radius:6px; }
 #rink-stage.is-playing .rink-bench { align-self:stretch; align-content:center; gap:5px; overflow:auto; }
@@ -64,5 +64,6 @@ html.rink-playing,body.rink-playing { overflow:hidden!important; overscroll-beha
   #rink-stage.is-playing .rink-bench .rink-eyebrow, #rink-stage.is-playing .rink-tip { display:none; }
 }
 @media (orientation:portrait) {
-  #rink-stage.is-playing .rink-stage-inner { position:absolute; top:50%; left:50%; width:100dvh; height:100vw; transform:translate(-50%,-50%) rotate(90deg); }
+  #rink-stage.is-playing .rink-scoreboard { padding:4px; }
+  #rink-stage.is-playing .rink-stage-inner { position:absolute; top:calc(50% + 26px); left:50%; width:calc(100dvh - 52px); height:100vw; transform:translate(-50%,-50%) rotate(90deg); }
 }
