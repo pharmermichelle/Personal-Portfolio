@@ -18,13 +18,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hockey Mini Shooter</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=mobile-play-1" />
   
     <!-- AdSense: responsive display advertisement -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
   
   <!-- Shared Retro Games Hub navigation -->
-  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="rink-putt" data-layout="viewport" defer></script>
+  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="rink-putt" data-layout="scroll" defer></script>
   <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
   <style id="retro-compact-ad-sizes">
     ins.adsbygoogle.retro-compact-ad-unit {
@@ -52,12 +52,23 @@
         <button id="btnClear">Clear (1)</button>
       </div>
 
+      <button type="button" id="rink-play-mode" class="rink-mode-button" aria-controls="rink-stage">Play fullscreen</button>
+      <section id="rink-stage" aria-label="Rink Putt play area">
+        <div class="rink-stage-inner">
+          <div class="rink-play-controls">
+            <button type="button" id="rink-exit-mode" class="rink-mode-button">Exit fullscreen</button>
+            <span>Drag back from the puck, then release to shoot.</span>
+          </div>
+          <div class="rink-surface">
       <canvas
         id="game"
         width="980"
         height="560"
         aria-label="Rink Putt canvas"
       ></canvas>
+          </div>
+        </div>
+      </section>
 
       <!-- Updated bottom HUD to match the top -->
       <div class="hud">
@@ -70,7 +81,8 @@
 
     <script src="../../retro-rewards.js?v=20261118-1"></script>
 <script src="../../retro-level-xp.js?v=20261121-levelxp-2" data-game-id="rink-putt"></script>
-<script src="script.js"></script>
+<script src="script.js?v=mobile-play-1"></script>
+<script src="mobile-play.js?v=1"></script>
   
     <!-- Responsive ad below gameplay; never overlays game controls. -->
     <section aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:980px;margin:32px auto 24px;padding:14px 12px 20px;text-align:center;clear:both;flex-shrink:0;min-height:110px;border-top:1px solid rgba(128,128,128,.35);">
