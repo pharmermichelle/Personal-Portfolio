@@ -12,7 +12,8 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-  </head>
+    <script defer src="/portfolio-analytics.js"></script>
+</head>
   <body>
     <section class="hero split-hero">
       <div class="hero-image">
@@ -60,36 +61,21 @@
           <a
             href="projects.html"
             class="button"
-            onclick="
-              gtag('event', 'click', {
-                event_category: 'Navigation',
-                event_label: 'Hero Projects Button',
-              })
-            "
+            data-analytics-nav="projects"
           >
             Projects
           </a>
           <a
             href="resume.html"
             class="button"
-            onclick="
-              gtag('event', 'click', {
-                event_category: 'Navigation',
-                event_label: 'Hero Resume Button',
-              })
-            "
+            data-analytics-nav="resume"
           >
             Experience & Resume
           </a>
           <a
             href="contact.html"
             class="button"
-            onclick="
-              gtag('event', 'click', {
-                event_category: 'Navigation',
-                event_label: 'Hero Contact Button',
-              })
-            "
+            data-analytics-nav="contact"
           >
             Contact Me
           </a>
