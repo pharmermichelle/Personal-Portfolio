@@ -12,21 +12,10 @@
     />
     <meta property="og:image" content="images/portfolio-icon.png" />
 
-    <link rel="icon" type="image/png" href="images/portfolio-icon.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png" />
 
     <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-9D74M6L9M7"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "G-9D74M6L9M7");
-    </script>
+    <script defer src="/portfolio-analytics.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,7 +25,7 @@
     />
 
     <link rel="stylesheet" href="portfolio.css" />
-    <link rel="stylesheet" href="portfolio-projects.css" />
+    <link rel="stylesheet" href="portfolio-projects.css?v=featured-projects" />
   </head>
   <body>
     <nav class="site-nav portfolio-nav" aria-label="Main navigation">
@@ -87,7 +76,7 @@
           </div>
 
           <div class="hero-image">
-            <img src="images/selfie.jpg" alt="Michelle Waite headshot" />
+            <img src="images/selfie-480.webp" alt="Michelle Waite headshot" width="480" height="481" decoding="async" />
           </div>
 
           <div class="hero-tags">
@@ -162,29 +151,41 @@
           </p>
         </div>
 
-        <div class="projects-grid" id="portfolio-project-list">
-          <!-- Registry: retain every existing card. Restore by changing visibility to listed and removing hidden. -->
-          <div class="project-card" id="puck-in-play" data-tags="webdev fav" data-project-id="puck-in-play" data-section="professional" data-visibility="listed" data-featured="true">
-            <h3>Puck in Play</h3>
+        <div id="portfolio-project-list">
+          <!-- Keep one registry entry per project. Restore archived entries by setting visibility to listed and removing hidden. -->
+          <section id="portfolio-featured-projects" aria-labelledby="portfolio-featured-heading">
+            <h2 id="portfolio-featured-heading">Featured Projects</h2>
+            <div class="projects-grid" id="portfolio-featured-grid">
+          <div class="project-card" id="patient-care-journey" data-tags="apps webdev" data-project-id="patient-care-journey" data-section="professional" data-visibility="listed" data-featured="true">
+            <span class="project-status">Synthetic demonstration</span>
+            <h3>Patient Care Journey Sandbox</h3>
             <p>
-              A real-time hockey arena display system built for live game operations.
-              I developed and refined the game-state controls and local-network displays,
-              improving layouts and readability through hands-on arena use.
+              Explore how a specialty care team coordinates referrals, coverage, scheduling, onboarding,
+              and follow-up. Work through a fictional patient journey, resolve an authorization delay,
+              and use the operations dashboard to see where process improvements could reduce waits.
             </p>
             <p class="project-meta">
-              <strong>Focus:</strong> Live event operations · Real-time displays ·
-              Local networking · Game-state controls · Iterative UX
+              <strong>Focus:</strong> Healthcare operations · Patient experience · Workflow coordination · Process improvement
             </p>
             <div class="card-actions">
-              <a href="https://hopeandhotfixes.wordpress.com/2026/04/20/hope-hotfixes-the-css-pile-up/"
-                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Read the Build Story →</a>
-              <a href="https://www.facebook.com/share/p/197DVt4nPj/"
-                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Post 1 →</a>
-              <a href="https://www.facebook.com/share/p/19NAdSfPzp/"
-                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Post 2 →</a>
-              <a href="https://www.facebook.com/share/v/1C9Po57qZU/"
-                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Watch the Reel →</a>
-              <!-- ScreenITology external link hidden while website is offline. -->
+              <a href="projects/patient-care-journey/?guide=1" class="button button-filled" aria-label="Launch Demo · Patient Care Journey Sandbox">Launch Demo</a>
+              <a href="projects/patient-care-journey/case-study.html" class="button button-outline" aria-label="Read Case Study · Patient Care Journey Sandbox">Read Case Study</a>
+            </div>
+          </div>
+
+          <div class="project-card" id="community-operations-console" data-tags="apps webdev" data-project-id="community-operations-console" data-section="professional" data-visibility="listed" data-featured="true">
+            <span class="project-status">Synthetic demonstration</span>
+            <h3>Community Operations Console</h3>
+            <p>
+              Coordinate a fictional incident, review a moderation decision, or coach a support response
+              and publish improved guidance.
+            </p>
+            <p class="project-meta">
+              <strong>Focus:</strong> Customer support · Moderation · Incident response · Service quality
+            </p>
+            <div class="card-actions">
+              <a href="projects/community-operations-console/?guide=1" class="button button-filled" aria-label="Launch Demo · Community Operations Console">Launch Demo</a>
+              <a href="projects/community-operations-console/case-study.html" class="button button-outline" aria-label="Read Case Study · Community Operations Console">Read Case Study</a>
             </div>
           </div>
 
@@ -208,6 +209,46 @@
               >
                 Read the Blog →
               </a>
+            </div>
+          </div>
+
+          <div class="project-card" id="safety-incident-management" data-tags="apps webdev" data-project-id="safety-incident-management" data-section="professional" data-visibility="listed" data-featured="true">
+            <span class="project-status">Synthetic demonstration</span>
+            <h3>Safety &amp; Incident Management System</h3>
+            <p>
+              Investigate a fictional near miss, assign preventive work, and document the evidence for closure.
+              Explore how safety teams track recurring checks and procedure acknowledgments.
+            </p>
+            <p class="project-meta">
+              <strong>Focus:</strong> Safety and compliance · Root-cause analysis · Corrective and preventive actions · Operational oversight
+            </p>
+            <div class="card-actions">
+              <a href="projects/safety-incident-management/?guide=1" class="button button-filled" aria-label="Launch Demo · Safety &amp; Incident Management System">Launch Demo</a>
+              <a href="projects/safety-incident-management/case-study.html" class="button button-outline" aria-label="Read Case Study · Safety &amp; Incident Management System">Read Case Study</a>
+            </div>
+          </div>
+
+          <div class="project-card" id="puck-in-play" data-tags="webdev fav" data-project-id="puck-in-play" data-section="professional" data-visibility="listed" data-featured="true">
+            <h3>Puck in Play</h3>
+            <p>
+              A real-time hockey arena display system built for live game operations.
+              I developed and refined the game-state controls and local-network displays,
+              improving layouts and readability through hands-on arena use.
+            </p>
+            <p class="project-meta">
+              <strong>Focus:</strong> Live event operations · Real-time displays ·
+              Local networking · Game-state controls · Iterative UX
+            </p>
+            <div class="card-actions">
+              <a href="https://hopeandhotfixes.wordpress.com/2026/04/20/hope-hotfixes-the-css-pile-up/"
+                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Read the Build Story →</a>
+              <a href="https://www.facebook.com/share/p/197DVt4nPj/"
+                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Post 1 →</a>
+              <a href="https://www.facebook.com/share/p/19NAdSfPzp/"
+                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Post 2 →</a>
+              <a href="https://www.facebook.com/share/v/1C9Po57qZU/"
+                 target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Watch the Reel →</a>
+              <!-- ScreenITology external link hidden while website is offline. -->
             </div>
           </div>
 
@@ -275,12 +316,15 @@
               <a href="https://www.facebook.com/share/p/192AqAbsuJ/" target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Beta Post →</a>
             </div>
           </div>
-          <div class="project-card" data-tags="games fav" data-project-id="retro-hub" data-section="hobby" data-visibility="listed" data-featured="false">
+          <div class="project-card" data-tags="games fav" data-project-id="retro-hub" data-section="hobby" data-visibility="listed" data-featured="true">
             <h3>Retro Game Hub</h3>
-            <p>A personal browser arcade featuring a collection of games, player profiles, rewards and progression. Explore my ongoing work in interactive design, game development and player experience.</p>
+            <p>Coding and designing little games is something I genuinely love. What started as a fun way to experiment with ideas has grown into my own online arcade. I love figuring out how things work, bringing ideas to life, and creating something that other people can enjoy. The arcade is always evolving as I dream up new games, experiment with features, and learn along the way.</p>
             <p class="project-meta"><strong>Focus:</strong> Creative technology · Platform development · User experience · Iterative testing</p>
-            <div class="card-actions"><a href="retro-game-hub.html" class="project-link secondary-link">Explore Retro Game Hub →</a></div>
+            <div class="card-actions"><a class="arcade-cta arcade-cabinet explore-arcade-link" href="retro-game-hub.html"><span class="arcade-cabinet-icon" aria-hidden="true">🕹️</span><span class="arcade-cabinet-content"><span class="arcade-cabinet-title">Retro Game Hub</span><span class="arcade-cabinet-start">Press Start <span aria-hidden="true">▶</span></span></span></a></div>
           </div>
+            </div>
+          </section>
+          <div class="projects-grid" id="portfolio-category-grid">
           <!-- Archived listings: excluded from every public filter. -->
           <div class="project-card" data-tags="writing webdev fav" data-project-id="short-story" data-section="archive" data-visibility="hidden" data-featured="false" hidden>
             <h3>Short Story Generator</h3>
@@ -317,13 +361,13 @@
             </p>
             <div class="card-actions">
               <a
-                href="client-sites/wastelens/index.html"
+                href="gaming/client-sites/wastelens/index.html"
                 class="project-link sr-only"
               >
                 View Prototype
               </a>
               <a
-                href="client-sites/wastelens/index.html"
+                href="gaming/client-sites/wastelens/index.html"
                 target="_blank"
                 class="project-link secondary-link"
               >
@@ -919,6 +963,7 @@
               <a href="https://www.facebook.com/share/r/191H8GpeSk/" target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Reel →</a>
             </div>
           </div>
+          </div>
         </div>
       </section>
 
@@ -968,9 +1013,9 @@
             <h3>About Me</h3>
             <div class="footer-about-inner">
               <img
-                src="images/photo.png"
+                src="images/photo.webp"
                 alt="Michelle"
-                class="footer-avatar"
+                class="footer-avatar" width="64" height="64" loading="lazy" decoding="async"
               />
               <p>
                 A collection of tools, games, and experiments built while
@@ -1054,7 +1099,7 @@
       </footer>
     </main>
   </body>
-  <script src="portfolio.js"></script>
+    <script src="portfolio.js?v=featured-projects"></script>
 
   <script
     src="https://kit.fontawesome.com/a076d05399.js"

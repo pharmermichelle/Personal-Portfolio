@@ -30,11 +30,11 @@
 
     "Gala Games – Community, LiveOps & Game Design | 2020 – Dec 2024",
     "Outlier.ai – AI Data Quality",
-    "Palmetto Goodwill – Retail & Hardlines | May 2026 – Present",
-    "WorkAda – AI Image Review & Data Labeling"
+    "Palmetto Goodwill – Retail & Hardlines | Current",
+    "WorkAda – AI Training, Image Review & Data Labeling"
   ],
 
-  "record_count": 433,
+  "record_count": 293,
   "records": [
     {
       "id": "resume-line-0177",
@@ -2714,7 +2714,7 @@
     {
       "id": "resume-line-0809",
       "source_order": 809,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Retail Associate / Sales Floor & Warehouse Support | Myrtle Beach, SC | 2026",
@@ -2722,9 +2722,29 @@
       "role_id": "palmetto-goodwill"
     },
     {
+      "id": "resume-line-0840",
+      "source_order": 840,
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
+      "subsection": null,
+      "type": "text",
+      "text": "Receive donations, assist donors, and prepare donation receipts. Assess, sort, and price donated merchandise.",
+      "tags": ["customer-support", "operations", "retail-hospitality"],
+      "role_id": "palmetto-goodwill"
+    },
+    {
+      "id": "resume-line-0841",
+      "source_order": 841,
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
+      "subsection": null,
+      "type": "text",
+      "text": "Balance production KPI requirements with merchandise quality standards and customer service responsibilities.",
+      "tags": ["operations", "retail-hospitality"],
+      "role_id": "palmetto-goodwill"
+    },
+    {
       "id": "resume-line-0811",
       "source_order": 811,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Operated the point-of-sale register, processed customer purchases, handled payments, and maintained accuracy during busy retail periods.",
@@ -2739,7 +2759,7 @@
     {
       "id": "resume-line-0812",
       "source_order": 812,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Assisted customers with locating merchandise, answering questions, resolving routine concerns, and creating a welcoming shopping experience.",
@@ -2749,7 +2769,7 @@
     {
       "id": "resume-line-0813",
       "source_order": 813,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Stocked and organized merchandise across the sales floor while maintaining clear aisles, logical product placement, and attractive displays.",
@@ -2759,7 +2779,7 @@
     {
       "id": "resume-line-0814",
       "source_order": 814,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Sorted incoming donations and merchandise, evaluated condition, and prepared items for pricing and placement on the sales floor.",
@@ -2769,7 +2789,7 @@
     {
       "id": "resume-line-0815",
       "source_order": 815,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Priced donated goods using store guidelines, product condition, category, and resale considerations.",
@@ -2779,7 +2799,7 @@
     {
       "id": "resume-line-0816",
       "source_order": 816,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Rotated merchandise and reorganized sections to improve visibility, accessibility, and shopping flow.",
@@ -2789,7 +2809,7 @@
     {
       "id": "resume-line-0817",
       "source_order": 817,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Supported furniture, warehouse, and sales-floor operations by moving merchandise safely and coordinating space for incoming inventory.",
@@ -2799,7 +2819,7 @@
     {
       "id": "resume-line-0818",
       "source_order": 818,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Monitored shelves and racks for misplaced, damaged, or unpriced merchandise and corrected issues promptly.",
@@ -2809,7 +2829,7 @@
     {
       "id": "resume-line-0819",
       "source_order": 819,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Balanced register duties, stocking, customer assistance, pricing, recovery, and warehouse support based on immediate operational needs.",
@@ -2819,7 +2839,7 @@
     {
       "id": "resume-line-0820",
       "source_order": 820,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Worked collaboratively with cashiers, production staff, supervisors, and warehouse employees to maintain daily store flow.",
@@ -2829,7 +2849,7 @@
     {
       "id": "resume-line-0821",
       "source_order": 821,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Followed cash-handling, safety, loss-prevention, and donation-processing procedures.",
@@ -2839,7 +2859,7 @@
     {
       "id": "resume-line-0822",
       "source_order": 822,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Adapted quickly between customer-facing and behind-the-scenes tasks in a high-volume retail environment.",
@@ -2849,7 +2869,7 @@
     {
       "id": "resume-line-0823",
       "source_order": 823,
-      "section": "Palmetto Goodwill – Retail & Hardlines| May 2026 – Jul 2026",
+      "section": "Palmetto Goodwill – Retail & Hardlines | Current",
       "subsection": null,
       "type": "text",
       "text": "Future tags: retail customer-support operations inventory",
@@ -2859,7 +2879,7 @@
     {
       "id": "resume-line-0825",
       "source_order": 825,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "AI Data Quality Reviewer / Data Labeling Contributor | WorkAda",
@@ -2867,9 +2887,39 @@
       "role_id": "workada"
     },
     {
+      "id": "resume-line-0842",
+      "source_order": 842,
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
+      "subsection": null,
+      "type": "text",
+      "text": "Record and submit demonstrations of simulated software workflows for AI training.",
+      "tags": ["data-ai", "operations"],
+      "role_id": "workada"
+    },
+    {
+      "id": "resume-line-0843",
+      "source_order": 843,
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
+      "subsection": null,
+      "type": "text",
+      "text": "Demonstrate document creation, spreadsheet and table preparation, and data visualization using Notion, Microsoft Word, Microsoft Excel, and Power BI.",
+      "tags": ["data-ai", "operations"],
+      "role_id": "workada"
+    },
+    {
+      "id": "resume-line-0844",
+      "source_order": 844,
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
+      "subsection": null,
+      "type": "text",
+      "text": "Demonstrate project planning and task management in Motion and issue tracking in Jira using simulated examples.",
+      "tags": ["data-ai", "operations"],
+      "role_id": "workada"
+    },
+    {
       "id": "resume-line-0827",
       "source_order": 827,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Compared image pairs and datasets using detailed project guidelines to evaluate visual consistency, quality, and task-specific criteria.",
@@ -2879,7 +2929,7 @@
     {
       "id": "resume-line-0828",
       "source_order": 828,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Reviewed generated and edited images for visual artifacts, inconsistent lighting, malformed details, repeated textures, distorted text, and other indicators associated with AI generation.",
@@ -2889,7 +2939,7 @@
     {
       "id": "resume-line-0829",
       "source_order": 829,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Evaluated whether images followed prompts and labeling requirements, documenting mismatches and ambiguous cases with structured reasoning.",
@@ -2899,7 +2949,7 @@
     {
       "id": "resume-line-0830",
       "source_order": 830,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Annotated and categorized image data for use in AI-training and quality-evaluation workflows.",
@@ -2909,7 +2959,7 @@
     {
       "id": "resume-line-0831",
       "source_order": 831,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Identified subtle differences between original, edited, and generated images while maintaining accuracy across high-volume review tasks.",
@@ -2919,7 +2969,7 @@
     {
       "id": "resume-line-0832",
       "source_order": 832,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Applied evolving quality standards consistently and escalated unclear edge cases rather than making unsupported assumptions.",
@@ -2929,7 +2979,7 @@
     {
       "id": "resume-line-0833",
       "source_order": 833,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Recorded structured labels, ratings, and written explanations to support model evaluation and dataset quality.",
@@ -2939,7 +2989,7 @@
     {
       "id": "resume-line-0834",
       "source_order": 834,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Reviewed facial details, hands, backgrounds, shadows, reflections, object boundaries, perspective, and metadata presented within the task when assessing image authenticity or generation artifacts.",
@@ -2949,7 +2999,7 @@
     {
       "id": "resume-line-0835",
       "source_order": 835,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Maintained confidentiality and attention to detail while completing asynchronous data-labeling assignments.",
@@ -2959,7 +3009,7 @@
     {
       "id": "resume-line-0836",
       "source_order": 836,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Followed complex rubrics and updated instructions while preserving consistency across large image-review datasets.",
@@ -2969,7 +3019,7 @@
     {
       "id": "resume-line-0837",
       "source_order": 837,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Performed quality-control review of AI-generated visual content, identifying recurring failure patterns and providing feedback useful for model improvement.",
@@ -2979,7 +3029,7 @@
     {
       "id": "resume-line-0838",
       "source_order": 838,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Distinguished between normal photographic imperfections and potential synthetic-generation artifacts using careful side-by-side comparison.",
@@ -2989,7 +3039,7 @@
     {
       "id": "resume-line-0839",
       "source_order": 839,
-      "section": "WorkAda – AI Image Review & Data Labeling",
+      "section": "WorkAda – AI Training, Image Review & Data Labeling",
       "subsection": null,
       "type": "text",
       "text": "Future tags: ai data quality-analysis operations",

@@ -309,6 +309,7 @@
 }
 
 .resume-filter-buttons button,
+.resume-see-all,
 .resume-clear-filters {
   appearance: none;
   padding: 10px 16px;
@@ -328,6 +329,7 @@
 }
 
 .resume-filter-buttons button:hover,
+.resume-see-all:hover,
 .resume-clear-filters:hover {
   transform: translateY(-1px);
   border-color: var(--accent);
@@ -697,7 +699,14 @@ body.light-mode .resume-filter-buttons button.active {
 }
 
 .resume-see-all {
-  cursor: pointer;
+  color: var(--on-signature);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.resume-see-all:hover {
+  color: var(--on-signature);
+  background: var(--accent-hover);
 }
 
 /* Portfolio token alignment; keep filter behavior and layout intact. */
@@ -705,3 +714,79 @@ body .resume-filter-buttons button.active, body.light-mode .resume-filter-button
 body .resume-result-arrow, body .resume-result-line::before { color: var(--accent-light); }
 body .resume-filter-buttons button, body .resume-clear-filters, body .resume-show-more { border-color: var(--control-border); }
 body .resume-filter-buttons button.active { border-color: var(--accent-light); }
+
+/* Experience page controls and long record labels must wrap at enlarged text sizes. */
+.experience-page .experience-skip {
+  position: fixed;
+  inset-block-start: .5rem;
+  inset-inline-start: .5rem;
+  z-index: 1001;
+  padding: .65rem 1rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  transform: translateY(calc(-100% - 1rem));
+}
+
+.experience-page .experience-skip:focus { transform: none; }
+
+.experience-page main :is(section[id], nav) { scroll-margin-block-start: 6rem; }
+
+.experience-page :is(.hero-text, .hero-tags, .hero-tag, .resume-nav, .resume-download, .resume-filter-buttons button,
+  .resume-filter-controls > *, .resume-result-group, .resume-result-header > span, .resume-result-line,
+  .cert-transcript-list li, .skills-list li, .footer-col) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.experience-page :is(.hero-tag, .hero-buttons .button, .resume-download) {
+  white-space: normal;
+}
+
+.experience-page :is(.resume-filter-buttons button, .resume-clear-filters, .resume-see-all, .resume-show-more,
+  .resume-nav a, .resume-section-notes summary, .resume-download) {
+  min-block-size: 44px;
+}
+
+.experience-page .resume-download { align-items: center; text-align: center; }
+.experience-page .resume-nav { padding-block-end: 16px; }
+.experience-page .resume-nav ul { margin-block: 0 .5rem; }
+
+.experience-page .resume-section-notes {
+  color: var(--text-secondary);
+  padding-inline: .5rem;
+}
+
+.experience-page .resume-section-notes summary {
+  width: fit-content;
+  align-content: center;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.experience-page .resume-section-notes dt { font-weight: 700; }
+.experience-page .resume-section-notes dd { margin: 0 0 .65rem; }
+
+.experience-page .resume-result-group { overflow: visible; }
+.experience-page .resume-result-header { border-radius: var(--radius-lg); }
+.experience-page .resume-result-header[aria-expanded="true"] { border-end-start-radius: 0; border-end-end-radius: 0; }
+.experience-page .resume-result-heading { margin: 0; }
+.experience-page .resume-result-arrow { flex: none; }
+.experience-page .resume-result-panel[hidden] { display: none; }
+
+@media (max-width: 960px) {
+  .experience-page .portfolio-nav .nav-inner,
+  .experience-page .portfolio-nav .nav-actions { flex-wrap: wrap; }
+
+  .experience-page .portfolio-nav .nav-actions { min-inline-size: 0; max-inline-size: 100%; }
+  .experience-page .portfolio-nav .theme-toggle-btn { white-space: normal; }
+}
+
+@media (max-width: 480px) {
+  .experience-page .resume-filter-buttons:not(#resume-job-filters) button { flex: 0 1 auto; }
+}
+
+.experience-page main :is(h1, h2, h3) {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
