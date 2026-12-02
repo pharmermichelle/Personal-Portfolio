@@ -2177,12 +2177,13 @@ body .portfolio-nav .nav-links li a.portfolio-contact-link.active::after { backg
 .portfolio-hobbies .hobbies-card h3 { font-size: 1.4rem; color: var(--text-primary); }
 .portfolio-hobbies .hobbies-card p, .portfolio-hobbies .hobbies-more { font-size: 1.05rem; color: var(--text-secondary); }
 .portfolio-hobbies .hobbies-card .hobbies-kicker { color: var(--accent-light); font-size: .9rem; font-weight: 700; }
-.portfolio-hobbies .hobbies-card > .button, .portfolio-hobbies .hobbies-actions { margin-top: auto; }
+.portfolio-hobbies .hobbies-card > :is(.button, .arcade-cta), .portfolio-hobbies .hobbies-actions { margin-top: auto; }
 .portfolio-hobbies .hobbies-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .portfolio-hobbies .button { min-height: 44px; text-align: center; white-space: normal; }
+a.arcade-cta { min-height: 44px; max-width: 100%; justify-content: center; text-align: center; }
 .portfolio-hobbies .hobbies-more { margin-top: 32px; }
 @media (max-width: 680px) {
   .portfolio-hobbies .hobbies-grid { grid-template-columns: 1fr; }
   .portfolio-hobbies .hobbies-actions { flex-direction: column; width: 100%; align-items: stretch; }
-  .portfolio-hobbies .hobbies-card > .button { width: 100%; }
+  .portfolio-hobbies .hobbies-card > :is(.button, .arcade-cta) { width: 100%; }
 }
