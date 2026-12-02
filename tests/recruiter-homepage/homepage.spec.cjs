@@ -30,7 +30,21 @@ test('positions experience and guides visitors to the three flagship projects', 
   await expect(hero.getByRole('link', { name: 'View Experience' })).toHaveAttribute('href', 'resume.html');
   await expect(hero.getByRole('link', { name: 'Contact me' })).toHaveAttribute('href', 'contact.html');
   const cards = page.locator('.rp-card');
-  await expect(cards.getByRole('heading')).toHaveText(projects.map(([title]) => title));
+  await expect(cards.getByRole('heading')).toHaveText([...projects.map(([title]) => title), 'Retro Game Hub']);
+  const arcade = cards.last().getByRole('link', { name: /Retro Game Hub Press Start/i });
+  await expect(arcade).toBeVisible();
+  await expect(arcade).toHaveAttribute('href', 'retro-game-hub.html');
+  await expect(arcade).toHaveCSS('background-color', 'rgb(23, 19, 53)');
+  await expect(arcade.locator('.arcade-cabinet-start')).toHaveCSS('background-color', 'rgb(255, 237, 86)');
+  await expect(hero.locator('a[href="retro-game-hub.html"]')).toHaveCount(0);
+  for (const destination of ['hobbies.html', 'projects.html']) {
+    await page.goto(origin + '/' + destination);
+    const button = page.locator('a.arcade-cabinet[href="retro-game-hub.html"]');
+    await expect(button).toBeVisible();
+    await expect(button.locator('.arcade-cabinet-start')).toHaveText(/Press Start/i);
+    await expect(button).toHaveCSS('background-color', 'rgb(23, 19, 53)');
+  }
+  await page.goto(origin);
   for (const [index, [, id, guideHeading]] of projects.entries()) {
     const card = cards.nth(index);
     const base = '/projects/' + id + '/';
