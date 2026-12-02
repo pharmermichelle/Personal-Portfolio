@@ -1,4 +1,4 @@
-// Native fullscreen/landscape when supported; otherwise an in-flow rotated play surface.
+// Native fullscreen/landscape when supported; otherwise a fixed rotated play surface.
 (() => {
   "use strict";
   const stage = document.getElementById("rink-stage");
@@ -6,9 +6,6 @@
   const exit = document.getElementById("rink-exit-mode");
   let playing = false, hadFullscreen = false, previousScroll = 0, attempt = 0;
   const notify = () => document.dispatchEvent(new Event("rink-play-mode-change"));
-  function alignStage() {
-    // The fallback stage is fixed to the viewport; no document scrolling needed.
-  }
   function restore() {
     if (!playing) return;
     playing = false;
@@ -40,7 +37,6 @@
     document.body.classList.add("rink-playing");
     enter.setAttribute("aria-expanded", "true");
     notify();
-    alignStage();
     exit.focus({ preventScroll: true });
     if (typeof stage.requestFullscreen === "function") {
       try {
@@ -51,7 +47,7 @@
         }
         hadFullscreen = true;
         try { await screen.orientation?.lock?.("landscape"); } catch (_) {}
-      } catch (_) { alignStage(); }
+      } catch (_) { /* The CSS fallback is already active. */ }
     }
   });
   exit.addEventListener("click", leave);
@@ -61,7 +57,6 @@
       if (!playing) void document.exitFullscreen().catch(() => {});
     } else if (hadFullscreen) restore();
   });
-  window.addEventListener("resize", () => requestAnimationFrame(alignStage));
   window.addEventListener("keydown", (event) => {
     if (playing && event.key === "Escape" && !state.skill.active) {
       event.preventDefault();

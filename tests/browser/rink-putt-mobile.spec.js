@@ -54,3 +54,73 @@ test('Rink Putt arena scoreboard and touch-sized controls reflect original game 
   await expect(page.locator('#rink-strokes')).toHaveText('0');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test('native fullscreen requests landscape and restores keyboard focus and ad placement', async ({ page }) => {
+  await page.addInitScript(() => {
+    let fullscreenElement = null;
+    Object.defineProperty(document, 'fullscreenElement', { get: () => fullscreenElement });
+    Element.prototype.requestFullscreen = async function () {
+      fullscreenElement = this;
+      document.dispatchEvent(new Event('fullscreenchange'));
+    };
+    document.exitFullscreen = async () => {
+      fullscreenElement = null;
+      document.dispatchEvent(new Event('fullscreenchange'));
+    };
+    window.orientationRequests = [];
+    screen.orientation.lock = async value => window.orientationRequests.push(value);
+    screen.orientation.unlock = () => window.orientationRequests.push('unlock');
+  });
+  await page.goto('/minigame/hockey_shooter/index.html');
+  const enter = page.locator('#rink-play-mode');
+  const exit = page.locator('#rink-exit-mode');
+  const ad = page.getByRole('region', { name: 'Advertisement' });
+  expect(await ad.evaluate(el => !el.closest('#rink-stage'))).toBe(true);
+  await enter.press('Enter');
+  await expect(exit).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.orientationRequests)).toEqual(['landscape']);
+  await page.keyboard.press('4');
+  await expect(page.locator('#btnWrist')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('n');
+  await expect(page.locator('#rink-level')).toHaveText('02 / 10');
+  await page.keyboard.press('r');
+  await expect(page.locator('#rink-strokes')).toHaveText('0');
+  await page.keyboard.press('Escape');
+  await expect(enter).toBeFocused();
+  await expect(enter).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => window.orientationRequests)).toEqual(['landscape', 'unlock']);
+  expect((await ad.boundingBox()).y).toBeGreaterThan((await page.locator('#rink-stage').boundingBox()).y);
+});
+
+test('rotated fallback maps a touch drag to an original pass shot', async ({ page, context, isMobile }) => {
+  test.skip(!isMobile, 'A touch-enabled Chromium context is required');
+  await page.addInitScript(() => {
+    Element.prototype.requestFullscreen = () => Promise.reject(new Error('Fullscreen unavailable'));
+  });
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto('/minigame/hockey_shooter/index.html');
+  await page.locator('#rink-play-mode').tap();
+  const canvas = page.locator('#game');
+  await expect.poll(async () => {
+    const box = await canvas.boundingBox();
+    return box.height > box.width;
+  }).toBe(true);
+  const point = await canvas.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return {
+      x: Math.round(box.right - state.puck.y * box.width / el.height),
+      y: Math.round(box.top + state.puck.x * box.height / el.width),
+    };
+  });
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await expect.poll(() => page.evaluate(() => state.aiming)).toBe(true);
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchMove',
+    touchPoints: [{ x: point.x, y: point.y - 25 }],
+  });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(page.locator('#rink-strokes')).toHaveText('1');
+  await page.locator('#rink-exit-mode').tap();
+  await expect(page.locator('#rink-play-mode')).toBeFocused();
+});

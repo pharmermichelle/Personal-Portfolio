@@ -110,6 +110,9 @@ body.dark-mode .recruiter-main {
   gap: .65rem 1rem;
 }
 .rp-actions { margin-top: 1.4rem; }
+/* Feature the passion project after the three professional demos. */
+.rp-arcade-feature { grid-column: 1 / -1; }
+.rp-arcade-feature .arcade-cta { max-width: 100%; overflow-wrap: anywhere; }
 
 .recruiter-main .rp-button, .recruiter-main .rp-text-link {
   display: inline-flex;

@@ -23,6 +23,37 @@ test.beforeEach(async ({ page }) => {
   await page.goto(origin);
 });
 
+test('groups the featured registry entries and preserves category filters and deep links', async ({ page }) => {
+  await page.goto(origin + '/projects.html');
+  const registry = page.locator('#portfolio-project-list');
+  const featured = registry.getByRole('region', { name: 'Featured Projects' });
+  const featuredCards = featured.locator('[data-project-id]:visible');
+  const expected = ['patient-care-journey', 'community-operations-console', 'safety-incident-management',
+    'puck-in-play', 'captains-book', 'rambling', 'retro-hub'];
+  const ids = cards => cards.evaluateAll(elements => elements.map(card => card.dataset.projectId));
+  const allIds = await ids(registry.locator('[data-project-id]'));
+  expect(new Set(allIds).size).toBe(allIds.length);
+  expect(await ids(featuredCards)).toEqual(expected);
+  for (const category of ['professional', 'productivity', 'hobby']) {
+    const button = page.locator(`button[data-filter="${category}"]`);
+    await button.press('Enter');
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(featured).toBeHidden();
+    await expect(registry.locator('[data-visibility="hidden"]:visible')).toHaveCount(0);
+    const visible = registry.locator('.project-card:visible');
+    expect(await visible.count()).toBeGreaterThan(0);
+    expect(await visible.evaluateAll((cards, filter) => cards.every(card =>
+      (card.dataset.categories || card.dataset.section).split(/\s+/).includes(filter)), category)).toBe(true);
+  }
+  await page.locator('button[data-filter="all"]').click();
+  expect(await ids(featuredCards)).toEqual(expected);
+  expect((await ids(registry.locator('[data-project-id]'))).sort()).toEqual(allIds.sort());
+  await page.goto(origin + '/projects.html?filter=games#puck-in-play');
+  await expect(page.locator('#puck-in-play')).toBeVisible();
+  await expect(page.locator('button[data-filter="professional"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('positions experience and guides visitors to the three flagship projects', async ({ page }, info) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Oncology operations and workflow support.');
   const hero = page.locator('.rp-hero');
@@ -30,7 +61,21 @@ test('positions experience and guides visitors to the three flagship projects', 
   await expect(hero.getByRole('link', { name: 'View Experience' })).toHaveAttribute('href', 'resume.html');
   await expect(hero.getByRole('link', { name: 'Contact me' })).toHaveAttribute('href', 'contact.html');
   const cards = page.locator('.rp-card');
-  await expect(cards.getByRole('heading')).toHaveText(projects.map(([title]) => title));
+  await expect(cards.getByRole('heading')).toHaveText([...projects.map(([title]) => title), 'Retro Game Hub']);
+  const arcade = cards.last().getByRole('link', { name: /Retro Game Hub Press Start/i });
+  await expect(arcade).toBeVisible();
+  await expect(arcade).toHaveAttribute('href', 'retro-game-hub.html');
+  await expect(arcade).toHaveCSS('background-color', 'rgb(23, 19, 53)');
+  await expect(arcade.locator('.arcade-cabinet-start')).toHaveCSS('background-color', 'rgb(255, 237, 86)');
+  await expect(hero.locator('a[href="retro-game-hub.html"]')).toHaveCount(0);
+  for (const destination of ['hobbies.html', 'projects.html']) {
+    await page.goto(origin + '/' + destination);
+    const button = page.locator('a.arcade-cabinet[href="retro-game-hub.html"]');
+    await expect(button).toBeVisible();
+    await expect(button.locator('.arcade-cabinet-start')).toHaveText(/Press Start/i);
+    await expect(button).toHaveCSS('background-color', 'rgb(23, 19, 53)');
+  }
+  await page.goto(origin);
   for (const [index, [, id, guideHeading]] of projects.entries()) {
     const card = cards.nth(index);
     const base = '/projects/' + id + '/';
