@@ -639,3 +639,29 @@ body .featured-projects a:focus, body .project-filter-nav button:focus { outline
 #portfolio-project-list .project-card[data-visibility="hidden"] { display: none !important; }
 #portfolio-project-list .portfolio-category-label { color: var(--accent-light); font-size: .8rem; font-weight: 700; margin-bottom: .65rem; }
 #portfolio-project-list .project-card { scroll-margin-top: 90px; }
+#portfolio-featured-heading { margin-bottom: 1rem; }
+#portfolio-featured-projects:not([hidden]) + .projects-grid { margin-top: 22px; }
+
+.project-filter-nav li,
+.project-filter-nav button,
+.project-status {
+  max-width: 100%;
+}
+
+.project-card .card-actions a {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.project-filter-nav button,
+.project-card,
+.split-hero .hero-text,
+.footer-col {
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .project-filter-nav button { transition: none; }
+  .project-card:hover { transform: none; }
+}

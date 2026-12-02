@@ -23,6 +23,37 @@ test.beforeEach(async ({ page }) => {
   await page.goto(origin);
 });
 
+test('groups the featured registry entries and preserves category filters and deep links', async ({ page }) => {
+  await page.goto(origin + '/projects.html');
+  const registry = page.locator('#portfolio-project-list');
+  const featured = registry.getByRole('region', { name: 'Featured Projects' });
+  const featuredCards = featured.locator('[data-project-id]:visible');
+  const expected = ['patient-care-journey', 'community-operations-console', 'safety-incident-management',
+    'puck-in-play', 'captains-book', 'rambling', 'retro-hub'];
+  const ids = cards => cards.evaluateAll(elements => elements.map(card => card.dataset.projectId));
+  const allIds = await ids(registry.locator('[data-project-id]'));
+  expect(new Set(allIds).size).toBe(allIds.length);
+  expect(await ids(featuredCards)).toEqual(expected);
+  for (const category of ['professional', 'productivity', 'hobby']) {
+    const button = page.locator(`button[data-filter="${category}"]`);
+    await button.press('Enter');
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(featured).toBeHidden();
+    await expect(registry.locator('[data-visibility="hidden"]:visible')).toHaveCount(0);
+    const visible = registry.locator('.project-card:visible');
+    expect(await visible.count()).toBeGreaterThan(0);
+    expect(await visible.evaluateAll((cards, filter) => cards.every(card =>
+      (card.dataset.categories || card.dataset.section).split(/\s+/).includes(filter)), category)).toBe(true);
+  }
+  await page.locator('button[data-filter="all"]').click();
+  expect(await ids(featuredCards)).toEqual(expected);
+  expect((await ids(registry.locator('[data-project-id]'))).sort()).toEqual(allIds.sort());
+  await page.goto(origin + '/projects.html?filter=games#puck-in-play');
+  await expect(page.locator('#puck-in-play')).toBeVisible();
+  await expect(page.locator('button[data-filter="professional"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('positions experience and guides visitors to the three flagship projects', async ({ page }, info) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Oncology operations and workflow support.');
   const hero = page.locator('.rp-hero');
