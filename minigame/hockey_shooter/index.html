@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <!-- Google tag (gtag.js) -->
     <script
@@ -17,8 +17,8 @@
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hockey Mini Shooter</title>
-    <link rel="stylesheet" href="style.css?v=mobile-play-1" />
+    <title>Rink Putt | Retro Game Hub</title>
+    <link rel="stylesheet" href="style.css?v=arena-ui-2" />
   
     <!-- AdSense: responsive display advertisement -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
@@ -37,52 +37,53 @@
   </style>
 </head>
   <body>
-    <div class="wrap">
-      <!-- NEW: top HUD (same look/text as bottom) -->
-      <div class="hud hud--top">
-        Aim: <kbd>click &amp; drag</kbd> from the puck • Release to shoot •
-        Shots: <kbd>1</kbd>=Pass • <kbd>2</kbd>=Slapshot • <kbd>3</kbd>=Clear •
-        Jumbotron: <kbd>H</kbd> pin/unpin • Reset: <kbd>R</kbd> • Next level:
-        <kbd>N</kbd>
-      </div>
-
-      <div class="toolbar">
-        <button id="btnPass">Pass</button>
-        <button id="btnSlap">Slapshot (1)</button>
-        <button id="btnClear">Clear (1)</button>
-      </div>
-
-      <button type="button" id="rink-play-mode" class="rink-mode-button" aria-controls="rink-stage">Play fullscreen</button>
+    <main class="wrap">
+      <header class="rink-intro">
+        <div>
+          <p class="rink-eyebrow">RETRO GAME HUB / ICE SPORTS</p>
+          <h1>RINK <span>PUTT</span></h1>
+          <p class="rink-tagline">Hockey meets mini golf. Find your angle.</p>
+        </div>
+        <button type="button" id="rink-play-mode" class="rink-mode-button rink-primary" aria-controls="rink-stage">⛶ Play fullscreen</button>
+      </header>
       <section id="rink-stage" aria-label="Rink Putt play area">
         <div class="rink-stage-inner">
-          <div class="rink-play-controls">
+          <div class="rink-scoreboard" aria-label="Scoreboard">
+            <div class="rink-score"><span>LEVEL</span><strong id="rink-level">01 / 10</strong></div>
+            <div class="rink-score"><span>PAR</span><strong id="rink-par">3</strong></div>
+            <div class="rink-score"><span>STROKES</span><strong id="rink-strokes">0</strong></div>
+            <div class="rink-score"><span>BEST</span><strong id="rink-best">—</strong></div>
             <button type="button" id="rink-exit-mode" class="rink-mode-button">Exit fullscreen</button>
-            <span>Drag back from the puck, then release to shoot.</span>
           </div>
           <div class="rink-surface">
-      <canvas
-        id="game"
-        width="980"
-        height="560"
-        aria-label="Rink Putt canvas"
-      ></canvas>
+            <canvas id="game" width="980" height="560" aria-label="Rink Putt ice rink. Drag back from the puck and release to shoot."></canvas>
           </div>
+          <aside class="rink-bench" aria-label="Shot controls">
+            <p class="rink-eyebrow">SHOT SELECT</p>
+            <div class="toolbar" role="group" aria-label="Choose your shot">
+              <button type="button" id="btnPass" aria-pressed="true">Pass</button>
+              <button type="button" id="btnWrist" aria-pressed="false">Wrist Shot</button>
+              <button type="button" id="btnSlap" aria-pressed="false">Slapshot (1)</button>
+              <button type="button" id="btnClear" aria-pressed="false">Clear (1)</button>
+            </div>
+            <p class="rink-tip">Drag back from the puck. Release to shoot.</p>
+            <div class="rink-secondary-actions">
+              <button type="button" id="rink-reset" class="rink-mode-button">↻ Retry</button>
+              <button type="button" id="rink-next" class="rink-mode-button">Next ›</button>
+            </div>
+          </aside>
         </div>
       </section>
-
-      <!-- Updated bottom HUD to match the top -->
-      <div class="hud">
-        Aim: <kbd>click &amp; drag</kbd> from the puck • Release to shoot •
-        Shots: <kbd>1</kbd>=Pass • <kbd>2</kbd>=Slapshot • <kbd>3</kbd>=Clear •
-        Jumbotron: <kbd>H</kbd> pin/unpin • Reset: <kbd>R</kbd> • Next level:
-        <kbd>N</kbd>
-      </div>
-    </div>
+      <details class="rink-help"><summary>How to play &amp; keyboard controls</summary>
+        <p>Pull back from the puck to aim and set power, then release. Bank shots off the boards and get past the goalie. Try to finish each level at or below par.</p>
+        <p>Keyboard: 1 Pass, 2 Slapshot, 3 Clear, 4 Wrist Shot, R Retry, N Next level, H Toggle original on-ice scoreboard.</p>
+      </details>
+    </main>
 
     <script src="../../retro-rewards.js?v=20261118-1"></script>
 <script src="../../retro-level-xp.js?v=20261121-levelxp-2" data-game-id="rink-putt"></script>
-<script src="script.js?v=mobile-play-1"></script>
-<script src="mobile-play.js?v=1"></script>
+<script src="script.js?v=arena-ui-2"></script>
+<script src="mobile-play.js?v=2"></script>
   
     <!-- Responsive ad below gameplay; never overlays game controls. -->
     <section aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:980px;margin:32px auto 24px;padding:14px 12px 20px;text-align:center;clear:both;flex-shrink:0;min-height:110px;border-top:1px solid rgba(128,128,128,.35);">
