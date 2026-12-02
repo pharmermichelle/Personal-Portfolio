@@ -67,3 +67,159 @@ jobs:
               exit 1
             fi
           done
+
+  standalone-security:
+    if: github.event.pull_request.head.ref == 'validation/pr67-e892620'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CANDIDATE_SHA: e89262087c01a65eec46dac561747e37cb6d2ddb
+      BASELINE_SHA: 57bf45ebe7b38e23e6c1b8afd22adbe876bec936
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e89262087c01a65eec46dac561747e37cb6d2ddb
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Confirm approved revision and dependency scope
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          git merge-base --is-ancestor "$BASELINE_SHA" HEAD
+          diff -u <(printf '%s\n' apps/package-lock.json apps/package.json) <(git diff --name-only "$BASELINE_SHA" HEAD)
+          git diff --check "$BASELINE_SHA" HEAD
+          git show "$BASELINE_SHA:apps/package-lock.json" > "$RUNNER_TEMP/baseline-lock.json"
+          node - <<'JS'
+          const assert = require('node:assert/strict');
+          const baseline = require(process.env.RUNNER_TEMP + '/baseline-lock.json').packages;
+          const candidate = require('./apps/package-lock.json').packages;
+          const expected = {
+            'cross-spawn': '7.1.0',
+            'react-router': '7.18.7',
+            'react-router-dom': '7.18.7',
+            'websocket-driver': '0.8.1',
+          };
+          const changed = [...new Set([...Object.keys(baseline), ...Object.keys(candidate)])]
+            .filter(name => JSON.stringify(baseline[name]) !== JSON.stringify(candidate[name])).sort();
+          assert.deepEqual(changed, ['', ...Object.keys(expected).map(name => 'node_modules/' + name), 'node_modules/turbo-stream'].sort());
+          for (const [name, version] of Object.entries(expected)) assert.equal(candidate['node_modules/' + name].version, version);
+          assert.equal(candidate['node_modules/turbo-stream'], undefined);
+          console.log('Verified exact checkout and approved lockfile changes', process.env.CANDIDATE_SHA, changed);
+          JS
+      - name: Clean installs and reproducible builds
+        run: |
+          npm ci --no-audit --no-fund
+          npm --prefix apps ci --no-audit --no-fund
+          npm --prefix apps ls react-router react-router-dom cross-spawn websocket-driver
+          npm --prefix apps run build
+          find apps/build -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/first.sha256"
+          test -s "$RUNNER_TEMP/first.sha256"
+          npm --prefix apps run build
+          find apps/build -type f -print0 | sort -z | xargs -0 sha256sum > "$RUNNER_TEMP/second.sha256"
+          diff -u "$RUNNER_TEMP/first.sha256" "$RUNNER_TEMP/second.sha256"
+      - name: Exact audit and applicable regressions
+        run: |
+          audit_status=0
+          npm --prefix apps audit --package-lock-only --json > "$RUNNER_TEMP/standalone-audit.json" || audit_status=$?
+          test "$audit_status" -le 1
+          node - <<'JS'
+          const assert = require('node:assert/strict');
+          const report = require(process.env.RUNNER_TEMP + '/standalone-audit.json');
+          assert(report.metadata && !report.error);
+          assert.equal(report.metadata.vulnerabilities.critical, 0);
+          for (const name of ['cross-spawn', 'websocket-driver', 'react-router', 'react-router-dom']) {
+            assert.equal(report.vulnerabilities[name], undefined);
+          }
+          console.log(JSON.stringify(report.metadata.vulnerabilities));
+          JS
+          node --test tests/portfolio-analytics.test.cjs tests/retro-save-auth.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e892620-security-audit-and-build
+          path: |
+            ${{ runner.temp }}/standalone-audit.json
+            ${{ runner.temp }}/first.sha256
+            ${{ runner.temp }}/second.sha256
+      - name: Production and development routing and transport smoke
+        run: |
+          RELEASE_CHROMIUM=$(command -v google-chrome || command -v chromium || true)
+          if [ -z "$RELEASE_CHROMIUM" ]; then npx playwright install --with-deps chromium; fi
+          export RELEASE_CHROMIUM
+          (cd apps && BROWSER=none HOST=127.0.0.1 PORT=4182 node node_modules/react-scripts/scripts/start.js) > "$RUNNER_TEMP/cra-dev.log" 2>&1 &
+          release_cra_pid=$!
+          trap 'kill "$release_cra_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:4182/ >/dev/null
+          node - <<'JS'
+          const assert = require('node:assert/strict');
+          const path = require('node:path');
+          const fs = require('node:fs');
+          const { chromium } = require('playwright');
+          const { expect } = require('@playwright/test');
+
+          async function checkRoutes(page, origin) {
+            await page.goto(origin);
+            await expect(page.getByRole('heading', { name: 'Upcoming Events', exact: true })).toBeVisible();
+            await expect(page.getByText('No upcoming events are listed.').last()).toBeVisible();
+            await page.locator('header nav').first().getByRole('link', { name: 'Feedback', exact: true }).click();
+            await expect(page.getByRole('heading', { name: 'Feature Suggestions', exact: true })).toBeVisible();
+            await expect(page.getByText('No feature suggestions are listed.').last()).toBeVisible();
+            await page.reload();
+            await expect(page.getByRole('heading', { name: 'Feature Suggestions', exact: true })).toBeVisible();
+            await page.locator('header nav').first().getByRole('link', { name: 'Events', exact: true }).click();
+            await expect(page).toHaveURL(origin + '/');
+          }
+
+          (async () => {
+            const browser = await chromium.launch({ executablePath: process.env.RELEASE_CHROMIUM || undefined });
+            try {
+              const origin = 'http://local-community-build.test';
+              const root = path.resolve('apps/build');
+              for (const width of [390, 1440]) {
+                const page = await browser.newPage({ viewport: { width, height: 900 } });
+                await page.route('**/*', route => {
+                  const url = new URL(route.request().url());
+                  if (url.origin !== origin) return route.abort();
+                  const file = path.join(root, ['/feedback', '/'].includes(url.pathname) ? 'index.html' : url.pathname);
+                  return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404, body: "" });
+                });
+                await checkRoutes(page, origin);
+                await page.close();
+              }
+              const dev = await browser.newPage();
+              const sockets = [];
+              dev.on('websocket', socket => socket.on('framereceived', () => sockets.push(socket.url())));
+              await checkRoutes(dev, 'http://127.0.0.1:4182');
+              assert(sockets.some(url => new URL(url).pathname === '/ws'));
+              console.log('Passed standalone production navigation and CRA loopback navigation and transport');
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
+          node - <<'JS'
+          const http = require('node:http');
+          const assert = require('node:assert/strict');
+          const sockjs = require('./apps/node_modules/sockjs');
+          const WebSocket = require('./apps/node_modules/ws');
+          const server = http.createServer();
+          const endpoint = sockjs.createServer({ log() {} });
+          endpoint.on('connection', session => session.on('data', data => session.write(data)));
+          endpoint.installHandlers(server, { prefix: '/sockjs' });
+          const timer = setTimeout(() => { throw new Error('Loopback SockJS echo timed out'); }, 10000);
+          server.listen(0, '127.0.0.1', () => {
+            const client = new WebSocket('ws://127.0.0.1:' + server.address().port + '/sockjs/websocket');
+            client.on('open', () => client.send('release-test'));
+            client.on('message', data => {
+              assert.equal(String(data), 'release-test');
+              client.close();
+            });
+            client.on('close', () => {
+              clearTimeout(timer);
+              server.close();
+              console.log('Passed normal SockJS session with the patched driver');
+            });
+          });
+          JS
