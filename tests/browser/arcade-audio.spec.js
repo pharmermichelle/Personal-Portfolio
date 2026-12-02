@@ -217,3 +217,44 @@ test('only a fresh authoritative badge result plays the achievement cue', async 
   });
   expect(receipts).toEqual([['achievement-unlocked', 'fixture-user:acorn-complete']]);
 });
+
+test('Simon uses a distinct matching tone for each cue and input with shared effect preferences', async ({ page }, testInfo) => {
+  await recordAudio(page);
+  await page.addInitScript(() => {
+    let index = 0;
+    crypto.getRandomValues = array => {
+      for (let i = 0; i < array.length; i++) array[i] = index++ % 4;
+      return array;
+    };
+  });
+  await page.goto('/minigame/retro-classics/index.html?game=simon&audio-preview=1');
+  await audioMenu(page).click();
+  await page.getByLabel('Sound effects', { exact: true }).check();
+  await page.getByLabel('Effects volume', { exact: true }).fill('35');
+  const notes = () => page.evaluate(() => window.testAudio.notes
+    .filter(note => note.type === 'triangle').map(note => note.frequency));
+  const frequencies = [262, 330, 392, 523];
+  const colors = ['Red', 'Blue', 'Green', 'Purple'];
+  const expected = [];
+  const watch = page.getByRole('button', { name: 'Watch sequence' });
+  for (let round = 1; round <= colors.length; round++) {
+    await watch.click();
+    await expect(page.locator('#status')).toHaveText('Repeat the sequence.');
+    expected.push(...frequencies.slice(0, round));
+    expect(await notes()).toEqual(expected);
+    for (const color of colors.slice(0, round)) {
+      const button = page.getByRole('button', { name: color, exact: true });
+      if (testInfo.project.use.hasTouch) await button.tap();
+      else { await button.focus(); await page.keyboard.press('Enter'); }
+    }
+    expected.push(...frequencies.slice(0, round));
+    await expect(watch).toBeEnabled();
+    expect(await notes()).toEqual(expected);
+  }
+  expect(await page.evaluate(() => window.testAudio.buses[0].gain.value)).toBe(.35);
+  await page.getByRole('button', { name: 'Mute arcade audio', exact: true }).click();
+  await watch.click();
+  await expect(page.locator('#status')).toHaveText('Repeat the sequence.');
+  await page.getByRole('button', { name: 'Red', exact: true }).click();
+  expect(await notes()).toEqual(expected);
+});

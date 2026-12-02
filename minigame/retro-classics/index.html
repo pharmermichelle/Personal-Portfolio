@@ -348,7 +348,7 @@ function finishSingle(points,msg){if(done)return;done=true;round=1;score=points;
 function renderSimon(){simon?.reset()}
 if(game==="simon"){
  xpMessage("Loading Simon progression…");
- import("./simon-progression.js?v=1").then(({createSimon})=>{
+ import("./simon-progression.js?v=2").then(({createSimon})=>{
   simon=createSimon({arena,status:$("status"),xp:$("xp-state"),round:$("round"),score:$("score"),best:$("best"),randomInt});
  }).catch(()=>xpMessage("Simon could not load. Reload to retry."));
 }
