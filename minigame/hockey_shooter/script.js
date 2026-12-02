@@ -1073,15 +1073,31 @@ function drawGoalFX() {
 
 // ---- Input ----
 let mouse = { x: 0, y: 0, down: false, aiming: false };
-canvas.addEventListener("mousemove", (e) => {
+let activePointer = null;
+function rinkPointerPosition(e) {
   const r = canvas.getBoundingClientRect();
-  mouse.x = (e.clientX - r.left) * (canvas.width / r.width);
-  mouse.y = (e.clientY - r.top) * (canvas.height / r.height);
+  const sideways = document.getElementById("rink-stage")?.classList.contains("is-playing")
+    && matchMedia("(orientation: portrait)").matches;
+  return sideways
+    ? { x: (e.clientY - r.top) * W / r.height, y: (r.right - e.clientX) * H / r.width }
+    : { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+}
+function cancelRinkAim() {
+  const id = activePointer;
+  activePointer = null;
+  mouse.down = mouse.aiming = state.aiming = false;
+  if (id !== null && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+}
+canvas.addEventListener("pointermove", (e) => {
+  if (activePointer !== null && activePointer !== e.pointerId) return;
+  if (!e.isPrimary) return;
+  const point = rinkPointerPosition(e);
+  mouse.x = point.x;
+  mouse.y = point.y;
 });
-canvas.addEventListener("mousedown", (e) => {
-  const r = canvas.getBoundingClientRect();
-  const mx = (e.clientX - r.left) * (canvas.width / r.width);
-  const my = (e.clientY - r.top) * (canvas.height / r.height);
+canvas.addEventListener("pointerdown", (e) => {
+  if (!e.isPrimary || e.button !== 0 || activePointer !== null) return;
+  const { x: mx, y: my } = rinkPointerPosition(e);
 
   // If a timing minigame is up, any click locks it in.
   if (state.skill.active) {
@@ -1108,10 +1124,16 @@ canvas.addEventListener("mousedown", (e) => {
   if (d <= PUCK_R + 14 && speed(state.puck) < 3) {
     mouse.aiming = true;
     state.aiming = true;
+    activePointer = e.pointerId;
+    canvas.setPointerCapture(e.pointerId);
   }
 });
 
-canvas.addEventListener("mouseup", (e) => {
+canvas.addEventListener("pointerup", (e) => {
+  if (activePointer !== e.pointerId) return;
+  const point = rinkPointerPosition(e);
+  mouse.x = point.x;
+  mouse.y = point.y;
   if (mouse.aiming) {
     const dx = state.puck.x - mouse.x,
       dy = state.puck.y - mouse.y;
@@ -1131,10 +1153,17 @@ canvas.addEventListener("mouseup", (e) => {
       }
     }
   }
-  mouse.down = false;
-  mouse.aiming = false;
-  state.aiming = false;
+  cancelRinkAim();
 });
+canvas.addEventListener("pointercancel", (e) => {
+  if (activePointer === e.pointerId) cancelRinkAim();
+});
+canvas.addEventListener("lostpointercapture", (e) => {
+  if (activePointer === e.pointerId) cancelRinkAim();
+});
+addEventListener("blur", cancelRinkAim);
+addEventListener("resize", cancelRinkAim);
+document.addEventListener("rink-play-mode-change", cancelRinkAim);
 
 addEventListener("keydown", (e) => {
   // Resolve skill check with keyboard too
