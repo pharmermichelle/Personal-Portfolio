@@ -69,7 +69,11 @@
       if (!allowed.includes(data[key])) return;
       params[key]=data[key];
     }
-    window.gtag("event", name, { ...params, ...pageContext, send_to: measurementId });
+    try {
+      window.gtag("event", name, { ...params, ...pageContext, send_to: measurementId });
+    } catch (_) {
+      // Measurement failures must never interrupt authentication or rewards.
+    }
   };
   const emit=window.portfolioAnalytics;
   const onHub = page.pathname==="/retro-game-hub.html";

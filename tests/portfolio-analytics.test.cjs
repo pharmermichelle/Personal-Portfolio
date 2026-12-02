@@ -69,3 +69,11 @@ test('UTM attribution and allowlisted event fields', () => {
   h.window.portfolioAnalytics('arbitrary',{email:'private'});
   assert.equal(h.window.dataLayer.length,count);
 });
+
+test('a tag failure cannot escape into the gameplay or account caller', () => {
+  const h = harness('https://michellew.io/retro-game-hub.html');
+  h.run();
+  h.window.gtag = () => { throw new Error('Tag unavailable'); };
+  assert.doesNotThrow(() => h.window.portfolioAnalytics('login', { method: 'email' }));
+  assert.doesNotThrow(() => h.window.portfolioAnalytics('game_complete', { game_id: 'heads-or-tails' }));
+});
