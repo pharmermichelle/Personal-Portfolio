@@ -8,7 +8,7 @@ The route is [minigame/retro-classics/index.html](../../minigame/retro-classics/
 
 | Game | `?game=` | Completion or score | Account progression |
 | --- | --- | --- | --- |
-| Simon Says | `simon` | Repeat growing sequences | Daily completion |
+| Simon Says | `simon` | Repeat growing sequences and continue after ten | On GH-76 branch: 2 XP at round ten plus 1 per new UTC-day record round through 40. |
 | 2048 | `2048` | Merge tiles | Daily completion |
 | Minesweeper | `mines` | Clear safe cells | Daily completion |
 | Word Scramble | `scramble` | Unscramble five words | Daily completion |
@@ -21,7 +21,7 @@ The route is [minigame/retro-classics/index.html](../../minigame/retro-classics/
 | Higher or Lower | `cards` | Predict the next card | Daily completion |
 | Rock Paper Scissors | `rps` | Ten computer matches | Daily completion |
 | Tic-Tac-Toe | `ttt` | Five boards against the computer | Daily completion |
-| Backyard Cornhole | `cornhole` | Toss, tournament and replay flows | Separate account-backed game state and match XP, with guest recovery and an interactive tutorial |
+| Backyard Cornhole | `cornhole` | Toss, tournament and replay flows | Existing first-opponent net points and incremental 2/6/10 placement XP. Private daily/lifetime wins and confirmed daily/tournament XP through the Cornhole summary RPC. Guest recovery and tutorial remain available. |
 
 ## Standalone titles
 
@@ -44,7 +44,7 @@ Cloud indicates a game-specific `RetroSaveService` adapter in the normal entry p
 | Coastline Cruiser | `coastline-cruiser/cruiser.html` | Desktop, mobile | — | Device high scores |
 | Lemon Pound Cake Double Take | `pound_cake/index.html` | Desktop, mobile | — | — |
 | Wizard's Mana Forge | `clickgame.html` | Desktop, mobile | — | — |
-| Whack-a-Bug | `whackgame.html` | Desktop, mobile | — | Device high score |
+| Whack-a-Bug | `whackgame.html` | Desktop, mobile | — | Guest high score and optional account save. Existing local score can be imported with confirmation. |
 | Choose Your Adventure | `game.html` | Desktop, mobile | — | Discovered endings on device |
 | Ferret Life (WIP) | `ferret-life/index.html` | Desktop | — | Catalog labels this a work in progress |
 | Inbox Hero | `inbox-hero.html` | Desktop, mobile | — | — |
@@ -53,3 +53,16 @@ Cloud indicates a game-specific `RetroSaveService` adapter in the normal entry p
 The catalog excludes other checked-in projects. `arcade-floor.html` is a hub destination with the shared player header and a separate `arcade-lobby` activity ID. The literal HTML fallback “17 games” is stale. The rendering code replaces it with the actual count.
 
 Survive 2026 retains a thumbnail path in catalog metadata that has no matching tracked file. The current tile renderer uses icons and does not read thumbnail metadata.
+
+## Automated entry coverage
+
+The catalog smoke suite opens all 34 entries in desktop Chromium and a Pixel 7 emulation. It checks each page and its shared arcade navigation, plus the selected mode on Classics routes. See [testing procedures](testing.md). Per-game mechanics and backend contracts require their own tests.
+
+
+## Functional browser coverage
+
+Playwright exercises Memory Match completion, replay and device bests, 2048 keyboard and touch merges and device bests, Simon Says sequence growth and failure, Reaction Time early taps and completion, and Rock Paper Scissors ties, wins and replay. The existing Heads or Tails browser case exercises completion and client reward presentation. Start with these specs when extending functional coverage to the remaining entries.
+
+Minesweeper now has a browser regression for first-click safety, flag mode and restart. Word Scramble covers keyboard submission, feedback, completing all five rounds and replay.
+
+Higher or Lower checks a ten-guess run, best score and replay. Tic-Tac-Toe exercises winning and restarting a five-board series. Five Dice Challenge covers held dice, one award per category, round completion and restart.

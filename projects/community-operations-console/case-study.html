@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Community support, moderation, and service-quality case study by Michelle Waite.">
+  <meta name="theme-color" content="#123746">
+  <title>Community Operations Console Case Study | Michelle Waite</title>
+  <script>
+    try {
+      const preference = localStorage.getItem('michellew.community-operations.v1.theme');
+      if (preference === 'Light' || preference === 'Dark') document.documentElement.dataset.theme = preference.toLowerCase();
+    } catch { /* Follow the system theme when browser storage is unavailable. */ }
+  </script>
+  <link rel="stylesheet" href="./case-study.css">
+  <script defer src="/portfolio-analytics.js"></script>
+</head>
+<body>
+  <header><nav aria-label="Case study navigation"><a href="#main">Skip to case study</a><a href="../../projects.html#community-operations-console">Portfolio Projects</a></nav></header>
+  <main id="main" tabindex="-1">
+    <article>
+      <p>Community operations case study · Michelle Waite</p>
+      <h1>Community Operations Console</h1>
+      <p class="notice"><strong>Simulation only.</strong> Records, decisions, and communications are fictional.</p>
+      <p class="lead">A redesign of a browser-based simulation for triaging member requests, coordinating community incidents, and improving support quality.</p>
+      <p class="launch-links"><a class="launch" href="./?guide=1">Try incident response</a><a class="launch" href="./?guide=moderation">Try moderation</a><a class="launch" href="./?guide=quality">Try service quality</a></p>
+      <section>
+        <h2>Operational challenge</h2>
+        <p>A walkthrough of the earlier interface exposed a first-visit problem. Seven primary destinations gave routine queue triage the same weight as specialized work. Three guided scenarios competed for attention, and service metrics appeared before a visitor could see which record needed action. Related requests looked like isolated tickets until an operator opened the right queue.</p>
+      </section>
+      <section>
+        <h2>Designing around the operator’s day</h2>
+        <p>Workspace answers what needs attention with live counts and a ranked list across support, moderation, and incidents. Each item explains the reason, owner, priority, and next step. Inbox keeps replies and ticket actions beside the conversation, with a focused record view on mobile. Community groups related operational work. Reports gives performance, workload, and coaching room to be explored independently.</p>
+        <p>One optional walkthrough follows a member report through a reply, escalation, verified incident closure, and ticket resolution. A collapsed demo library keeps the other examples available. Less frequent actions sit with their records, including transfers, linked incidents, audits, and reviews.</p>
+      </section>
+      <section>
+        <h2>Operational controls preserved</h2>
+        <ul>
+          <li><strong>Incident response.</strong> Link individual reports to an incident, document impact and recovery, and record both an advisory and a final update. Individual tickets retain their own member follow-up.</li>
+          <li><strong>Moderation.</strong> Capture classification, severity, evidence, and guideline rationale. Serious or hide decisions require a second operator. A fresh reviewer resolves an appeal, preserving the original decision in history.</li>
+          <li><strong>Ownership transfers.</strong> Keep the current owner visible until the named receiving operator accepts. Make pending and overdue transfers discoverable in Team workload.</li>
+          <li><strong>Learning loop.</strong> Reference a published article from a support reply, review the resolution against three criteria, and record coaching. Publish revised guidance while preserving the exact version cited earlier.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Measurement and simulated outcomes</h2>
+        <ul>
+          <li>Recording a member-facing reply removes the case from the unanswered queue. Response time uses elapsed time from creation to the first reply. Targets are two hours for high priority and eight for routine. Internal notes do not satisfy the target.</li>
+          <li>A transfer counts as pending until acceptance or cancellation and becomes overdue at its due time. A serious moderation proposal stays in second-review counts until reviewed.</li>
+          <li>A quality review passes when accuracy, communication, and guideline adherence all meet standard. A review needing improvement opens a follow-up, which drops from active counts once it has completion evidence.</li>
+          <li>Knowledge use counts resolved tickets with a saved article-version reference. Use it to inspect when staff consulted guidance during the simulation.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>What changes in the guided demo</h2>
+        <p>In a fresh demo, the first check-in reply removes the ticket from Need a response. Escalation adds an active incident. Verified incident closure and ticket resolution each add to the day’s closures. The quality guide creates and completes a coaching follow-up and publishes version 2 while the original reply still cites version 1. The demo has no historical snapshots for measuring trends or business outcomes.</p>
+      </section>
+      <section>
+        <h2>Professional competencies and access</h2>
+        <p>The project connects customer success and support through contextual replies and ownership, community operations through transparent policy review, and technical operations through incident coordination and verification. The quality review and article revision loop demonstrates process improvement.</p>
+        <p>The responsive console provides labeled controls, visible keyboard focus, text status indicators, and system, light, and dark themes. Narrow layouts keep the queue separate from the selected conversation, and charts include readable counts. Guided scenarios use the same controls as regular work. A reviewer can exit the guide or reset the demo.</p>
+      </section>
+      <section>
+        <h2>Technical scope and production considerations</h2>
+        <p>The console uses native browser modules and versioned local storage. Simulated operator selections illustrate responsibility and independent review. Production use would require identity and authorization, shared storage, an immutable audit trail, privacy and moderation retention policies, and delivery integrations.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>
