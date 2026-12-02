@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123746">
+  <meta name="description" content="A fictional community support and incident response portfolio demo.">
+  <title>Community Operations Console | Michelle Waite</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+  <script defer src="/portfolio-analytics.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workspace</a>
+  <header class="header">
+    <div class="brand"><span class="mark" aria-hidden="true">CO</span><div><strong>Community Operations</strong><small>Michelle Waite · Portfolio demo</small></div></div>
+    <div class="header-actions"><button data-action="theme" id="theme" type="button">Theme · System</button></div>
+  </header>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Console navigation">
+      <nav id="nav" aria-label="Console sections"></nav>
+      <div class="sidebar-tools"><a href="./case-study.html">Case Study</a><button data-action="reset" type="button">Reset Demo</button></div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div id="content"></div>
+      <footer class="demo-note"><p><strong>Synthetic data only.</strong> Use fictional information. Replies and updates stay in this browser.</p><a href="../../projects.html#community-operations-console">Portfolio Projects</a></footer>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="feedback" role="status"></div>
+  <noscript>This interactive demo requires JavaScript.</noscript>
+</body>
+</html>

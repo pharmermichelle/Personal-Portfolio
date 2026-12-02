@@ -1,0 +1,61 @@
+.contact-form {
+  max-width: 820px;
+  margin: 56px auto 72px;
+  padding: 40px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.contact-form h2 {
+  color: var(--text-primary);
+  margin-bottom: 14px;
+}
+
+.contact-form p {
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 18px;
+}
+
+.contact-form .form-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.contact-form label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  display: block;
+  padding: 13px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-family: var(--font-primary);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.contact-form button {
+  margin-top: 10px;
+  border: none;
+}
+
+@media (max-width: 700px) {
+  .contact-form {
+    margin: 40px 20px 56px;
+    padding: 28px 20px;
+  }
+}
+
+/* Distinguishable input boundaries in both themes. */
+body .contact-form input, body .contact-form textarea { border-color: var(--control-border); }
+body .contact-form input::placeholder, body .contact-form textarea::placeholder { color: var(--text-secondary); opacity: 1; }

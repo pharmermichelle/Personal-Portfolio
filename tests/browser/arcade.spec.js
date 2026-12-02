@@ -71,13 +71,17 @@ test('render a completed round and credit only the XP returned by the server', a
   const heads = page.getByRole('button', { name: 'Heads', exact: true });
   const round = page.locator('#round');
   const xp = page.locator('#xp-state');
-  for (const message of [/\+2 XP banked!/, /No additional XP this game/]) {
+  for (const [message, runXP] of [[/\+2 XP banked!/, '2'], [/No additional XP this game/, '0']]) {
     for (let turn = 1; turn <= 10; turn++) {
       await heads.click();
       await expect(round).toHaveText(`${turn}/10`);
     }
     await expect(page.locator('#status')).toHaveText(/Game complete! Final score: 10/);
     await expect(xp).toHaveText(message);
+    await expect(page.locator('[data-progression="daily_best"]')).toHaveText('10');
+    await expect(page.locator('[data-progression="lifetime_best"]')).toHaveText('10');
+    await expect(page.locator('[data-progression="daily_xp"]')).toHaveText('2');
+    await expect(page.locator('[data-progression="run_xp"]')).toHaveText(runXP);
     await expect(xp).toHaveText(/account best: 10\/10/);
     await page.getByRole('button', { name: 'New game' }).click();
   }
@@ -111,4 +115,34 @@ test('choose the device progress and sync it to the account', async ({ page }) =
   await page.evaluate(() => localStorage.removeItem('retro:brick-blitz:progress:v1'));
   await page.reload();
   await expect(page.locator('#level')).toHaveText('7 / 12');
+});
+
+test('restore Whack-a-Bug account scores without replacing a guest score', async ({ page }) => {
+  await signIn(page);
+  await page.evaluate(() => localStorage.setItem('highScore', '17'));
+  await page.goto('/minigame/whackgame.html');
+  const conflict = page.getByRole('dialog', { name: 'Choose Whack-a-Bug progress' });
+  await expect(conflict).toContainText('High score: 17');
+  await expect(conflict).toContainText('High score: 23');
+  await conflict.getByRole('button', { name: 'Use account save' }).click();
+  await expect(page.locator('#high-score-value')).toHaveText('23');
+  await expect(page.locator('#whack-save-status')).toHaveText('Saved to account');
+
+  await page.reload();
+  await expect(page.locator('#high-score-value')).toHaveText('23');
+  await page.getByRole('button', { name: 'Log Out', exact: true }).click();
+  await expect(page.locator('#high-score-value')).toHaveText('17');
+  await expect(page.locator('#whack-sync-options')).toBeHidden();
+});
+
+test('explicitly import a Whack-a-Bug device score and restore the synced copy', async ({ page }) => {
+  await signIn(page);
+  await page.evaluate(() => localStorage.setItem('highScore', '31'));
+  await page.goto('/minigame/whackgame.html');
+  const conflict = page.getByRole('dialog', { name: 'Choose Whack-a-Bug progress' });
+  await conflict.getByRole('button', { name: 'Use device save (replace account)', exact: true }).click();
+  await expect(page.locator('#whack-save-status')).toHaveText('Saved to account');
+  await page.reload();
+  await expect(page.locator('#high-score-value')).toHaveText('31');
+  await expect(page.locator('#whack-save-status')).toHaveText('Saved to account');
 });

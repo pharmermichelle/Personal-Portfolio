@@ -7,10 +7,14 @@ Audit baseline `f804a0a6` on main, inspected 2026-11-27. Engineering changes on 
 - [Architecture and implementation audit](architecture.md)
 - [Game-by-game matrix](game-matrix.md)
 - [XP, cloud saves and backend security](backend-and-rewards.md)
+- [34-game XP and replayability audit](xp-replayability.md) and [Simon reference implementation](simon-progression.md)
 - [UI, accessibility and monetization](ui-and-monetization.md)
 - [Testing procedures](testing.md)
 - [New game template and acceptance checklist](new-game.md)
 - [Prioritized development backlog](backlog.md)
+- [Release readiness for PRs #3–#7](release-pr3-7.md)
+- [Isolated Supabase baseline](supabase-baseline.md)
+- [Progression follow-up](progression-audit.md)
 
 ## Existing handoffs
 
