@@ -7,9 +7,7 @@
   let playing = false, hadFullscreen = false, previousScroll = 0, attempt = 0;
   const notify = () => document.dispatchEvent(new Event("rink-play-mode-change"));
   function alignStage() {
-    if (playing && !document.fullscreenElement) {
-      stage.scrollIntoView({ block: "start", inline: "nearest", behavior: "instant" });
-    }
+    // The fallback stage is fixed to the viewport; no document scrolling needed.
   }
   function restore() {
     if (!playing) return;
@@ -65,7 +63,7 @@
   });
   window.addEventListener("resize", () => requestAnimationFrame(alignStage));
   window.addEventListener("keydown", (event) => {
-    if (playing && event.key === "Escape") {
+    if (playing && event.key === "Escape" && !state.skill.active) {
       event.preventDefault();
       event.stopImmediatePropagation();
       void leave();
