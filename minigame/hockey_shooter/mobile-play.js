@@ -5,6 +5,7 @@
   const enter = document.getElementById("rink-play-mode");
   const exit = document.getElementById("rink-exit-mode");
   let playing = false, hadFullscreen = false, previousScroll = 0, attempt = 0;
+  let leaving = false;
   const notify = () => document.dispatchEvent(new Event("rink-play-mode-change"));
   function restore() {
     if (!playing) return;
@@ -21,10 +22,16 @@
     enter.focus({ preventScroll: true });
   }
   async function leave() {
-    if (document.fullscreenElement === stage) {
-      try { await document.exitFullscreen(); } catch (_) { return; }
+    if (!playing || leaving) return;
+    leaving = true;
+    try {
+      if (document.fullscreenElement === stage) await document.exitFullscreen();
+      restore();
+    } catch (_) {
+      // Keep the stage active if the browser rejects a native fullscreen exit.
+    } finally {
+      leaving = false;
     }
-    restore();
   }
   enter.setAttribute("aria-expanded", "false");
   enter.addEventListener("click", async () => {
@@ -49,6 +56,10 @@
         try { await screen.orientation?.lock?.("landscape"); } catch (_) {}
       } catch (_) { /* The CSS fallback is already active. */ }
     }
+  });
+  exit.addEventListener("pointerup", event => {
+    if (event.isPrimary && event.pointerType === "touch" &&
+        exit.contains(document.elementFromPoint(event.clientX, event.clientY))) void leave();
   });
   exit.addEventListener("click", leave);
   document.addEventListener("fullscreenchange", () => {
