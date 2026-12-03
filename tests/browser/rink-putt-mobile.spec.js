@@ -123,4 +123,8 @@ test('rotated fallback maps a touch drag to an original pass shot', async ({ pag
   await expect(page.locator('#rink-strokes')).toHaveText('1');
   await page.locator('#rink-exit-mode').tap();
   await expect(page.locator('#rink-play-mode')).toBeFocused();
+  await page.locator('#rink-play-mode').tap();
+  await page.locator('#rink-exit-mode').tap();
+  await expect(page.locator('#rink-play-mode')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#rink-play-mode')).toBeFocused();
 });

@@ -59,7 +59,10 @@
   });
   exit.addEventListener("pointerup", event => {
     if (event.isPrimary && event.pointerType === "touch" &&
-        exit.contains(document.elementFromPoint(event.clientX, event.clientY))) void leave();
+        exit.contains(document.elementFromPoint(event.clientX, event.clientY))) {
+      // Let a synthesized click finish before the fallback moves focus.
+      setTimeout(leave, 0);
+    }
   });
   exit.addEventListener("click", leave);
   document.addEventListener("fullscreenchange", () => {
