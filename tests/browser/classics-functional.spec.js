@@ -77,6 +77,8 @@ test('Reaction Time rejects an early tap and finishes after five attempts', asyn
 
 test('Rock Paper Scissors scores a tie and win, then locks a finished match', async ({ page, openClassic }) => {
   await openClassic('rps', [0]);
+  const start = page.getByRole('button', { name: 'Start game' });
+  await start.click();
   const rock = page.getByRole('button', { name: 'Rock' });
   const paper = page.getByRole('button', { name: 'Paper' });
   await rock.click();
@@ -86,6 +88,7 @@ test('Rock Paper Scissors scores a tie and win, then locks a finished match', as
   await expect(page.locator('#score')).toHaveText('9');
   await expect(paper).toBeDisabled();
   await page.getByRole('button', { name: 'New game' }).click();
+  await start.click();
   await expect(rock).toBeEnabled();
 });
 
@@ -122,6 +125,8 @@ test('Word Scramble accepts keyboard submission and permits replay after five ro
 
 test('Higher or Lower scores a ten-guess run and keeps the record on replay', async ({ page, openClassic }) => {
   await openClassic('cards', [0]);
+  const start = page.getByRole('button', { name: 'Start game' });
+  await start.click();
   const higher = page.getByRole('button', { name: 'Higher', exact: true });
   await higher.click();
   await expect(page.locator('#score')).toHaveText('1');
@@ -129,6 +134,7 @@ test('Higher or Lower scores a ten-guess run and keeps the record on replay', as
   await expect(page.locator('#round')).toHaveText('10/10');
   await expect(higher).toBeDisabled();
   await page.getByRole('button', { name: 'New game' }).click();
+  await start.click();
   await expect(higher).toBeEnabled();
   await expect(page.locator('#best')).toHaveText('1');
 });
