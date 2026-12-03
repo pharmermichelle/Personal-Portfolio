@@ -1,0 +1,1022 @@
+{
+  "/minigame/Cut-the-Cheese/index.html": {
+    "title": "Cut the Cheese",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 17200000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 25000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 17200000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 25000,
+        "firstActionMs": 5500,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/Revive-nature/revive-index.html": {
+    "title": "Revive Nature",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 5500,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/Tide-Tetris/index.html": {
+    "title": "Fallen Grid",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 125000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 6000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 125000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 6000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 5000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/acorn-ascent/index.html": {
+    "title": "Acorn Ascent",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 4800000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 11000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 4800000,
+        "warmBytes": 50000,
+        "lcpMs": 5500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 25000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/brick-blitz/index.html": {
+    "title": "Brick Blitz",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 150000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 150000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 3000000
+      }
+    }
+  },
+  "/minigame/bugged-out/index.html": {
+    "title": "Bugged Out!",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 9900000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 21500,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 9900000,
+        "warmBytes": 1700000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 25000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/claws-vs-paws/index.html": {
+    "title": "Claws vs. Paws: Castle Clash",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 1225000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3500,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 1225000,
+        "warmBytes": 50000,
+        "lcpMs": 10000,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 9000,
+        "firstActionMs": 7500,
+        "heapGrowthBytes": 3500000
+      }
+    }
+  },
+  "/minigame/clickgame.html": {
+    "title": "Wizard's Mana Forge",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 100000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 100000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4500,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/coastline-cruiser/cruiser.html": {
+    "title": "Coastline Cruiser",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 33150000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 3000000
+      },
+      "low": {
+        "coldBytes": 33150000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 5500,
+        "firstActionMs": 6000,
+        "heapGrowthBytes": 3000000
+      }
+    }
+  },
+  "/minigame/community-garden.html": {
+    "title": "Community Garden",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 100000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 5000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 100000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 7000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/ferret-life/index.html": {
+    "title": "Ferret Life (WIP)",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 3000000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 7500,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 3000000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 6000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 20500,
+        "firstActionMs": 5500,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/game.html": {
+    "title": "Choose Your Adventure",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 6000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/grass-snake/index.html": {
+    "title": "Grass Snake: Bug Hunt",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 125000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 6000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 125000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 6000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/hockey-gear-rush/index.html": {
+    "title": "Hockey Gear Rush",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 5500000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 4000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 12000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 5500000,
+        "warmBytes": 50000,
+        "lcpMs": 7500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 25000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/hockey_shooter/index.html": {
+    "title": "Rink Putt",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 7450000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 17000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 4000000
+      },
+      "low": {
+        "coldBytes": 7450000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 25000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 3000000
+      }
+    }
+  },
+  "/minigame/inbox-hero.html": {
+    "title": "Inbox Hero",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 100000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 100000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 6000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/neon-pong/index.html": {
+    "title": "Neon Pong",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 125000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 125000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/pound_cake/index.html": {
+    "title": "Lemon Pound Cake Double Take",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 475000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 475000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4500,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=2048": {
+    "title": "2048",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=cards": {
+    "title": "Higher or Lower",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=coin": {
+    "title": "Heads or Tails",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4500,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=cornhole": {
+    "title": "Backyard Cornhole",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 3500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=dice": {
+    "title": "Five Dice Challenge",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=four": {
+    "title": "Four in a Row",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=hangman": {
+    "title": "Hangman",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=memory": {
+    "title": "Memory Match",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=mines": {
+    "title": "Minesweeper",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=reaction": {
+    "title": "Reaction Time",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=rps": {
+    "title": "Rock Paper Scissors",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=scramble": {
+    "title": "Word Scramble",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=simon": {
+    "title": "Simon Says",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/retro-classics/index.html?game=ttt": {
+    "title": "Tic-Tac-Toe",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  },
+  "/minigame/survive-2026/index.html": {
+    "title": "Survive 2026",
+    "canvas": true,
+    "profiles": {
+      "mid": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 4000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 175000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 7500,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/minigame/whackgame.html": {
+    "title": "Whack\u2011a\u2011Bug",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 125000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 3000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2500000
+      },
+      "low": {
+        "coldBytes": 125000,
+        "warmBytes": 50000,
+        "lcpMs": 3500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 3000,
+        "firstActionMs": 5500,
+        "heapGrowthBytes": 2500000
+      }
+    }
+  }
+}

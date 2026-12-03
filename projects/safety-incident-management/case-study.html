@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102841">
+  <title>Safety &amp; Incident Management System Case Study | Michelle Waite</title>
+  <link rel="canonical" href="https://michellew.io/projects/safety-incident-management/case-study.html" />
+  <meta name="description" content="See the design and operational decisions behind a fictional incident investigation, corrective actions, and audit evidence." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://michellew.io/projects/safety-incident-management/case-study.html" />
+  <meta property="og:title" content="Safety &amp; Incident Management System Case Study | Michelle Waite" />
+  <meta property="og:description" content="See the design and operational decisions behind a fictional incident investigation, corrective actions, and audit evidence." />
+  <meta property="og:image" content="https://michellew.io/images/portfolio-icon.png" />
+  <meta property="og:image:alt" content="MichelleW.io portfolio logo" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="stylesheet" href="./case-study.css">
+  <script type="module" src="./case-study.mjs"></script>
+  <script defer src="/portfolio-analytics.js"></script>
+</head>
+<body>
+  <header><nav aria-label="Case study navigation"><a href="../../projects.html">Portfolio Projects</a><a href="#main">Skip to case study</a></nav></header>
+  <main id="main" tabindex="-1">
+    <article>
+      <p>Healthcare operations case study · Michelle Waite</p>
+      <h1>Safety &amp; Incident Management System</h1>
+      <h2>Executive overview</h2>
+      <p class="lead">A healthcare safety operations prototype that connects a report, investigation, corrective and preventive work, and documented resolution.</p>
+      <p class="notice"><strong>Synthetic demonstration.</strong> All records and scenarios are fictional. Do not enter real patient, staff or facility information.</p>
+      <a class="launch" href="./?guide=1">Launch Demo</a>
+      <section>
+        <h2>Business problem</h2>
+        <p>When reports, corrective actions, and compliance records are kept separately, it is harder to see who owns an action, which work is overdue, and what evidence supports closure. Near misses also need a clear reporting path so the team can learn before harm occurs.</p>
+      </section>
+      <section>
+        <h2>Proposed solution</h2>
+        <p>The Workspace brings open reports, overdue actions, and scheduled safety checks together. Employees can report an incident immediately, then open its record to see the next step. Registers and standard operating procedures sit under Safety &amp; Compliance.</p>
+      </section>
+      <section>
+        <h2>Operational workflows</h2>
+        <ul><li>Report an incident or near miss and assign a classification, severity, and accountable department.</li><li>Record findings and root cause, then assign corrective or preventive work and capture completion evidence. A timestamped history preserves the findings, root cause, and department before and after every change. The model requires a resolution summary and evidence for every assigned action before it closes a report.</li><li>Log equipment maintenance, inspections, cleaning and eyewash checks, environmental readings, and training. Track due dates and record acknowledgments for the current SOP version.</li></ul>
+      </section>
+      <section>
+        <h2>Professional competencies</h2>
+        <p>Michelle’s oncology pharmacy and healthcare operations experience includes maintaining SOPs, compliance documentation, safety logs, and workflow records, participating in safety and compliance reviews, and helping prepare treatment areas. Those experiences inform the demo’s emphasis on clear action ownership, traceable revisions, and documented follow-through. The simulated workflows and outcomes belong to this portfolio project.</p><p><a href="../../resume.html">View Michelle’s healthcare experience</a></p>
+      </section>
+      <section>
+        <h2>Design decisions</h2>
+        <p>Incident and near-miss records share an investigation workflow while remaining distinguishable in reporting. The incident record shows one primary action at a time and explains what remains before closure. The optional walkthrough follows a medication-label near miss from investigation through a verified preventive change, then returns to the Workspace to show the updated counts. Version-specific acknowledgments preserve earlier history when a procedure changes.</p>
+      </section>
+      <section>
+        <h2>Performance indicators and methodology</h2>
+        <ul><li>Open and resolved reports are counted by current status. Near misses are counted separately.</li><li>Days since last incident is the local calendar-day difference from the latest incident occurrence. Near misses do not reset it. Overdue actions are unfinished actions with due dates before today.</li><li>Recurring log history is retained. The latest entry for each named item determines current due status. These measures are calculated from fictional records and do not demonstrate improved safety or regulatory performance.</li></ul>
+      </section>
+      <section>
+        <h2>Accessibility</h2>
+        <p>Labeled controls, visible focus, text status indicators, and clear error messages support keyboard and mobile use. The workspace supports a saved light or dark theme. Automated checks cover desktop and narrow browser layouts. Physical-device and assistive-technology reviews remain pending.</p>
+      </section>
+      <section>
+        <h2>Technical implementation</h2>
+        <p>Static HTML, CSS, and JavaScript organize the dashboard, registers, and versioned procedures. The workflow model is tested separately. Browser storage retains synthetic edits and Reset Demo restores the sample dataset.</p>
+      </section>
+      <section>
+        <h2>Current limitations</h2>
+        <p>The demo uses a single browser, fictional department identities, manually assigned due dates, and text evidence. It does not send notifications or implement regulatory reporting, identity verification, or formal electronic signatures.</p>
+      </section>
+      <section>
+        <h2>Future production considerations</h2>
+        <p>Validate classification and severity criteria with safety and compliance leaders. Define who investigates and approves closure, how actions are verified, and how escalation and trend review happen. Review role-based access, record retention, document approval, auditability, and security before handling real data.</p>
+      </section>
+    </article>
+  </main>
+</body>
+</html>

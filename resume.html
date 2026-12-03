@@ -1,86 +1,56 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <title>Michelle Waite | Resume</title>
+    <title>Michelle Waite | Experience &amp; Résumés</title>
+    <link rel="canonical" href="https://michellew.io/resume.html" />
+    <meta name="description" content="Michelle Waite’s experience in oncology pharmacy, healthcare operations, live events, and customer support, with downloadable résumés." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://michellew.io/resume.html" />
+    <meta property="og:title" content="Michelle Waite | Experience &amp; Résumés" />
+    <meta property="og:description" content="Michelle Waite’s experience in oncology pharmacy, healthcare operations, live events, and customer support, with downloadable résumés." />
+    <meta property="og:image" content="https://michellew.io/images/portfolio-icon.png" />
+    <meta property="og:image:alt" content="MichelleW.io portfolio logo" />
+    <meta name="twitter:card" content="summary" />
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta
-      property="og:description"
-      content="Resume and experience summary for Michelle Waite."
-    />
-    <meta property="og:image" content="images/portfolio-icon.png" />
 
-    <link rel="icon" type="image/png" href="images/portfolio-icon.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="resume.css" />
+    <link rel="stylesheet" href="portfolio.css" />
+    <link rel="stylesheet" href="portfolio-resume.css" />
     <!-- Google tag (gtag.js) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-9D74M6L9M7"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-
-      gtag("config", "G-9D74M6L9M7");
-    </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Resume - Michelle's Portfolio</title>
-    <link rel="stylesheet" href="resume.css" />
-    <link rel="stylesheet" href="style.css" />
+    <script defer src="/portfolio-analytics.js"></script>
   </head>
-  <body>
-    <nav class="site-nav">
+  <body class="experience-page">
+    <a class="experience-skip" href="#main-content">Skip to content</a>
+    <nav class="site-nav portfolio-nav" aria-label="Main navigation">
       <div class="nav-inner">
-        <a href="index.html" class="nav-logo">
-          <span class="nav-logo-mark">MW</span>
+        <a href="index.html" class="nav-logo" aria-label="MW michellew.io home">
+          <span class="nav-logo-mark" aria-hidden="true">MW</span>
           <span class="nav-logo-text">michellew.io</span>
         </a>
-
-        <ul class="nav-links">
+        <ul class="nav-links" id="portfolio-main-menu">
           <li><a href="index.html">Home</a></li>
+          <li><a href="resume.html" class="active" aria-current="page">Experience</a></li>
           <li><a href="projects.html">Projects</a></li>
-          <li><a href="socials.html">Socials</a></li>
-          <li><a href="resume.html" class="active">Resume</a></li>
-          <li><a href="contact.html">Contact</a></li>
+          <li><a href="hobbies.html">Hobbies</a></li>
+          <li><a href="contact.html" class="portfolio-contact-link">Contact</a></li>
         </ul>
-
         <div class="nav-actions">
-          <a href="contact.html" class="nav-cta">Let's Connect →</a>
-
-          <button
-            id="theme-toggle"
-            class="theme-toggle-btn"
-            aria-label="Toggle color theme"
-            type="button"
-          >
-            ☀️ Light Mode
-          </button>
-
-          <button
-            class="nav-mobile-toggle"
-            aria-label="Menu"
-            aria-expanded="false"
-          >
-            ☰
-          </button>
+          <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle color theme" type="button">☀️ Light Mode</button>
+          <button class="nav-mobile-toggle" type="button" aria-label="Open menu" aria-controls="portfolio-main-menu" aria-expanded="false">☰</button>
         </div>
       </div>
     </nav>
 
-    <main>
+    <main id="main-content" tabindex="-1">
       <section class="hero split-hero">
         <div class="hero-inner">
           <div class="hero-text">
@@ -89,14 +59,14 @@
             </span>
 
             <h1>
-              Experience shaped by healthcare, gaming, live environments, and
-              user support.
+              Experience across healthcare operations, community engagement,
+              and customer support.
             </h1>
 
             <p class="tagline">
-              A practical overview of my background across healthcare workflows,
-              community management, live service games, customer success, web
-              tools, and high-pressure service environments.
+              A practical overview of my background in healthcare workflows,
+              safety and compliance, community management, customer success,
+              technical operations, and high-pressure service environments.
             </p>
 
             <div class="hero-buttons">
@@ -110,7 +80,7 @@
           </div>
 
           <div class="hero-image">
-            <img src="images/selfie.jpg" alt="Michelle Waite headshot" />
+            <img src="images/selfie-480.webp" alt="Michelle Waite headshot" width="480" height="481" decoding="async" />
           </div>
 
           <div class="hero-tags">
@@ -122,53 +92,30 @@
         </div>
       </section>
 
-      <section class="resume-nav">
-        <nav class="resume-nav">
-          <ul>
-            Jump to:
-            <li class="has-tooltip">
-              <a href="live-ops.html">Live-Ops</a>
-              <div class="custom-tooltip">
-                I have a strong background in live-ops gaming. My experience
-                includes managing large-scale events, engaging with players, and
-                fostering a positive community environment. Click here to find
-                out more!
-              </div>
-            </li>
-
-            <li class="has-tooltip">
-              <a href="#resume">Resume</a>
-              <div class="custom-tooltip">
-                My resume can be downloaded here in PDF or DOCX format. Click
-                here to jump to the resume section!
-              </div>
-            </li>
-            <li class="has-tooltip">
-              <a href="#experience">Experience</a>
-              <div class="custom-tooltip">
-                Spanning various industries (gaming, healthcare, web design,
-                community, social media, consultacy, etc.), I bring a wide range
-                of experience, lessons learned, and a proven ability to lead.
-              </div>
-            </li>
-            <li class="has-tooltip">
-              <a href="#certifications">Certifications</a>
-              <div class="custom-tooltip">
-                View my certifications from Microsoft, IMB, LinkedIn Learning,
-                and SheCodes.
-              </div>
-            </li>
-            <li class="has-tooltip">
-              <a href="#skills">Skills</a>
-              <div class="custom-tooltip">
-                From healthcare data compliance to community management and web
-                development, I have a diverse skill set that allows me to adapt
-                and thrive in various environments.
-              </div>
-            </li>
-          </ul>
-        </nav>
-      </section>
+      <nav class="resume-nav" aria-label="Experience page sections">
+        <ul>
+          <li><a href="live-ops.html">Live-Ops</a></li>
+          <li><a href="#resume">Resume</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#certifications">Certifications</a></li>
+          <li><a href="#skills">Skills</a></li>
+        </ul>
+        <details class="resume-section-notes">
+          <summary>About these sections</summary>
+          <dl>
+            <dt>Live-Ops</dt>
+            <dd>I have a strong background in live-ops gaming. My experience includes managing large-scale events, engaging with players, and fostering a positive community environment. Click here to find out more!</dd>
+            <dt>Resume</dt>
+            <dd>My résumés are available as PDFs. Click here to jump to the resume section!</dd>
+            <dt>Experience</dt>
+            <dd>Spanning various industries (gaming, healthcare, web design, community, social media, consultacy, etc.), I bring a wide range of experience, lessons learned, and a proven ability to lead.</dd>
+            <dt>Certifications</dt>
+            <dd>View my certifications from Microsoft, IMB, LinkedIn Learning, and SheCodes.</dd>
+            <dt>Skills</dt>
+            <dd>From healthcare data compliance to community management and web development, I have a diverse skill set that allows me to adapt and thrive in various environments.</dd>
+          </dl>
+        </details>
+      </nav>
 
       <section class="resume-intro" id="resume">
         <h2>Resume & Summary</h2>
@@ -404,7 +351,7 @@
         <div class="footer-col footer-about">
           <h3>About Me</h3>
           <div class="footer-about-inner">
-            <img src="images/photo.png" alt="Michelle" class="footer-avatar" />
+            <img src="images/photo.webp" alt="Michelle" class="footer-avatar" width="64" height="64" loading="lazy" decoding="async" />
             <p>
               I thrive where people, tools, and workflows intersect. From
               healthcare environments to gaming communities and live events, I
@@ -436,7 +383,8 @@
         <div class="footer-col footer-links">
           <h3>Quick Links</h3>
           <ul>
-            <li><a href="resume.html">📄 View Resume →</a></li>
+            <li><a href="resume.html">📄 Experience &amp; Résumés →</a></li>
+            <li><a href="hobbies.html">Hobbies &amp; Creative Technology →</a></li>
             <li><a href="socials.html">📝 Hope & Hotfixes →</a></li>
             <li>
               <a
@@ -484,9 +432,16 @@
       </div>
     </footer>
 
-    <script src="index.js"></script>
+    <script src="portfolio.js"></script>
     <script>
       document.addEventListener("DOMContentLoaded", async () => {
+        const menuToggle = document.querySelector(".nav-mobile-toggle");
+        menuToggle.addEventListener("click", () => {
+          if (menuToggle.getAttribute("aria-expanded") === "true") {
+            document.querySelector("#portfolio-main-menu a").focus();
+          }
+        });
+
         const filterButtons = document.querySelectorAll("[data-resume-filter]");
 
         const jobFilterContainer = document.querySelector(
@@ -547,6 +502,7 @@
           resumeRecords = resumeData.records.filter((record) => {
             return (
               record.text &&
+              !/^\s*Future tags\s*:/i.test(record.text) &&
               record.tags?.length &&
               !excludedSections.has(record.section) &&
               allowedTypes.has(record.type)
@@ -691,7 +647,8 @@
       `;
         }
 
-        function createSectionMarkup(sectionName, records) {
+        function createSectionMarkup(sectionName, records, index) {
+          const panelId = `resume-result-panel-${index}`;
           const visibleInitially = 8;
           const hasMore = records.length > visibleInitially;
 
@@ -710,10 +667,11 @@
 
           return `
         <article class="resume-result-group">
-          <button
+          <h3 class="resume-result-heading"><button
             class="resume-result-header"
             type="button"
             aria-expanded="true"
+            aria-controls="${panelId}"
           >
             <span>
               <strong>${escapeHtml(sectionName)}</strong>
@@ -726,10 +684,10 @@
             <span class="resume-result-arrow" aria-hidden="true">
               −
             </span>
-          </button>
+          </button></h3>
 
-          <div class="resume-result-panel">
-            <ul class="resume-result-list">
+          <div class="resume-result-panel" id="${panelId}">
+            <ul class="resume-result-list" id="${panelId}-lines">
               ${recordMarkup}
             </ul>
 
@@ -739,7 +697,8 @@
                   <button
                     type="button"
                     class="resume-show-more"
-                    data-expanded="false"
+                    aria-expanded="false"
+                    aria-controls="${panelId}-lines"
                   >
                     Show all ${records.length} lines
                   </button>
@@ -813,8 +772,8 @@
           noResults.hidden = true;
 
           results.innerHTML = Object.entries(groupedRecords)
-            .map(([sectionName, records]) =>
-              createSectionMarkup(sectionName, records),
+            .map(([sectionName, records], index) =>
+              createSectionMarkup(sectionName, records, index),
             )
             .join("");
 
@@ -827,7 +786,7 @@
             .querySelectorAll(".resume-result-header")
             .forEach((header) => {
               header.addEventListener("click", () => {
-                const panel = header.nextElementSibling;
+                const panel = document.getElementById(header.getAttribute("aria-controls"));
                 const currentlyOpen =
                   header.getAttribute("aria-expanded") === "true";
 
@@ -849,13 +808,13 @@
 
               const extraLines = group.querySelectorAll(".resume-extra-line");
 
-              const isExpanded = button.dataset.expanded === "true";
+              const isExpanded = button.getAttribute("aria-expanded") === "true";
 
               extraLines.forEach((line) => {
                 line.hidden = isExpanded;
               });
 
-              button.dataset.expanded = String(!isExpanded);
+              button.setAttribute("aria-expanded", String(!isExpanded));
 
               const totalLines = group.querySelectorAll(
                 ".resume-result-line",
