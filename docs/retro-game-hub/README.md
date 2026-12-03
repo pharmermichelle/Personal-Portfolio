@@ -8,6 +8,7 @@ Audit baseline `f804a0a6` on main, inspected 2026-11-27. Engineering changes on 
 - [Game-by-game matrix](game-matrix.md)
 - [XP, cloud saves and backend security](backend-and-rewards.md)
 - [34-game XP and replayability audit](xp-replayability.md) and [Simon reference implementation](simon-progression.md)
+- [Progression consistency and candidate priority](progression-consistency.md)
 - [UI, accessibility and monetization](ui-and-monetization.md)
 - [Testing procedures](testing.md)
 - [New game template and acceptance checklist](new-game.md)

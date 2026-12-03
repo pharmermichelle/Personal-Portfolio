@@ -71,6 +71,12 @@
             emit('SIGNED_IN');
             return ok({ user: account, session: session() });
           },
+          async signUp() {
+            if (localStorage.getItem('retro-test-signup-confirmation') === 'required') {
+              return ok({ user: account, session: null });
+            }
+            return this.signInWithPassword();
+          },
           async signOut() {
             localStorage.removeItem(sessionKey);
             emit('SIGNED_OUT');

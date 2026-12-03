@@ -1,0 +1,35 @@
+name: Recruiter homepage checks
+on:
+  pull_request:
+    paths:
+      - index.html
+      - portfolio-home.css
+      - portfolio.css
+      - portfolio.js
+      - tests/recruiter-homepage/**
+      - .github/workflows/recruiter-homepage.yml
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - if: matrix.browser == 'chromium'
+        run: npm install --prefix "$RUNNER_TEMP/home-axe" --no-audit --no-fund axe-core@4.14.1
+      - run: PORTFOLIO_BROWSER="${{ matrix.browser }}" PORTFOLIO_AXE_PATH="$RUNNER_TEMP/home-axe/node_modules/axe-core/axe.min.js" npx playwright test -c tests/recruiter-homepage/playwright.config.cjs --workers 2
