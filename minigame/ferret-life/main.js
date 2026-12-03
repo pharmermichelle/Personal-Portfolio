@@ -84,9 +84,17 @@ const ferretSprites = {
   thief: new Image(),
 };
 
-ferretSprites.bandit.src = "./assets/bandit.png";
-ferretSprites.sticky.src = "./assets/sticky.png";
-ferretSprites.thief.src = "./assets/thief.png";
+function loadRoomSprite(image, source) {
+  image.onerror = () => {
+    image.onerror = null;
+    image.src = source;
+  };
+  image.src = source.replace(/\.png$/, ".webp");
+}
+
+loadRoomSprite(ferretSprites.bandit, "./assets/bandit.png");
+loadRoomSprite(ferretSprites.sticky, "./assets/sticky.png");
+loadRoomSprite(ferretSprites.thief, "./assets/thief.png");
 
 let selectedFerret = "thief"; // or "bandit", or "sticky"
 
@@ -121,13 +129,13 @@ const decorSprites = {
   table: new Image(),
 };
 
-decorSprites.chair.src = "./assets/decor-chair.png";
-decorSprites.loveseat.src = "./assets/decor-loveseat.png";
-decorSprites.plant.src = "./assets/decor-plant.png";
-decorSprites.plant2.src = "./assets/decor-plant2.png";
-decorSprites.sofa.src = "./assets/decor-sofa.png";
-decorSprites.sofachair.src = "./assets/decor-sofachair.png";
-decorSprites.table.src = "./assets/decor-table.png";
+loadRoomSprite(decorSprites.chair, "./assets/decor-chair.png");
+loadRoomSprite(decorSprites.loveseat, "./assets/decor-loveseat.png");
+loadRoomSprite(decorSprites.plant, "./assets/decor-plant.png");
+loadRoomSprite(decorSprites.plant2, "./assets/decor-plant2.png");
+loadRoomSprite(decorSprites.sofa, "./assets/decor-sofa.png");
+loadRoomSprite(decorSprites.sofachair, "./assets/decor-sofachair.png");
+loadRoomSprite(decorSprites.table, "./assets/decor-table.png");
 
 // --- Basic State ---
 
