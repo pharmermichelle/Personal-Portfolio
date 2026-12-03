@@ -30,7 +30,20 @@ async function prepare(context) {
     uploadThroughput: profile.up,
   });
   await page.addInitScript(() => {
-    window.arcadePerformance = {};
+    window.arcadePerformance = { shift: 0 };
+    let windowStart, lastShift, sum = 0;
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries()) {
+        if (entry.hadRecentInput) continue;
+        if (windowStart === undefined || entry.startTime - lastShift > 1000 || entry.startTime - windowStart > 5000) {
+          windowStart = entry.startTime;
+          sum = 0;
+        }
+        lastShift = entry.startTime;
+        sum += entry.value;
+        window.arcadePerformance.shift = Math.max(window.arcadePerformance.shift, sum);
+      }
+    }).observe({ type: 'layout-shift', buffered: true });
     new PerformanceObserver((list) => {
       window.arcadePerformance.lcp = list.getEntries().at(-1).startTime;
     }).observe({ type: 'largest-contentful-paint', buffered: true });
@@ -120,7 +133,9 @@ async function measure(context, game) {
       loadedAt,
       playableMs: performance.getEntriesByName('retro-game-playable', 'mark').at(0)?.startTime ?? null,
       lcpMs: window.arcadePerformance.lcp ?? null,
+      layoutShift: window.arcadePerformance.shift,
       idleRafFps: frames / ((performance.now() - start) / 1000),
+      viewportWidthPx: innerWidth,
       horizontalOverflowPx: Math.max(0, document.documentElement.scrollWidth - innerWidth),
       navigationVisible: Boolean(document.querySelector('#retro-arcade-header')?.getClientRects().length),
     };

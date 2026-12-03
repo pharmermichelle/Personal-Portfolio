@@ -43,9 +43,36 @@ jobs:
           RETRO_PERF_ROOT="$PWD/benchmark-base" node tools/performance/arcade.cjs base-performance.json
           node tools/performance/arcade.cjs candidate-performance.json
           node tools/performance/compare.cjs base-performance.json candidate-performance.json
+          node tools/performance/check-budgets.cjs candidate-performance.json
       - name: Keep raw browser measurements
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: arcade-performance-${{ matrix.profile }}
           path: '*-performance.json'
+
+  gameplay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [mid, low]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Observe the catalog during representative gameplay
+        env:
+          RETRO_PERF_PROFILE: ${{ matrix.profile }}
+        run: |
+          node tools/performance/runtime.cjs arcade-runtime.json
+          node tools/performance/check-budgets.cjs arcade-runtime.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arcade-runtime-${{ matrix.profile }}
+          path: arcade-runtime.json
