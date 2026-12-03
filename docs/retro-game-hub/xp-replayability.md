@@ -12,10 +12,10 @@ The common daily path awards a single 2 XP after an eligible run and server timi
 | --- | --- | --- |
 | Simon Says | 2 daily, 10 sequences, device best | 2 at ten, +1 per newly cleared round past ten to round 40. Continue at ten. Server sequence, daily and lifetime tracking, and confirmed XP UI in GH-76. |
 | Heads or Tails | 2 daily at ten flips and +1 per daily record point | Preserve server flips and current formula. Shared confirmed record display in the Coin follow-up. Reward rules unchanged. |
-| Higher or Lower | 2 daily, ten guesses | Preserve base reward, then +1 per new two-correct threshold using a server deck. Proposed. |
-| Rock Paper Scissors | 2 daily, ten throws | Award +1 per two new wins above four using server opponents. Proposed. |
+| Higher or Lower | 2 daily, ten guesses | Preserve base reward, then +1 per newly reached tier at 4, 6, 8 and 10 correct guesses using a server deck. Implemented in PR #38 and held pending Cornhole production QA. |
+| Rock Paper Scissors | 2 daily, ten throws | Award +1 per newly reached tier at 6, 8 and 10 wins using server opponents. Implemented in PR #38 and held pending Cornhole production QA. |
 | Tic-Tac-Toe | 2 daily, five boards | Award newly achieved win milestones in the series. Avoid rewarding intentional draws or quick resets. Proposed. |
-| Backyard Cornhole | First eligible daily matchup earns points. Incremental placement awards and lifetime wearables. | Existing XP unchanged. Account panel reports wins per tournament, UTC daily XP and confirmed tournament XP. Shows the next unattempted opponent and placement rules. Requires the Cornhole summary migration. |
+| Backyard Cornhole | First eligible daily matchup earns points. Incremental placement awards and lifetime wearables. | Existing XP unchanged. Account panel reports wins per tournament, UTC daily XP and confirmed tournament XP. Shows the next unattempted opponent and placement rules. Published in PR #37 with the summary migration. Signed-in production QA pending. |
 | Five Dice Challenge | 2 daily, five categories | Award +1 per new 20-point threshold above 60, with a server-owned dice and category transcript. Proposed. |
 | Memory Match | 2 daily, eight pairs | Reward new lower attempt bands only after completing all eight pairs on a server-issued board. Proposed. |
 | Four in a Row | 2 daily | Reward new wins at each difficulty tier with server replay. Keep aborted boards ineligible. Proposed. |
@@ -36,7 +36,7 @@ The common daily path awards a single 2 XP after an eligible run and server timi
 | Cut the Cheese | One-time level XP and ten-level hat. Device and cloud progress. | Preserve first clears and cosmetic. Consider timed replay medals with server-attested completion. Proposed. |
 | Fallen Grid | One-time XP per sector through 30. | Reward daily verified sectors or line milestones, excluding restarts. Proposed. |
 | Revive Nature | Local ecosystem progress. No account XP path verified. | Reward restored-area milestones with server-verifiable objectives. Proposed. |
-| Rink Putt | Timed first-clear XP through ten holes. | Reward lower stroke bands only after verified hole completion. Preserve level grants. Proposed. |
+| Rink Putt | Timed first-clear XP through ten holes. | Lower stroke bands are blocked on [deterministic completion proof](rink-putt-daily-proof.md). Preserve level grants. |
 | Hockey Gear Rush | Timed first clears through 15 and gear at milestone levels. | Preserve gear and first clears. Consider qualified daily room streaks. Proposed. |
 | Survive 2026 | No account XP path verified. | Introduce server-validated unassisted survival tiers. Proposed. |
 | Acorn Ascent | Verified first-clear branch XP and completion badge/shirt. | Preserve first clears. Consider qualified route efficiency milestones without changing rewarded hints. Proposed. |
