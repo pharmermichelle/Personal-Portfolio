@@ -29,7 +29,7 @@
 </head>
   <body>
     <div id="upgradeTopBar">
-      <div id="upgradeHeader">🛠️ Upgrades (press E / click)</div>
+      <button type="button" id="upgradeHeader" aria-expanded="false" aria-controls="upgradePanel">🛠️ Upgrades</button>
 
       <div id="upgradePanel">
         <!-- Column 1: Level Completion (static so updateLevelSummary() can target #levelGoal) -->
@@ -62,6 +62,13 @@
       </div>
     </div>
 
+    <div class="ferret-touch-controls" role="group" aria-label="Movement">
+      <button type="button" data-move="ArrowUp" aria-label="Move up">↑</button>
+      <button type="button" data-move="ArrowLeft" aria-label="Move left">←</button>
+      <button type="button" data-move="ArrowDown" aria-label="Move down">↓</button>
+      <button type="button" data-move="ArrowRight" aria-label="Move right">→</button>
+    </div>
+
     <section class="ad-section" aria-label="Advertisement">
       <p class="ad-label">Advertisement</p>
 
@@ -79,6 +86,6 @@
       </script>
     </section>
 
-    <script src="main.js?v=20261128-art" type="module" defer></script>
+    <script src="main.js" type="module" defer></script>
   </body>
 </html>

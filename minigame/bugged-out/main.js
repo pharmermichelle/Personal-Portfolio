@@ -9,19 +9,11 @@ const images = {
   tower3: new Image(),
 };
 
-function loadSprite(image, source) {
-  image.onerror = () => {
-    image.onerror = null;
-    image.src = source;
-  };
-  image.src = source.replace(/\.png$/, ".webp");
-}
-
-loadSprite(images.bugOrange, "assets/bug-orange.png");
-loadSprite(images.bugBossMaroon, "assets/bug-boss-maroon.png");
-loadSprite(images.tower1, "assets/tower-1-blue.png");
-loadSprite(images.tower2, "assets/tower-2-teal.png");
-loadSprite(images.tower3, "assets/tower-3-green.png");
+images.bugOrange.src = "assets/bug-orange.png";
+images.bugBossMaroon.src = "assets/bug-boss-maroon.png";
+images.tower1.src = "assets/tower-1-blue.png";
+images.tower2.src = "assets/tower-2-teal.png";
+images.tower3.src = "assets/tower-3-green.png";
 
 let bugs = [];
 let towers = [];
@@ -31,6 +23,10 @@ let wave = 1;
 let score = 0;
 let upgradeTokens = 0;
 let inBuildPhase = true;
+let pendingSpawns = 0;
+const waveText = document.getElementById("wave");
+const healthText = document.getElementById("health");
+const scoreText = document.getElementById("score");
 
 // === PATH ===
 const path = [
@@ -230,8 +226,8 @@ class Projectile {
 // === EVENT: PLACE TOWER ===
 canvas.addEventListener("click", (e) => {
   const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
+  const mx = (e.clientX - rect.left - canvas.clientLeft) * canvas.width / canvas.clientWidth;
+  const my = (e.clientY - rect.top - canvas.clientTop) * canvas.height / canvas.clientHeight;
 
   // Try upgrading a tower if clicked nearby and upgrades available
   for (let tower of towers) {
@@ -274,8 +270,10 @@ function startNextWave() {
   const hpBoost = Math.floor(wave / 3); // Increase HP every 3 waves
   const speedBoost = Math.min(wave * 0.05, 0.5); // Cap speed increase
 
+  pendingSpawns = numBugs;
   for (let i = 0; i < numBugs; i++) {
     setTimeout(() => {
+      pendingSpawns--;
       const bug = new Bug();
       bug.hp += hpBoost;
       bug.speed += speedBoost;
@@ -283,12 +281,15 @@ function startNextWave() {
     }, i * 600); // faster spawn
   }
 
-  if (wave === 5 || wave % 5 === 0) {
+  if (wave % 5 === 0) {
+    pendingSpawns++;
     setTimeout(() => {
+      pendingSpawns--;
       bugs.push(new BossBug());
     }, numBugs * 600 + 1000);
   }
 
+  waveText.textContent = "Wave: " + wave;
   wave++;
 }
 
@@ -341,10 +342,12 @@ function updateGame(timestamp) {
     if (bugs[i].hp <= 0) {
       bugs.splice(i, 1);
       score += 10;
+      scoreText.textContent = "Score: " + score;
       upgradeTokens++;
     } else if (bugs[i].reachedEnd) {
       bugs.splice(i, 1);
       strawberries--;
+      healthText.textContent = "Health: 🍓" + strawberries + "/3";
       if (strawberries <= 0) {
         alert("Game Over!");
         return;
@@ -405,7 +408,7 @@ function updateGame(timestamp) {
   );
 
   // Check if wave is done and no bugs remain
-  if (!inBuildPhase && bugs.length === 0) {
+  if (!inBuildPhase && pendingSpawns === 0 && bugs.length === 0) {
     inBuildPhase = true;
     startWaveBtn.style.display = "block";
   }

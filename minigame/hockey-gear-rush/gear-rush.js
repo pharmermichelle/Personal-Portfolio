@@ -6,14 +6,6 @@
   "use strict";
 
   const $ = id => document.getElementById(id);
-  function loadGearArt(image, source) {
-    image.onerror = () => {
-      image.onerror = null;
-      image.src = source;
-    };
-    image.src = source.replace(/\.png$/, ".webp");
-  }
-
   const GEAR = [
     { id: "helmet", name: "Helmet", image: "assets/gear/helmet.png" },
     { id: "glove", name: "Glove", image: "assets/gear/glove.png" },
@@ -199,7 +191,7 @@
       // The checklist, not the tile color, tells players what they need.
       button.setAttribute("aria-label", "Hockey equipment: " + item.name);
       const img = document.createElement("img");
-      loadGearArt(img, item.image);
+      img.src = item.image;
       img.alt = "";
       img.draggable = false;
       button.append(img);
@@ -264,7 +256,7 @@
       const li = document.createElement("li");
       li.className = "target-item" + (collected.has(gear.id) ? " is-found" : "");
       const image = document.createElement("img");
-      loadGearArt(image, gear.image); image.alt = "";
+      image.src = gear.image; image.alt = "";
       const name = document.createElement("span"); name.textContent = gear.name;
       const check = document.createElement("span"); check.className = "check"; check.textContent = "✓"; check.setAttribute("aria-hidden", "true");
       li.append(image, name, check);
