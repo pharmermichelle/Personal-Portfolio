@@ -1,0 +1,382 @@
+{
+  "assets": [
+    {
+      "optimized": "minigame/Cut-the-Cheese/assets/cheese/american.webp",
+      "sha256": "fd2b51fd64a298e66d12a786b3eec191283a4db86ee1ba0ac2d3b0dff489ad3e",
+      "original": "minigame/Cut-the-Cheese/assets/cheese/american.png"
+    },
+    {
+      "optimized": "minigame/Cut-the-Cheese/assets/cheese/cheddar.webp",
+      "sha256": "f66f74c4fb3d45c64e299aef80a08f282eb2a73fb71d19eaec9c107c8a9d2cb4",
+      "original": "minigame/Cut-the-Cheese/assets/cheese/cheddar.png"
+    },
+    {
+      "optimized": "minigame/Cut-the-Cheese/assets/cheese/colby.webp",
+      "sha256": "53c3cb992c6ee5f903559f5d91dc87968222e2fe6cc6b32ebd828c7cd04ebb7e",
+      "original": "minigame/Cut-the-Cheese/assets/cheese/colby.png"
+    },
+    {
+      "optimized": "minigame/Cut-the-Cheese/assets/cheese/knife.webp",
+      "sha256": "ccee60795377eee3f78e7b6120d8cea0a1c1a005d8acb66f9739b58924ff0f97",
+      "original": "minigame/Cut-the-Cheese/assets/cheese/knife.png"
+    },
+    {
+      "optimized": "minigame/Cut-the-Cheese/assets/cheese/mozzarella.webp",
+      "sha256": "b49def59aca988311e40e1ee9060ec698331b035d3d7ecbb9f8a1baad5178522",
+      "original": "minigame/Cut-the-Cheese/assets/cheese/mozzarella.png"
+    },
+    {
+      "optimized": "minigame/Cut-the-Cheese/assets/cheese/muenster.webp",
+      "sha256": "f2410fe3df6d907c55aca8bb53046abba396df73cd0f40a31012272069795a57",
+      "original": "minigame/Cut-the-Cheese/assets/cheese/muenster.png"
+    },
+    {
+      "optimized": "minigame/Cut-the-Cheese/assets/cheese/parm-wheel.webp",
+      "sha256": "e2d0f563ff5c43e0bff03e79e0d3600159fb420fb4b63c0ae8d200af23a0a033",
+      "original": "minigame/Cut-the-Cheese/assets/cheese/parm-wheel.png"
+    },
+    {
+      "optimized": "minigame/Cut-the-Cheese/assets/cheese/swiss.webp",
+      "sha256": "78755bb24975453de1b2a99efee84d543af74a29bf162993263b5c1f282dea95",
+      "original": "minigame/Cut-the-Cheese/assets/cheese/swiss.png"
+    },
+    {
+      "optimized": "minigame/acorn-ascent/assets/acorn.webp",
+      "sha256": "46d22bc09d9326f8def97f27040453f3fb6c4b926bb450b8ee347a2b45d754ed",
+      "original": "minigame/acorn-ascent/assets/acorn.png"
+    },
+    {
+      "optimized": "minigame/acorn-ascent/assets/chip.webp",
+      "sha256": "f73afe734b0d85cf6f9a3a7ede30fab5a5756f7b43293908f5f6b78300049ee2",
+      "original": "minigame/acorn-ascent/assets/chip.png"
+    },
+    {
+      "optimized": "minigame/acorn-ascent/assets/final-scene.webp",
+      "sha256": "b0ac78875cf4fc50c66457af738203a323e56d8a61f061256aa322400fa24a32",
+      "original": "minigame/acorn-ascent/assets/final-scene.png"
+    },
+    {
+      "optimized": "minigame/acorn-ascent/assets/moon.webp",
+      "sha256": "897d5f12d6494ed0ea69ae7d1c43b3902494cc32bf0ced5ee7817ae2ff9390d3",
+      "original": "minigame/acorn-ascent/assets/moon.png"
+    },
+    {
+      "optimized": "minigame/bugged-out/assets/bug-boss-maroon.webp",
+      "sha256": "86f1408731fbdbe14fd515a9d970fc2f379482eb7d650262c080f42d7f4ec73b",
+      "original": "minigame/bugged-out/assets/bug-boss-maroon.png"
+    },
+    {
+      "optimized": "minigame/bugged-out/assets/bug-orange.webp",
+      "sha256": "f9ca9f341233a495233906e34eca7428edd08ac7b87c19432aca45d42eb39d90",
+      "original": "minigame/bugged-out/assets/bug-orange.png"
+    },
+    {
+      "optimized": "minigame/bugged-out/assets/tower-1-blue.webp",
+      "sha256": "e8a6f6f43cefdda55363457eb8f9764577108508ca3a1f137b6a462b2aa228da",
+      "original": "minigame/bugged-out/assets/tower-1-blue.png"
+    },
+    {
+      "optimized": "minigame/bugged-out/assets/tower-2-teal.webp",
+      "sha256": "88b2bedecf0853bc08dbec1b2696992c934c535b53a35a1ef94cd45b1583fdb3",
+      "original": "minigame/bugged-out/assets/tower-2-teal.png"
+    },
+    {
+      "optimized": "minigame/bugged-out/assets/tower-3-green.webp",
+      "sha256": "25b5598c16d4efda4e2b46d8c8277747e8e12fd8d9dc11c7d2df2606277fb68f",
+      "original": "minigame/bugged-out/assets/tower-3-green.png"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/barkley.webp",
+      "sha256": "71294e2da9fd253818bc6028cac49ed90cf9b1dcc2d521aaa0c48fbe1af8b889"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/beagle.webp",
+      "sha256": "a87fdd278f94b41037f27fe2eef9fb8ab1c79ad15271289192ac75d6dfa22ae2"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/bulldog.webp",
+      "sha256": "c9abad3de94a2a46a506fac1da7960c1052ccc6a926d2be7b0abbc77ebf71568"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/calico.webp",
+      "sha256": "6c3d2c4b009b1d17c772ae29dcfe3e913d0c7901473a542f86a670297e046c15"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/dalmatian.webp",
+      "sha256": "74f842c4aeaae839273c74e5a9b358c0912a93a3f5b81133804dba658dd43210"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/fauxsky.webp",
+      "sha256": "66e3d6b31b40843f52980e9b54737d751594542a65294535f53ca4357cd04739"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/fluffy.webp",
+      "sha256": "142030b0161170fdc81c389fce66cdd27f6e30bba34b7f047d57cc8dbf544729"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/gatekeeper.webp",
+      "sha256": "7a7b0db60af9844b42f23d095d61ac86ecc9bcf4c412d7152724887b0fdb2989"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/ginger.webp",
+      "sha256": "1153664a1777f6d446f706b80c9a9392a01973e583dc484b7d524f84d831fbd4"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/husky.webp",
+      "sha256": "28a9403bbb7753a4a428189098fac52a58963177ba34620446425693a5359a0a"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/lion.webp",
+      "sha256": "51ad71f5d991d7255e5bea531af486a009d2d448786762f51c81022868e29e9a"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/maine.webp",
+      "sha256": "2a31526753f5e5210aaffdf5f05e461b0259c0a50bc834ab0269edb4cd2ec42a"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/mastiff.webp",
+      "sha256": "3871b4ec0bfc75e988d7735d060e91ad41239976646688c7c63a804c8d20959b"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/mutt.webp",
+      "sha256": "28ef238e768ab13186f47558c08c630e2f307897ef50e0a4a66364589529af11"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/panther.webp",
+      "sha256": "2588eb5a57a24a8ec8903b4e82892cba1f5c21a33ab8c676ca6d060df75a5cde"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/siamese.webp",
+      "sha256": "cdc5ca387999a0bf4892365f45f21f163bfa09d1a0d22bd43ef3d4a562a205fa"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/sphynx.webp",
+      "sha256": "178111cf6f36657fa1f28c11b9e17cf6aa39a2f461bf11de485cff5fc4e73644"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/spot.webp",
+      "sha256": "350dbb0320a4c3f81f51316b4566ba7f3aec8612744d94f730228929bdccfbea"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/tabby.webp",
+      "sha256": "fab0dbac2a8a9f656119b5dbc3ef0095f0760672341e93b0dab635bfe710d0bd"
+    },
+    {
+      "optimized": "minigame/claws-vs-paws/assets/characters/tuxedo.webp",
+      "sha256": "cbd744a98cee0ed98985bab75a0e530bcfa3d6f6ffc6d98296a857b0ee463823"
+    },
+    {
+      "optimized": "minigame/ferret-life/assets/bandit.webp",
+      "sha256": "4a16c855b6267f03a12c8293f1ef819781b67a97776d6847ab2e634b5dac0e21",
+      "original": "minigame/ferret-life/assets/bandit.png"
+    },
+    {
+      "optimized": "minigame/ferret-life/assets/decor-chair.webp",
+      "sha256": "cfb0b56193e31b6186614b7ae068565e4c9c0d32085e6042d1a0caa1a0f0ae43",
+      "original": "minigame/ferret-life/assets/decor-chair.png"
+    },
+    {
+      "optimized": "minigame/ferret-life/assets/decor-loveseat.webp",
+      "sha256": "88c3787a0a59f4eee46048540298d3ce10d7ca15c5ae1c36a22530bbe7758525",
+      "original": "minigame/ferret-life/assets/decor-loveseat.png"
+    },
+    {
+      "optimized": "minigame/ferret-life/assets/decor-plant.webp",
+      "sha256": "7f876dbfd46680033d0f26bd3bd82e6f3a1ce00c524f5899a872d25afba53859",
+      "original": "minigame/ferret-life/assets/decor-plant.png"
+    },
+    {
+      "optimized": "minigame/ferret-life/assets/decor-plant2.webp",
+      "sha256": "7f9019a2ef1824494e048000e9fc1e101d4c2422482655211375296e25c9adbb",
+      "original": "minigame/ferret-life/assets/decor-plant2.png"
+    },
+    {
+      "optimized": "minigame/ferret-life/assets/decor-sofa.webp",
+      "sha256": "6f808b10f2ae96bde4080228d94694bd6bb1c842cc31b33f7f0b62c878dab8c8",
+      "original": "minigame/ferret-life/assets/decor-sofa.png"
+    },
+    {
+      "optimized": "minigame/ferret-life/assets/decor-sofachair.webp",
+      "sha256": "f545414485b9181140af39107bcc41d65697582e8c252901d3be69c9937f0d2c",
+      "original": "minigame/ferret-life/assets/decor-sofachair.png"
+    },
+    {
+      "optimized": "minigame/ferret-life/assets/decor-table.webp",
+      "sha256": "8532c1ac71ed8a1e78d64b1e590872af68515da0862e7bf66a06c0a8dbb15da2",
+      "original": "minigame/ferret-life/assets/decor-table.png"
+    },
+    {
+      "optimized": "minigame/ferret-life/assets/sticky.webp",
+      "sha256": "cb8d95ed4049dad99323b114bc7ccb422a713e141c9298597a770e11c6041933",
+      "original": "minigame/ferret-life/assets/sticky.png"
+    },
+    {
+      "optimized": "minigame/ferret-life/assets/thief.webp",
+      "sha256": "11ce64db58508b581b053865d49b2921b0074858bc8beee6442951188c8c1df3",
+      "original": "minigame/ferret-life/assets/thief.png"
+    },
+    {
+      "optimized": "minigame/hockey-gear-rush/assets/gear/chest_pad.webp",
+      "sha256": "f1e83f2304a4eb750f5df9953b422d08f4c2629a2fa2bf32707eb7c492cc6303",
+      "original": "minigame/hockey-gear-rush/assets/gear/chest_pad.png"
+    },
+    {
+      "optimized": "minigame/hockey-gear-rush/assets/gear/elbow_pad.webp",
+      "sha256": "1928e44bb9a4962a7f49979575765294e99d444ce2ce35308b108fc3ef986087",
+      "original": "minigame/hockey-gear-rush/assets/gear/elbow_pad.png"
+    },
+    {
+      "optimized": "minigame/hockey-gear-rush/assets/gear/glove.webp",
+      "sha256": "640d9590af15dc1985762c1ed5555a925309138cb9a4d35d070bdf9f2f13d676",
+      "original": "minigame/hockey-gear-rush/assets/gear/glove.png"
+    },
+    {
+      "optimized": "minigame/hockey-gear-rush/assets/gear/helmet.webp",
+      "sha256": "c99caac02005948b0d0b3d1ef857befd883b4c2ddae90a86c5bf490b71d44289",
+      "original": "minigame/hockey-gear-rush/assets/gear/helmet.png"
+    },
+    {
+      "optimized": "minigame/hockey-gear-rush/assets/gear/jersey.webp",
+      "sha256": "c44d28b559b49b4e1b31e57d302f4e9d8f48d5e21d5e8b2fb00b4ed491570b01",
+      "original": "minigame/hockey-gear-rush/assets/gear/jersey.png"
+    },
+    {
+      "optimized": "minigame/hockey-gear-rush/assets/gear/net.webp",
+      "sha256": "564b455a0d28698d98f53f2080f59785b67106f74f44b7d0b81360712567ba59",
+      "original": "minigame/hockey-gear-rush/assets/gear/net.png"
+    },
+    {
+      "optimized": "minigame/hockey-gear-rush/assets/gear/puck.webp",
+      "sha256": "cd3ba2259e39ba26841e1e730fda4d51c40b6e1bf8719a0a92acde3e5f0bd174",
+      "original": "minigame/hockey-gear-rush/assets/gear/puck.png"
+    },
+    {
+      "optimized": "minigame/hockey-gear-rush/assets/gear/shin_pad.webp",
+      "sha256": "f56af333108b0f7666d88860810904480a0d6cabaf9cca154cb0d030444a722d",
+      "original": "minigame/hockey-gear-rush/assets/gear/shin_pad.png"
+    },
+    {
+      "optimized": "minigame/hockey-gear-rush/assets/gear/skates.webp",
+      "sha256": "fd14727422d2b7bddec9bc4a10c6bb3f5506255a0245269fa9d2a9c41000d52e",
+      "original": "minigame/hockey-gear-rush/assets/gear/skates.png"
+    },
+    {
+      "optimized": "minigame/hockey-gear-rush/assets/gear/stick.webp",
+      "sha256": "5ee28400e1f480b9fc0fcbbbac4a0e9db30d5c6a3d59fe1734a34ac4b69b67e2",
+      "original": "minigame/hockey-gear-rush/assets/gear/stick.png"
+    },
+    {
+      "optimized": "minigame/hockey_shooter/images/rink-bg.webp",
+      "sha256": "c83e64782f3a80be1eeb517df1fdeb2dc1c7d08b4ab63f56d126c8ac97edda76",
+      "original": "minigame/hockey_shooter/images/rink-bg.png"
+    },
+    {
+      "optimized": "minigame/hockey_shooter/images/starter-goalie.webp",
+      "sha256": "0fedfba08bbb02ab79e37d44ea6a4f85f3eb68629321e2c41bd3c2bbfb591808",
+      "original": "minigame/hockey_shooter/images/starter-goalie.png"
+    },
+    {
+      "optimized": "minigame/hockey_shooter/images/starter-skater.webp",
+      "sha256": "53333ddab246bac49dcaa3544e3567846635f244d42ea6d84aff38f0aa7cb1d3",
+      "original": "minigame/hockey_shooter/images/starter-skater.png"
+    },
+    {
+      "optimized": "minigame/pound_cake/assets/cake-0.webp",
+      "sha256": "e598fe1063b632444584ef0b0c670c589f970fc0373eaf9124cd6dcb28d72adf",
+      "original": "minigame/pound_cake/assets/cake-0.png"
+    },
+    {
+      "optimized": "minigame/pound_cake/assets/cake-1.webp",
+      "sha256": "10266a1eda0a81a7ab5496c0f6031b841cfb416b73a7a6d8d84f892b838839d7",
+      "original": "minigame/pound_cake/assets/cake-1.png"
+    },
+    {
+      "optimized": "minigame/pound_cake/assets/cake-2.webp",
+      "sha256": "3749219433b9c83179ae00237e39c6b7bc9b3a15cca66c2a02a700509b37bb13",
+      "original": "minigame/pound_cake/assets/cake-2.png"
+    },
+    {
+      "optimized": "minigame/pound_cake/assets/cake-3.webp",
+      "sha256": "53f1792040323b56568dc9aacfec5e9da727158f71c1e31c7661d4a2d020f60a",
+      "original": "minigame/pound_cake/assets/cake-3.png"
+    },
+    {
+      "optimized": "minigame/pound_cake/assets/table-0.webp",
+      "sha256": "25869377963653217ffebe8fc4fc19e61c9450f8eb7f7dcb946e43654e5da99e",
+      "original": "minigame/pound_cake/assets/table-0.png"
+    },
+    {
+      "optimized": "minigame/pound_cake/assets/table-1.webp",
+      "sha256": "0288b67a7db874250565a0b1660b1286a96281c0de9606de7596623420ab8317",
+      "original": "minigame/pound_cake/assets/table-1.png"
+    },
+    {
+      "optimized": "minigame/pound_cake/assets/table-2.webp",
+      "sha256": "0e13b6bb260a0bfb39e0e36fb33bf51f4836cc03b4ad840c11cc49c055464d52",
+      "original": "minigame/pound_cake/assets/table-2.png"
+    },
+    {
+      "optimized": "minigame/pound_cake/assets/table-3.webp",
+      "sha256": "8f81bc90d59c8fa56d4892593abeb42f3fce47dca73ab07a4226e8c28efe702e",
+      "original": "minigame/pound_cake/assets/table-3.png"
+    }
+  ],
+  "loaders": [
+    {
+      "path": "minigame/Cut-the-Cheese/game.js",
+      "baselineSha256": "303fcbd25102ba67902e84bcfc6f356503ed16ec0d209f3191e5ccf29fae19cd"
+    },
+    {
+      "path": "minigame/Cut-the-Cheese/index.html",
+      "baselineSha256": "81716a3f661c68f477949e09d8470d807329907ff7d68b2e80acf1477c027f19"
+    },
+    {
+      "path": "minigame/acorn-ascent/index.html",
+      "baselineSha256": "50237be1fde353aa9262e48ce66f9e0d3f29f93affde58a4d86653813ffb6162"
+    },
+    {
+      "path": "minigame/bugged-out/index.html",
+      "baselineSha256": "1e0338eb57ae1a2cc4b2805aba05fd113bb1494b589146b1eb63631323e5cee3"
+    },
+    {
+      "path": "minigame/bugged-out/main.js",
+      "baselineSha256": "96e51fa0b884ee92e4cebc59f072cc81613d4ca102dc3468f881fe3f0843c67a"
+    },
+    {
+      "path": "minigame/claws-vs-paws/index.html",
+      "baselineSha256": "0750a1000d2bb6b8e3fc35cd943fbca87a38f267fd729216f85f2a761f497fdf"
+    },
+    {
+      "path": "minigame/ferret-life/index.html",
+      "baselineSha256": "8166eeaf598338ccec7a84d94f62fd8ce8d307ed1082b82519db99f670de9890"
+    },
+    {
+      "path": "minigame/ferret-life/main.js",
+      "baselineSha256": "b0242c485a09dccf1cae2961373d74c8bc5ce510d5b20c665cf47eff6b4ef5b6"
+    },
+    {
+      "path": "minigame/hockey-gear-rush/gear-rush.js",
+      "baselineSha256": "15e10d369b2213f634b71384115874ad376e7da377b905e9d0c5408ea509075b"
+    },
+    {
+      "path": "minigame/hockey-gear-rush/index.html",
+      "baselineSha256": "2caa00de46158a4147347e92e587bad92bd22662ee8dd66f1846146c259c2884"
+    },
+    {
+      "path": "minigame/hockey_shooter/index.html",
+      "baselineSha256": "c67022daec4789571fefcc79eb0ffbb45e2d31432fc851fd5103fd56936b9d22"
+    },
+    {
+      "path": "minigame/hockey_shooter/script.js",
+      "baselineSha256": "59c584e53a1feef3532d39bbab60148f79aa537312283aae0a685ef08df08cdc"
+    },
+    {
+      "path": "minigame/pound_cake/index.html",
+      "baselineSha256": "1c6feb0436a8db822c8a6aa3767ca709d8f2c1d3576f5ae6416ef1c5a8004f0d"
+    },
+    {
+      "path": "minigame/pound_cake/style.css",
+      "baselineSha256": "af574831193c08383903d421f76b0ffdee2beaa7da6d5ef2dffe039c7e5cf7ad"
+    }
+  ]
+}
