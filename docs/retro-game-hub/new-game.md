@@ -26,3 +26,14 @@ Copy [the template](../../minigame/_template/index.html) to `minigame/<game-id>/
 - [ ] Standings opt-in, eligible wearables, achievements and badges pass where supported. Inapplicable features have an explicit matrix entry.
 - [ ] Preview works with live ads and analytics blocked. Layout stays usable on failed or unavailable services.
 - [ ] Catalog, game matrix, test fixtures and relevant Jira acceptance evidence are updated.
+
+## Mobile performance
+
+- [ ] Mark `retro-game-playable` after the first playable view is rendered, its critical assets are decoded, and input handlers are ready. An optional sign-in, ad, or progress request must never delay guest readiness.
+- [ ] On the low-end profile, target at most 1 MB of first-party startup transfer, LCP within 2.5 s, and a playable state within 4 s. Fix regressions or document and review an exception with the affected route and measurements.
+- [ ] Verify a responsive layout at 360 and 390 CSS pixels and both orientations. Check touch input during real play, including the first visible response.
+- [ ] Register the new route in the performance budget file. Add `data-retro-perf-action` to its initial supported gameplay control so the catalog probe has a safe target.
+- [ ] Record cold and warm transfer, image and audio bytes, script time, and JS heap in the same browser build. Use a representative active-play trace to check frame pacing. For animated games, aim for 60 FPS and avoid sustained periods below 30 FPS on the low-end profile.
+- [ ] Size images to the maximum drawn area at the required pixel density. Preserve source artwork, alpha and animation. Optional art and audio can load after play becomes available. Keep a verified fallback before changing an existing asset URL.
+
+See [mobile performance procedures](mobile-performance.md) for profiles and commands.
