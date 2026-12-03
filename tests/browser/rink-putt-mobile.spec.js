@@ -128,3 +128,26 @@ test('rotated fallback maps a touch drag to an original pass shot', async ({ pag
   await expect(page.locator('#rink-play-mode')).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#rink-play-mode')).toBeFocused();
 });
+
+test('manual landscape can scroll to Play and fit the available browser viewport', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Requires a touch-enabled browser');
+  await page.addInitScript(() => {
+    Element.prototype.requestFullscreen = () => Promise.reject(new Error('Fullscreen unavailable'));
+  });
+  await page.setViewportSize({ width: 390, height: 740 });
+  await page.goto('/minigame/hockey_shooter/index.html');
+  await page.setViewportSize({ width: 740, height: 280 });
+  const enter = page.locator('#rink-play-mode');
+  await enter.scrollIntoViewIfNeeded();
+  await expect(enter).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await enter.tap();
+  const stage = page.locator('#rink-stage');
+  await expect(stage).toHaveClass(/is-playing/);
+  const rink = await page.locator('#game').boundingBox();
+  expect(rink.y).toBeGreaterThanOrEqual(0);
+  expect(rink.y + rink.height).toBeLessThanOrEqual(281);
+  await page.locator('#rink-exit-mode').tap();
+  await expect(enter).toBeFocused();
+  await expect(stage).not.toHaveClass(/is-playing/);
+});
