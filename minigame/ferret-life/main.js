@@ -472,11 +472,11 @@ function depositInventory() {
     }
     console.log("Deposited:", player.inventory);
     logAction(`Deposited: ${player.inventory.join(", ")}`);
+    player.inventory = [];
     updateInventoryDisplay();
     updateLevelSummary();
     renderUpgradeOptions();
     drawHUD();
-    player.inventory = [];
   } else {
     console.log("Backpack empty.");
   }
