@@ -294,8 +294,16 @@ function loadImage(src) {
   return new Promise((res, rej) => {
     const i = new Image();
     i.onload = () => res(i);
-    i.onerror = rej;
-    i.src = src;
+    if (src.endsWith(".png")) {
+      i.onerror = () => {
+        i.onerror = rej;
+        i.src = src;
+      };
+      i.src = src.replace(/\.png$/, ".webp");
+    } else {
+      i.onerror = rej;
+      i.src = src;
+    }
   });
 }
 
