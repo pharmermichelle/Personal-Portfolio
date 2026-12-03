@@ -9,19 +9,11 @@ const images = {
   tower3: new Image(),
 };
 
-function loadSprite(image, source) {
-  image.onerror = () => {
-    image.onerror = null;
-    image.src = source;
-  };
-  image.src = source.replace(/\.png$/, ".webp");
-}
-
-loadSprite(images.bugOrange, "assets/bug-orange.png");
-loadSprite(images.bugBossMaroon, "assets/bug-boss-maroon.png");
-loadSprite(images.tower1, "assets/tower-1-blue.png");
-loadSprite(images.tower2, "assets/tower-2-teal.png");
-loadSprite(images.tower3, "assets/tower-3-green.png");
+images.bugOrange.src = "assets/bug-orange.png";
+images.bugBossMaroon.src = "assets/bug-boss-maroon.png";
+images.tower1.src = "assets/tower-1-blue.png";
+images.tower2.src = "assets/tower-2-teal.png";
+images.tower3.src = "assets/tower-3-green.png";
 
 let bugs = [];
 let towers = [];

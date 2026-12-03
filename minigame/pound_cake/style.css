@@ -558,24 +558,20 @@ h1 {
 }
 .cake.level-0 {
   background-image: url("assets/cake-0.png");
-  background-image: image-set(url("assets/cake-0.webp") type("image/webp"), url("assets/cake-0.png") type("image/png"));
   transform: translateY(-6px) scale(1);
 }
 
 .cake.level-1 {
   background-image: url("assets/cake-1.png");
-  background-image: image-set(url("assets/cake-1.webp") type("image/webp"), url("assets/cake-1.png") type("image/png"));
   transform: translateY(-6px) scale(1.05);
 }
 .cake.level-2 {
   background-image: url("assets/cake-2.png");
-  background-image: image-set(url("assets/cake-2.webp") type("image/webp"), url("assets/cake-2.png") type("image/png"));
   transform: translateY(-6px) scale(1.1);
 }
 
 .cake.level-3 {
   background-image: url("assets/cake-3.png");
-  background-image: image-set(url("assets/cake-3.webp") type("image/webp"), url("assets/cake-3.png") type("image/png"));
   transform: translateY(-6px) scale(1.15);
 }
 
@@ -809,22 +805,18 @@ h1 {
 /* LEVELS using your PNGs */
 .table.level-0 {
   background-image: url("assets/table-0.png");
-  background-image: image-set(url("assets/table-0.webp") type("image/webp"), url("assets/table-0.png") type("image/png"));
 }
 
 .table.level-1 {
   background-image: url("assets/table-1.png");
-  background-image: image-set(url("assets/table-1.webp") type("image/webp"), url("assets/table-1.png") type("image/png"));
 }
 
 .table.level-2 {
   background-image: url("assets/table-2.png");
-  background-image: image-set(url("assets/table-2.webp") type("image/webp"), url("assets/table-2.png") type("image/png"));
 }
 
 .table.level-3 {
   background-image: url("assets/table-3.png");
-  background-image: image-set(url("assets/table-3.webp") type("image/webp"), url("assets/table-3.png") type("image/png"));
 }
 
 @media (max-width: 899px) {

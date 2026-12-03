@@ -103,18 +103,10 @@
     knife: "assets/cheese/knife.png",
   };
 
-  function loadCheeseArt(image, source, onFailure = null) {
-    image.onerror = () => {
-      image.onerror = onFailure;
-      image.src = source;
-    };
-    image.src = source.replace(/\.png$/, ".webp");
-  }
-
   const images = {};
   Object.entries(IMAGE_PATHS).forEach(([key, src]) => {
     const img = new Image();
-    loadCheeseArt(img, src);
+    img.src = src;
     images[key] = img;
   });
 
@@ -1090,7 +1082,7 @@ projectile = {
 
   nextQueueEl.replaceChildren();
 
-  // Use the same artwork as the board so the preview matches gameplay.
+  // Use exactly the same PNG assets as the board, not approximate color chips.
   // If artwork cannot load, show the game's cheese name rather than
   // falsely suggesting a different-looking cheese.
   queue.slice(0,5).forEach((type,index)=>{
@@ -1100,14 +1092,15 @@ projectile = {
     tile.className="next-dot";
     if(index===0)tile.classList.add("next-loaded");
     tile.title=(index===0?"Loaded: ":"Next: ")+(cheese?.label||type);
+    art.src=IMAGE_PATHS[type];
     art.alt=cheese?.label||type;
     art.loading="eager";
     art.decoding="async";
-    loadCheeseArt(art, IMAGE_PATHS[type], () => {
+    art.onerror=()=>{
       tile.replaceChildren();
       tile.textContent=(cheese?.label||type).slice(0,3).toUpperCase();
       tile.classList.add("next-fallback");
-    });
+    };
     tile.appendChild(art);
     nextQueueEl.appendChild(tile);
   });

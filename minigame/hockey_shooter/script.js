@@ -268,8 +268,6 @@ const TEAM_STYLE = {
   tape: "#dfe7f3",
 };
 
-// Sprite coordinates were authored against the 1024-pixel PNGs.
-const SPRITE_REFERENCE_WIDTH = 1024;
 const ASSETS = { player: null, goalie: null };
 if (PLAYER_IMG_URL)
   loadImage(PLAYER_IMG_URL).then((img) => (ASSETS.player = img));
@@ -296,16 +294,8 @@ function loadImage(src) {
   return new Promise((res, rej) => {
     const i = new Image();
     i.onload = () => res(i);
-    if (src.endsWith(".png")) {
-      i.onerror = () => {
-        i.onerror = rej;
-        i.src = src;
-      };
-      i.src = src.replace(/\.png$/, ".webp");
-    } else {
-      i.onerror = rej;
-      i.src = src;
-    }
+    i.onerror = rej;
+    i.src = src;
   });
 }
 
@@ -1744,11 +1734,6 @@ function drawVignette() {
   ctx.restore();
 }
 
-function spriteScale(image, variantName, baseScale) {
-  if (!image.src.endsWith("/" + variantName)) return baseScale;
-  return baseScale * SPRITE_REFERENCE_WIDTH / image.naturalWidth;
-}
-
 function drawSkater(x, y) {
   // Pool-style: place skater behind the puck as you aim
   let sx = x,
@@ -1772,12 +1757,11 @@ function drawSkater(x, y) {
 
   if (ASSETS.player) {
     const img = ASSETS.player;
-    const s = spriteScale(img, "starter-skater.webp", SKATER_SPRITE.scale);
+    const s = SKATER_SPRITE.scale;
     const iw = img.naturalWidth || img.width;
     const ih = img.naturalHeight || img.height;
-    // Blade coordinates are authored at the PNG resolution.
-    const ox = SKATER_SPRITE.anchorX * SKATER_SPRITE.scale;
-    const oy = SKATER_SPRITE.anchorY * SKATER_SPRITE.scale;
+    const ox = SKATER_SPRITE.anchorX * s; // offset so anchor sits at (0,0)
+    const oy = SKATER_SPRITE.anchorY * s;
 
     // Optional: ensure smooth scaling
     // ctx.imageSmoothingEnabled = true;
@@ -1801,7 +1785,7 @@ function drawGoalie(g) {
 
   if (ASSETS.goalie) {
     const img = ASSETS.goalie;
-    const s = spriteScale(img, "starter-goalie.webp", GOALIE_SPRITE.scale);
+    const s = GOALIE_SPRITE.scale;
     const iw = img.naturalWidth || img.width;
     const ih = img.naturalHeight || img.height;
     const ox = iw * GOALIE_SPRITE.anchorFx * s;
