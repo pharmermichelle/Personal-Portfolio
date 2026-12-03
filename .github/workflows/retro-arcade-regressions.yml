@@ -27,6 +27,7 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - run: node tests/release/verify-arcade-artwork.cjs
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tests/retro-save-auth.test.cjs
