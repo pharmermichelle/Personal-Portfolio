@@ -168,6 +168,8 @@ const upgradeState = {
 };
 
 const keys = {};
+const touchDirections = new Map();
+const moving = (direction, key) => keys[direction] || keys[key] || [...touchDirections.values()].includes(direction);
 // run once during init
 function setupControls() {
   window.addEventListener("keydown", (e) => {
@@ -201,18 +203,24 @@ function setupControls() {
     if (e.key === " ") justPressedEnter = false;
   });
 
-  // Click to open (add this ONCE, not after space)
-  const topBar = document.getElementById("upgradeTopBar");
-  if (topBar) {
-    topBar.style.cursor = "pointer";
-    topBar.title = "Click to open upgrades (E)";
-    topBar.addEventListener("click", () => {
-      // optional cage gate:
-      // if (!isInCage(player)) return;
-      depositInventory();
-      toggleUpgradePanel();
+  document.getElementById("upgradeHeader").addEventListener("click", () => {
+    depositInventory();
+    toggleUpgradePanel();
+  });
+  for (const button of document.querySelectorAll("[data-move]")) {
+    button.addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      button.setPointerCapture(event.pointerId);
+      touchDirections.set(event.pointerId, button.dataset.move);
     });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      button.addEventListener(type, event => touchDirections.delete(event.pointerId));
+    }
   }
+  window.addEventListener("blur", () => {
+    touchDirections.clear();
+    for (const key of Object.keys(keys)) delete keys[key];
+  });
 }
 
 // --- Utility ---
@@ -287,6 +295,7 @@ let upgradePanelOpen = false;
 
 function openUpgradePanel() {
   upgradePanelOpen = true;
+  document.getElementById("upgradeHeader").setAttribute("aria-expanded", "true");
   const panel = document.getElementById("upgradePanel");
   panel.style.display = "grid";
   renderUpgradeOptions();
@@ -295,6 +304,7 @@ function openUpgradePanel() {
 
 function closeUpgradePanel() {
   upgradePanelOpen = false;
+  document.getElementById("upgradeHeader").setAttribute("aria-expanded", "false");
   document.getElementById("upgradePanel").style.display = "none";
 }
 
@@ -462,11 +472,11 @@ function depositInventory() {
     }
     console.log("Deposited:", player.inventory);
     logAction(`Deposited: ${player.inventory.join(", ")}`);
+    player.inventory = [];
     updateInventoryDisplay();
     updateLevelSummary();
     renderUpgradeOptions();
     drawHUD();
-    player.inventory = [];
   } else {
     console.log("Backpack empty.");
   }
@@ -509,10 +519,10 @@ function spawnRandomItem() {
 function update() {
   let vx = 0,
     vy = 0;
-  if (keys["ArrowUp"] || keys["w"]) vy = -player.speed;
-  if (keys["ArrowDown"] || keys["s"]) vy = player.speed;
-  if (keys["ArrowLeft"] || keys["a"]) vx = -player.speed;
-  if (keys["ArrowRight"] || keys["d"]) vx = player.speed;
+  if (moving("ArrowUp", "w")) vy = -player.speed;
+  if (moving("ArrowDown", "s")) vy = player.speed;
+  if (moving("ArrowLeft", "a")) vx = -player.speed;
+  if (moving("ArrowRight", "d")) vx = player.speed;
 
   const nx = player.x + vx;
   const ny = player.y + vy;
