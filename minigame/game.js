@@ -871,8 +871,67 @@ const stories = {
 // This works with the existing HTML IDs, .story-text, and .choices elements.
 const gameState = {};
 
+const adventureRuns = new Map();
+
+function newAdventureRun(storyId) {
+  const output = document.getElementById(storyId).querySelector('.adventure-xp-status');
+  output.textContent = '';
+  adventureRuns.set(storyId, { id: crypto.randomUUID(), step: 0, queue: Promise.resolve(), output });
+}
+
+function recordAdventureChoice(storyId, choice, scene) {
+  const run = adventureRuns.get(storyId);
+  const step = ++run.step;
+  // Keep local story play responsive. Serialize proof calls per run.
+  run.queue = run.queue.then(async () => {
+    if (run.unavailable) return;
+    const client = window.retroArcadeSupabaseClient;
+    const { data } = client ? await client.auth.getSession() : {};
+    const player = data?.session?.user;
+    if (!player || player.is_anonymous || (run.player && run.player !== player.id)) {
+      run.unavailable = true;
+      return;
+    }
+    run.player = player.id;
+
+    async function proof(proofStep, proofChoice) {
+      const params = { p_run: run.id, p_story: storyId, p_step: proofStep, p_choice: proofChoice };
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const session = await client.auth.getSession();
+          if (session.data?.session?.user?.id !== run.player) throw new Error('Arcade account changed');
+          const result = await client.rpc('retro_adventure_proof', params);
+          if (!result.error && result.data) return result.data;
+        } catch (error) {
+          if (attempt === 1) throw error;
+        }
+      }
+      throw new Error('Adventure XP connection unavailable');
+    }
+
+    if (step === 1 && (await proof(0, null)).status !== 'ready') {
+      throw new Error('Adventure proof could not start');
+    }
+    const receipt = await proof(step, choice);
+    if (!['moved', 'complete'].includes(receipt.status) || receipt.scene !== scene) {
+      throw new Error('Adventure proof diverged from the current story');
+    }
+    if (receipt.status === 'complete') {
+      const amount = Number(receipt.awarded_xp);
+      if (adventureRuns.get(storyId) === run) {
+        run.output.textContent = amount > 0 ? `${amount} XP banked` : 'No new XP banked this run.';
+      }
+      if (amount > 0) window.dispatchEvent(new Event('retro-arcade-xp-updated'));
+    }
+  }).catch(() => {
+    run.unavailable = true;
+    if (adventureRuns.get(storyId) === run) run.output.textContent = 'Adventure XP could not be confirmed.';
+  });
+}
+
 function startStory(storyId) {
   gameState[storyId] = new Set();
+  newAdventureRun(storyId);
   showNode(storyId, "start");
 }
 
@@ -976,7 +1035,7 @@ function showNode(storyId, nodeKey) {
       "\n\n✨ This adventure has more than one ending! Play again and choose a different path to discover them all.";
   }
 
-  for (const option of node.options || []) {
+  for (const [index, option] of (node.options || []).entries()) {
     const button = document.createElement("button");
     const missing = (option.requires || []).filter((flag) => !state.has(flag));
     button.innerText = missing.length ? "🔒 " + option.text : option.text;
@@ -984,7 +1043,10 @@ function showNode(storyId, nodeKey) {
       button.disabled = true;
       button.title = "Find more clues or help friends before choosing this option.";
     } else {
-      button.addEventListener("click", () => showNode(storyId, option.next));
+      button.addEventListener("click", () => {
+        showNode(storyId, option.next);
+        recordAdventureChoice(storyId, index, option.next);
+      });
     }
     choices.appendChild(button);
   }
@@ -995,6 +1057,14 @@ function showNode(storyId, nodeKey) {
     button.addEventListener("click", () => startStory(storyId));
     choices.appendChild(button);
   }
+}
+
+// Keep proof feedback outside the game text and saved discoveries.
+for (const storyId of Object.keys(stories)) {
+  const output = document.createElement('p');
+  output.className = 'adventure-xp-status';
+  output.setAttribute('role', 'status');
+  document.getElementById(storyId).querySelector('.choices').after(output);
 }
 
 // Start all stories on the existing page.
