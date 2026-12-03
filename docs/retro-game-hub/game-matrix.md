@@ -18,8 +18,8 @@ The route is [minigame/retro-classics/index.html](../../minigame/retro-classics/
 | Memory Match | `memory` | Match eight pairs | Daily completion |
 | Four in a Row | `four` | Connect four against the computer | Daily completion |
 | Heads or Tails | `coin` | Ten server-mediated guesses for signed-in runs | `retro_coin_daily_xp` awards first-completion XP and daily improvement points |
-| Higher or Lower | `cards` | Predict the next card | Daily completion |
-| Rock Paper Scissors | `rps` | Ten computer matches | Daily completion |
+| Higher or Lower | `cards` | Predict the next card | Server-verified daily finish (2 XP) and replay milestones at 4/6/8/10 correct |
+| Rock Paper Scissors | `rps` | Ten computer matches | Server-verified daily finish (2 XP) and replay milestones at 6/8/10 wins |
 | Tic-Tac-Toe | `ttt` | Five boards against the computer | Daily completion |
 | Backyard Cornhole | `cornhole` | Toss, tournament and replay flows | Existing first-opponent net points and incremental 2/6/10 placement XP. Private daily/lifetime wins and confirmed daily/tournament XP through the Cornhole summary RPC. Guest recovery and tutorial remain available. |
 
