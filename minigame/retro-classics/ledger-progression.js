@@ -2,20 +2,21 @@ import { createProgressionPanel } from "./progression-panel.js?v=2";
 
 export function mountLedgerProgression(anchor, { gameId, rules, records }) {
   const panel = createProgressionPanel(anchor, rules);
-  let client, owner, summary, runXP, revision = 0;
-  const render = () => panel.update(owner ? { ...summary, run_xp: runXP } : null);
+  let client, owner, summary, runXP, verifiedBoard, revision = 0;
+  const render = () => panel.update(owner ? verifiedBoard ?? { ...summary, run_xp: runXP } : null);
 
   function setOwner(next) {
     if (owner === next) return;
     owner = next;
     summary = null;
+    verifiedBoard = null;
     runXP = null;
     ++revision;
     render();
   }
 
   async function refresh() {
-    if (!client || !owner) return;
+    if (!client || !owner || verifiedBoard) return;
     const current = ++revision;
     const player = owner;
     const day = new Date().toISOString().slice(0, 10);
@@ -76,6 +77,12 @@ export function mountLedgerProgression(anchor, { gameId, rules, records }) {
   render();
   connect();
   return {
+    setBoard(player, values) {
+      if (!player || owner !== player) return;
+      ++revision;
+      verifiedBoard = values;
+      render();
+    },
     resetRun() { runXP = null; render(); },
     confirmRun(player, amount) {
       if (!owner || player !== owner || !Number.isFinite(amount) || amount < 0) return;
