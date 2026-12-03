@@ -637,14 +637,8 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") car.moveLeft();
   if (e.key === "ArrowRight") car.moveRight();
 });
-["click", "touchstart"].forEach((evt) => {
-  document
-    .getElementById("leftBtn")
-    .addEventListener(evt, () => car.moveLeft());
-  document
-    .getElementById("rightBtn")
-    .addEventListener(evt, () => car.moveRight());
-});
+document.getElementById("leftBtn").addEventListener("click", () => car.moveLeft());
+document.getElementById("rightBtn").addEventListener("click", () => car.moveRight());
 document.addEventListener("keydown", (e) => {
   if (resetBtn.visible && e.key === "Enter") {
     resetGame();
@@ -654,8 +648,8 @@ document.addEventListener("keydown", (e) => {
 canvas.addEventListener("click", (e) => {
   if (!resetBtn.visible) return;
   const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
+  const mx = (e.clientX - rect.left) * canvas.width / rect.width;
+  const my = (e.clientY - rect.top) * canvas.height / rect.height;
 
   if (
     mx >= resetBtn.x &&

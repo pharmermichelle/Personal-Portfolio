@@ -19,8 +19,8 @@ canvas {
 }
 
 #gameContainer {
-  width: 720px;
-  height: 480px;
+  width: min(720px, calc(100vw - 8px));
+  aspect-ratio: 3 / 2;
   border: none;
   z-index: 1;
   background: transparent;
@@ -135,6 +135,7 @@ button:hover {
 #upgradeTopBar {
   width: 100%;
   background: #eef6ff;
+  box-sizing: border-box;
   padding: 12px 20px;
   text-align: center;
   border-bottom: 2px solid #0077ff;
@@ -340,4 +341,13 @@ button:hover {
     opacity: 0;
     transform: translateY(-20px);
   }
+}
+
+
+.ferret-touch-controls { display:none; }
+@media (any-pointer: coarse) {
+  .ferret-touch-controls { display:grid; grid-template-columns:repeat(3, 48px); gap:4px; justify-content:center; margin:8px auto; }
+  .ferret-touch-controls button { height:48px; touch-action:none; font-size:20px; }
+  .ferret-touch-controls button:first-child { grid-column:2; }
+  .ferret-touch-controls button:nth-child(2) { grid-column:1; }
 }

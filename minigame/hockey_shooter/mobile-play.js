@@ -7,6 +7,22 @@
   let playing = false, hadFullscreen = false, previousScroll = 0, attempt = 0;
   let leaving = false;
   const notify = () => document.dispatchEvent(new Event("rink-play-mode-change"));
+  const viewport = window.visualViewport;
+  function fitVisibleViewport() {
+    if (!playing) return;
+    if (document.fullscreenElement === stage) {
+      for (const property of ["--rink-vw", "--rink-vh", "--rink-vx", "--rink-vy"]) stage.style.removeProperty(property);
+    } else {
+      stage.style.setProperty("--rink-vw", `${viewport?.width || window.innerWidth}px`);
+      stage.style.setProperty("--rink-vh", `${viewport?.height || window.innerHeight}px`);
+      stage.style.setProperty("--rink-vx", `${viewport?.offsetLeft || 0}px`);
+      stage.style.setProperty("--rink-vy", `${viewport?.offsetTop || 0}px`);
+    }
+    notify();
+  }
+  window.addEventListener("resize", fitVisibleViewport);
+  viewport?.addEventListener("resize", fitVisibleViewport);
+  viewport?.addEventListener("scroll", fitVisibleViewport);
   function restore() {
     if (!playing) return;
     playing = false;
@@ -43,7 +59,7 @@
     document.documentElement.classList.add("rink-playing");
     document.body.classList.add("rink-playing");
     enter.setAttribute("aria-expanded", "true");
-    notify();
+    fitVisibleViewport();
     exit.focus({ preventScroll: true });
     if (typeof stage.requestFullscreen === "function") {
       try {
@@ -68,6 +84,7 @@
   document.addEventListener("fullscreenchange", () => {
     if (document.fullscreenElement === stage) {
       hadFullscreen = true;
+      fitVisibleViewport();
       if (!playing) void document.exitFullscreen().catch(() => {});
     } else if (hadFullscreen) restore();
   });

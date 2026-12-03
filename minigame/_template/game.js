@@ -33,3 +33,6 @@
     start.focus();
   });
 })();
+
+// Record readiness after the controls and their handlers are available.
+performance.mark('retro-game-playable');
