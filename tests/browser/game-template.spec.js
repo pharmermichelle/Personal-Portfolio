@@ -18,3 +18,21 @@ test('play the template with its tutorial, shared navigation and restart', async
   await expect(start).toBeFocused();
   await expect(page.getByRole('navigation', { name: 'Arcade navigation' })).toBeVisible();
 });
+
+test('keeps the template entry within the startup budget and exposes readiness', async ({ page, baseURL }) => {
+  await page.goto('/minigame/_template/index.html');
+  const performanceEntry = await page.evaluate((origin) => {
+    const navigation = performance.getEntriesByType('navigation')[0];
+    const resources = performance.getEntriesByType('resource')
+      .filter((entry) => new URL(entry.name).origin === origin);
+    return {
+      bytes: [navigation, ...resources].reduce((sum, entry) => sum + entry.transferSize, 0),
+      readiness: performance.getEntriesByName('retro-game-playable', 'mark').length,
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    };
+  }, baseURL);
+  expect(performanceEntry.readiness).toBe(1);
+  expect(performanceEntry.bytes).toBeLessThanOrEqual(1_000_000);
+  expect(performanceEntry.overflow).toBe(false);
+  await expect(page.getByRole('button', { name: 'Start round' })).toBeEnabled();
+});
