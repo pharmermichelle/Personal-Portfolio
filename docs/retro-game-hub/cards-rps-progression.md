@@ -6,7 +6,7 @@ Signed-in Higher or Lower receives cards one at a time from a server-shuffled de
 
 ## Release and rollback
 
-The new code needs `20261129041104_cards_rps_daily_improvement.sql`. It installs the new RPC and retires only the two legacy timing-based reward routes. Review the live legacy definition against the migration and coordinate the website release with the approved hosted SQL cutover. Old pages for these games need a refresh after cutover. If the website must be rolled back, restore the prior legacy allowlist from the pre-release definition in a separately approved SQL change. Keep the new records and ledger credits. The common base ledger key prevents double payment across the cutover.
+Apply the separately approved `20261129041104_cards_rps_daily_improvement.sql` before releasing the frontend. It adds the new proof RPC and retains the legacy route so old tabs can finish while new clients use ordered server proof. Recheck both routes against the same UTC-day ledger key before opening the cutover window. If the website needs rollback, revert the frontend and keep the additive database state and valid credits. Any later retirement of the legacy route requires a separate approval.
 
 Repository-to-hosted timestamp mappings are PR #35 `20261129034809` → `20261129040607` and PR #36 `20261129035609` → `20261129040729`. Both are already installed. Apply only the newly approved SQL.
 
