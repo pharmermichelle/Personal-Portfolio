@@ -161,7 +161,7 @@ Deno.serve(async req=>{
  }
  // Grass Snake: the server times each attempt and owns account best, XP milestones and idempotency.
  if(body.game_id==="grass-snake"){
-   if(body.version!=="v1")return response(400,{error:"Unsupported Snake version"},origin);
+   if(body.version!=="v1" && body.version!=="v2")return response(400,{error:"Unsupported Snake version"},origin);
    if(body.action==="start"){
      const cutoff=new Date(Date.now()-60000).toISOString();
      const {count,error:rateError}=await admin.from("reward_attempts")
@@ -170,7 +170,7 @@ Deno.serve(async req=>{
      if(rateError)return response(503,{error:"Snake rewards temporarily unavailable"},origin);
      if((count||0)>=12)return response(429,{error:"Too many Snake attempts started"},origin);
      const {data:attempt,error:attemptError}=await admin.from("reward_attempts")
-       .insert({user_id:user.id,game_id:"grass-snake",level_number:1,game_version:"v1"})
+       .insert({user_id:user.id,game_id:"grass-snake",level_number:1,game_version:body.version})
        .select("id,expires_at").single();
      if(attemptError||!attempt)return response(503,{error:"Unable to start Snake challenge"},origin);
      const {data:best,error:bestError}=await admin.from("snake_run_records")
@@ -185,7 +185,7 @@ Deno.serve(async req=>{
         !Number.isInteger(body.seconds)||body.seconds<0||body.seconds>18000||
         !Number.isInteger(body.bugs)||body.bugs<0||body.bugs>576)
        return response(400,{error:"Invalid Snake run"},origin);
-     const {data,error}=await admin.rpc("claim_snake_checkpoint",{
+     const {data,error}=await admin.rpc(body.version==="v2" ? "claim_snake_checkpoint_v2" : "claim_snake_checkpoint",{
        p_user:user.id,p_attempt:body.attempt_id,p_seconds:body.seconds,p_bugs:body.bugs,
        p_final:body.action==="complete"});
      if(error)return response(409,{error:"Snake time check failed. Sign in and start a fresh run if the challenge expired."},origin);
