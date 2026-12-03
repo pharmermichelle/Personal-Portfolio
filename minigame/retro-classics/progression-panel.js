@@ -1,4 +1,4 @@
-export function createProgressionPanel(anchor, rules) {
+export function createProgressionPanel(anchor, rules, { runLabel = "XP this run" } = {}) {
   const panel = document.createElement("section");
   panel.className = "panel daily-progression";
   panel.setAttribute("aria-label", "Account progression");
@@ -7,8 +7,8 @@ export function createProgressionPanel(anchor, rules) {
   for (const [key, label] of [
     ["daily_best", "Today’s best"],
     ["lifetime_best", "All-time best"],
-    ["run_xp", "Run XP"],
-    ["daily_xp", "Today’s XP"],
+    ["run_xp", runLabel],
+    ["daily_xp", "XP today (UTC)"],
   ]) {
     const item = document.createElement("div");
     const term = document.createElement("dt");
