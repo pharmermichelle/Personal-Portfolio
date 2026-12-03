@@ -1,4 +1,4 @@
-import { createProgressionPanel } from "./progression-panel.js?v=1";
+import { createProgressionPanel } from "./progression-panel.js?v=2";
 
 const COLORS = ["Red", "Blue", "Green", "Purple"];
 const BACKGROUNDS = ["#a62843", "#2459a4", "#237046", "#6741a3"];
