@@ -38,7 +38,7 @@ h1 {
   left: 10px;
   transition: top 0.3s ease;
   font-size: 50px; /* Adjust size of emoji */
-  line-height: 0;
+  line-height: 1;
   text-align: center;
 }
 
@@ -52,7 +52,8 @@ h1 {
 
 .up .bug,
 .up .bug-red {
-  top: 10px;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 #scoreboard {
