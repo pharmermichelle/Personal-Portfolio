@@ -547,3 +547,17 @@ button {
   .miniPanel p, .miniPanel li { font-size: .875rem; }
   .helpBtn { width: 44px; height: 44px; }
 }
+@media (max-width: 780px) {
+  .hud { gap: 6px; }
+  .stats { margin-right: 50px; padding: 8px; gap: 4px; }
+  .wardrobe { padding: 5px; gap: 4px; }
+  .wardrobeSlot { min-height: 40px; padding: 2px; gap: 2px; }
+  .wardrobeIcon { width: 24px; height: 22px; font-size: 15px; }
+}
+@media (max-width: 520px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats > div:last-child { grid-column: auto; }
+  .bigStat { font-size: 17px; }
+  .hearts { font-size: 14px; }
+  .wardrobe { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
