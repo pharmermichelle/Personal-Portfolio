@@ -31,30 +31,6 @@ h1 {
   border: 2px solid #00ff00;
 }
 
-.bug,
-.bug-red {
-  position: absolute;
-  top: 100%;
-  left: 10px;
-  transition: top 0.3s ease;
-  font-size: 50px; /* Adjust size of emoji */
-  line-height: 0;
-  text-align: center;
-}
-
-.bug {
-  content: "🐞"; /* Green bug emoji */
-}
-
-.bug-red {
-  content: "🪲"; /* Red bug emoji */
-}
-
-.up .bug,
-.up .bug-red {
-  top: 10px;
-}
-
 #scoreboard {
   font-size: 1.5rem;
   margin-top: 1rem;
@@ -103,4 +79,102 @@ button:hover {
 
 .how-to p {
   margin: 10px 0;
+}
+
+/* The bug artwork is centered inside the existing clickable hole. */
+body {
+  background: radial-gradient(ellipse at top, #284939, #122923 65%);
+  color: #fff5db;
+  font-family: system-ui, sans-serif;
+  padding: clamp(.5rem, 4vw, 2rem);
+}
+h1 {
+  color: #ffe09a;
+  font-size: clamp(1.75rem, 6vw, 3rem);
+  text-shadow: none;
+}
+#game {
+  grid-template-columns: repeat(3, minmax(0, 104px));
+  gap: clamp(6px, 3vw, 15px);
+  max-width: 356px;
+  padding: clamp(4px, 1.4vw, 8px);
+  border-radius: 22px;
+  background: #4b6543;
+}
+.hole {
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: 2px solid #c99661;
+  background: radial-gradient(ellipse at 48% 31%, #503225, #271913 70%);
+  box-shadow: inset 0 3px 6px #160d0a, 0 3px 0 #2d462e;
+  touch-action: manipulation;
+}
+.bug, .bug-red {
+  --shell: #a7e168;
+  --spot: #29453a;
+  position: absolute;
+  inset: 9%;
+  display: grid;
+  place-items: center;
+  color: transparent;
+  pointer-events: none;
+}
+.bug-red { --shell: #ffb944; --spot: #653a24; }
+.bug:empty, .bug-red:empty { display: none; }
+.bug::before, .bug-red::before {
+  content: "";
+  position: absolute;
+  width: 68%;
+  height: 66%;
+  border-radius: 45% 45% 52% 52%;
+  background:
+    radial-gradient(circle at 28% 32%, var(--spot) 0 9%, transparent 10%),
+    radial-gradient(circle at 73% 32%, var(--spot) 0 9%, transparent 10%),
+    radial-gradient(circle at 35% 70%, var(--spot) 0 8%, transparent 9%),
+    radial-gradient(circle at 65% 70%, var(--spot) 0 8%, transparent 9%),
+    linear-gradient(90deg, transparent 47%, var(--spot) 48% 52%, transparent 53%) var(--shell);
+  box-shadow: 0 -8px 0 -2px var(--spot), 0 3px 0 1px #162a24;
+}
+.bug-red::before { border-radius: 33% 33% 51% 51%; }
+.bug::after, .bug-red::after {
+  content: "";
+  position: absolute;
+  top: 17%;
+  width: 20%;
+  height: 5%;
+  background: radial-gradient(circle at 20% center, white 0 23%, transparent 26%),
+    radial-gradient(circle at 80% center, white 0 23%, transparent 26%);
+}
+.hole:active { box-shadow: inset 0 0 0 3px #ffe09a; }
+#scoreboard {
+  max-width: 356px;
+  margin-inline: auto;
+  background: #0c211b;
+  border: 1px solid #7d9b71;
+  border-radius: 12px;
+  padding: .6rem .3rem;
+  font-size: clamp(1rem, 5vw, 1.5rem);
+  font-variant-numeric: tabular-nums;
+}
+#score, #time { color: #ffe09a; font-weight: 850; }
+#high-score { font-size: 1rem; }
+.how-to { color: #d7e8d7; text-shadow: none; max-width: 38rem; margin-inline: auto; }
+.controls button, #whack-sync-options {
+  min-height: 44px;
+  margin: 3px;
+  background: #294d3b;
+  border: 1px solid #8eae76;
+  color: #fff5db;
+  font-weight: 750;
+}
+.controls #start-btn { background: #ffe09a; color: #243629; }
+.controls button:focus-visible, #whack-sync-options:focus-visible {
+  outline: 3px solid #ffe09a;
+  outline-offset: 3px;
+}
+@media (min-width: 430px) {
+  #game { grid-template-columns: repeat(3, 100px); gap: 15px; }
+  .hole { box-sizing: content-box; width: 100px; height: 100px; }
 }
