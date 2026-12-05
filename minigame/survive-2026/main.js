@@ -1505,9 +1505,9 @@
     ctx.clearRect(0, 0, state.width, state.height);
 
     const grad = ctx.createLinearGradient(0, 0, 0, state.height);
-    grad.addColorStop(0, "#1a1f34");
-    grad.addColorStop(0.45, "#121627");
-    grad.addColorStop(1, "#0a0c15");
+    grad.addColorStop(0, "#25493f");
+    grad.addColorStop(0.48, "#123831");
+    grad.addColorStop(1, "#0b201e");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, state.width, state.height);
 
@@ -1528,13 +1528,18 @@
 
     ctx.stroke();
 
-    ctx.save();
-    ctx.globalAlpha = 0.045;
-    ctx.fillStyle = "#ffffff";
-    ctx.font = isMobileWidth() ? "bold 64px Arial" : "bold 110px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("2026", state.width * 0.5, state.height * 0.5);
-    ctx.restore();
+    // Fixed silhouettes keep the playfield calm while the ground grid moves.
+    ctx.fillStyle = "rgba(5, 26, 23, 0.46)";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let x = 0; x < state.width + 86; x += 86) {
+      ctx.lineTo(x, 42);
+      ctx.lineTo(x + 32, 13);
+      ctx.lineTo(x + 56, 50);
+    }
+    ctx.lineTo(state.width, 0);
+    ctx.closePath();
+    ctx.fill();
 
     if (state.player.effects.slowMs > 0) {
       ctx.save();
@@ -1585,8 +1590,17 @@
       ctx.stroke();
     }
 
-    ctx.fillStyle = "#f6d5b9";
-    ctx.fillRect(-s, -s * 2.2, s * 2, s * 1.5);
+    ctx.fillStyle = "#0a231e";
+    ctx.beginPath();
+    ctx.ellipse(0, 25, 17, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#f3c8a4";
+    roundRect(ctx, -s, -s * 2.2, s * 2, s * 1.65, 8);
+    ctx.fill();
+    ctx.fillStyle = "#44332c";
+    roundRect(ctx, -s, -s * 2.25, s * 2, 7, 4);
+    ctx.fill();
 
     let shirtColor = "#d8dde8";
     if (p.wardrobe.shirt === 1) shirtColor = "#6fb4ff";
@@ -1602,7 +1616,11 @@
     if (p.wardrobe.shoes >= 2) shoesColor = "#ffb0ba";
 
     ctx.fillStyle = shirtColor;
-    ctx.fillRect(-s * 1.1, -s * 0.7, s * 2.2, s * 1.5);
+    roundRect(ctx, -s * 1.1, -s * 0.7, s * 2.2, s * 1.5, 5);
+    ctx.fill();
+    ctx.fillStyle = "#a15436";
+    ctx.fillRect(-7, -7, 4, 15);
+    ctx.fillRect(4, -7, 4, 15);
 
     ctx.fillStyle = pantsColor;
     ctx.fillRect(-s * 0.95, s * 0.8, s * 0.8, s * 1.5);
@@ -1621,10 +1639,6 @@
     ctx.fillStyle = "#1b2233";
     ctx.fillRect(-s * 0.55, -s * 1.7, 2.5, 2.5);
     ctx.fillRect(s * 0.3, -s * 1.7, 2.5, 2.5);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.globalAlpha = 0.08;
-    ctx.fillRect(-s * 1.3, -s * 2.5, s * 2.6, s * 5.4);
 
     ctx.restore();
   }
@@ -1666,15 +1680,21 @@
 
     const ringRadius = entity.size * 1.02;
 
-    ctx.fillStyle = "rgba(8, 12, 22, 0.55)";
+    const hazard = entity.kind.startsWith("bad");
+    ctx.fillStyle = hazard ? "#461f31" : "#11332b";
+    ctx.strokeStyle = hazard ? "#ffab9b" : entity.glow;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
+    if (hazard) {
+      ctx.moveTo(0, -ringRadius - 2);
+      ctx.lineTo(ringRadius + 2, 0);
+      ctx.lineTo(0, ringRadius + 2);
+      ctx.lineTo(-ringRadius - 2, 0);
+      ctx.closePath();
+    } else {
+      ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
+    }
     ctx.fill();
-
-    ctx.strokeStyle = entity.glow;
-    ctx.lineWidth = state.width <= 720 ? 2 : 2.5;
-    ctx.beginPath();
-    ctx.arc(0, 0, ringRadius + 2, 0, Math.PI * 2);
     ctx.stroke();
 
     // optional awareness ring for bad items
