@@ -34,26 +34,14 @@ h1 {
 .bug,
 .bug-red {
   position: absolute;
-  top: 100%;
-  left: 10px;
-  transition: top 0.3s ease;
-  font-size: 50px; /* Adjust size of emoji */
-  line-height: 0;
-  text-align: center;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 50px;
+  line-height: 1;
+  pointer-events: none;
 }
-
-.bug {
-  content: "🐞"; /* Green bug emoji */
-}
-
-.bug-red {
-  content: "🪲"; /* Red bug emoji */
-}
-
-.up .bug,
-.up .bug-red {
-  top: 10px;
-}
+.bug:empty, .bug-red:empty { display: none; }
 
 #scoreboard {
   font-size: 1.5rem;
