@@ -50,6 +50,56 @@ body.cornhole-mode .toss-action{height:52px;min-height:52px;padding:6px;white-sp
 .coin-side b{font-size:20px;letter-spacing:2px}.coin-side small{font-size:10px;letter-spacing:1.2px}
 .coin-tail{transform:rotateY(180deg)}.coin-result{min-height:1.5em;font-size:17px;color:#ffed56;font-weight:900}
 .daily-progression{margin-top:12px}.daily-progression dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}.daily-progression dt{font-size:.88rem}.daily-progression dd{margin:0;color:#ffed56;font-weight:800}
+
+/* Minesweeper cabinet. Other Classics keep their own panels and controls. */
+#arena:has(.mines) { background:#192f43; border-color:#7da7bf; }
+.mines.board {
+  gap: 3px;
+  padding: 5px;
+  background: #0e2232;
+  border: 1px solid #7599ae;
+  border-radius: 10px;
+}
+.mines.board button {
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 32px;
+  font: 900 clamp(14px, 4vw, 22px)/1 system-ui, sans-serif;
+  background: #385f7b;
+  color: #edf8ff;
+  border: 1px solid #85adc9;
+  border-radius: 4px;
+  box-shadow: inset 0 -2px #254158;
+}
+.mines.board button:focus-visible { outline-offset:-2px; }
+.mines.board button[data-cell-state="revealed"] {
+  background: #e0f1ef;
+  border-color: #a5c7c8;
+  color: #14374a;
+  box-shadow: none;
+}
+.mines.board button[data-cell-state="flagged"] {
+  background: #ffe29e;
+  border-color: #ffeec6;
+  color: #3b2919;
+}
+.mines.board button[data-cell-state="mine"] {
+  background: #872b42;
+  border-color: #ff97a7;
+  color: white;
+}
+#arena .mine-mode { min-height: 44px; background:#243f5a; color:#fff; }
+#arena .mine-mode[aria-pressed="true"] { background:#ffe29e; color:#3b2919; }
+#arena:has(.mines[data-result="cleared"]) { border-color:#b2ebae; }
+#arena:has(.mines[data-result="mine"]) { border-color:#ff97a7; }
+@media(max-width:400px) {
+  #arena:has(.mines) { padding: 6px; gap: 8px; }
+  .mines.board { padding: 2px; gap: 2px; }
+}
+@media(forced-colors:active) {
+  .mines.board button[data-cell-state="revealed"] { border-style:dotted; }
+  .mines.board button[data-cell-state="flagged"] { border-style:dashed; }
+}
 </style>  <script defer src="/portfolio-analytics.js"></script>
 </head><body><main><header><a href="../../retro-game-hub.html">← Game Hub</a><span>RETRO CLASSICS</span></header><nav class="nav" aria-label="Choose a game"><a href="?game=coin">Coin Toss</a><a href="?game=cards">Higher or Lower</a><a href="?game=rps">Rock Paper Scissors</a><a href="?game=ttt">Tic-Tac-Toe</a><a href="?game=cornhole">Cornhole</a><a href="?game=dice">Five Dice</a><a href="?game=memory">Memory Match</a><a href="?game=four">Four in a Row</a><a href="?game=simon">Simon Says</a><a href="?game=2048">2048</a><a href="?game=mines">Minesweeper</a><a href="?game=scramble">Word Scramble</a><a href="?game=hangman">Hangman</a><a href="?game=reaction">Reaction Time</a></nav><h1 id="title"></h1><p id="rules"></p><div class="panel stats"><div><small>ROUND</small><strong id="round">0/10</strong></div><div><small>SCORE</small><strong id="score">0</strong></div><div><small>DEVICE BEST</small><strong id="best">0</strong></div></div><section class="panel" id="arena" aria-label="Game area"></section><p id="status" role="status" aria-live="polite"></p><button id="reset" class="primary">New game</button><p id="xp-state" role="status" class="notice">Sign in to earn 2 XP for your first completed game each UTC day.</p><div style="margin:18px auto;text-align:center;min-height:50px"><p class="muted">Advertisement</p><ins class="adsbygoogle" style="display:block;width:100%;max-width:320px;height:50px;margin:auto" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins></div><details class="panel"><summary>Fair play &amp; saves</summary><p>Free play only. No money, wagers, purchases, prizes or cash-out. Random choices use the browser's cryptographic random generator with rejection sampling to avoid modulo bias, except signed-in Heads or Tails uses independent server-side coin flips. Random odds are disclosed where applicable; Cornhole opponents become harder as you advance, but your own throws use aim and timing. Card draws are without replacement. Device records are stored locally when storage is available. Signed-in players can earn daily participation XP in most classics. Heads or Tails also awards 1 XP per point above the account daily best on completed replays. Cornhole earns 1 XP per net point only on the first attempt at each opponent per UTC day. Placement bonuses reward improvements to your best placement that day. Simon stores authenticated daily and lifetime round records on your account. Other local scores stay on this device. Account time is an estimated visible-tab time.</p></details></main>
 <script>
@@ -371,7 +421,56 @@ function neighbors(i){const r=Math.floor(i/8),col=i%8,a=[];for(let dr=-1;dr<=1;d
 function placeMines(first){const safe=new Set([first,...neighbors(first)]);mineSet=new Set(shuffle(Array.from({length:64},(_,i)=>i).filter(i=>!safe.has(i))).slice(0,10))}
 function mineCount(i){return neighbors(i).filter(j=>mineSet.has(j)).length}
 function revealMine(i){if(done||flags.has(i)||revealed.has(i))return;if(!mineSet.size)placeMines(i);if(mineSet.has(i)){finishSingle(revealed.size,"Mine hit. Try again.");renderMines();return}const pending=[i];while(pending.length){const j=pending.pop();if(revealed.has(j)||flags.has(j)||mineSet.has(j))continue;revealed.add(j);if(!mineCount(j))pending.push(...neighbors(j))}score=revealed.size;hud();if(revealed.size===54)finishSingle(54,"All safe squares cleared!");else say(revealed.size+" of 54 safe squares found.");renderMines()}
-function renderMines(){arena.replaceChildren();const toggle=button(flagMode?"Mode: Flag 🚩":"Mode: Reveal",()=>{flagMode=!flagMode;renderMines()},done);arena.append(toggle);const grid=document.createElement("div");grid.className="board mines";for(let i=0;i<64;i++){const open=revealed.has(i),label=done&&mineSet.has(i)?"💣":open?(mineCount(i)||"·"):flags.has(i)?"🚩":"?",b=button(String(label),()=>{if(flagMode){if(flags.has(i))flags.delete(i);else if(flags.size<10)flags.add(i);renderMines()}else revealMine(i)},done||open);b.setAttribute("aria-label","Square "+(i+1)+": "+label);grid.append(b)}arena.append(grid);const d=document.createElement("div");d.textContent="Flags: "+flags.size+"/10";arena.append(d)}
+function renderMines() {
+  const focusedSquare = arena.contains(document.activeElement) ? document.activeElement.dataset.square : undefined;
+  const focusedMode = document.activeElement.classList.contains("mine-mode");
+  arena.replaceChildren();
+  const toggle = button(flagMode ? "Mode: Flag 🚩" : "Mode: Reveal", () => {
+    flagMode = !flagMode;
+    renderMines();
+  }, done);
+  toggle.className = "mine-mode";
+  toggle.setAttribute("aria-pressed", String(flagMode));
+  arena.append(toggle);
+
+  const grid = document.createElement("div");
+  grid.className = "board mines";
+  if (done) grid.dataset.result = revealed.size === 54 ? "cleared" : "mine";
+  for (let i = 0; i < 64; i++) {
+    const open = revealed.has(i);
+    const mine = done && mineSet.has(i);
+    const flagged = flags.has(i);
+    const value = open ? mineCount(i) : 0;
+    const label = mine ? "💣" : open ? value || "·" : flagged ? "🚩" : "?";
+    const description = mine ? "Mine" : open ? value ? `${value} adjacent mines` : "Clear" : flagged ? "Flagged" : "Covered";
+    const cell = button(String(label), () => {
+      if (flagMode) {
+        if (flags.has(i)) flags.delete(i);
+        else if (flags.size < 10) flags.add(i);
+        renderMines();
+      } else {
+        revealMine(i);
+      }
+    }, done || open);
+    cell.dataset.cellState = mine ? "mine" : open ? "revealed" : flagged ? "flagged" : "covered";
+    cell.dataset.square = String(i);
+    cell.setAttribute("aria-label", `Square ${i + 1}: ${description}`);
+    grid.append(cell);
+  }
+  arena.append(grid);
+
+  const count = document.createElement("div");
+  count.textContent = "Flags: " + flags.size + "/10";
+  arena.append(count);
+
+  if (focusedSquare !== undefined || focusedMode) {
+    const priorCell = focusedSquare === undefined ? null : grid.children[Number(focusedSquare)];
+    const next = done ? document.getElementById("reset")
+      : priorCell && !priorCell.disabled ? priorCell
+      : focusedMode ? toggle : grid.querySelector("button:not(:disabled)");
+    next?.focus({ preventScroll: true });
+  }
+}
 function nextWord(){word=words[round];guesses=0;lettersUsed=new Set();wrong=0;scrambled=word;for(let i=0;i<20&&scrambled===word;i++)scrambled=shuffle([...word]).join("");if(scrambled===word)scrambled=word.slice(1)+word[0]}
 function finishWord(ok,msg,render){add(Number(ok),msg+" Word: "+word+".");if(round<max)nextWord();render()}
 function renderScramble(){arena.replaceChildren();face(round===max?"✓":scrambled,"word");if(round>=max)return;const input=document.createElement("input");input.type="text";input.maxLength=20;input.autocomplete="off";input.setAttribute("aria-label","Your unscrambled word");input.placeholder="Type your answer";arena.append(input);const submit=()=>{if(round>=max)return;const v=input.value.trim().toUpperCase();if(!v){say("Enter a word first.");return}if(v===word){finishWord(true,"Correct!",renderScramble);return}guesses++;if(guesses>=3)finishWord(false,"No guesses left.",renderScramble);else{say("Try again. "+(3-guesses)+" guesses left.");input.value="";input.focus()}};input.addEventListener("keydown",e=>{if(e.key==="Enter")submit()});actions([["Submit",submit],["Skip",()=>finishWord(false,"Skipped.",renderScramble)]])}
