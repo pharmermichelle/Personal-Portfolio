@@ -9,19 +9,22 @@ const images = {
   tower3: new Image(),
 };
 
-function loadSprite(image, source) {
+function loadSprite(image, source, artwork) {
   image.onerror = () => {
-    image.onerror = null;
-    image.src = source;
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = source;
+    };
+    image.src = source.replace(/\.png$/, ".webp");
   };
-  image.src = source.replace(/\.png$/, ".webp");
+  image.src = artwork;
 }
 
-loadSprite(images.bugOrange, "assets/bug-orange.png");
-loadSprite(images.bugBossMaroon, "assets/bug-boss-maroon.png");
-loadSprite(images.tower1, "assets/tower-1-blue.png");
-loadSprite(images.tower2, "assets/tower-2-teal.png");
-loadSprite(images.tower3, "assets/tower-3-green.png");
+loadSprite(images.bugOrange, "assets/bug-orange.png", "assets/bug-orange-r34.webp");
+loadSprite(images.bugBossMaroon, "assets/bug-boss-maroon.png", "assets/bug-boss-r34.webp");
+loadSprite(images.tower1, "assets/tower-1-blue.png", "assets/tower-1-r34.webp");
+loadSprite(images.tower2, "assets/tower-2-teal.png", "assets/tower-2-r34.webp");
+loadSprite(images.tower3, "assets/tower-3-green.png", "assets/tower-3-r34.webp");
 
 let bugs = [];
 let towers = [];
@@ -60,6 +63,13 @@ const towerSpots = [
 ];
 
 // === BUG CLASS ===
+function drawBugHealth(x, y, width, fraction, color) {
+  ctx.fillStyle = "#19363a";
+  ctx.fillRect(x - width / 2, y, width, 8);
+  ctx.fillStyle = color;
+  ctx.fillRect(x - width / 2 + 2, y + 2, Math.max(0, Math.min(1, fraction)) * (width - 4), 4);
+}
+
 class Bug {
   constructor() {
     this.x = path[0].x;
@@ -104,14 +114,7 @@ class Bug {
     // Draw bug sprite
     ctx.drawImage(images.bugOrange, this.x - 16, this.y - 16, 32, 32);
 
-    // Draw health bar
-    ctx.fillStyle = "#ddd";
-    ctx.fillRect(this.x - 16, this.y - 24, 32, 4);
-
-    // Draw health bar foreground based on HP
-    ctx.fillStyle = "#4ade80"; // green
-    const hpPercent = Math.max(this.hp / 3, 0);
-    ctx.fillRect(this.x - 16, this.y - 24, hpPercent * 32, 4);
+    drawBugHealth(this.x, this.y - 25, 32, this.hp / 3, "#9ce8aa");
   }
 }
 
@@ -140,13 +143,7 @@ class BossBug extends Bug {
       height
     );
 
-    // Health bar
-    ctx.fillStyle = "#ddd";
-    ctx.fillRect(this.x - 20, this.y - 28, 40, 5);
-
-    ctx.fillStyle = "#f87171"; // red bar
-    const hpPercent = Math.max(this.hp / 10, 0);
-    ctx.fillRect(this.x - 20, this.y - 28, hpPercent * 40, 5);
+    drawBugHealth(this.x, this.y - 29, 40, this.hp / 10, "#ffae9d");
   }
 }
 
@@ -226,9 +223,12 @@ class Projectile {
 
   draw() {
     ctx.beginPath();
-    ctx.fillStyle = "#93c5fd";
+    ctx.fillStyle = "#fff2c2";
+    ctx.strokeStyle = "#24585c";
+    ctx.lineWidth = 2;
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
     ctx.fill();
+    ctx.stroke();
   }
 }
 // === EVENT: PLACE TOWER ===
@@ -310,36 +310,66 @@ startWaveBtn.addEventListener("click", () => {
   }
 });
 
+const upgradeText = document.getElementById("upgrade-count");
+const endNotice = document.getElementById("garden-result");
+let gardenArt;
+function drawGarden() {
+  if (!gardenArt || gardenArt.width !== canvas.width || gardenArt.height !== canvas.height) {
+    gardenArt = document.createElement("canvas");
+    gardenArt.width = canvas.width;
+    gardenArt.height = canvas.height;
+    const art = gardenArt.getContext("2d");
+    const turf = art.createLinearGradient(0, 0, 800, 500);
+    turf.addColorStop(0, "#c5e5ac");
+    turf.addColorStop(1, "#85b070");
+    art.fillStyle = turf;
+    art.fillRect(0, 0, 800, 500);
+    for (let i = 0; i < 95; i++) {
+      const x = (i * 127 + 11) % 800, y = (i * 61 + 13) % 500;
+      art.fillStyle = i % 3 ? "#6b9f655c" : "#edf0bd";
+      art.beginPath();
+      art.ellipse(x, y, 4 + i % 4, 2.5, -.6, 0, Math.PI * 2);
+      art.fill();
+    }
+    art.beginPath();
+    art.moveTo(path[0].x, path[0].y);
+    for (const point of path.slice(1)) art.lineTo(point.x, point.y);
+    art.lineCap = "round";
+    art.lineJoin = "round";
+    for (const [width, color] of [[40,"#617d51"],[33,"#a27653"],[28,"#eac087"]]) {
+      art.lineWidth = width;
+      art.strokeStyle = color;
+      art.stroke();
+    }
+    art.font = "750 20px system-ui, sans-serif";
+    art.fillStyle = "#213e38";
+    art.fillText("Bug trail", 33, 160);
+    art.fillText("Berry patch", 661, 108);
+  }
+  ctx.drawImage(gardenArt, 0, 0);
+}
+
 let lastTime = 0;
 function updateGame(timestamp) {
   const deltaTime = timestamp - lastTime;
   lastTime = timestamp;
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawGarden();
 
-  // Draw path
-  ctx.beginPath();
-  ctx.lineWidth = 30;
-  ctx.strokeStyle = "#f4c06a";
-  ctx.moveTo(path[0].x, path[0].y);
-  for (let i = 1; i < path.length; i++) {
-    ctx.lineTo(path[i].x, path[i].y);
-  }
-  ctx.stroke();
-
-  // Draw tower spots
-  for (let spot of towerSpots) {
+  for (const spot of towerSpots) {
+    if (spot.filled) continue;
     ctx.beginPath();
-    ctx.lineWidth = 2;
     ctx.arc(spot.x, spot.y, 20, 0, Math.PI * 2);
-    ctx.strokeStyle = spot.locked ? "#999" : "#aaa";
+    ctx.lineWidth = 3;
+    ctx.fillStyle = spot.locked ? "#6f5761" : "#e4edc8";
+    ctx.strokeStyle = spot.locked ? "#fbe2b5" : "#28564c";
+    ctx.fill();
     ctx.stroke();
-
-    if (spot.locked) {
-      ctx.fillStyle = "#999";
-      ctx.font = "12px Arial";
-      ctx.fillText("🔒", spot.x - 6, spot.y + 5);
-    }
+    ctx.textAlign = "center";
+    ctx.fillStyle = spot.locked ? "#fff5dc" : "#28564c";
+    ctx.font = "800 21px system-ui, sans-serif";
+    ctx.fillText(spot.locked ? "3" : "+", spot.x, spot.y + 7);
+    ctx.textAlign = "left";
   }
 
   // Update and draw bugs
@@ -357,6 +387,8 @@ function updateGame(timestamp) {
       strawberries--;
       healthText.textContent = "Health: 🍓" + strawberries + "/3";
       if (strawberries <= 0) {
+        endNotice.hidden = false;
+        endNotice.textContent = "Garden overrun · Final score " + score + ". Reload to try again.";
         alert("Game Over!");
         return;
       }
@@ -377,43 +409,9 @@ function updateGame(timestamp) {
     } else {
       p.draw();
     }
-    // === HUD / INSTRUCTIONS ===
   }
-  ctx.fillStyle = "#2b2b2b";
-  ctx.font = "16px Arial";
-  ctx.shadowColor = "#fff6e5";
-  ctx.shadowBlur = 3;
-  ctx.fillText("Upgrades: " + upgradeTokens, 20, 30);
-
-  if (upgradeTokens > 0) {
-    ctx.fillStyle = "#2b2b2b";
-    ctx.fillText("Upgrade Available!", 600, 30);
-  }
-
-  ctx.fillStyle = "#2b2b2b";
-  ctx.font = "16px Arial";
-  ctx.shadowColor = "#fff6e5";
-  ctx.shadowBlur = 3;
-  ctx.fillText("Wave: " + (wave - (inBuildPhase ? 1 : 0)), 20, 50);
-
-  ctx.fillStyle = "#2b2b2b";
-  ctx.font = "12px Arial";
-  ctx.fillText("▶ Click open circles to place a tower", 20, canvas.height - 70);
-  ctx.fillText(
-    "🔼 Click existing towers to upgrade them (1 token)",
-    20,
-    canvas.height - 55
-  );
-  ctx.fillText(
-    "🔓 Click locked spots to unlock (3 tokens)",
-    20,
-    canvas.height - 40
-  );
-  ctx.fillText(
-    "🎯 Towers auto-shoot bugs. Don't let them reach the end!",
-    20,
-    canvas.height - 25
-  );
+  const copy = "Upgrades: " + upgradeTokens;
+  if (upgradeText.textContent !== copy) upgradeText.textContent = copy;
 
   // Check if wave is done and no bugs remain
   if (!inBuildPhase && pendingSpawns === 0 && bugs.length === 0) {
