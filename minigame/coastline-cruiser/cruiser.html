@@ -20,7 +20,7 @@
       content="width=device-width, initial-scale=1.0, user-scalable=no"
     />
     <title>Coastline Cruiser</title>
-    <link rel="stylesheet" href="cruiser.css" />
+    <link rel="stylesheet" href="cruiser.css?v=20261205-coastal-art" />
   
   <!-- Shared Retro Games Hub navigation -->
   <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="coastline-cruiser" data-layout="normal" defer></script>
@@ -39,19 +39,19 @@
     <div class="game-header">
       <h1>Coastline Cruiser</h1>
       <p>
-        🚗 Use arrow keys or tap/click the buttons to move.<br />
-        🐊🐈 Avoid the obstacles! 🦈 Collect shark teeth for powerups!
+        Steer with the arrow keys or the buttons below. Dodge obstacles and collect shark teeth.
+        After a run, tap Play again or press Enter.
       </p>
     </div>
     <div class="scoreboard">
-      <h3>🏆 Top 5 Scores:</h3>
+      <h3>Top scores</h3>
       <ul id="highScoresList" class="high-score-list"></ul>
     </div>
 
     <canvas id="gameCanvas" width="800" height="400"></canvas>
     <div class="controls">
-      <button id="leftBtn">⬅️</button>
-      <button id="rightBtn">➡️</button>
+      <button id="leftBtn" aria-label="Steer left">←</button>
+      <button id="rightBtn" aria-label="Steer right">→</button>
     </div>
     <section class="ad-section" aria-label="Advertisement">
       <p class="ad-label">Advertisement</p>
@@ -69,6 +69,6 @@
         (adsbygoogle = window.adsbygoogle || []).push({});
       </script>
     </section>
-    <script src="cruiser.js?v=20261203-controls"></script>
+    <script src="cruiser.js?v=20261205-coastal-art"></script>
   </body>
 </html>
