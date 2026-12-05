@@ -104,3 +104,44 @@ button:hover {
 .how-to p {
   margin: 10px 0;
 }
+
+.whack-result {
+  box-sizing: border-box;
+  width: min(100%, 26rem);
+  margin: 1rem auto;
+  padding: 1rem;
+  border: 2px solid #a9e6b7;
+  border-radius: 12px;
+  background: #192d26;
+  color: #fff5db;
+}
+.whack-result h2 { margin: 0 0 .5rem; }
+.whack-result p { line-height: 1.5; }
+.whack-result button, .whack-result a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: .2rem;
+  padding: .5rem .75rem;
+}
+.whack-result a { color: #bcf4da; }
+.whack-result button { background: #ffe19b; color: #172822; }
+.whack-result :focus-visible, .how-to summary:focus-visible {
+  outline: 3px solid #ffe19b;
+  outline-offset: 3px;
+}
+.how-to summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; }
+@media (max-width: 420px) {
+  body { padding: .5rem; }
+  #game { justify-content: safe center; overflow-x: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bug, .bug-red { transition: none; }
+}
+
+.hole:focus-visible {
+  outline: 3px solid #ffe19b;
+  outline-offset: -3px;
+}

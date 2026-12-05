@@ -6,7 +6,7 @@
     <script defer src="/portfolio-analytics.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Whack-a-Bug: Debugging Simulator</title>
-    <link rel="stylesheet" href="whackgame.css" />
+    <link rel="stylesheet" href="whackgame.css?v=20261205-results" />
   
     <!-- AdSense: responsive display advertisement -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
@@ -28,20 +28,12 @@
   <body>
     <h1>Whack-a-Bug: Debugging Simulator</h1>
     <div class="how-to">
-      <p>
-        🛠️ Debugging never looked this fun! Click the green bugs to squash
-        simple bugs and earn points!
-      </p>
-      <p>
-        🐞 Red bugs (Legacy Bugs) are more annoying, but they're worth more
-        points. They're harder to hit, though...
-      </p>
-      <p>
-        🚨 Feature Creep is real! Click the "Feature Creep" button to add more
-        bugs and delays to your project!
-      </p>
+      <p>Click or tap bugs before they disappear. You have 20 seconds.</p>
+      <details>
+        <summary>Scoring and controls</summary>
+        <p>Regular bugs are worth one point and legacy bugs are worth three. Click or tap the well, or focus it with Tab and press Enter or Space.</p>
+      </details>
     </div>
-
     <div id="game">
       <div class="hole"><div class="bug"></div></div>
       <div class="hole"><div class="bug"></div></div>
@@ -65,9 +57,15 @@
       <button id="start-btn">Start</button>
       <button id="reset-btn">Reset</button>
     </div>
+    <section id="whack-result" class="whack-result" aria-labelledby="whack-result-title" hidden>
+      <h2 id="whack-result-title" tabindex="-1">Round complete</h2>
+      <p id="whack-result-score"></p>
+      <button id="whack-replay" type="button">Play again</button>
+      <a href="../retro-game-hub.html#browse-heading">Return to Arcade</a>
+    </section>
     <p id="whack-save-status" role="status">Device save only</p>
     <button id="whack-sync-options" type="button" hidden>Sync Options</button>
-    <script src="whackgame.js?v=20261127-cloud"></script>
+    <script src="whackgame.js?v=20261205-results"></script>
   
     <!-- Responsive ad below gameplay; never overlays game controls. -->
     <section aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:980px;margin:32px auto 24px;padding:14px 12px 20px;text-align:center;clear:both;flex-shrink:0;min-height:110px;border-top:1px solid rgba(128,128,128,.35);">
