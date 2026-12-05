@@ -41,7 +41,9 @@
       height: 50px;
       margin-inline: auto;
     }
-    .browse-help { color:#e2d9f6; margin:.35rem 0 .65rem; font-size:.875rem; }
+    .guest-header-copy a { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; }
+  .guest-header-copy a:focus-visible { outline:3px solid #ffdf4f; outline-offset:2px; }
+  .browse-help { color:#e2d9f6; margin:.35rem 0 .65rem; font-size:.875rem; }
   .game-tile .game-tile-description { color:#e2dcf4; font-size:.8125rem; line-height:1.35; margin:0; overflow-wrap:anywhere; }
   .game-tile .game-tile-play { margin-top:auto; }
   #browse-heading { scroll-margin-top:1rem; }
@@ -856,7 +858,7 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
         </div>
         <div class="spacer"></div>
 <div class="player-header-card" id="player-header-card" hidden aria-live="polite"><div class="player-header-avatar" id="player-header-avatar">🎮</div><div class="player-header-details"><div class="player-header-name" id="player-header-name">Player</div><div class="player-header-level" id="player-header-level">★ Level 1</div><div class="player-header-xp" id="player-header-xp">Loading XP…</div><div class="player-header-track" id="player-header-track" role="progressbar" aria-label="XP toward next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-header-fill" id="player-header-fill"></div></div></div></div>
-<div class="guest-header-copy" id="guest-header-copy"><strong>Level up your arcade adventure!</strong> Create a free account to earn XP, unlock rewards, and upgrade your avatar.</div>
+<div class="guest-header-copy" id="guest-header-copy"><a href="#browse-heading"><strong>Browse games</strong></a><br>Play free as a guest.</div>
 
 <div class="auth-area" aria-label="Player account">
   <span id="auth-status" aria-live="polite"></span>
@@ -872,7 +874,7 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
       <section class="account-intro" id="account-intro" aria-labelledby="intro-title">
         <div>
           <h1 id="intro-title">Play free. Pick any game.</h1>
-          <p><a href="#browse-heading">Browse games</a> as a guest. Create a free Arcade ID to customize your avatar and earn XP in eligible games while signed in.</p>
+          <p>Create a free Arcade ID to customize your avatar and earn XP in eligible games while signed in.</p>
         </div>
         <div class="account-intro-actions">
           <button type="button" id="intro-signup-btn" class="hub-action primary">Create Free Account</button>
