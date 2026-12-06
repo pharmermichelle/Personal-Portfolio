@@ -87,3 +87,47 @@ canvas {
   width: 60px;
   margin-left: 5px;
 }
+
+/* Coastline palette stays local to the game. */
+body {
+  background: linear-gradient(#e4f6f3, #fff3d8 38rem);
+  color: #133743;
+  font-family: system-ui, sans-serif;
+}
+.game-header {
+  box-sizing: border-box;
+  width: min(calc(100% - 1.5rem), 800px);
+  padding: .8rem clamp(.7rem, 3vw, 1.65rem);
+  border: 1px solid #a9d6d3;
+  border-top: 4px solid #108391;
+  border-radius: 16px;
+  background: #fffaf0;
+  box-shadow: 0 8px 22px #2257631c;
+}
+.game-header h1 {
+  font-size: clamp(1.45rem, 4.5vw, 2.35rem);
+  color: #123c4e;
+  font-weight: 850;
+  letter-spacing: -.035em;
+}
+.game-header p { color: #2f525c; }
+canvas {
+  border-color: #236071;
+  border-radius: 10px;
+  background: #2399a8;
+}
+.scoreboard h3 { margin: .35rem 0; font-size: 1rem; }
+.high-score-list { color: #123c4e; }
+.high-score-list li { border: 1px solid #a9d6d3; }
+.controls button {
+  color: #fffaf0;
+  background: #115463;
+  border: 2px solid #0c4050;
+  line-height: 1;
+  min-width: 76px;
+  min-height: 48px;
+  padding: .45rem .85rem;
+  margin: .3rem;
+}
+.controls button:active { background: #173748; }
+.controls button:focus-visible { outline: 3px solid #9c470a; outline-offset: 3px; }

@@ -9,9 +9,7 @@
     <style>
       body {
         font-family: Arial, sans-serif;
-        background: url("https://www.transparenttextures.com/patterns/green-dust-and-scratches.png")
-            repeat,
-          #dcedc8;
+        background: #ecf1d9;
         margin: 0;
         padding: 0;
         display: flex;
@@ -156,6 +154,31 @@
         font-size: 0.85rem;
         text-align: left;
       }
+      /* A warm seed-packet palette with local, procedural soil texture. */
+      body { color:#243d2d; font-family:system-ui,sans-serif; background:radial-gradient(ellipse at 50% 0,#f9f3d6,#dcebd2 70%); }
+      h1 { color:#214a34; font-size:clamp(1.65rem,6vw,2.65rem); letter-spacing:-.035em; }
+      #garden-container { box-sizing:border-box; width:min(94%,900px); background:#fffaf0; border:1px solid #a1b785; border-radius:1.1rem; padding:clamp(.7rem,3vw,1.5rem); }
+      #button-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; }
+      #garden-container button { min-height:44px; font:700 .9rem/1.2 system-ui,sans-serif; white-space:normal; overflow-wrap:anywhere; }
+      .good-button,.bad-button { padding:.55rem .35rem; border-radius:.6rem; }
+      .good-button { background:#30664a; color:#fffdf0; }
+      .bad-button { background:#eedbca; color:#5d2d2d; }
+      #garden-container button[onclick] { margin-top:1rem; border:1px solid #6b4a32; border-radius:.65rem; padding:.45rem .8rem; background:#f1d29a; color:#412f22; }
+      #garden-container :focus-visible { outline:3px solid #8a3e0d; outline-offset:2px; }
+      #resource-display { padding:.7rem; border-radius:.65rem; background:#f0e4bd; box-sizing:border-box; font-weight:750; }
+      #community-health-bar,#health-bar { background:#dce3ca; height:.8rem; }
+      #community-health-fill { background:#317257; }
+      #map-grid { max-width:100%; box-sizing:border-box; background:#e4edcd; border:1px solid #a9bc90; border-radius:.8rem; padding:.65rem; min-width:0; overflow:auto; justify-content:safe center; }
+      #map-grid .map-tile { box-sizing:border-box; width:100%; min-height:44px; height:auto; aspect-ratio:1; color:#fdf1cd; background:repeating-linear-gradient(155deg,#8c624a 0 5px,#956a4f 5px 8px); border:2px solid #744d38; border-radius:.55rem; box-shadow:inset 0 2px #b48a66; font-size:clamp(1.05rem,4.8vw,1.65rem); padding:0; }
+      #map-grid .map-tile[data-stage="empty"] { color:transparent; }
+      #map-grid .map-tile[data-stage="plant"] { background:radial-gradient(ellipse,#c7dfa0 15%,#a7c78d 48%,#8c624a 51%); }
+      #map-grid .map-tile[data-stage="structure"] { background:linear-gradient(145deg,#fae8b8,#c8d9a8 76%); }
+      #map-grid .map-tile[data-stage="spent"] { background:#725146; }
+      #map-grid .map-tile:active { filter:brightness(1.13); }
+      #merge-guide,#log { box-sizing:border-box; color:#254433; background:#f6efd8; border-color:#c3b796; border-radius:.65rem; font-size:.85rem; }
+      #kpi-container { position:static; width:min(94%,900px); margin:0 auto 1rem; }
+      #kpi { background:#f6efd8; color:#23402e; }
+      @media(prefers-reduced-motion:reduce) { #health-fill,#community-health-fill{transition:none} }
     </style>
   
     <!-- AdSense: responsive display advertisement -->
@@ -255,18 +278,24 @@
       let tiles = [];
 
       function createGrid() {
+        const focused = mapGrid.contains(document.activeElement) ? document.activeElement.dataset.index : null;
         mapGrid.innerHTML = "";
-        mapGrid.style.gridTemplateColumns = `repeat(${gridSize}, 60px)`;
+        mapGrid.style.gridTemplateColumns = `repeat(${gridSize}, minmax(44px, 60px))`;
         const total = gridSize * gridSize;
         for (let i = 0; i < total; i++) {
           if (!tiles[i]) tiles[i] = "⬜";
-          const tile = document.createElement("div");
+          const tile = document.createElement("button");
+          tile.type = "button";
           tile.className = "map-tile";
           tile.dataset.index = i;
           tile.textContent = tiles[i];
+          const stage = plantStages.indexOf(tiles[i]);
+          tile.dataset.stage = tiles[i] === "⬜" ? "empty" : stage < 0 ? "spent" : stage < 4 ? "plant" : "structure";
+          tile.setAttribute("aria-label", "Plot " + (i + 1) + ": " + (stageDescriptions[tiles[i]] || (stage < 0 && tiles[i] !== "⬜" ? "Spent plant" : "Empty soil")));
           tile.onclick = () => tryMerge(i);
           mapGrid.appendChild(tile);
         }
+        if (focused !== null) mapGrid.children[Number(focused)]?.focus({preventScroll:true});
       }
 
       function expandGrid() {

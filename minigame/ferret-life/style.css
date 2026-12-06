@@ -351,3 +351,13 @@ button:hover {
   .ferret-touch-controls button:first-child { grid-column:2; }
   .ferret-touch-controls button:nth-child(2) { grid-column:1; }
 }
+
+/* Warm rooms and a high-contrast stash, while retaining the original geometry. */
+body { background: linear-gradient(#f5e6ce, #ecd9d7); color: #38291d; }
+canvas { border-color:#755039; background:#efd4aa; }
+#levelName { background:#47362c; color:#fff4d9; padding:.3rem .5rem; border-radius:.5rem; font-size:clamp(.68rem,3vw,1rem); line-height:1.2; }
+#inventoryDisplay { background:#fff8e6; color:#3e2921; border-color:#80533c; padding:.35rem .6rem; font-size:clamp(.75rem,3vw,1rem); }
+#upgradeHeader { background:#654732; color:#fff5db; }
+.ferret-touch-controls button { background:#395b50; color:#fff8e5; }
+.ferret-touch-controls button:active { background:#223e35; }
+.ferret-touch-controls button:focus-visible,#upgradeHeader:focus-visible { outline:3px solid #a44b1c; outline-offset:2px; }

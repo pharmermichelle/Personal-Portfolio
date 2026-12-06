@@ -515,3 +515,49 @@ button {
     font-size: 18px;
   }
 }
+
+/* Trail camp palette. Overlay styling leaves the canvas dimensions unchanged. */
+:root {
+  --panel: #102d2b;
+  --panel-border: #487c68;
+  --muted: #c4dcd0;
+  --accent: #90eac1;
+}
+.panel { backdrop-filter: none; }
+.card {
+  background: linear-gradient(135deg, #204941, #0c211f 76%);
+  border: 1px solid #568878;
+}
+.miniPanel { background: #0d2926; border-color: #406b5f; }
+.primaryBtn {
+  background: #a7f3c8;
+  border-color: #c4ffdd;
+  color: #102d2b;
+}
+.secondaryBtn { background: #163a34; border-color: #729989; }
+.bigStat { font-variant-numeric: tabular-nums; }
+#gameOverOverlay .card { border-top: 4px solid #ffbd83; }
+#gameOverOverlay .heroTitle { color: #ffdaa9; }
+#startBtn:focus-visible, #restartBtn:focus-visible,
+.secondaryBtn:focus-visible, .primaryBtn:focus-visible, .helpBtn:focus-visible {
+  outline: 3px solid #ffe19a;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .miniPanel p, .miniPanel li { font-size: .875rem; }
+  .helpBtn { width: 44px; height: 44px; }
+}
+@media (max-width: 780px) {
+  .hud { gap: 6px; }
+  .stats { margin-right: 50px; padding: 8px; gap: 4px; }
+  .wardrobe { padding: 5px; gap: 4px; }
+  .wardrobeSlot { min-height: 40px; padding: 2px; gap: 2px; }
+  .wardrobeIcon { width: 24px; height: 22px; font-size: 15px; }
+}
+@media (max-width: 520px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats > div:last-child { grid-column: auto; }
+  .bigStat { font-size: 17px; }
+  .hearts { font-size: 14px; }
+  .wardrobe { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

@@ -117,6 +117,25 @@
         color: red;
         margin-top: 1rem;
       }
+      /* A focused moderation desk. Shared navigation and ads stay unchanged. */
+      body { background: radial-gradient(ellipse at top, #243963, #10192f 78%); color: #f0f4ff; font-family: system-ui, sans-serif; min-height: 100vh; height: auto; }
+      h1 { font-size: clamp(1.55rem, 7vw, 2.4rem); letter-spacing: -.035em; margin: 1.1rem 0 0; }
+      #game-container { box-sizing: border-box; width: min(calc(100% - 1.35rem), 32rem); background: #182942; border: 1px solid #546f9c; border-radius: 1rem; padding: clamp(.7rem, 4vw, 1.25rem); color:#f0f4ff; box-shadow:0 12px 30px #090d2566; }
+      #message-box { color: #f6f8ff; background: #222f54; border: 1px solid #6983b4; font-size:clamp(1.1rem, 4.5vw, 1.4rem); font-weight:720; line-height:1.4; overflow-wrap:anywhere; min-height:7rem; transition:background-color .2s ease; }
+      #message-box.flash-green { color:#132c25; }
+      #message-box.flash-red { color:#3c1726; }
+      .buttons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; }
+      .buttons button { min-height:48px; padding:.45rem .2rem; border:1px solid; border-radius:.7rem; font-size:clamp(.82rem, 3.7vw, 1rem); font-weight:770; }
+      .buttons .approve { background:#94e0b2; color:#12362a; border-color:#beefd1; }
+      .buttons .delete { background:#f2aab0; color:#501f2e; border-color:#ffccd0; }
+      .buttons .moderate { background:#f4cf83; color:#42310f; border-color:#ffe3ad; }
+      #instructions-toggle > button { background:#344f7d !important; border:1px solid #819ac4 !important; min-height:44px; }
+      #instructions-content { background:#192b47 !important; color:#f5f6ff !important; border-color:#819ac4 !important; }
+      #game-container :focus-visible,#instructions-toggle :focus-visible { outline:3px solid #ffdb89; outline-offset:3px; }
+      #log { background:#101d35; color:#e3edff; border-color:#5c769b; border-radius:.65rem; }
+      .correct { color:#a7efbf; }
+      .incorrect,#game-over { color:#ffc4c9; }
+      @media(prefers-reduced-motion:reduce) { #game-container *, #instructions-toggle * { transition:none!important; } }
     </style>
   
     <!-- AdSense: responsive display advertisement -->

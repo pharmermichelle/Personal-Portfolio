@@ -121,6 +121,23 @@ function showBug() {
   }, time);
 }
 
+const resultPanel = document.getElementById("whack-result");
+const resultTitle = document.getElementById("whack-result-title");
+const resultScore = document.getElementById("whack-result-score");
+const replayBtn = document.getElementById("whack-replay");
+
+function showRoundResult() {
+  resultScore.textContent = `Final score: ${score}. Best score: ${highScore}.`;
+  resultPanel.hidden = false;
+  resultTitle.focus();
+}
+
+replayBtn.addEventListener("click", () => {
+  resetGame();
+  startBtn.focus();
+  startBtn.click();
+});
+
 function startGame() {
   score = 0;
   timeLeft = 20;
@@ -136,7 +153,7 @@ function startGame() {
     if (timeLeft <= 0) {
       clearInterval(gameTimer);
       recordHighScore();
-      alert("Game Over!");
+      showRoundResult();
     }
   }, 1000);
 
@@ -144,6 +161,7 @@ function startGame() {
 }
 
 function resetGame() {
+  resultPanel.hidden = true;
   clearInterval(gameTimer);
   clearTimeout(bugTimer);
   gameStarted = false;
@@ -156,10 +174,18 @@ function resetGame() {
   bugs = [];
 }
 
-document.querySelectorAll(".hole").forEach((hole) => {
+holes.forEach((hole, index) => {
+  hole.setAttribute("role", "button");
+  hole.setAttribute("aria-label", `Well ${index + 1}`);
+  hole.tabIndex = 0;
+  hole.addEventListener("keydown", event => {
+    if ((event.key !== "Enter" && event.key !== " ") || event.repeat) return;
+    event.preventDefault();
+    hole.click();
+  });
   hole.addEventListener("click", () => {
     const bug = hole.querySelector(".bug, .bug-red");
-    if (!bug) return;
+    if (!gameStarted || timeLeft <= 0 || !bug) return;
 
     // Update score based on bug type
     if (bug.classList.contains("bug")) {

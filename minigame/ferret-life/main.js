@@ -604,34 +604,46 @@ function update() {
   wasInCage = nowInCage;
 }
 
+let floorArt;
+let paintedRoom;
 function drawTiles() {
-  for (let y = 0; y < currentRoom.height; y++) {
-    for (let x = 0; x < currentRoom.width; x++) {
-      const tile = currentRoom.tiles[y][x];
-
-      switch (tile) {
-        case TILE.WALL:
-          ctx.fillStyle = "#8B5A2B";
-          break;
-        case TILE.FLOOR:
-          ctx.fillStyle = "#bcbbbaff";
-          break;
-        case TILE.CAGE:
-          ctx.fillStyle = "#9ed7fdff"; // highlight cage tiles
-          break;
-        default:
-          ctx.fillStyle = "#ff00ff";
+  if (paintedRoom !== currentRoom || !floorArt || floorArt.width !== canvas.width || floorArt.height !== canvas.height) {
+    floorArt = document.createElement("canvas");
+    floorArt.width = canvas.width;
+    floorArt.height = canvas.height;
+    const art = floorArt.getContext("2d");
+    const dining = currentLevelIndex > 0;
+    for (let y = 0; y < currentRoom.height; y++) {
+      for (let x = 0; x < currentRoom.width; x++) {
+        const tile = currentRoom.tiles[y][x];
+        const px = x * TILE_SIZE, py = y * TILE_SIZE;
+        if (tile === TILE.WALL) {
+          art.fillStyle = dining ? "#5c564e" : "#73523d";
+          art.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+          art.fillStyle = dining ? "#8a8273" : "#ae8260";
+          art.fillRect(px, py, TILE_SIZE, 7);
+        } else if (tile === TILE.CAGE) {
+          art.fillStyle = (x+y)%2 ? "#bce4dc" : "#add9d1";
+          art.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+        } else {
+          art.fillStyle = dining ? ((x+y)%2 ? "#e6bc91" : "#ebc8a2") : (y%2 ? "#eed1a5" : "#f3dcb7");
+          art.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+          art.fillStyle = dining ? "#ab79534d" : "#b4895b53";
+          art.fillRect(px, py + TILE_SIZE - 1, TILE_SIZE, 1);
+          if (dining || (x+y)%3 === 0) art.fillRect(px, py, 1, TILE_SIZE);
+        }
       }
-
-      ctx.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
     }
+    const cage = currentRoom.cageRect;
+    art.strokeStyle = "#286559";
+    art.lineWidth = 4;
+    art.strokeRect(cage.x, cage.y, cage.w, cage.h);
+    art.strokeStyle = "#eef4ce";
+    art.lineWidth = 1;
+    art.strokeRect(cage.x+4, cage.y+4, cage.w-8, cage.h-8);
+    paintedRoom = currentRoom;
   }
-
-  // Draw cage outline (nice visual feedback)
-  const c = currentRoom.cageRect;
-  ctx.strokeStyle = "#0077ff";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(c.x, c.y, c.w, c.h);
+  ctx.drawImage(floorArt, 0, 0);
 }
 
 function drawDecorations() {
@@ -662,12 +674,30 @@ function drawItems() {
   }
 }
 
+function drawItemPads() {
+  ctx.save();
+  for (const item of collectibles) {
+    ctx.beginPath();
+    ctx.ellipse(item.x + 16, item.y + 18, 12, 10, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#fff7db";
+    ctx.strokeStyle = "#694632";
+    ctx.lineWidth = 1.3;
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawPlayer() {
   const img = ferretSprites[selectedFerret];
   const cx = player.x + player.w / 2;
   const cy = player.y + player.h / 2;
 
   ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + player.h * .22, player.w * .43, player.h * .28, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "#573b3650";
+  ctx.fill();
   ctx.translate(cx, cy);
 
   // If your sprite’s “default” is facing **up**, use +Math.PI/2 or tweak until it looks right.
@@ -694,7 +724,7 @@ function drawHUD() {
   const startX = Math.floor(cage.x + cage.w / 2); // center of cage
   const startY = Math.floor(cage.y + 8); // a bit down from top
 
-  ctx.fillStyle = "#888";
+  ctx.fillStyle = "#163e34";
   ctx.font = "16px Segoe UI";
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
@@ -713,9 +743,9 @@ function drawHUD() {
 
   // bottom hint INSIDE the cage
   if (isInCage(player)) {
-    ctx.fillStyle = "#0077ff";
+    ctx.fillStyle = "#1a544b";
     ctx.font = "bold 12px Segoe UI";
-    ctx.fillText("Space to upgrade", startX, cage.y + cage.h - 18);
+    ctx.fillText("Stash · Space to upgrade", startX, cage.y + cage.h - 18);
   }
 
   ctx.restore(); // <-- restores textAlign/textBaseline/etc.
@@ -731,7 +761,8 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawTiles();
   drawDecorations();
-  drawItems(); // add this line
+  drawItemPads();
+  drawItems();
   drawPlayer();
   drawHUD();
 }

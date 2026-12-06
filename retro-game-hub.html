@@ -41,7 +41,17 @@
       height: 50px;
       margin-inline: auto;
     }
-  </style>
+    .guest-header-copy a { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; }
+  .guest-header-copy a:focus-visible { outline:3px solid #ffdf4f; outline-offset:2px; }
+  .browse-help { color:#e2d9f6; margin:.35rem 0 .65rem; font-size:.875rem; }
+  .game-tile .game-tile-description { color:#e2dcf4; font-size:.8125rem; line-height:1.35; margin:0; overflow-wrap:anywhere; }
+  .game-tile .game-tile-play { margin-top:auto; }
+  #browse-heading { scroll-margin-top:1rem; }
+  .search-input-row { flex-wrap:wrap; }
+  #game-search { flex:1 1 8ch; width:0; }
+  @media (max-width:400px) { .search-icon { display:none; } }
+
+</style>
 </head>
     <style>
       :root {
@@ -452,7 +462,7 @@ body {
   }
 }
 
-/* Account invitation and return-from-game experience, 2026-11 */
+/* Arcade account entry points */
 header { min-height:var(--header-h); height:auto; }
 header .brand { flex-wrap:wrap; }
 .auth-area { flex-wrap:wrap; justify-content:flex-end; }
@@ -472,7 +482,7 @@ header .brand { flex-wrap:wrap; }
   border:2px solid #7e75d2;border-left:7px solid #ff64b8;
   border-radius:13px;box-shadow:0 8px 22px #050d2d88;
 }
-.account-intro[hidden],.return-prompt[hidden] {display:none!important;}
+.account-intro[hidden] {display:none!important;}
 .account-eyebrow {color:#ffeb78;font-size:12px;font-weight:950;letter-spacing:1.5px;margin:0 0 5px;}
 .account-intro h1 {font-size:clamp(21px,2.5vw,30px);line-height:1.13;margin:0 0 9px;color:#fff;}
 .account-intro p {color:#e4e8ff;margin:0 0 6px;font-size:15px;max-width:760px;}
@@ -484,21 +494,6 @@ header .brand { flex-wrap:wrap; }
 .hub-action.outline {background:#111d40;color:#fff;border-color:#77e5e4;}
 .hub-action.outline:hover {background:#20395c;}
 .hub-action:focus-visible,.auth-area button:focus-visible,.auth-area a:focus-visible,.auth-close:focus-visible {outline:3px solid #ffdf4f;outline-offset:3px;}
-.return-prompt {
-  position:fixed;right:16px;bottom:16px;z-index:80;
-  width:min(430px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;
-  background:linear-gradient(145deg,#302059,#161e46);border:3px solid #ffce6d;
-  border-radius:15px;padding:21px 19px 17px;
-  color:#fff;box-shadow:0 12px 42px #000b,0 0 0 4px #ff7ec044;
-}
-.return-prompt h2 {font-size:24px;line-height:1.1;margin:7px 27px 9px 0;color:#fff;}
-.return-prompt p {margin:0 0 12px;color:#e3eaff;font-size:14px;}
-.return-prompt .return-kicker {letter-spacing:1px;color:#fff27d;font-weight:950;font-size:12px;}
-.return-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px;}
-.return-actions .hub-action:first-child {grid-column:1 / -1;}
-.return-prompt .dismiss-return {position:absolute;right:11px;top:9px;color:#fff;background:transparent;border:0;font-size:24px;width:42px;height:42px;border-radius:8px;}
-.return-prompt .dismiss-return:hover {background:#ffffff25;}
-.return-secure-note {margin-top:10px!important;font-size:12px!important;color:#9ee5ed!important;}
 .auth-box {border:2px solid #9ae4ef;max-height:90dvh;overflow-y:auto;width:min(92vw,420px);}
 .auth-box h2 {font-size:24px;color:#fff;margin:0 35px 8px 0;}
 .auth-box label {display:block;margin-top:12px;font-size:13px;font-weight:750;color:#e9f7ff;}
@@ -521,9 +516,6 @@ header .brand { flex-wrap:wrap; }
  .auth-area #auth-status {width:100%;}
  .auth-area #auth-status:empty {display:none;}
  .account-intro-actions {grid-template-columns:1fr;}
- .return-prompt h2 {font-size:21px;}
- .return-actions {grid-template-columns:1fr;}
- .return-actions .hub-action:first-child {grid-column:auto;}
  .auth-actions {flex-wrap:wrap;}
 }
 
@@ -866,7 +858,7 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
         </div>
         <div class="spacer"></div>
 <div class="player-header-card" id="player-header-card" hidden aria-live="polite"><div class="player-header-avatar" id="player-header-avatar">🎮</div><div class="player-header-details"><div class="player-header-name" id="player-header-name">Player</div><div class="player-header-level" id="player-header-level">★ Level 1</div><div class="player-header-xp" id="player-header-xp">Loading XP…</div><div class="player-header-track" id="player-header-track" role="progressbar" aria-label="XP toward next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-header-fill" id="player-header-fill"></div></div></div></div>
-<div class="guest-header-copy" id="guest-header-copy"><strong>Level up your arcade adventure!</strong> Create a free account to earn XP, unlock rewards, and upgrade your avatar.</div>
+<div class="guest-header-copy" id="guest-header-copy"><a href="#browse-heading"><strong>Browse games</strong></a><br>Play free as a guest.</div>
 
 <div class="auth-area" aria-label="Player account">
   <span id="auth-status" aria-live="polite"></span>
@@ -881,14 +873,12 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
       <p id="session-storage-notice" role="status" hidden style="margin:8px 14px;padding:12px;border:1px solid #ffed56;border-radius:9px;color:#fff1ba;background:#302147;font-size:15px"></p>
       <section class="account-intro" id="account-intro" aria-labelledby="intro-title">
         <div>
-          <p class="account-eyebrow">★ PLAYER ACCOUNTS ARE OPEN</p>
-          <h1 id="intro-title">Your arcade adventure deserves an identity.</h1>
-          <p>Play free as a guest, or create an account to pick a full-body retro avatar and start your player profile. Achievements, active-play XP, and leaderboard tracking are rolling out soon.</p>
-          <p class="account-details">🔒 Account sign-in uses Supabase Auth. Your profile data is protected by account-specific database access rules.</p>
+          <h1 id="intro-title">Play free. Pick any game.</h1>
+          <p>Create a free Arcade ID to customize your avatar and earn XP in eligible games while signed in.</p>
         </div>
         <div class="account-intro-actions">
-          <button type="button" id="intro-signup-btn" class="hub-action primary">★ Create Free Account</button>
-          <button type="button" id="intro-login-btn" class="hub-action outline">Already a player? Log In</button>
+          <button type="button" id="intro-signup-btn" class="hub-action primary">Create Free Account</button>
+          <button type="button" id="intro-login-btn" class="hub-action outline">Log In</button>
         </div>
       </section>
 
@@ -896,7 +886,7 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
         <div>
           <span class="arcade-promo-kicker">✦ NEW: EXPLORE THE ARCADE FLOOR</span>
           <h2>Step into the arcade.</h2>
-          <p>Walk between twenty retro CRT cabinets, meet your own avatar and choose a game by stepping up to its screen. Keyboard and touchscreen supported. This is a solo playable preview; social multiplayer comes later.</p>
+          <p>Explore the solo arcade floor and play from its cabinets using a keyboard or touchscreen.</p>
         </div>
         <div class="hub-arcade-actions">
           <a href="arcade-floor.html" class="hub-action primary">🎮 Enter the Arcade Floor</a>
@@ -908,12 +898,13 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
           <div class="browse-heading-row">
             <div>
               <p class="browse-kicker">✦ THE GAME LIBRARY</p>
-              <h2 id="browse-heading">Find your next game</h2>
+              <h2 id="browse-heading" tabindex="-1">Find your next game</h2>
             </div>
-            <span class="browse-results" id="game-result-count" role="status" aria-live="polite">17 games</span>
+            <span class="browse-results" id="game-result-count" role="status" aria-live="polite"></span>
           </div>
+          <p class="browse-help">Search by title or filter by genre and device. Select a game to open it in a new tab.</p>
           <div class="search-field">
-            <label for="game-search">SEARCH BY GAME NAME</label>
+            <label for="game-search">SEARCH GAMES</label>
             <div class="search-input-row">
               <span class="search-icon" aria-hidden="true">⌕</span>
               <input id="game-search" type="search" placeholder="Find a game, e.g. Fallen Grid" autocomplete="off" spellcheck="false" aria-controls="gallery">
@@ -1029,19 +1020,6 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
       </div>
     </div>
 
-      <aside class="return-prompt" id="return-account-prompt" hidden aria-labelledby="return-heading" aria-live="polite">
-        <button type="button" id="dismiss-return-prompt" class="dismiss-return" aria-label="Dismiss account invitation">×</button>
-        <div class="return-kicker">★ NICE RUN!</div>
-        <h2 id="return-heading">Like that game? Make an Arcade ID!</h2>
-        <p>Create a free account to pick a retro avatar and prepare for badges, outfit rewards, and personal rankings as game tracking arrives.</p>
-        <div class="return-actions">
-          <button type="button" id="return-create-account" class="hub-action primary">★ Create Free Account</button>
-          <button type="button" id="return-log-in" class="hub-action outline">Log In</button>
-          <button type="button" id="return-maybe-later" class="hub-action outline">Maybe Later</button>
-        </div>
-        <p class="return-secure-note">Powered by Supabase Auth • Free guest play stays available.</p>
-      </aside>
-
       <div id="auth-modal" class="auth-modal" hidden role="dialog" aria-modal="true" aria-labelledby="auth-heading" aria-describedby="auth-summary">
         <div class="auth-box">
           <button id="auth-close-btn" class="auth-close" type="button" aria-label="Close login window">×</button>
@@ -1097,14 +1075,14 @@ function reportSessionStorage(user){
         {"id":"higher-or-lower","icon":"🃏","title":"Higher or Lower","href":"minigame/retro-classics/index.html?game=cards","img":"","desc":"Guess the next card from a shuffled 52-card deck.","genre":["cards","classics"],"platform":["desktop","mobile"]},
         {"id":"rock-paper-scissors","icon":"✊","title":"Rock Paper Scissors","href":"minigame/retro-classics/index.html?game=rps","img":"","desc":"Play ten rounds against a random computer opponent.","genre":["classics"],"platform":["desktop","mobile"]},
         {"id":"tic-tac-toe","icon":"❌","title":"Tic-Tac-Toe","href":"minigame/retro-classics/index.html?game=ttt","img":"","desc":"Play five boards against the computer.","genre":["board","classics"],"platform":["desktop","mobile"]},
-        {"id":"backyard-cornhole","icon":"🌽","title":"Backyard Cornhole","href":"minigame/retro-classics/index.html?game=cornhole","img":"","desc":"Aim and throw eight beanbags to score.","genre":["sports","classics"],"platform":["desktop","mobile"]},
+        {"id":"backyard-cornhole","icon":"🌽","title":"Backyard Cornhole","href":"minigame/retro-classics/index.html?game=cornhole","img":"","desc":"Aim and time your throws to win the backyard tournament.","genre":["sports","classics"],"platform":["desktop","mobile"]},
         {
           id: "brick-blitz",
           icon: "🧱",
           title: "Brick Blitz",
           href: "minigame/brick-blitz/index.html",
           img: "",
-          desc: "Bounce your glowing ball into pixel bricks, clear 12 levels, and earn first-clear arcade XP.",
+          desc: "Bounce the ball through 12 brick-breaking levels.",
           genre: ["arcade", "puzzle"],
           platform: ["desktop", "mobile"],
         },
@@ -1124,7 +1102,7 @@ function reportSessionStorage(user){
           title: "Grass Snake: Bug Hunt",
           href: "minigame/grass-snake/index.html",
           img: "",
-          desc: "Slither through pixel grass, eat bugs, grow longer and survive your own tail. Time-based XP on new records.",
+          desc: "Eat bugs, grow longer and avoid your tail.",
           genre: ["arcade"],
           platform: ["desktop", "mobile"],
         },
@@ -1174,7 +1152,7 @@ function reportSessionStorage(user){
           title: "Rink Putt",
           href: "minigame/hockey_shooter/index.html",
           img: "images/hockey-thumb.png",
-          desc: "Aim & bank the puck across a mini-rink. HTML5 Canvas.",
+          desc: "Bank the puck into the goal on a mini rink.",
           genre: ["arcade"],
           platform: ["desktop", "mobile"],
         },
@@ -1254,7 +1232,7 @@ function reportSessionStorage(user){
           title: "Whack‑a‑Bug",
           href: "minigame/whackgame.html",
           img: "images/whack-thumb.png",
-          desc: "Tap bugs, beat the timer, set a high score.",
+          desc: "Tap bugs to score in a 20-second round.",
           genre: ["arcade"],
           platform: ["desktop", "mobile"],
         },
@@ -1274,7 +1252,7 @@ function reportSessionStorage(user){
           title: "Ferret Life (WIP)",
           href: "minigame/ferret-life/index.html",
           img: "images/ferret-thumb.png",
-          desc: "Slice‑of‑life ferret sim. Work in progress.",
+          desc: "Collect items and unlock rooms as a ferret.",
           genre: ["sim"],
           platform: ["desktop"],
         },
@@ -1335,6 +1313,7 @@ function reportSessionStorage(user){
                 <span class="game-tile-icon" aria-hidden="true">${g.icon}</span>
                 <h3>${g.title}</h3>
                 <span class="game-tile-category">${g.genre[0]}</span>
+                <p class="game-tile-description">${g.desc}</p>
                 <span class="game-tile-play" aria-hidden="true">PLAY ↗</span>
               </a>
             </article>
@@ -1392,7 +1371,7 @@ function reportSessionStorage(user){
         });
       }
 
-// Account UI: prominent entry points, return-from-game invitation, and Supabase Auth.
+// Account entry points and Supabase Auth.
 const authModal = document.getElementById("auth-modal");
 const authOpenBtn = document.getElementById("auth-open-btn");
 const authCreateBtn = document.getElementById("auth-create-btn");
@@ -1416,7 +1395,6 @@ rememberEmail.addEventListener("change",storeRememberedEmail);
 const authHeading = document.getElementById("auth-heading");
 const authSummary = document.getElementById("auth-summary");
 const accountIntro = document.getElementById("account-intro");
-const returnPrompt = document.getElementById("return-account-prompt");
 const entryParams = new URLSearchParams(window.location.search);
 const requestedAccountMode = entryParams.get("auth");
 const requestedGameReturn = entryParams.get("return_to");
@@ -1448,12 +1426,9 @@ function resumeAfterSocialLogin(signedInUser) {
     }
   } catch (_error) { /* Never redirect offsite on sign-in. */ }
 }
-const GAME_PENDING_KEY = "retroHubPendingGuestGame";
-const GAME_INVITE_SHOWN_KEY = "retroHubGuestInviteShown";
 let currentPlayer = null;
 let authMode = "login";
 let lastAuthTrigger = null;
-let leftForGame = false;
 
 function setAuthMessage(message) {
   authMessage.textContent = message || "";
@@ -1469,7 +1444,7 @@ function openAuthModal(mode = "login") {
   lastAuthTrigger = document.activeElement;
   authHeading.textContent = isSignup ? "Create Your Free Arcade ID" : "Log In to Your Arcade ID";
   authSummary.textContent = isSignup
-    ? "Pick an avatar and set up your player profile. Badges and XP will arrive as game tracking launches."
+    ? "Pick an avatar and earn account XP in eligible games while signed in."
     : "Welcome back! Sign in to your avatar and player profile.";
   loginBtn.classList.toggle("is-primary", !isSignup);
   signupBtn.classList.toggle("is-primary", isSignup);
@@ -1506,11 +1481,6 @@ function showRecoveryForm() {
   setAuthMessage("");
   authPassword.focus();
 }
-function clearGuestPrompt() {
-  returnPrompt.hidden = true;
-  try { sessionStorage.removeItem(GAME_PENDING_KEY); } catch (_error) {}
-}
-
 let headerProfileRequest=0;
 async function refreshPlayerHeader(player){
  const request=++headerProfileRequest;
@@ -1583,7 +1553,6 @@ function updateAuthUI(user) {
     authCreateBtn.style.display = "none";
     logoutBtn.style.display = "inline-flex";
     accountIntro.hidden = true;
-    clearGuestPrompt();
   } else {
     authStatus.textContent = "";
     authOpenBtn.style.display = "inline-flex";
@@ -1593,60 +1562,10 @@ function updateAuthUI(user) {
   }
 }
 
-function recordGameLaunch(event) {
-  if (currentPlayer) return;
-  const link = event.target.closest("a[href]");
-  if (!link || !link.closest("#gallery")) return;
-  const card = link.closest(".card");
-  if (!card) return;
-  const game = GAMES.find(g => g.id === card.id);
-  if (!game) return;
-  try {
-    sessionStorage.setItem(GAME_PENDING_KEY, JSON.stringify({gameId: game.id, startedAt: Date.now()}));
-  } catch (_error) { /* Storage-disabled browsers can still play for free. */ }
-  leftForGame = false;
-}
-
-function inviteReturningGuest(returnedViaPageLoad = false) {
-  if (currentPlayer || !returnPrompt.hidden || authModal.hidden === false) return;
-  try {
-    if (sessionStorage.getItem(GAME_INVITE_SHOWN_KEY) === "yes") return;
-    const pending = JSON.parse(sessionStorage.getItem(GAME_PENDING_KEY) || "null");
-    if (!pending || !Number.isFinite(pending.startedAt)) return;
-    const elapsed = Date.now() - pending.startedAt;
-    if (elapsed < 5000 || elapsed > 12 * 60 * 60 * 1000) return;
-    if (!leftForGame && !returnedViaPageLoad) return;
-    returnPrompt.hidden = false;
-    sessionStorage.setItem(GAME_INVITE_SHOWN_KEY, "yes"); // Never interrupt repeatedly in the same tab session.
-    sessionStorage.removeItem(GAME_PENDING_KEY);
-    leftForGame = false;
-  } catch (_error) { /* Keep navigation usable even if storage is blocked. */ }
-}
-function closeReturnPrompt() { returnPrompt.hidden = true; }
-document.getElementById("gallery").addEventListener("click", recordGameLaunch);
-document.getElementById("gallery").addEventListener("auxclick", recordGameLaunch);
-window.addEventListener("blur", () => { leftForGame = true; });
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) leftForGame = true;
-  else inviteReturningGuest();
-});
-window.addEventListener("focus", () => inviteReturningGuest());
-window.addEventListener("pageshow", event => inviteReturningGuest(event.persisted || !!sessionStorage.getItem(GAME_PENDING_KEY)));
-
 authOpenBtn.addEventListener("click", () => openAuthModal("login"));
 authCreateBtn.addEventListener("click", () => openAuthModal("signup"));
 document.getElementById("intro-signup-btn").addEventListener("click", () => openAuthModal("signup"));
 document.getElementById("intro-login-btn").addEventListener("click", () => openAuthModal("login"));
-document.getElementById("return-create-account").addEventListener("click", () => {
-  closeReturnPrompt();
-  openAuthModal("signup");
-});
-document.getElementById("return-log-in").addEventListener("click", () => {
-  closeReturnPrompt();
-  openAuthModal("login");
-});
-document.getElementById("return-maybe-later").addEventListener("click", closeReturnPrompt);
-document.getElementById("dismiss-return-prompt").addEventListener("click", closeReturnPrompt);
 authCloseBtn.addEventListener("click", closeAuthModal);
 authModal.addEventListener("click", event => { if (event.target === authModal) closeAuthModal(); });
 document.addEventListener("keydown", event => {
@@ -1793,7 +1712,7 @@ logoutBtn.addEventListener("click", async () => {
 renderGallery();
 bindFilters();
 
-const accountEntries = [authOpenBtn, authCreateBtn, document.getElementById("intro-signup-btn"), document.getElementById("intro-login-btn"), document.getElementById("return-create-account"), document.getElementById("return-log-in")];
+const accountEntries = [authOpenBtn, authCreateBtn, document.getElementById("intro-signup-btn"), document.getElementById("intro-login-btn")];
 accountEntries.forEach(button => { button.disabled = true; });
 
 hubSdkReady.then(sdk => {
@@ -1817,7 +1736,7 @@ hubSdkReady.then(sdk => {
    if(error){reportSessionStorage(currentPlayer);console.warn("Session restoration:",error.code||error.message);return}
    const user=data?.session?.user||null;
    if(initialAuthRevision===authRevision)applyRestoredSession(user);
-   if(!user&&!currentPlayer){if(requestedAccountMode==="login"||requestedAccountMode==="signup")openAuthModal(requestedAccountMode);else inviteReturningGuest(true)}
+   if(!user&&!currentPlayer&&(requestedAccountMode==="login"||requestedAccountMode==="signup"))openAuthModal(requestedAccountMode);
   }).catch(error=>{reportSessionStorage(currentPlayer);console.warn("Session restoration unavailable:",error?.message)});
   window.addEventListener("pageshow",event=>{if(!event.persisted)return;const revision=authRevision;supabaseClient.auth.getSession().then(({data,error})=>{if(!error&&revision===authRevision)applyRestoredSession(data?.session?.user||null)}).catch(()=>{})});
   accountEntries.forEach(button => { button.disabled = false; });

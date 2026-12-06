@@ -455,49 +455,55 @@ function drawCar() {
   }
 }
 
+function paintedPanel(x, y, width, height, radius, color) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, radius);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
 function drawPowerupBar() {
-  const barX = 20,
-    barY = 50,
-    toothSize = 25,
-    max = 9;
-
-  ctx.fillStyle = "#000";
-  ctx.font = "20px sans-serif";
-  ctx.fillText("Teeth:", barX, barY - 10);
-
-  for (let i = 0; i < max; i++) {
-    const x = barX + i * (toothSize + 4);
+  paintedPanel(14, 58, 288, 54, 12, "#092c3a");
+  ctx.fillStyle = "#e2f8fa";
+  ctx.font = "700 21px system-ui, sans-serif";
+  ctx.fillText("Teeth", 24, 90);
+  for (let i = 0; i < 9; i++) {
+    const x = 90 + i * 23;
     if (i < toothCount) {
-      ctx.drawImage(images.tooth, x, barY, toothSize, toothSize);
+      ctx.drawImage(images.tooth, x, 72, 20, 22);
     } else {
-      ctx.strokeStyle = "#999";
-      ctx.strokeRect(x, barY, toothSize, toothSize);
+      paintedPanel(x + 2, 77, 15, 15, 5, "#527485");
     }
   }
 }
 
 function drawScore() {
-  ctx.fillStyle = "#000";
-  ctx.font = "20px sans-serif";
-  ctx.fillText("Score: " + score, 20, 24);
-  ctx.fillText("Level: " + level, 700, 30);
+  paintedPanel(14, 12, 162, 40, 11, "#092c3a");
+  paintedPanel(620, 12, 166, 40, 11, "#092c3a");
+  ctx.fillStyle = "#fffaf0";
+  ctx.font = "750 26px system-ui, sans-serif";
+  ctx.fillText("Score " + score, 24, 41);
+  ctx.textAlign = "right";
+  ctx.fillText("Level " + level, 775, 41);
+  ctx.textAlign = "left";
 }
 
 function drawGameOver() {
-  ctx.fillStyle = "rgba(0,0,0,0.7)";
+  ctx.fillStyle = "rgba(6,25,36,.72)";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#fff";
-  ctx.font = "40px sans-serif";
-  ctx.fillText("Game Over!", canvas.width / 2 - 120, canvas.height / 2);
-
-  // Draw Reset Button
-  ctx.fillStyle = "#fcd12a";
-  ctx.fillRect(resetBtn.x, resetBtn.y, resetBtn.width, resetBtn.height);
-  ctx.strokeStyle = "#000";
-  ctx.strokeRect(resetBtn.x, resetBtn.y, resetBtn.width, resetBtn.height);
-  ctx.fillStyle = "#000";
-  ctx.font = "16px sans-serif";
-  ctx.fillText("Play Again (enter)", resetBtn.x + 10, resetBtn.y + 26);
+  paintedPanel(188, 108, 424, 193, 20, "#0d3444");
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffdb8e";
+  ctx.font = "800 40px system-ui, sans-serif";
+  ctx.fillText("Ride complete", canvas.width / 2, 163);
+  ctx.fillStyle = "#fff8e9";
+  ctx.font = "600 26px system-ui, sans-serif";
+  ctx.fillText("Score " + score, canvas.width / 2, 207);
+  paintedPanel(resetBtn.x, resetBtn.y, resetBtn.width, resetBtn.height, 9, "#ffdb8e");
+  ctx.fillStyle = "#142f37";
+  ctx.font = "800 23px system-ui, sans-serif";
+  ctx.fillText("Play again", resetBtn.x + resetBtn.width / 2, resetBtn.y + 28);
+  ctx.textAlign = "left";
 
   resetBtn.visible = true;
 }
@@ -521,24 +527,80 @@ const car = {
 };
 
 // --- ROAD ---
+let boardwalkArt;
 function drawRoad() {
-  ctx.fillStyle = "#d6b88f";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  // vertical tapered planks
-  const planks = 20,
-    w0 = 40,
-    w1 = 10;
-  for (let i = 0; i < planks; i++) {
-    const xB = i * w0;
-    const xT = i * w1 + (canvas.width - planks * w1) / 2;
-    ctx.beginPath();
-    ctx.moveTo(xT, 0);
-    ctx.lineTo(xT + w1, 0);
-    ctx.lineTo(xB + w0, canvas.height);
-    ctx.lineTo(xB, canvas.height);
-    ctx.closePath();
-    ctx.fillStyle = i % 2 ? "#cba474" : "#e5c79c";
-    ctx.fill();
+  if (!boardwalkArt || boardwalkArt.width !== canvas.width || boardwalkArt.height !== canvas.height) {
+    boardwalkArt = document.createElement("canvas");
+    boardwalkArt.width = canvas.width;
+    boardwalkArt.height = canvas.height;
+    paintBoardwalk(boardwalkArt.getContext("2d"), canvas.width, canvas.height);
+  }
+  ctx.drawImage(boardwalkArt, 0, 0);
+}
+
+function paintBoardwalk(art, width, height) {
+  const water = art.createLinearGradient(0, 0, 0, height);
+  water.addColorStop(0, "#196e91");
+  water.addColorStop(.55, "#2399a8");
+  water.addColorStop(1, "#48bbad");
+  art.fillStyle = water;
+  art.fillRect(0, 0, width, height);
+  art.strokeStyle = "#c4f2df66";
+  art.lineWidth = 2;
+  for (let row = 0; row < 9; row++) {
+    const y = 27 + row * 46;
+    for (let col = 0; col < 9; col++) {
+      const x = col * 103 + (row % 2) * 23;
+      art.beginPath();
+      art.moveTo(x, y);
+      art.quadraticCurveTo(x + 15, y - 8, x + 38, y - 2);
+      art.stroke();
+    }
+  }
+
+  const near = 10, far = 144;
+  function deck(inset) {
+    art.beginPath();
+    art.moveTo(far + inset, 0);
+    art.lineTo(width - far - inset, 0);
+    art.lineTo(width - near - inset, height);
+    art.lineTo(near + inset, height);
+    art.closePath();
+  }
+  deck(-14);
+  art.fillStyle = "#a6e1c7";
+  art.fill();
+  deck(0);
+  art.fillStyle = "#e9be87";
+  art.fill();
+  art.save();
+  art.clip();
+  const grain = art.createLinearGradient(0, 0, 0, height);
+  grain.addColorStop(0, "#d2a47a");
+  grain.addColorStop(1, "#f4d09a");
+  art.fillStyle = grain;
+  art.fillRect(0, 0, width, height);
+  for (let i = 1; i < 21; i++) {
+    const y = height * Math.pow(i / 21, 1.62);
+    art.fillStyle = "#79583f6b";
+    art.fillRect(0, y, width, 1 + i / 22);
+    art.fillStyle = "#fff5d35e";
+    art.fillRect(0, y + 2, width, 1);
+    art.fillStyle = "#936a4d42";
+    const start = (i * 137) % width;
+    art.fillRect(start, y + 5, 38 + i * 2, 1);
+  }
+  art.restore();
+  for (const [top, bottom] of [[far, near], [width - far, width - near]]) {
+    art.beginPath();
+    art.moveTo(top, 0);
+    art.lineTo(bottom, height);
+    art.strokeStyle = "#936649";
+    art.lineWidth = 9;
+    art.stroke();
+    art.strokeStyle = "#ffe6b6";
+    art.lineWidth = 3;
+    art.stroke();
   }
 }
 

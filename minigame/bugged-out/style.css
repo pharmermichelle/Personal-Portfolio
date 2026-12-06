@@ -42,3 +42,14 @@ canvas {
 }
 
 .game-instructions { margin: 8px auto; padding: 0 8px; max-width: 800px; }
+
+body{background:#f5f3e3;color:#233e36;font-family:system-ui,sans-serif}
+#ui{padding:.8rem .7rem .4rem}
+#ui h1{font-size:clamp(1.55rem,5vw,2.4rem);margin:.25rem 0 .65rem;letter-spacing:-.03em}
+#stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem .8rem;max-width:800px;margin:auto;background:#21493d;border-radius:.8rem;color:#fff8e5;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.game-instructions{box-sizing:border-box;padding:.4rem .8rem;color:#36544a}
+canvas{background:#a6cf8d;border-color:#34594a;border-radius:.6rem}
+#startWaveBtn{background:#205548;border:1px solid #15382e;font-weight:750}
+#startWaveBtn:hover{background:#306456}
+#startWaveBtn:focus-visible{outline:3px solid #8b3a17;outline-offset:3px}
+#garden-result{background:#f8ddc1;border:1px solid #905142;border-radius:.55rem;padding:.75rem;margin:.65rem auto;max-width:48rem;color:#5d362a;text-align:center;font-weight:700}

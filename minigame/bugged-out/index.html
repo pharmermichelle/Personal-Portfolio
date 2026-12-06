@@ -12,7 +12,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Bugged Out!</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=20261205-garden" />
   
   <!-- Shared Retro Games Hub navigation -->
   <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="bugged-out" data-layout="normal" defer></script>
@@ -34,10 +34,12 @@
         <span id="wave">Wave: 1</span>
         <span id="health">Health: 🍓3/3</span>
         <span id="score">Score: 0</span>
+        <span id="upgrade-count">Upgrades: 0</span>
       </div>
     </div>
-    <p class="game-instructions">Select an open circle to place a tower. Start the wave when ready. Towers fire automatically. Select an existing tower to spend an upgrade token.</p>
+    <p class="game-instructions">Select + to place a tower, then start the wave. Towers fire automatically. Select a tower to spend one upgrade token or a numbered spot to unlock it for three.</p>
     <canvas id="gameCanvas" width="800" height="500"></canvas>
+    <p id="garden-result" role="status" hidden></p>
     <button id="startWaveBtn">Start Wave</button>
 
     <section class="ad-section" aria-label="Advertisement">
@@ -56,6 +58,6 @@
         (adsbygoogle = window.adsbygoogle || []).push({});
       </script>
     </section>
-    <script src="main.js?v=20261203-art-recovery"></script>
+    <script src="main.js?v=20261205-garden"></script>
   </body>
 </html>
