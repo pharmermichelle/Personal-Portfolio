@@ -1,0 +1,6 @@
+.arcade-app-panel{max-width:54rem;margin:1rem auto;padding:1rem;border:1px solid #82ccda;border-radius:1rem;background:#112841;color:#f5f8ff}
+.arcade-app-panel button,.arcade-app-panel a,.arcade-offline a{color:#122942;background:#ffd189;border:1px solid #ffe2ad;border-radius:.5rem;padding:.55rem .85rem;min-height:44px;font:inherit;font-weight:700}
+.arcade-app-panel button:disabled{opacity:.6}.arcade-app-panel label{display:flex;align-items:center;gap:.65rem;min-height:44px}
+.arcade-app-panel input{width:1.3rem;height:1.3rem}.arcade-app-panel :focus-visible,.arcade-offline :focus-visible{outline:3px solid #94efff;outline-offset:3px}
+.arcade-offline{background:#0f1d33;color:#f5f8ff;font:1rem/1.6 system-ui;margin:0;padding:2rem}.arcade-offline main{max-width:36rem;margin:auto}
+@media(display-mode:standalone){body.arcade-installed{padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left)}}

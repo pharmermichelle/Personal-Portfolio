@@ -52,6 +52,12 @@
   @media (max-width:400px) { .search-icon { display:none; } }
 
 </style>
+  <link rel="manifest" href="/arcade-app/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/arcade-app/apple-touch-icon.png">
+  <meta name="theme-color" content="#0f1d33">
+  <link rel="stylesheet" href="/arcade-app/pwa.css">
+  <script defer src="/arcade-app/install.js"></script>
+
 </head>
     <style>
       :root {
@@ -882,6 +888,11 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
         </div>
       </section>
 
+          <div class="arcade-app-panel" aria-label="Arcade app">
+  <button id="install-arcade" type="button">Install Arcade App</button>
+  <p id="install-arcade-help" role="status" hidden></p>
+  <button id="arcade-update" type="button" hidden>Reload to update Arcade</button>
+</div>
       <section class="walkable-arcade-promo" aria-label="Walkable arcade room">
         <div>
           <span class="arcade-promo-kicker">✦ NEW: EXPLORE THE ARCADE FLOOR</span>
