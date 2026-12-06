@@ -58,7 +58,7 @@
   <link rel="apple-touch-icon" href="/arcade-app/apple-mascot-v3.png">
 
   <link rel="stylesheet" href="/arcade-app/pwa.css">
-  <script defer src="/arcade-app/install.js"></script>
+  <script defer src="/arcade-app/install.js?v=install-card-1"></script>
 
 </head>
     <style>
@@ -851,6 +851,29 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
   .content > .right { order: 2; }
 }
 
+
+/* Arcade-only installation card; native installation and worker logic are unchanged. */
+.arcade-app-panel.arcade-install-card {
+  box-sizing:border-box; width:calc(100% - 24px); max-width:680px; margin:12px auto;
+  padding:12px 14px; border:2px solid #4eeaff; border-radius:14px;
+  background:linear-gradient(120deg,#26194e,#171335); color:#fff8ff;
+  box-shadow:4px 4px 0 #09061f66; text-align:center;
+}
+.arcade-install-card button {
+  min-height:44px; max-width:100%; border:1px solid #ffed56; border-radius:9px;
+  background:#ffed56; color:#26133b; box-shadow:0 3px 0 #ff4fba;
+  padding:.55rem 1rem; font-weight:850; line-height:1.3; white-space:normal;
+}
+.arcade-install-card button:focus-visible {outline:3px solid #4eeaff;outline-offset:4px}
+.arcade-install-card #arcade-update {margin-top:8px;background:#26194e;color:#fff8ff;border-color:#4eeaff;box-shadow:none}
+.arcade-install-card [hidden] {display:none!important}
+.arcade-install-card:has(> #install-arcade[hidden]):has(> #arcade-update[hidden]):has(> #install-arcade-help[hidden]) {display:none}
+.arcade-install-card #install-arcade-help {text-align:left; margin-top:12px; color:#f0e8fc; font-size:inherit; line-height:1.45; overflow-wrap:anywhere}
+.arcade-install-card #install-arcade-help ul {margin:0; padding-inline-start:1.35em; list-style:disc outside}
+.arcade-install-card #install-arcade-help li {margin:0 0 .45em}
+.arcade-install-card #install-arcade-help li::marker {color:#4eeaff}
+.arcade-install-card .arcade-install-note {margin:.65em 0 0;color:#d9cff2;font-size:.9em}
+
     </style>
   </head>
   <body>
@@ -890,11 +913,11 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
         </div>
       </section>
 
-          <div class="arcade-app-panel" aria-label="Arcade app">
-  <button id="install-arcade" type="button">Install Arcade App</button>
-  <p id="install-arcade-help" role="status" hidden></p>
-  <button id="arcade-update" type="button" hidden>Reload to update Arcade</button>
-</div>
+      <section class="arcade-app-panel arcade-install-card" aria-label="Arcade app">
+        <button id="install-arcade" type="button" aria-controls="install-arcade-help" aria-expanded="false">Install Arcade App</button>
+        <div id="install-arcade-help" role="status" hidden></div>
+        <button id="arcade-update" type="button" hidden>Reload to update Arcade</button>
+      </section>
       <section class="walkable-arcade-promo" aria-label="Walkable arcade room">
         <div>
           <span class="arcade-promo-kicker">✦ NEW: EXPLORE THE ARCADE FLOOR</span>
