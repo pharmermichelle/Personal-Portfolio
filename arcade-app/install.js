@@ -10,17 +10,30 @@
     event.preventDefault();
     prompt = event;
   });
-  window.addEventListener('appinstalled', () => { if (button) button.hidden = true; if (help) help.hidden = true; });
+  window.addEventListener('appinstalled', () => { if (button) button.hidden = true; if (help) help.hidden = true; button?.setAttribute('aria-expanded', 'false'); });
   button?.addEventListener('click', async () => {
     if (prompt) {
       const current = prompt;
       prompt = undefined;
       try { await current.prompt(); return; } catch { /* Show instructions below. */ }
     }
-    help.textContent = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-      ? 'Open this page in Safari. Tap Share, then Add to Home Screen.'
-      : 'Open this page in Chrome, Edge, or another supported browser. Choose Install app or Add to Home screen in its menu. If you are in an in-app browser, open the page in your regular browser first.';
+    if (!help) return;
+    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const steps = apple
+      ? ['Open this page in Safari.', 'Tap Share → Add to Home Screen.', 'Launch Arcade from your home screen.']
+      : ['Open in Chrome or Edge.', 'Tap ⋮ (browser menu) → Install app or Add to Home screen.', 'In a social app? Open in your regular browser first.'];
+    const list = document.createElement('ul');
+    for (const step of steps) {
+      const item = document.createElement('li');
+      item.textContent = step;
+      list.append(item);
+    }
+    const note = document.createElement('p');
+    note.className = 'arcade-install-note';
+    note.textContent = 'Already installed? Launch Arcade from your home screen.';
+    help.replaceChildren(list, note);
     help.hidden = false;
+    button?.setAttribute('aria-expanded', 'true');
   });
   if (!('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register('/arcade-sw.js').then(result => {
