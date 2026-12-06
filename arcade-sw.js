@@ -1,7 +1,17 @@
-const SHELL = 'retro-arcade-shell-install-v1';
+const SHELL = 'retro-arcade-shell-install-v2';
 const HUB = '/retro-game-hub.html';
 const OFFLINE = '/arcade-app/offline.html';
-const ASSETS = new Set([OFFLINE, '/arcade-app/pwa.css', '/arcade-app/icon-192.png', '/arcade-app/icon-512.png', '/arcade-app/icon-maskable.png', '/arcade-app/apple-touch-icon.png']);
+const ASSETS = new Set([OFFLINE,
+  '/arcade-app/pwa.css',
+  '/arcade-app/icon-cap-192-v2.png',
+  '/arcade-app/icon-cap-512-v2.png',
+  '/arcade-app/icon-cap-maskable-v2.png',
+  '/arcade-app/apple-cap-v2.png',
+  '/arcade-app/shortcut-cap-v2.png',
+  '/arcade-app/arcade-cap-v2.svg',
+  '/arcade-app/favicon-cap-v2.png',
+  '/arcade-app/favicon-cap-v2.ico',
+]);
 const arcadeRoute = path => [HUB, '/retro-player-profile.html', '/retro-leaderboards.html', '/arcade-floor.html', '/retro-arcade-feedback.html'].includes(path) || path.startsWith('/minigame/');
 self.addEventListener('install', event => event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...ASSETS]))));
 self.addEventListener('activate', event => event.waitUntil((async () => {
