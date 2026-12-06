@@ -6,6 +6,7 @@ const vm = require('node:vm');
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const exempt = {
+  "arcade-app/offline.html": "Service worker offline fallback, deliberately free of analytics.",
   "apps/public/index.html": "Separate React application; not a root static-site runtime entry.",
   "gaming/client-sites/boomwave/index.html": "Client-site example; separate owner/consent decision.",
   "gaming/client-sites/wastelens/index.html": "Client-site example; separate owner/consent decision.",
