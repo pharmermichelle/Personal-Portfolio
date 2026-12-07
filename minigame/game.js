@@ -865,6 +865,77 @@ const stories = {
       options: [],
     },
   },
+
+  healthcare: {
+    start: {
+      text: "Every Minute Matters — You are Maya, the triage nurse on an unusually busy evening in a fictional emergency department. Mr. Ellis, 68, arrives with his daughter. She says he suddenly dropped his keys and began speaking strangely. He is awake but his words are slurred and the right side of his face droops. A patient with a wrapped ankle is next on the waiting-room list. Your colleague is available to help. Who needs your attention first?",
+      options: [
+        { text: "Recognize a possible stroke and activate the emergency stroke pathway immediately.", next: "strokeAlert" },
+        { text: "Take the ankle patient first because they arrived earlier.", next: "ankleLoop" },
+        { text: "Send Mr. Ellis to routine registration before assessing him.", next: "registrationLoop" },
+      ],
+    },
+    ankleLoop: {
+      text: "The ankle patient is stable and has already had an initial assessment. You arrange for your colleague to reassess them and follow the department's waiting-room process. A sudden neurological change is more urgent than arrival order. Learning rewind: return to the moment Mr. Ellis arrives; no clinical time has elapsed in this simulation.",
+      options: [{ text: "Return to Mr. Ellis at triage.", next: "start" }],
+    },
+    registrationLoop: {
+      text: "Your charge nurse points out the new facial droop and speech difficulty. Administrative steps must not delay emergency evaluation. Your colleague can complete registration in parallel. Learning rewind: return to the original triage decision.",
+      options: [{ text: "Reassess the patient's priority.", next: "start" }],
+    },
+    strokeAlert: {
+      text: "You activate the hospital's stroke alert, notify the emergency clinician and ask a colleague to help immediately. Mr. Ellis is moved to the designated monitored assessment area. The team checks airway, breathing, circulation and vital signs; a colleague starts the protocol-directed bedside glucose check and neurological assessment. His daughter says he was acting normally at 6:10 p.m. and noticed the change at 6:25 p.m. What information is most urgent to communicate?",
+      options: [
+        { text: "Report the sudden symptoms, both times (last known well and discovery), vital signs and glucose as available.", next: "history" },
+        { text: "Record the arrival time as the time symptoms began.", next: "timeLoop" },
+        { text: "Wait until the entire medical history is entered before calling the stroke team.", next: "paperworkLoop" },
+      ],
+    },
+    timeLoop: {
+      text: "Arrival time is not the same as last known well. His daughter's account is critical for time-sensitive specialist decisions. Learning rewind: return to the history and handoff step, with the stroke alert still active.",
+      options: [{ text: "Clarify and report the timeline.", next: "strokeAlert" }],
+    },
+    paperworkLoop: {
+      text: "The stroke team should not wait for routine documentation. Important history, medications and allergies can be collected alongside emergency assessment and imaging. Learning rewind: return to the time-sensitive handoff.",
+      options: [{ text: "Coordinate the assessment and handoff.", next: "strokeAlert" }],
+    },
+    history: {
+      text: "The team confirms a concerning neurological deficit. His daughter mentions a blood thinner but cannot recall its name. You relay that uncertainty and ask a colleague to verify the medication record without delaying the urgent pathway. Mr. Ellis asks for water. At the same time another stable waiting-room patient asks when their rash will be seen.",
+      options: [
+        { text: "Keep him without oral intake until the protocol-directed swallow screen permits it; delegate the waiting-room reassessment.", next: "imaging" },
+        { text: "Give him water to see if he can swallow.", next: "swallowLoop" },
+        { text: "Leave the monitored patient to handle the stable rash yourself.", next: "rashLoop" },
+      ],
+    },
+    swallowLoop: {
+      text: "Stroke can impair swallowing even when someone is awake. The team explains that an approved swallow assessment is needed before oral intake. Learning rewind: the water has not been given; return to the bedside decision.",
+      options: [{ text: "Return to bedside safety.", next: "history" }],
+    },
+    rashLoop: {
+      text: "Your colleague reassesses the stable rash patient, offers an update and will escalate any change in condition. You remain with the time-sensitive stroke pathway and maintain a safe handoff. Learning rewind: return to Mr. Ellis's bedside.",
+      options: [{ text: "Coordinate both patients' care.", next: "history" }],
+    },
+    imaging: {
+      text: "The stroke team arrives and urgent brain imaging is arranged. Mr. Ellis's daughter is frightened. You explain that several conditions can mimic a stroke and imaging helps distinguish them; the specialist team will decide which treatment is appropriate. What should you do as the patient is transferred?",
+      options: [
+        { text: "Provide a structured handoff: symptoms, last known well, assessment findings, medication uncertainty and pending checks.", next: "handoff" },
+        { text: "Assume the new team has everything in the electronic record and leave without a verbal handoff.", next: "handoffLoop" },
+      ],
+    },
+    handoffLoop: {
+      text: "The receiving clinician asks for a clear verbal summary. Closed-loop communication helps prevent missing critical details during a transfer. Learning rewind: return to the handoff.",
+      options: [{ text: "Give the receiving team a structured report.", next: "imaging" }],
+    },
+    handoff: {
+      text: "Imaging identifies an ischemic stroke with a large-vessel blockage. The stroke specialist evaluates the risks, timeline and eligibility for treatment. The interventional team prepares for an urgent procedure. You document the assessment, escalation and transfer times, confirm that the receiving nurse has accepted care, and help the daughter understand the next steps.",
+      options: [{ text: "Follow the patient's story to the outcome.", next: "recovery" }],
+    },
+    recovery: {
+      text: "Two days later, you hear from the stroke unit. Mr. Ellis survived the emergency after specialist treatment, and his speech is improving. Recovery will take time, but he has a chance to return to the life he loves. His daughter sends a note: 'You saw what was happening before I even knew what to call it. Thank you.' You remember the colleague who checked the glucose, the team that performed the imaging, and the specialists who treated him. Your timely triage decision helped save his life — and the coordinated team made that possible.\n\nCase debrief: recognize acute neurological symptoms, escalate immediately, record last known well, coordinate parallel assessment and imaging, protect swallowing safety, and communicate a complete handoff. This is a fictional learning scenario, not clinical instruction or a substitute for local protocols.",
+      ending: "Every Minute Matters",
+      options: [],
+    },
+  },
 };
 
 // Each adventure tracks choices for its current run and endings across visits.
@@ -970,7 +1041,9 @@ function showNode(storyId, nodeKey) {
       }
     }
 
-    storyText.innerText +=
+    if (storyId === "healthcare") {
+      storyText.innerText += "\n\nCASE COMPLETE: " + node.ending + "\nOne successful outcome; revisit the case to practice the decision points.";
+    } else storyText.innerText +=
       "\n\n🏆 ENDING UNLOCKED: " + node.ending +
       "\n\nEndings discovered: " + discovered.length + " of " + allEndingNames.length +
       "\n\n✨ This adventure has more than one ending! Play again and choose a different path to discover them all.";
@@ -991,7 +1064,7 @@ function showNode(storyId, nodeKey) {
 
   if (!node.options || node.options.length === 0) {
     const button = document.createElement("button");
-    button.innerText = "🔄 Play Again";
+    button.innerText = storyId === "healthcare" ? "Revisit the case" : "🔄 Play Again";
     button.addEventListener("click", () => startStory(storyId));
     choices.appendChild(button);
   }
@@ -1002,3 +1075,4 @@ startStory("whimsical");
 startStory("horror");
 startStory("steampunk");
 startStory("itSupport");
+startStory("healthcare");
