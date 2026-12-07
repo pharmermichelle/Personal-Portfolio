@@ -28,6 +28,7 @@ async function mockAudio(page) {
   });
 }
 test('shared effects preference follows players across supported game routes; music stays disabled', async ({ page }) => {
+  test.setTimeout(90000);
   await mockAudio(page);
   const music = [];
   page.on('request', request => { if (/retro-audio-assets|retro-arcade-soundtracks/.test(request.url())) music.push(request.url()); });
@@ -54,6 +55,12 @@ test('shared effects preference follows players across supported game routes; mu
   await page.reload();
   await expect(page.locator('[data-retro-effects-toggle]').first()).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/minigame/claws-vs-paws/index.html');
+  // Finish the actual first-visit tutorial and campaign drawer before using header controls.
+  await page.getByRole('button',{name:'Got it!',exact:true}).click();
+  await page.getByRole('button',{name:'🐾 Paw-some! Got It',exact:true}).click();
+  await page.getByRole('button',{name:'Close menu',exact:true}).click();
+  await expect(page.locator('#overlay')).toBeHidden();
+  await expect(page.locator('#drawerBackdrop')).toBeHidden();
   await expect(page.getByText('Arcade audio', { exact: true })).toBeVisible();
   await expect(page.locator('#audioEffectsBtn')).toHaveAttribute('aria-pressed','true');
   await expect(page.locator('#soundToggle')).toHaveAttribute('aria-pressed','true');
@@ -61,7 +68,8 @@ test('shared effects preference follows players across supported game routes; mu
   await expect(page.locator('#soundToggle')).toHaveAttribute('aria-pressed','false');
   await page.locator('#soundToggle').click();
   await expect(page.getByRole('button',{name:'Mute arcade audio',exact:true})).toBeVisible();
-  await page.locator('#audioEffectsBtn').evaluate(el=>el.click());
+  await page.getByText('Arcade audio',{exact:true}).click();
+  await page.getByLabel('Sound effects',{exact:true}).uncheck();
   expect(await page.evaluate(()=>window.RetroArcadeAudio.settings.effects)).toBe(false);
   await page.goto('/minigame/brick-blitz/index.html');
   await expect(page.locator('[data-retro-effects-toggle]').first()).toHaveAttribute('aria-pressed','false');
