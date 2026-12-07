@@ -134,7 +134,7 @@ const game=Object.hasOwn(games,mode)?mode:"coin", [title,rules,max]=games[game];
 const gameIds={coin:"heads-or-tails",cards:"higher-or-lower",rps:"rock-paper-scissors",ttt:"tic-tac-toe",cornhole:"backyard-cornhole",dice:"five-dice-challenge",memory:"memory-match",four:"four-in-a-row",simon:"simon-says","2048":"2048",mines:"minesweeper",scramble:"word-scramble",hangman:"hangman",reaction:"reaction-time"};
 const headerScript=document.createElement("script");headerScript.src="../../retro-arcade-header.js?v=20261127-shared-xp";headerScript.dataset.gameId=gameIds[game];headerScript.dataset.shareGame=game;headerScript.dataset.layout="scroll";if(game==="simon")headerScript.addEventListener("load",()=>{
  const audio=document.createElement("script");
- audio.src="../../retro-arcade-audio.js?v=simon-effects";
+ audio.src="../../retro-arcade-audio.js?v=effects-only-2";
  audio.dataset.capability="simon-effects";
  document.head.append(audio);
 },{once:true});
