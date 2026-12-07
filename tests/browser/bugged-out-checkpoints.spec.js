@@ -71,3 +71,23 @@ test('Bugged Out invalid save falls back and storage failure allows play',async(
   expect((await state(page)).levels[0]).toBe(1);
   await expect(page.locator('#bugged-save-status')).toContainText('Saving unavailable');
 });
+
+test('Bugged Out defeat retries the last stable checkpoint',async({page})=>{
+  await page.goto(route);
+  await clickSpot(page,150,100);
+  page.on('dialog',d=>d.dismiss());
+  await page.locator('#startWaveBtn').click();
+  await page.evaluate(()=>{
+    strawberries=1;
+    score=20;
+    upgradeTokens=2;
+    const lost=new Bug();
+    lost.pathIndex=path.length-1;
+    lost.reachedEnd=true;
+    bugs=[lost];
+  });
+  await expect(page.locator('#bugged-retry')).toBeVisible();
+  await page.locator('#bugged-retry').click();
+  await expect(page.locator('#startWaveBtn')).toBeVisible();
+  expect(await state(page)).toMatchObject({wave:1,strawberries:3,score:0,upgradeTokens:0,levels:[1,0,0,0,0,0,0]});
+});
