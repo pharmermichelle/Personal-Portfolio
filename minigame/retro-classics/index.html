@@ -421,8 +421,8 @@ function spawnTile(){const empty=tiles.map((v,i)=>v? -1:i).filter(i=>i>=0);if(em
 
 // 2048 manual checkpoint: local, account-scoped, single-use on resume.
 // A checkpoint is convenience state only, never a reward receipt or server proof.
-let tileSaveOwner, tileSaveClient, tileSaveRevision=0, tileMoved=false;
-function tileSaveKey(){return tileSaveOwner===undefined?null:"retro-2048-checkpoint-v1:"+tileSaveOwner}
+let tileSaveOwner, tileSaveClient, tileSaveRevision=0, tileMoved=false, tileSaveTransition=false, tileRunId=null;
+function tileSaveKey(){return tileSaveTransition||tileSaveOwner===undefined?null:"retro-2048-checkpoint-v1:"+tileSaveOwner}
 function validTileCheckpoint(v){
  return !!v&&v.version===1&&Array.isArray(v.tiles)&&v.tiles.length===16&&
  v.tiles.every(n=>Number.isInteger(n)&&(n===0||(n>=2&&n<=1024&&(n&(n-1))===0)))&&
@@ -431,9 +431,9 @@ function validTileCheckpoint(v){
 }
 function readTileCheckpoint(){
  const k=tileSaveKey();if(!k)return {state:"waiting"};
- try{const raw=localStorage.getItem(k);if(raw===null)return {state:"empty"};
- const data=JSON.parse(raw);return validTileCheckpoint(data)?{state:"ready",data}:{state:"invalid"}}
- catch(_){return {state:"unavailable"}}
+ let raw;try{raw=localStorage.getItem(k)}catch(_){return {state:"unavailable"}}
+ if(raw===null)return {state:"empty"};
+ try{const data=JSON.parse(raw);return validTileCheckpoint(data)&&typeof data.runId==="string"&&data.runId.length>0&&data.runId.length<=80?{state:"ready",data}:{state:"invalid"}}catch(_){return {state:"invalid"}}
 }
 function tileSaveNotice(t){$("tile-save-status").textContent=t}
 function updateTileSaveControls(){
@@ -445,7 +445,7 @@ function updateTileSaveControls(){
 }
 function saveTileProgress(){
  if(game!=="2048"||done||!tileMoved)return;
- const k=tileSaveKey(),v={version:1,tiles:tiles.slice(),score};if(!k||!validTileCheckpoint(v))return;
+ const k=tileSaveKey(),v={version:1,tiles:tiles.slice(),score,runId:tileRunId};if(!k||!validTileCheckpoint(v))return;
  const previous=readTileCheckpoint();
  if(previous.state==="unavailable"){tileSaveNotice("Device storage is unavailable.");return}
  if((previous.state==="ready"||previous.state==="invalid")&&!window.confirm("Replace your previous saved 2048 game?"))return;
@@ -458,11 +458,17 @@ function resumeTileProgress(){
  const k=tileSaveKey(),saved=readTileCheckpoint();if(!k||saved.state!=="ready")return;
  if(tileMoved&&!done&&!window.confirm("Replace your current board with the saved game?"))return;
  try{localStorage.removeItem(k)}catch(_){tileSaveNotice("Could not open the saved game. Please try again.");return}
- tiles=saved.data.tiles.slice();score=saved.data.score;round=0;done=false;tileMoved=true;
+ if(done)beginReward();
+ tiles=saved.data.tiles.slice();score=saved.data.score;round=0;done=false;tileMoved=true;tileRunId=saved.data.runId;
  // No XP is granted on restore; the existing daily completion flow stays unchanged.
  hud();say("Saved game resumed.");render2048();tileSaveNotice("Resumed. Save progress again before leaving.");
 }
+function clearCompletedTileCheckpoint(){
+ const k=tileSaveKey(),saved=readTileCheckpoint();
+ if(k&&saved.state==="ready"&&saved.data.runId===tileRunId){try{localStorage.removeItem(k);tileSaveNotice("Game complete. Its saved checkpoint was cleared.");}catch(_){tileSaveNotice("Game complete. Could not clear the saved checkpoint.");}}
+}
 function applyTileSaveOwner(owner){
+ tileSaveTransition=false;
  const changed=tileSaveOwner!==undefined&&tileSaveOwner!==owner;
  tileSaveOwner=owner;
  if(changed){reset();say("Account changed. Start a new game or resume your own save.");}
@@ -475,7 +481,7 @@ function connectTileSaveAuth(){
  tileSaveClient=client;
  client.auth.onAuthStateChange((_event,session)=>{
   const owner=session?.user?.id||"guest",revision=++tileSaveRevision;
-  if(tileSaveOwner!==owner){$("tile-save").disabled=true;$("tile-resume").disabled=true;}
+  if(tileSaveOwner!==owner){tileSaveTransition=true;$("tile-save").disabled=true;$("tile-resume").disabled=true;}
   setTimeout(()=>{if(revision===tileSaveRevision&&tileSaveClient===client)applyTileSaveOwner(owner)},0);
  });
  const revision=tileSaveRevision;
@@ -492,7 +498,7 @@ function initTileSave(){
  updateTileSaveControls();
 }
 
-function moveTile(dir){if(done)return;const m=slideTiles(tiles,dir);if(!m.changed)return;tileMoved=true;tiles=m.next;score+=m.gain;spawnTile();if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();if(tiles.includes(2048))finishSingle(score,"2048 reached!");else if(!["left","right","up","down"].some(d=>slideTiles(tiles,d).changed))finishSingle(score,"No moves left.");else say("Keep merging tiles.");render2048()}
+function moveTile(dir){if(done)return;const m=slideTiles(tiles,dir);if(!m.changed)return;tileMoved=true;tiles=m.next;score+=m.gain;spawnTile();if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();if(tiles.includes(2048)){clearCompletedTileCheckpoint();finishSingle(score,"2048 reached!")}else if(!["left","right","up","down"].some(d=>slideTiles(tiles,d).changed)){clearCompletedTileCheckpoint();finishSingle(score,"No moves left.")}else say("Keep merging tiles.");render2048()}
 function render2048(){arena.replaceChildren();const grid=document.createElement("div");grid.className="board grid2048";tiles.forEach(v=>{const d=document.createElement("div");d.className="tile2048";d.textContent=v||"";grid.append(d)});arena.append(grid);actions([["← Left",()=>moveTile("left")],["↑ Up",()=>moveTile("up")],["↓ Down",()=>moveTile("down")],["→ Right",()=>moveTile("right")]]);updateTileSaveControls()}
 function neighbors(i){const r=Math.floor(i/8),col=i%8,a=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){let y=r+dr,x=col+dc;if((dr||dc)&&y>=0&&y<8&&x>=0&&x<8)a.push(y*8+x)}return a}
 function placeMines(first){const safe=new Set([first,...neighbors(first)]);mineSet=new Set(shuffle(Array.from({length:64},(_,i)=>i).filter(i=>!safe.has(i))).slice(0,10))}
@@ -554,6 +560,6 @@ function renderScramble(){arena.replaceChildren();face(round===max?"✓":scrambl
 function renderHangman(){arena.replaceChildren();face(round===max?"✓":[...word].map(v=>lettersUsed.has(v)?v:"_").join(" "),"word");if(round>=max)return;const d=document.createElement("div");d.textContent="Incorrect: "+wrong+"/6";arena.append(d);const grid=document.createElement("div");grid.className="letters";for(const v of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){grid.append(button(v,()=>{if(lettersUsed.has(v))return;lettersUsed.add(v);if(!word.includes(v))wrong++;if([...word].every(ch=>lettersUsed.has(ch)))finishWord(true,"Solved!",renderHangman);else if(wrong>=6)finishWord(false,"Out of guesses.",renderHangman);else{say(word.includes(v)?"Correct letter.":"Incorrect letter.");renderHangman()}},lettersUsed.has(v)))}arena.append(grid)}
 function renderReaction(){arena.replaceChildren();const label=round>=max?"Finished":reactionPhase==="wait"?"WAIT…":reactionPhase==="ready"?"TAP NOW!":"Start attempt";const b=button(label,()=>{if(round>=max)return;if(reactionPhase==="idle"){reactionPhase="wait";renderReaction();say("Wait for green.");const token=epoch;reactionTimer=setTimeout(()=>{if(token!==epoch||reactionPhase!=="wait")return;reactionPhase="ready";renderReaction();reactionStart=performance.now();say("Tap now!")},1200+randomInt(2801))}else if(reactionPhase==="wait"){clearTimeout(reactionTimer);reactionPhase="idle";add(0,"Too early!");renderReaction()}else{const ms=Math.max(0,Math.round(performance.now()-reactionStart));reactionPhase="idle";add(Math.max(0,1000-ms),ms+" ms.");renderReaction()}},round>=max);b.className="reaction "+reactionPhase;arena.append(b)}
 document.addEventListener("keydown",e=>{if(game!=="2048"||done)return;const dir={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"}[e.key];if(dir){e.preventDefault();moveTile(dir)}});
-function reset(){if(game==='cornhole')resetToss();beginReward();epoch++;clearTimeout(reactionTimer);tiles=Array(16).fill(0);mineSet=new Set();revealed=new Set();flags=new Set();flagMode=false;words=[];reactionPhase="idle";if(game==="2048"){tileMoved=false;spawnTile();spawnTile()}if(game==="scramble"||game==="hangman"){words=shuffle(wordBank.slice()).slice(0,5);word=words[0];} round=0;score=0;done=false;landing=null;aim=0;power=50;board=Array(9).fill("");fourBoard=Array(42).fill("");resetDiceRound();used={};memoryCards=game==="memory"?shuffle([...symbols,...symbols]):[];flipped=[];matched=[];moves=0;if(game==="scramble"||game==="hangman")nextWord();if(game==="cards"){deck=shuffle(Array.from({length:52},(_,i)=>({rank:i%13+2,suit:["♠","♥","♦","♣"][Math.floor(i/13)]})));current=deck.pop()}hud();say((game==="ttt"||game==="four")?"Your turn.":"Ready to play.");({coin:renderCoin,cards:renderCards,rps:renderRps,ttt:renderBoard,cornhole:renderCornhole,dice:renderDice,memory:renderMemory,four:renderFour,simon:renderSimon,"2048":render2048,mines:renderMines,scramble:renderScramble,hangman:renderHangman,reaction:renderReaction})[game]()}
+function reset(){if(game==='cornhole')resetToss();beginReward();epoch++;clearTimeout(reactionTimer);tiles=Array(16).fill(0);mineSet=new Set();revealed=new Set();flags=new Set();flagMode=false;words=[];reactionPhase="idle";if(game==="2048"){tileMoved=false;tileRunId=crypto.randomUUID();spawnTile();spawnTile()}if(game==="scramble"||game==="hangman"){words=shuffle(wordBank.slice()).slice(0,5);word=words[0];} round=0;score=0;done=false;landing=null;aim=0;power=50;board=Array(9).fill("");fourBoard=Array(42).fill("");resetDiceRound();used={};memoryCards=game==="memory"?shuffle([...symbols,...symbols]):[];flipped=[];matched=[];moves=0;if(game==="scramble"||game==="hangman")nextWord();if(game==="cards"){deck=shuffle(Array.from({length:52},(_,i)=>({rank:i%13+2,suit:["♠","♥","♦","♣"][Math.floor(i/13)]})));current=deck.pop()}hud();say((game==="ttt"||game==="four")?"Your turn.":"Ready to play.");({coin:renderCoin,cards:renderCards,rps:renderRps,ttt:renderBoard,cornhole:renderCornhole,dice:renderDice,memory:renderMemory,four:renderFour,simon:renderSimon,"2048":render2048,mines:renderMines,scramble:renderScramble,hangman:renderHangman,reaction:renderReaction})[game]()}
 $("reset").addEventListener("click",()=>{if(game==="cornhole"){if(!cornAuthInitialized||cornLoading)return;if(cornRunOwner==="guest")try{localStorage.removeItem("retro-cornhole-guest-v2")}catch(_){}const wasGuest=cornRunOwner==="guest";reset();if(wasGuest){cornRunOwner="guest";cornGuestSave()}return}reset()});try{if(!globalThis.crypto?.getRandomValues)throw Error("Secure randomness unavailable.");reset();initTileSave();if(game==="cornhole"){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else setTimeout(()=>{if(!cornAuthInitialized&&!cornLoading){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else{cornAuthInitialized=true;cornRunOwner="guest";xpMessage("Account connection unavailable. Playing as guest; reload to reconnect.");renderCornhole()}}},5000)}}catch(e){say("Game could not start: "+e.message);$("reset").disabled=true}
 </script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script><script>try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(_){}</script></body></html>
