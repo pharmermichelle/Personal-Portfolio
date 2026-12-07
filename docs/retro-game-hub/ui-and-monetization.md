@@ -22,3 +22,47 @@
 2. Keep rewarded actions opt-in. Offer a meaningful optional convenience, such as a hint after the free hint. Base gameplay, completion XP and competitive standing should remain available without watching. Use separate approved GAM rewarded inventory per game.
 3. In automated tests intercept publisher and analytics requests and use fake GPT events. Exercise grant, early close, duplicate events, no fill, unsupported devices, blocked scripts and timeout. Check that the matching grant delivers one in-game reward and the controls recover after all terminal states.
 4. Measure real aggregate retention, opt-in rate, fill, viewability and revenue per session only through approved publisher and analytics setup. Establish a baseline before changing display density or opening new inventory. Keep monetization experiments off production pending operational approval.
+
+
+## Gameplay boundaries and AdSense Auto ads
+
+Owner Android screenshots of v1.0.2 showed Auto ads inside the 2048 directional-control grid. Mock-ad CI did not reproduce actual publisher placements. The Classics template now has a stable `#arcade-gameplay` region (score, board, controls, save/resume and XP) and a separate `#arcade-display-ad` section. Its existing manual ad unit, client, slot and size are unchanged. The region is an exclusion-preview anchor, **not** a Google-recognized opt-out attribute.
+
+Use [Google's Excluded areas instructions](https://support.google.com/adsense/answer/12626543): Ads > edit michellew.io > Excluded areas > navigate to the game in the preview > select the proposed in-page ad locations within the gameplay area > Apply to site. Keep permitted noninteractive placements and existing manual units. Verify selectors in the actual preview; do not assume selecting one region protects every layout or descendant. AdSense controls the effective exclusion; allow up to one hour after application. Do not hide, move, crop or remove a served ad with CSS or JavaScript. Overlay ads (anchor, vignette and side rail) are separate settings and not covered by excluded areas.
+
+### Source audit and exclusion-preview map
+
+All 34 catalog games share 21 HTML routes. The following selectors are existing source anchors (not confirmed AdSense rules). One manual display unit per template except Lemon Pound Cake (two). No ad inventory or account settings were changed by this audit.
+
+| Game/template | Gameplay/control anchors to review in preview | Existing manual ad area |
+| --- | --- | --- |
+| Retro Classics (14 games) | `#arcade-gameplay`, `#arena`, `#tile-save-panel` (2048) | `#arcade-display-ad` |
+| Brick Blitz | `#game-stage`, `.steering`, `.actions`, `.cloud-progress` | `.ad` |
+| Neon Pong | `#field`, `.actions`, `.scoreboard` | `.adarea` |
+| Grass Snake | `#play-field`, `.controls` | `.ad-area` |
+| Claws vs. Paws | `.arena`, `.claws-save`, `#drawerBackdrop`, `#overlay` | `.game-ad-footer` |
+| Cut the Cheese | `main.game-shell`, `.board-wrap`, `.tool-tray` | `.ad-section` outside main |
+| Fallen Grid | `main.game-shell`, `.game-stage`, `.touch-controls` | `.below-game .ad-banner` |
+| Revive Nature | `#game-shell`, `#modal-backdrop` | Separate body-level ad section |
+| Rink Putt | `.wrap`, `.toolbar`, `#game`; staged redesign uses `#rink-stage` | Separate body-level ad section |
+| Hockey Gear Rush | `.game-grid`, `.scoreboard`, `#tutorial` | `.ad-slot` |
+| Survive 2026 | `#gameWrap` | Separate body-level ad section |
+| Acorn Ascent | `.game-stage`, `#game-wrapper`, `#final-screen` | `.ad-section` |
+| Bugged Out | `#ui`, `#gameCanvas` | `.ad-section` |
+| Coastline Cruiser | `.scoreboard`, `#gameCanvas`, `.controls` | `.ad-section` |
+| Lemon Pound Cake | `.scene-panel`, `.build-card`, `.upgrade-panel`, `.win-actions`, `#startModal` | `.ad-container`, `.win-ad`; review win modal separation before any monetization change |
+| Wizard's Mana Forge | `#game-container`, `#stats`, `#golem-container` | Separate body-level ad section |
+| Whack-a-Bug | `#game`, `.controls`, `#whack-result` | Separate body-level ad section |
+| Choose Your Adventure | `#game-grid` | `.ad-section` |
+| Ferret Life | `#upgradeTopBar`, `#gameWrapper`, `.ferret-touch-controls` | `.ad-section` |
+| Inbox Hero | `#game-container` | Separate body-level ad section |
+| Community Garden | `#garden-container`, `#kpi-container` | Separate body-level ad section |
+
+The Classics route covers Simon Says, 2048, Minesweeper, Word Scramble, Hangman, Reaction Time, Five Dice Challenge, Memory Match, Four in a Row, Heads or Tails, Higher or Lower, Rock Paper Scissors, Tic-Tac-Toe and Backyard Cornhole. Check preview with the actual dynamic game controls visible; URL query variations may change the layout.
+
+### Release gate
+
+- Browser automation must verify manual ad units are outside gameplay boundaries and test control geometry without contacting live ads. Test load/no-fill with inert fixtures; a mock pass is not live ad acceptance.
+- Owner must apply and verify the supported publisher exclusions. If the preview cannot select the problematic dynamic control region, use [page exclusions](https://support.google.com/adsense/answer/9262311) narrowly for the affected template as the reliable fallback, preserving manual units. No whole-site change without approval.
+- Physically retest Android Chrome and installed PWA with normal real ad delivery: 2048 board and direction buttons, save/resume, and other representative games. Do not click ads for testing. Review anchor/overlay settings separately if they obstruct controls.
+- Maintain aggregate revenue and retention baselines through the publisher dashboard; there is no guaranteed revenue outcome. Recheck exclusions after DOM changes, particularly the pending Rink Putt redesign. Keep unrelated portfolio routes and rewarded inventory unchanged.
