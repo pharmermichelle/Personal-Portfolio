@@ -11,7 +11,8 @@
   }
   const fullAudio = preview || window.RETRO_ARCADE_AUDIO_ENABLED === true;
   const simonEffects = document.currentScript.dataset.capability === 'simon-effects';
-  if (window.RetroArcadeAudio || (!fullAudio && !simonEffects)) return;
+  const gameEffects = document.currentScript.dataset.capability === 'game-effects';
+  if (window.RetroArcadeAudio || (!fullAudio && !simonEffects && !gameEffects)) return;
   if (preview) document.documentElement.dataset.retroAudioPreview = '';
   const base = new URL('./', document.currentScript.src);
   const tracks = {
@@ -252,7 +253,7 @@
 
   const quietForFanfares = () => activeCuePriority < 3 && (pendingCue?.priority ?? 0) < 3;
   async function sample(path, { rate = 1, level = 1, shouldPlay = quietForFanfares } = {}) {
-    if (!fullAudio || !canPlayEffects()) return;
+    if ((!fullAudio && !gameEffects) || !canPlayEffects()) return;
     const version = effectsVersion;
     const pathUrl = new URL(path, location.href);
     if (pathUrl.origin !== location.origin) return;
@@ -373,10 +374,11 @@
         else control.value = settings[control.name];
       }
       for (const button of document.querySelectorAll('[data-retro-effects-toggle]')) {
-        button.setAttribute('aria-pressed', String(settings.effects));
-        const label = settings.effects ? 'Sound on' : 'Sound off';
+        const enabled = settings.effects && !settings.muted;
+        button.setAttribute('aria-pressed', String(enabled));
+        const label = enabled ? 'Sound on' : 'Sound off';
         button.setAttribute('aria-label', label);
-        button.textContent = button.dataset.retroEffectsToggle === 'icon' ? (settings.effects ? '🔊' : '🔇') : label;
+        button.textContent = button.dataset.retroEffectsToggle === 'icon' ? (enabled ? '🔊' : '🔇') : label;
       }
     }
     for (const control of controls) {
@@ -386,7 +388,10 @@
       });
     }
     document.addEventListener('click', event => {
-      if (event.target.closest?.('[data-retro-effects-toggle]')) configure({ effects: !settings.effects });
+      if (event.target.closest?.('[data-retro-effects-toggle]')) {
+        const enabled = settings.effects && !settings.muted;
+        configure(enabled ? { effects: false } : { effects: true, muted: false });
+      }
       if (event.isTrusted && event.composedPath().some(node => node.matches?.('button, summary, [role="button"]')) &&
         performance.now() - lastClick >= 150) {
         lastClick = performance.now();
