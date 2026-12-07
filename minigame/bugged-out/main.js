@@ -209,8 +209,10 @@ function saveCheckpoint() {
       }))
     }));
     saveStatus.textContent = "Garden checkpoint saved on this device.";
+    return true;
   } catch {
     saveStatus.textContent = "Saving unavailable. Progress may be lost when you leave.";
+    return false;
   }
 }
 
@@ -384,8 +386,7 @@ function startNextWave() {
 const startWaveBtn = document.getElementById("startWaveBtn");
 startWaveBtn.addEventListener("click", () => {
   if (inBuildPhase && !gameOver && !resetting) {
-    saveCheckpoint();
-    saveStatus.textContent += " Leaving now retries this wave from its start.";
+    if (saveCheckpoint()) saveStatus.textContent += " Leaving now retries this wave from its start.";
     startWaveBtn.style.display = "none";
     startNextWave();
   }
