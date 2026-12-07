@@ -396,7 +396,7 @@ function draw() {
     ctx.fillStyle = "#f5f5f5";
     ctx.textAlign = "center";
     ctx.font = "bold 28px system-ui";
-    ctx.fillText("SYSTEM FAILURE", canvas.width / 2, canvas.height / 2);
+    ctx.fillText(gridCheckpoint?.complete ? "SYSTEM RESTORED" : "SYSTEM FAILURE", canvas.width / 2, canvas.height / 2);
   }
 }
 
