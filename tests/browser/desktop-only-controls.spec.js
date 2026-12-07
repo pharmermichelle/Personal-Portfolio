@@ -19,6 +19,11 @@ test('Bugged Out maps the first tower spot on a scaled canvas and prevents overl
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.reload();
   await expect(start).toBeVisible();
+  expect(await page.evaluate('towers.length')).toBe(1);
+  // A reload retries the saved build. Explicit reset is needed for the no-tower loss case.
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#bugged-reset').click();
+  await expect(start).toBeVisible();
   expect(await page.evaluate('towers.length')).toBe(0);
   let loss;
   page.once('dialog', async dialog => {
@@ -29,7 +34,8 @@ test('Bugged Out maps the first tower spot on a scaled canvas and prevents overl
   await page.clock.runFor(45000);
   expect(loss).toBe('Game Over!');
   await expect(page.locator('#health')).toHaveText('Health: 🍓0/3');
-  await page.reload();
+  await expect(page.locator('#bugged-retry')).toBeVisible();
+  await page.locator('#bugged-retry').click();
   await expect(start).toBeVisible();
   await expect(page.locator('#health')).toHaveText('Health: 🍓3/3');
 });

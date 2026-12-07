@@ -35,6 +35,10 @@ let score = 0;
 let upgradeTokens = 0;
 let inBuildPhase = true;
 let pendingSpawns = 0;
+let gameOver = false;
+let resetting = false;
+const checkpointKey = "retro-bugged-out-checkpoint-v1";
+const saveStatus = document.getElementById("bugged-save-status");
 const waveText = document.getElementById("wave");
 const healthText = document.getElementById("health");
 const scoreText = document.getElementById("score");
@@ -193,6 +197,79 @@ class Tower {
     ctx.drawImage(img, this.x - 24, this.y - 24, 48, 48);
   }
 }
+// Save only stable build-phase state, never partially completed waves.
+function saveCheckpoint() {
+  if (resetting || gameOver || !inBuildPhase) return;
+  try {
+    localStorage.setItem(checkpointKey, JSON.stringify({
+      version: 1, wave, strawberries, score, upgradeTokens,
+      spots: towerSpots.map(spot => ({
+        locked: spot.locked,
+        level: towers.find(tower => tower.x === spot.x && tower.y === spot.y)?.level || 0
+      }))
+    }));
+    saveStatus.textContent = "Garden checkpoint saved on this device.";
+    return true;
+  } catch {
+    saveStatus.textContent = "Saving unavailable. Progress may be lost when you leave.";
+    return false;
+  }
+}
+
+function restoreCheckpoint() {
+  try {
+    const raw = localStorage.getItem(checkpointKey);
+    if (raw === null) return false;
+    const data = JSON.parse(raw);
+    const integer = (value, min, max) => Number.isSafeInteger(value) && value >= min && value <= max;
+    if (!data || data.version !== 1 ||
+        !integer(data.wave, 1, 10000) ||
+        !integer(data.strawberries, 1, 3) ||
+        !integer(data.score, 0, Number.MAX_SAFE_INTEGER) || data.score % 10 !== 0 ||
+        !integer(data.upgradeTokens, 0, data.score / 10) ||
+        !Array.isArray(data.spots) || data.spots.length !== towerSpots.length ||
+        !data.spots.every((spot, i) => spot && typeof spot.locked === "boolean" &&
+          integer(spot.level, 0, 3) && !(spot.locked && spot.level) && !(i < 4 && spot.locked))) {
+      throw new Error("Invalid checkpoint");
+    }
+    wave = data.wave;
+    strawberries = data.strawberries;
+    score = data.score;
+    upgradeTokens = data.upgradeTokens;
+    towers = [];
+    data.spots.forEach((saved, i) => {
+      const spot = towerSpots[i];
+      spot.locked = saved.locked;
+      spot.filled = saved.level > 0;
+      if (spot.filled) {
+        const tower = new Tower(spot.x, spot.y);
+        while (tower.level < saved.level) tower.upgrade();
+        towers.push(tower);
+      }
+    });
+    waveText.textContent = "Wave: " + wave;
+    healthText.textContent = "Health: 🍓" + strawberries + "/3";
+    scoreText.textContent = "Score: " + score;
+    saveStatus.textContent = "Garden restored. Ready for wave " + wave + ".";
+    return true;
+  } catch {
+    saveStatus.textContent = "Saved garden unavailable or invalid. Starting fresh.";
+    return false;
+  }
+}
+
+function startNewGarden() {
+  if (!window.confirm("Start a new garden? This clears saved Bugged Out progress on this device.")) return;
+  try {
+    localStorage.removeItem(checkpointKey);
+  } catch {
+    saveStatus.textContent = "Could not clear the checkpoint. No reset performed.";
+    return;
+  }
+  resetting = true;
+  location.reload();
+}
+
 // === PROJECTILE CLASS ===
 class Projectile {
   constructor(x, y, target) {
@@ -233,6 +310,7 @@ class Projectile {
 }
 // === EVENT: PLACE TOWER ===
 canvas.addEventListener("click", (e) => {
+  if (gameOver || resetting) return;
   const rect = canvas.getBoundingClientRect();
   const mx = (e.clientX - rect.left - canvas.clientLeft) * canvas.width / canvas.clientWidth;
   const my = (e.clientY - rect.top - canvas.clientTop) * canvas.height / canvas.clientHeight;
@@ -248,6 +326,7 @@ canvas.addEventListener("click", (e) => {
     ) {
       tower.upgrade();
       upgradeTokens--;
+      saveCheckpoint();
       return;
     }
   }
@@ -260,10 +339,12 @@ canvas.addEventListener("click", (e) => {
       if (spot.locked && upgradeTokens >= 3) {
         spot.locked = false;
         upgradeTokens -= 3;
+        saveCheckpoint();
         return;
       } else if (!spot.filled && !spot.locked) {
         towers.push(new Tower(spot.x, spot.y));
         spot.filled = true;
+        saveCheckpoint();
         return;
       }
     }
@@ -304,7 +385,8 @@ function startNextWave() {
 // === MAIN GAME LOOP ===
 const startWaveBtn = document.getElementById("startWaveBtn");
 startWaveBtn.addEventListener("click", () => {
-  if (inBuildPhase) {
+  if (inBuildPhase && !gameOver && !resetting) {
+    if (saveCheckpoint()) saveStatus.textContent += " Leaving now retries this wave from its start.";
     startWaveBtn.style.display = "none";
     startNextWave();
   }
@@ -388,7 +470,9 @@ function updateGame(timestamp) {
       healthText.textContent = "Health: 🍓" + strawberries + "/3";
       if (strawberries <= 0) {
         endNotice.hidden = false;
-        endNotice.textContent = "Garden overrun · Final score " + score + ". Reload to try again.";
+        gameOver = true;
+        endNotice.textContent = "Garden overrun · Final score " + score + ". Retry your last checkpoint or start a new garden.";
+        document.getElementById("bugged-retry").hidden = false;
         alert("Game Over!");
         return;
       }
@@ -416,12 +500,18 @@ function updateGame(timestamp) {
   // Check if wave is done and no bugs remain
   if (!inBuildPhase && pendingSpawns === 0 && bugs.length === 0) {
     inBuildPhase = true;
+    projectiles = [];
+    waveText.textContent = "Wave: " + wave;
     startWaveBtn.style.display = "block";
+    saveCheckpoint();
   }
 
   requestAnimationFrame(updateGame);
 }
 
-// Game starts in build phase — wait for player to click start
+// Restore a stable build phase before starting animation.
+restoreCheckpoint();
+document.getElementById("bugged-reset").addEventListener("click", startNewGarden);
+document.getElementById("bugged-retry").addEventListener("click", () => { resetting = true; location.reload(); });
 startWaveBtn.style.display = "block";
 requestAnimationFrame(updateGame);

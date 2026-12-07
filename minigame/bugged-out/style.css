@@ -53,3 +53,9 @@ canvas{background:#a6cf8d;border-color:#34594a;border-radius:.6rem}
 #startWaveBtn:hover{background:#306456}
 #startWaveBtn:focus-visible{outline:3px solid #8b3a17;outline-offset:3px}
 #garden-result{background:#f8ddc1;border:1px solid #905142;border-radius:.55rem;padding:.75rem;margin:.65rem auto;max-width:48rem;color:#5d362a;text-align:center;font-weight:700}
+
+#bugged-save-status{max-width:48rem;margin:.75rem auto;padding:0 .75rem;text-align:center;color:#36544a;font-size:.95rem}
+#bugged-reset,#bugged-retry{margin:.5rem auto;display:block;min-height:44px;padding:.65rem 1rem;border:1px solid #15382e;border-radius:8px;background:#205548;color:#fff8e5;font:700 1rem system-ui,sans-serif;cursor:pointer}
+#bugged-reset{background:#fff6e5;color:#21493d}
+#bugged-retry[hidden]{display:none}
+#bugged-reset:focus-visible,#bugged-retry:focus-visible{outline:3px solid #8b3a17;outline-offset:3px}
