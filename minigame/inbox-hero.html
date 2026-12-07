@@ -356,7 +356,7 @@
 
         if (lives === 0) {
           clearInterval(intervalId);
-          gameOverBox.textContent = "💀 Game Over! Refresh to play again.";
+          gameOverBox.textContent = "💀 Game Over! Start a new run to play again.";
         }
       }
 
@@ -375,6 +375,7 @@
       function startGame() {
         if(lives<=0){gameOverBox.textContent="💀 Game Over! Start a new run to play again.";return;}
         showMessage();
+        clearInterval(intervalId);
         intervalId = setInterval(showMessage, 4000);
       }
 
