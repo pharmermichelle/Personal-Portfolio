@@ -39,10 +39,12 @@
       else if (/saved to account/.test(lower)) state="cloud";
       else if (/device|guest/.test(lower)) state="device";
       else if (/account save ready/.test(lower)) state="ready";
-      this.status.dataset.saveState=state;
-      this.status.setAttribute("role","status");
-      this.status.setAttribute("aria-live","polite");
-      this.status.setAttribute("aria-atomic","true");
+      if (this.status.dataset) this.status.dataset.saveState=state;
+      if (typeof this.status.setAttribute==="function") {
+        this.status.setAttribute("role","status");
+        this.status.setAttribute("aria-live","polite");
+        this.status.setAttribute("aria-atomic","true");
+      }
       this.status.textContent=message;
     }
     modeTo(mode) { this.mode=mode;if(this.options)this.options.hidden=!this.user; }
