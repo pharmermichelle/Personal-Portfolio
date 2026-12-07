@@ -53,6 +53,18 @@ test('shared effects preference follows players across supported game routes; mu
   }
   await page.reload();
   await expect(page.locator('[data-retro-effects-toggle]').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/minigame/claws-vs-paws/index.html');
+  await expect(page.getByText('Arcade audio', { exact: true })).toBeVisible();
+  await expect(page.locator('#audioEffectsBtn')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#soundToggle')).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Mute arcade audio',exact:true}).click();
+  await expect(page.locator('#soundToggle')).toHaveAttribute('aria-pressed','false');
+  await page.locator('#soundToggle').click();
+  await expect(page.getByRole('button',{name:'Mute arcade audio',exact:true})).toBeVisible();
+  await page.locator('#audioEffectsBtn').evaluate(el=>el.click());
+  expect(await page.evaluate(()=>window.RetroArcadeAudio.settings.effects)).toBe(false);
+  await page.goto('/minigame/brick-blitz/index.html');
+  await expect(page.locator('[data-retro-effects-toggle]').first()).toHaveAttribute('aria-pressed','false');
   await page.goto('/minigame/retro-classics/index.html?game=2048');
   await expect(page.getByText('Arcade audio', { exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => Boolean(window.RetroArcadeAudio))).toBe(false);

@@ -4,7 +4,8 @@
   // Production effects-only entry point; full soundtrack engine remains in PR #39.
   const capability = document.currentScript?.dataset.capability;
   const gameEffects = capability === 'game-effects';
-  if (window.RetroArcadeAudio || (!gameEffects && capability !== 'simon-effects')) return;
+  const externalEffects = capability === 'external-effects';
+  if (window.RetroArcadeAudio || (!gameEffects && !externalEffects && capability !== 'simon-effects')) return;
   const tracks = ['pixel-rodeo', 'neon-overdrive', 'heavy-pixel', 'arcade-origins'];
   const key = 'retro-arcade-audio-v1';
   const defaults = { music: false, effects: false, musicVolume: 45, effectsVolume: 70, track: 'pixel-rodeo', shuffle: false, muted: false };
@@ -82,6 +83,7 @@
   }
 
   function unlock() {
+    if (externalEffects) return; // Game retains its own audio graph; share preferences only.
     if (!activated || settings.muted || paused() || !settings.effects) return;
     try {
       if (!context) {

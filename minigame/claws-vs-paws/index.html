@@ -1108,6 +1108,7 @@ ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
 </style>
   <!-- Shared Retro Games Hub navigation -->
   <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="claws-vs-paws" data-layout="scroll" defer></script>
+  <script defer src="../../retro-arcade-audio.js?v=game-effects-2" data-capability="external-effects"></script>
 <script src="../../retro-monetization-config.js?v=20261118-2" data-game-id="claws-vs-paws"></script>
 <script src="../../retro-rewarded-ads.js?v=20261118-2"></script>
 <script src="../../retro-save-service.js?v=20261127-auth-transition"></script>
@@ -1159,7 +1160,7 @@ ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
 <div id="panelDogs" class="drawer-panel" hidden><p class="dog-stats-legend">Current level <b id="dogPreviewLevel">1</b> · RANGE is attack reach in battlefield units. Dog stats rise each level. Longer sieges may strengthen incoming dogs. Tap the kennel to check its defenders anytime.</p><div id="dogRoster" class="enemy-roster"></div></div>
 <div id="panelHelp" class="drawer-panel help-area" hidden><section class="audio-settings" aria-label="Sound and music settings">
   <h3>🎵 Sound &amp; Music</h3>
-  <p>Original 8-bit music and cartoon cat, dog, and battle sounds. Music pauses with the game. Sound starts after your first tap.</p>
+  <p>Original 8-bit music and cartoon cat, dog, and battle sounds. Arcade mute and effects follow your device preferences. This game keeps its own music switch and game volume. Music pauses with the game. Sound starts after your first tap.</p>
   <div class="audio-actions">
     <button id="audioMasterBtn" class="btn" type="button" aria-pressed="true">🔊 Sound on</button>
     <button id="audioMusicBtn" class="btn" type="button" aria-pressed="true">🎵 Music on</button>
@@ -1186,6 +1187,8 @@ window.ClawsAudio = (() => {
     for (const k of ['enabled','music','effects']) if (typeof old[k] === 'boolean') state[k]=old[k];
     if (Number.isFinite(old.volume)) state.volume=Math.min(100,Math.max(0,old.volume));
   } catch(e) {}
+  let sharedEffectVolume=100, adVisible=window.retroArcadeRewardedVisible===true, pagePaused=false;
+  const paused=()=>document.hidden||adVisible||pagePaused||location.hash==='#google_vignette';
   const AC = window.AudioContext || window.webkitAudioContext;
   let ctx=null, master=null, musicBus=null, fxBus=null, limiter=null, noiseBuffer=null;
   let nextBeat=0, step=0, musicPlaying=false, lastGlobal=-100, lastFx={};
@@ -1224,11 +1227,12 @@ window.ClawsAudio = (() => {
   }
   function apply(){
     if(!ctx||!master)return;
-    master.gain.setTargetAtTime(state.enabled?state.volume/100*.52:0,ctx.currentTime,.04);
-    if(!state.music||!state.enabled) musicBus.gain.setTargetAtTime(.0001,ctx.currentTime,.035);
+    master.gain.setTargetAtTime(state.enabled&&!paused()?state.volume/100*.52:0,ctx.currentTime,.04);
+    fxBus.gain.setTargetAtTime(state.effects? .86*sharedEffectVolume/100:0,ctx.currentTime,.035);
+    if(!state.music||!state.enabled||paused()) musicBus.gain.setTargetAtTime(.0001,ctx.currentTime,.035);
   }
   function unlock(){
-    if(!AC||!state.enabled)return false;
+    if(!AC||!state.enabled||paused())return false;
     if(!ctx){
       try{
         ctx=new AC({latencyHint:'interactive'});
@@ -1289,7 +1293,7 @@ window.ClawsAudio = (() => {
   }
   function tick(playing){
     if(!ctx||ctx.state!=='running')return;
-    const active=!!(playing&&state.enabled&&state.music&&state.volume>0&&!document.hidden);
+    const active=!!(playing&&state.enabled&&state.music&&state.volume>0&&!paused());
     if(!active){
       if(musicPlaying){musicBus.gain.setTargetAtTime(.0001,ctx.currentTime,.055);musicPlaying=false;}
       return;
@@ -1306,7 +1310,7 @@ window.ClawsAudio = (() => {
     bite:.24,bone:.28,catHurt:.48,dogHurt:.42,catDown:.45,dogDown:.40,bossDown:.9,
     castle:.6,boss:1.3,hero:1,purchase:.30,boost:.25,coins:1,victory:2,defeat:2};
   function effect(kind,force=false){
-    if(!ctx||ctx.state!=='running'||!state.enabled||!state.effects||state.volume<=0||document.hidden)return;
+    if(!ctx||ctx.state!=='running'||!state.enabled||!state.effects||state.volume<=0||sharedEffectVolume<=0||paused())return;
     const t=ctx.currentTime;
     if(!force&&((t-(lastFx[kind]||-100)<(gaps[kind]||.25))||t-lastGlobal<.085))return;
     lastGlobal=t;lastFx[kind]=t;
@@ -1345,17 +1349,31 @@ window.ClawsAudio = (() => {
   }
   function set(key,value){
     if(!(key in state))return;
-    state[key]=key==='volume'?Math.max(0,Math.min(100,Number(value)||0)):!!value;
+    const shared=window.RetroArcadeAudio;
+    if(shared&&key==='enabled') shared.configure({muted:!value});
+    else if(shared&&key==='effects') shared.configure({effects:!!value});
+    else state[key]=key==='volume'?Math.max(0,Math.min(100,Number(value)||0)):!!value;
     remember();apply();updateButtons();
     if(state.enabled)unlock();
   }
   function test(){
-    unlock();
-    if(!ctx)return;
-    if(!state.enabled){set('enabled',true);}
-    if(!state.effects){set('effects',true);}
-    effect('purchase',true);
+    if(!state.enabled)set('enabled',true);
+    if(!state.effects)set('effects',true);
+    if(unlock())effect('purchase',true);
   }
+  function syncShared(){
+    const prefs=window.RetroArcadeAudio?.settings;
+    if(!prefs)return;
+    state.enabled=!prefs.muted;state.effects=prefs.effects;sharedEffectVolume=prefs.effectsVolume;
+    apply();updateButtons();
+  }
+  window.addEventListener('retro-arcade-audio-settings',syncShared);
+  document.addEventListener('DOMContentLoaded',syncShared,{once:true});
+  document.addEventListener('visibilitychange',apply);
+  window.addEventListener('hashchange',apply);
+  window.addEventListener('pagehide',()=>{pagePaused=true;apply();});
+  window.addEventListener('pageshow',()=>{pagePaused=false;apply();});
+  window.addEventListener('retro-arcade-rewarded-visibility',event=>{adVisible=event.detail===true;apply();});
   // No automatic browser sound: activate only after a real tap, click, or key press.
   document.addEventListener('pointerdown',unlock,{capture:true,passive:true});
   document.addEventListener('keydown',unlock,{capture:true});
