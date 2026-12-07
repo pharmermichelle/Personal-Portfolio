@@ -33,7 +33,7 @@
   const gameOverStats = document.getElementById("gameOverStats");
   const startBtn = document.getElementById("startBtn");
   const restartBtn = document.getElementById("restartBtn");
-  const soundBtn = document.getElementById("soundBtn");
+
   const fireBtn = document.getElementById("fireBtn");
   const knifePowerBtn = document.getElementById("knifePowerBtn");
   const boardPowerBtn = document.getElementById("boardPowerBtn");
@@ -123,7 +123,7 @@
   let aimAngle = -Math.PI / 2;
   let lastTime = 0;
   let elapsedAccum = 0;
-  let soundOn = true;
+
   let usingParm = false;
   let addRowEvery = 14;
   let nextRowShot = addRowEvery;
@@ -1498,54 +1498,8 @@ restartBtn.addEventListener("click",()=>{
   resetLevelBoard();
 });
 
-soundBtn.addEventListener("click", () => {
-  soundOn = !soundOn;
-
-  soundBtn.textContent =
-    soundOn ? "🔊" : "🔇";
-});
-
 function chirp(freq = 300, duration = 0.04) {
-  if (!soundOn) return;
-
-  try {
-    const AudioCtx =
-      window.AudioContext ||
-      window.webkitAudioContext;
-
-    const ac =
-      chirp.ac ||
-      (chirp.ac = new AudioCtx());
-
-    const o = ac.createOscillator();
-    const g = ac.createGain();
-
-    o.type = "square";
-    o.frequency.value = freq;
-
-    g.gain.value = 0.028;
-
-    o.connect(g);
-    g.connect(ac.destination);
-
-    const now = ac.currentTime;
-
-    g.gain.setValueAtTime(
-      0.028,
-      now
-    );
-
-    g.gain.exponentialRampToValueAtTime(
-      0.001,
-      now + duration
-    );
-
-    o.start(now);
-    o.stop(now + duration);
-
-  } catch (_) {
-    // Ignore browsers that block audio.
-  }
+  window.RetroArcadeAudio?.tone({frequency:freq,duration,level:.028,type:"square"});
 }
 
 resetGame();
