@@ -17,7 +17,6 @@ const routes=[
   "pound_cake/index.html",
   "clickgame.html",
   "whackgame.html",
-  "game.html",
   "ferret-life/index.html",
   "inbox-hero.html",
   "community-garden.html"
@@ -33,3 +32,12 @@ for (const route of routes) {
     await expect(page.locator('[data-arcade-gameplay] [data-arcade-display-ad]')).toHaveCount(0);
   });
 }
+
+// Standalone fiction retains its ad, but intentionally has no arcade markers.
+test('standalone fiction ad stays outside story choices', async ({page})=>{
+  await page.goto('/minigame/game.html');
+  await expect(page.locator('.ad-section ins.adsbygoogle')).toHaveCount(1);
+  await expect(page.locator('ins.adsbygoogle')).toHaveCount(1);
+  await expect(page.locator('#game-grid ins.adsbygoogle')).toHaveCount(0);
+  await expect(page.locator('[data-arcade-gameplay],[data-arcade-display-ad]')).toHaveCount(0);
+});
