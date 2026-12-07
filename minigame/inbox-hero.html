@@ -236,6 +236,8 @@
       <div id="lives">Lives: ❤️❤️❤️</div>
       <div id="log"><strong>Action Log:</strong></div>
       <div id="game-over"></div>
+      <p id="inbox-save-status" role="status" aria-live="polite">Checking device progress…</p>
+      <button id="inbox-new-run" type="button" style="min-height:44px">Start new run</button>
     </div>
 
     <script>
@@ -289,6 +291,22 @@
         { text: "Hope this whole game crashes and burns", type: "moderate" },
       ];
 
+      const SAVE_KEY="retro-inbox-hero-checkpoint-v1";
+      const saveStatus=document.getElementById("inbox-save-status");
+      function saveRun(){
+        try { localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,score,lives})); saveStatus.textContent="Progress saved on this device."; }
+        catch (_) { saveStatus.textContent="Device saving unavailable."; }
+      }
+      function restoreRun(){
+        try {
+          const raw=localStorage.getItem(SAVE_KEY);
+          if(!raw){saveStatus.textContent="New run • device checkpoint ready.";return;}
+          const data=JSON.parse(raw);
+          if(data.version!==1||!Number.isSafeInteger(data.score)||data.score < -100000||data.score > 1000000||!Number.isInteger(data.lives)||data.lives<0||data.lives>3)throw Error("Invalid save");
+          score=data.score;lives=data.lives;scoreBox.textContent="Score: "+score;updateLivesDisplay();
+          saveStatus.textContent="Previous run restored on this device.";
+        }catch(_){saveStatus.textContent="Checkpoint invalid or unavailable; starting fresh.";}
+      }
       let currentMessage = null;
       let score = 0;
       let lives = 3;
@@ -331,6 +349,7 @@
 
         scoreBox.textContent = `Score: ${score}`;
         updateLivesDisplay();
+        saveRun();
 
         currentMessage = null;
         messageBox.textContent = "Waiting for next message...";
@@ -354,10 +373,17 @@
       }
 
       function startGame() {
+        if(lives<=0){gameOverBox.textContent="💀 Game Over! Start a new run to play again.";return;}
         showMessage();
         intervalId = setInterval(showMessage, 4000);
       }
 
+      document.getElementById("inbox-new-run").addEventListener("click",()=>{
+        clearInterval(intervalId);score=0;lives=3;currentMessage=null;
+        scoreBox.textContent="Score: 0";updateLivesDisplay();gameOverBox.textContent="";
+        logBox.innerHTML="<strong>Action Log:</strong>";saveRun();startGame();
+      });
+      restoreRun();
       startGame();
       function toggleInstructions() {
         const content = document.getElementById("instructions-content");
