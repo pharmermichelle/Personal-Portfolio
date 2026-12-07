@@ -63,6 +63,7 @@ ins.adsbygoogle.retro-compact-ad-unit{display:block;width:100%;max-width:320px;h
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="grass-snake" data-layout="scroll" defer></script>
+<script defer src="../../retro-arcade-audio.js?v=arcade-theme-1" data-capability="game-effects"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
   <script defer src="/portfolio-analytics.js"></script>
 </head>
@@ -93,7 +94,7 @@ ins.adsbygoogle.retro-compact-ad-unit{display:block;width:100%;max-width:320px;h
   </div>
   <div class="side-actions">
     <button type="button" class="secondary" id="pause" disabled>Ⅱ PAUSE</button>
-    <button type="button" class="secondary" id="sound" aria-pressed="false">♫ SOUND OFF</button>
+    <button type="button" class="secondary" id="sound" aria-pressed="false" data-retro-effects-toggle>♫ SOUND OFF</button>
   </div>
  </div>
  <p class="note">Swipe the grass, use the arrows, or press WASD. Edges wrap around. Only your own body ends the hunt.</p>
@@ -111,7 +112,7 @@ let saved={bestSeconds:0,runs:0,bugs:0};
 try{const x=JSON.parse(localStorage.getItem(storeKey)||"null");if(x&&Number.isInteger(x.bestSeconds)&&x.bestSeconds>=0&&Number.isInteger(x.runs)&&x.runs>=0)saved=x;}catch(_){}
 let accountBest=null,accountRuns=null,activeAccount=null,attempt=null,runIndex=0,previousBest=0,previousRuns=0;
 let confirmedXp=0,checkpointedSecond=0,checkpointTask=null,claiming=false,checkpointRetryAt=0;
-let snake=[],heading={x:1,y:0},turn=null,food=null,eaten=0,elapsed=0,stepAccum=0,last=performance.now(),state="idle",muted=true,animTick=0;
+let snake=[],heading={x:1,y:0},turn=null,food=null,eaten=0,elapsed=0,stepAccum=0,last=performance.now(),state="idle",animTick=0;
 const grass=Array.from({length:N*N},(_,i)=>{let k=Math.imul(i+21,1103515245)>>>0;return {shade:k%5,tuft:(k>>>5)%9===0,stem:(k>>>9)%3};});
 function saveDevice(){try{localStorage.setItem(storeKey,JSON.stringify(saved));}catch(_){}}
 function drawRect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
@@ -160,11 +161,7 @@ function spawnBug(){
  if(!empty.length)return null;
  return {...empty[Math.floor(Math.random()*empty.length)],kind:Math.floor(Math.random()*4)};
 }
-function chime(freq=480){
- if(muted)return;
- try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=new A(),o=ac.createOscillator(),g=ac.createGain();
- o.type="square";o.frequency.value=freq;g.gain.setValueAtTime(.035,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.11);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.12);o.onended=()=>ac.close();}catch(_){}
-}
+function chime(freq=480){window.RetroArcadeAudio?.tone({frequency:freq,duration:0.12,level:0.035,type:"square"});}
 function hud(){
  el("time").textContent=clock(Math.floor(elapsed/1000));
  el("bugs").textContent=String(eaten);
@@ -336,7 +333,7 @@ canvas.addEventListener("touchend",e=>{if(!origin)return;const t=e.changedTouche
 },{passive:true});
 el("start").addEventListener("click",()=>void begin());
 el("pause").addEventListener("click",()=>state==="running"?pauseGame():resumeGame());
-el("sound").addEventListener("click",()=>{muted=!muted;el("sound").setAttribute("aria-pressed",String(!muted));el("sound").textContent=muted?"♫ SOUND OFF":"♫ SOUND ON";if(!muted)chime();});
+
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseGame(true);});
 window.addEventListener("blur",()=>{if(state==="running")pauseGame(true);});
 async function loadBest(){

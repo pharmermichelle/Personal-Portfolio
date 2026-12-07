@@ -878,140 +878,22 @@ function resetLevel(idx = levelIndex) {
   window.RetroLevelXP?.begin(idx+1);
 }
 resetLevel(0);
-// ---- Sounds ----
-// --- Puck hit sound ---
-const HIT_SOUNDS = {
-  pass: "sounds/puck-hit_pass.wav",
-  wrist: "sounds/puck-hit_wrist.wav",
-  slap: "sounds/puck-hit_slap.wav",
-  clear: "sounds/puck-hit_clear.wav",
-};
-
-// Preload + allow overlapping plays via clone
-const hitPads = {};
-for (const k in HIT_SOUNDS) {
-  const a = new Audio(HIT_SOUNDS[k]);
-  a.volume = 0.85;
-  hitPads[k] = a;
-}
-function playPuckHit(kind) {
-  const base = hitPads[kind] || hitPads.wrist;
-  const a = base.cloneNode(true);
-  a.volume = base.volume;
-  a.play().catch(() => {});
-}
-
-const HIT_VOL = { pass: 0.55, wrist: 0.6, slap: 0.7, clear: 0.65 };
-const HIT_RATE = { pass: 1.0, wrist: 1.05, slap: 0.92, clear: 0.95 };
-
-let puckHitPool = [];
-let puckHitIndex = 0;
-
-try {
-  if (PUCK_HIT_URL) {
-    const N = 5; // small pool so rapid shots don't cut off
-    for (let i = 0; i < N; i++) {
-      const a = new Audio(PUCK_HIT_URL);
-      a.volume = 0.6;
-      puckHitPool.push(a);
-    }
-  }
-} catch (e) {}
-
+// Existing goal horn is fetched only when effects are enabled; the active puck-hit sound is synthesized.
 function playPuckHit(kind = "pass") {
-  if (puckHitPool.length) {
-    const a = puckHitPool[puckHitIndex++ % puckHitPool.length];
-    a.currentTime = 0;
-    a.volume = HIT_VOL[kind] ?? 0.6;
-    a.playbackRate = HIT_RATE[kind] ?? 1.0;
-    a.play().catch(puckHitFallback);
-  } else {
-    puckHitFallback();
-  }
+  const audio = window.RetroArcadeAudio;
+  audio?.tone({frequency:90,duration:.09,level:.12,type:"triangle"});
+  audio?.tone({frequency:180,duration:.09,level:.10,type:"square"});
 }
-
-// Tiny synthesized fallback if the file can't play (blocked/missing)
-function puckHitFallback() {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const ac = new AC();
-    const g = ac.createGain();
-    const o1 = ac.createOscillator();
-    const o2 = ac.createOscillator();
-    o1.type = "triangle";
-    o1.frequency.value = 90; // body thump
-    o2.type = "square";
-    o2.frequency.value = 180; // stick snap
-    g.gain.setValueAtTime(0.0001, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.5, ac.currentTime + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.08);
-    o1.connect(g);
-    o2.connect(g);
-    g.connect(ac.destination);
-    o1.start();
-    o2.start();
-    o1.stop(ac.currentTime + 0.09);
-    o2.stop(ac.currentTime + 0.09);
-  } catch {}
-}
-
-const GOAL_HORN_URL = "sounds/goal-horn.wav";
-let goalHorn = null;
-try {
-  if (GOAL_HORN_URL) {
-    goalHorn = new Audio(GOAL_HORN_URL);
-    goalHorn.volume = 0.55;
-  }
-} catch (e) {}
-
 const goalFX = { t: 0, dur: 1.6, hornPlayed: false, sweep: 0 };
-function beepHornFallback() {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const ac = new AC();
-    const o1 = ac.createOscillator();
-    const o2 = ac.createOscillator();
-    const g = ac.createGain();
-    o1.type = "square";
-    o1.frequency.value = 130;
-    o2.type = "sawtooth";
-    o2.frequency.value = 98;
-    g.gain.setValueAtTime(0.0001, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.5, ac.currentTime + 0.04);
-    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 1.2);
-    o1.connect(g);
-    o2.connect(g);
-    g.connect(ac.destination);
-    o1.start();
-    o2.start();
-    o1.stop(ac.currentTime + 1.25);
-    o2.stop(ac.currentTime + 1.25);
-  } catch {}
-}
-
-const horn = new Audio(GOAL_HORN_URL);
-
-function playGoalHorn() {
-  horn.currentTime = 0;
-  horn.volume = 0.85; // tweak to taste
-  horn.play().catch(() => {}); // ignore autoplay block
-}
-
 function startGoalFX() {
   goalFX.t = goalFX.dur;
   goalFX.hornPlayed = false;
   goalFX.sweep = 0;
-  // Try real horn, fall back to synth if blocked/missing
-  if (goalHorn) {
-    try {
-      goalHorn.currentTime = 0;
-      goalHorn.play().catch(beepHornFallback);
-    } catch {
-      beepHornFallback();
-    }
-  } else {
-    beepHornFallback();
-  }
+  const audio = window.RetroArcadeAudio;
+  audio?.sample("sounds/goal-horn.wav",{level:.55}).catch(() => {
+    audio.tone({frequency:130,duration:1.2,level:.12,type:"square"});
+    audio.tone({frequency:98,duration:1.2,level:.10,type:"sawtooth"});
+  });
 }
 
 function drawGoalFX() {

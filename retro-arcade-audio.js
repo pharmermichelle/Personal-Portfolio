@@ -4,7 +4,8 @@
   // Production effects-only entry point; full soundtrack engine remains in PR #39.
   const capability = document.currentScript?.dataset.capability;
   const gameEffects = capability === 'game-effects';
-  if (window.RetroArcadeAudio || (!gameEffects && capability !== 'simon-effects')) return;
+  const externalEffects = capability === 'external-effects';
+  if (window.RetroArcadeAudio || (!gameEffects && !externalEffects && capability !== 'simon-effects')) return;
   const tracks = ['pixel-rodeo', 'neon-overdrive', 'heavy-pixel', 'arcade-origins'];
   const key = 'retro-arcade-audio-v1';
   const defaults = { music: false, effects: false, musicVolume: 45, effectsVolume: 70, track: 'pixel-rodeo', shuffle: false, muted: false };
@@ -82,6 +83,7 @@
   }
 
   function unlock() {
+    if (externalEffects) return; // Game retains its own audio graph; share preferences only.
     if (!activated || settings.muted || paused() || !settings.effects) return;
     try {
       if (!context) {
@@ -146,24 +148,27 @@
     const shell = document.createElement('div');
     const ui = shell.attachShadow({ mode: 'open' });
     ui.innerHTML = `<style>
-      :host{display:block;color:#f1f5ff;font:600 14px system-ui,sans-serif}
-      details{position:relative;background:#11263f;border-bottom:1px solid #426482;padding:0 12px}
-      summary{width:max-content;max-width:100%;padding:12px 0;cursor:pointer;min-height:20px}
-      section{width:min(100%,26rem);display:grid;gap:6px;padding:0 0 12px}
-      label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
-      input[type=range]{width:min(50%,13rem);min-height:32px}
-      input[type=checkbox]{width:22px;height:22px}select{min-height:44px;max-width:56%;font:inherit}
-      .quick{display:flex;justify-content:flex-end;background:#11263f;padding:0 12px}
-      .mute{min-height:44px;padding:0 10px;background:transparent;color:inherit;border:0;font:inherit;cursor:pointer}
-      :focus-visible{outline:2px solid #ffdd7f;outline-offset:2px}
+      :host{display:block;box-sizing:border-box;padding:6px 10px 8px;background:#120b2b;color:#fff8ff;font:600 14px system-ui,sans-serif}
+      .audio-card{position:relative;box-sizing:border-box;max-width:960px;margin:auto;background:linear-gradient(120deg,#211449,#182640);border:1px solid #71649a;border-radius:12px;box-shadow:0 2px 0 #0a071d}
+      details{min-width:0;padding:0 10px}
+      summary{box-sizing:border-box;width:52%;min-height:50px;padding:15px 0;color:#4eeaff;cursor:pointer;line-height:20px}
+      section{display:grid;gap:4px;border-top:1px solid #746493;padding:6px 0 9px}
+      label{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 4px}
+      input{accent-color:#4eeaff}
+      input[type=range]{width:min(48%,13rem);min-width:0;min-height:44px;margin:0}
+      input[type=checkbox]{width:24px;height:24px;margin:0 10px}
+      .quick{position:absolute;top:3px;right:5px;width:46%;display:flex;justify-content:flex-end}
+      .mute{box-sizing:border-box;min-height:44px;max-width:100%;padding:4px 9px;background:#34245f;color:#fff8ff;border:1px solid #b8a3eb;border-radius:9px;font:inherit;cursor:pointer;line-height:1.2}
+      .mute[aria-pressed=true]{color:#ffdc75;border-color:#ffdc75}
+      :focus-visible{outline:2px solid #ffdc75;outline-offset:2px}
     </style>
-    <div class="quick"><button type="button" class="mute" aria-pressed="false">Mute arcade audio</button></div>
-    <details><summary>Arcade audio</summary><section aria-label="Arcade audio settings">
-      
-      <label>Sound effects <input type="checkbox" name="effects"></label>
-      <label>Effects volume <input type="range" name="effectsVolume" min="0" max="100"></label>
-      
-    </section></details>`;
+    <div class="audio-card">
+      <div class="quick"><button type="button" class="mute" aria-pressed="false">Mute arcade audio</button></div>
+      <details><summary>Arcade audio</summary><section aria-label="Arcade audio settings">
+        <label>Sound effects <input type="checkbox" name="effects"></label>
+        <label>Effects volume <input type="range" name="effectsVolume" min="0" max="100"></label>
+      </section></details>
+    </div>`;
     const controls = ui.querySelectorAll('input, select');
     const mute = ui.querySelector('.mute');
     mute.addEventListener('click', () => configure({ muted: !settings.muted }));

@@ -21,6 +21,7 @@
   
   <!-- Shared Retro Games Hub navigation -->
   <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="cut-the-cheese" data-layout="normal" defer></script>
+<script defer src="../../retro-arcade-audio.js?v=arcade-theme-1" data-capability="game-effects"></script>
   <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
   <style id="retro-compact-ad-sizes">
     ins.adsbygoogle.retro-compact-ad-unit {
@@ -40,9 +41,7 @@
           <p class="eyebrow">RETRO ARCADE</p>
           <h1>Cut the Cheese</h1>
         </div>
-        <button id="soundBtn" class="icon-btn" aria-label="Toggle sound">
-          🔊
-        </button>
+        <button id="soundBtn" class="icon-btn" aria-label="Sound off" aria-pressed="false" data-retro-effects-toggle="icon">🔇</button>
       </header>
 
       <section class="hud" aria-label="Game stats">
@@ -203,7 +202,7 @@
     <script src="../../retro-rewarded-ads.js?v=20261118-2"></script>
     <script src="../../retro-save-service.js?v=20261127-auth-transition"></script>
     <script src="../../retro-rewards.js?v=20261118-1"></script>
-    <script src="game.js?v=20261203-art-recovery"></script>
+    <script src="game.js?v=game-effects-1"></script>
     <script src="cloud.js?v=20261121-cheesehat-1"></script>
   </body>
 </html>
