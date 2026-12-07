@@ -430,6 +430,7 @@ function resetGame() {
   lastTime = performance.now();
   paused = false;
   clearFlash = 0;
+  debris = [];
   if (pauseBtn) { pauseBtn.textContent = "Pause"; pauseBtn.setAttribute("aria-pressed", "false"); }
 
   if(gridCheckpoint?.complete){

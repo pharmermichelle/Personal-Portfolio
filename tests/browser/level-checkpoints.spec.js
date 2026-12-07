@@ -27,3 +27,14 @@ test('Fallen Grid saves completed sector and retries its next checkpoint',async(
   await page.locator('#newCampaignBtn').click();
   expect(await page.evaluate(()=>({level,linesCleared,score}))).toEqual({level:1,linesCleared:0,score:0});
 });
+ 
+test('invalid checkpoint data safely starts a fresh game',async({page})=>{
+  await page.goto('/minigame/hockey_shooter/index.html');
+  await page.evaluate(()=>localStorage.setItem('retro-rink-checkpoint-v1','{"version":1,"next":999,"best":[]}'));
+  await page.reload();
+  expect(await page.evaluate(()=>levelIndex)).toBe(0);
+  await page.goto('/minigame/Tide-Tetris/index.html');
+  await page.evaluate(()=>localStorage.setItem('retro-fallen-grid-checkpoint-v1','broken'));
+  await page.reload();
+  expect(await page.evaluate(()=>({level,score}))).toEqual({level:1,score:0});
+});

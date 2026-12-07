@@ -710,7 +710,6 @@ function readRinkCheckpoint() {
 }
 const rinkCheckpoint=readRinkCheckpoint();
 let levelIndex = rinkCheckpoint?.next ?? 0;
-if(rinkCheckpoint)best=rinkCheckpoint.best.map(n=>n===null?undefined:n);
 function saveRinkCheckpoint() {
   try {
     localStorage.setItem(RINK_CHECKPOINT_KEY,JSON.stringify({version:1,next:(levelIndex+1)%LEVELS.length,best:Array.from({length:LEVELS.length},(_,i)=>Number.isSafeInteger(best[i])&&best[i]>=1&&best[i]<=1000000?best[i]:null)}));
@@ -778,7 +777,7 @@ function movingRect({ x, y, w, h, axis = "x", min, max, speed }) {
 }
 
 let strokes = 0;
-let best = [];
+let best = rinkCheckpoint ? rinkCheckpoint.best.map(n=>n===null?undefined:n) : [];
 
 const state = {
   puck: { x: 0, y: 0, vx: 0, vy: 0, friction: SHOTS.pass.friction },
