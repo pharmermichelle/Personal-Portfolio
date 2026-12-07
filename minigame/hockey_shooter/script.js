@@ -699,7 +699,23 @@ const LEVELS = [
   level10(),
 ];
 
-let levelIndex = 0;
+const RINK_CHECKPOINT_KEY = "retro-rink-checkpoint-v1";
+function readRinkCheckpoint() {
+  try {
+    const data=JSON.parse(localStorage.getItem(RINK_CHECKPOINT_KEY)||"null");
+    if(!data||data.version!==1||!Number.isInteger(data.next)||data.next<0||data.next>=LEVELS.length||!Array.isArray(data.best)||data.best.length!==LEVELS.length||!data.best.every(n=>n===null||(Number.isSafeInteger(n)&&n>=1&&n<=1000000)))return null;
+    if(!data.best.some(n=>n!==null))return null;
+    return data;
+  } catch { return null; }
+}
+const rinkCheckpoint=readRinkCheckpoint();
+let levelIndex = rinkCheckpoint?.next ?? 0;
+if(rinkCheckpoint)best=rinkCheckpoint.best.map(n=>n===null?undefined:n);
+function saveRinkCheckpoint() {
+  try {
+    localStorage.setItem(RINK_CHECKPOINT_KEY,JSON.stringify({version:1,next:(levelIndex+1)%LEVELS.length,best:Array.from({length:LEVELS.length},(_,i)=>Number.isSafeInteger(best[i])&&best[i]>=1&&best[i]<=1000000?best[i]:null)}));
+  } catch { /* Storage may be unavailable; gameplay continues. */ }
+}
 
 // ---- Entities ----
 function aimVector() {
@@ -877,7 +893,7 @@ function resetLevel(idx = levelIndex) {
   updateShotButtons();
   window.RetroLevelXP?.begin(idx+1);
 }
-resetLevel(0);
+resetLevel(levelIndex);
 // Existing goal horn is fetched only when effects are enabled; the active puck-hit sound is synthesized.
 function playPuckHit(kind = "pass") {
   const audio = window.RetroArcadeAudio;
@@ -1286,6 +1302,7 @@ function onGoalScored() {
   const L = LEVELS[levelIndex];
   const total = strokes;
   best[levelIndex] = Math.min(best[levelIndex] ?? Infinity, total);
+  saveRinkCheckpoint();
   banner.text = `GOAL! Strokes: ${total}  ${
     total <= L.par ? "⛳ Under Par!" : ""
   }`;

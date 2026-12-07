@@ -34,7 +34,7 @@
         <p class="eyebrow">SYSTEM FAILURE PROTOCOL</p>
         <h1>FALLEN <span>GRID</span></h1>
       </div>
-      <button id="restartBtn" type="button" aria-label="Restart game"><span aria-hidden="true">↻</span> Restart</button>
+      <button id="restartBtn" type="button" aria-label="Retry sector"><span aria-hidden="true">↻</span> Retry sector</button>
     </header>
 
     <section class="hud" aria-label="Game statistics">
@@ -68,6 +68,8 @@
   <section class="below-game" aria-label="Instructions and sponsorship">
     <details class="instructions">
       <summary>How to Play</summary>
+      <p>Completed sectors are saved on this device. Retry sector restores the last checkpoint. Unfinished boards are not saved.</p>
+      <button id="newCampaignBtn" type="button">Start over</button>
       <p>Move pieces left or right and rotate them to fill entire rows. Completed rows break apart and disappear. Clear 3 rows per level to reach the next corrupted sector.</p>
       <p><strong>Keyboard:</strong> ← → to move, ↑ to rotate, ↓ to soft drop, Space to hard drop, P to pause. <strong>Mobile:</strong> use the five buttons immediately below the board.</p>
     </details>
@@ -85,7 +87,7 @@
   </section>
   <script src="../../retro-rewards.js?v=20261118-1"></script>
 <script src="../../retro-level-xp.js?v=20261121-levelxp-2" data-game-id="fallen-grid"></script>
-<script src="game.js"></script>
+<script src="game.js?v=checkpoint-1"></script>
   <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
 </body>
 </html>
