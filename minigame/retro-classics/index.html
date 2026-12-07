@@ -522,7 +522,7 @@ function render2048(){
  const play=document.createElement("div");play.className="tile-play2048";
  const grid=document.createElement("div");grid.className="board grid2048";
  tiles.forEach(v=>{const d=document.createElement("div");d.className="tile2048";d.textContent=v||"";grid.append(d)});
- const controls=document.createElement("div");controls.className="tile-controls2048";
+ const controls=document.createElement("div");controls.className="actions tile-controls2048";
  for(const [label,dir] of [["← Left","left"],["↑ Up","up"],["↓ Down","down"],["→ Right","right"]])controls.append(button(label,()=>moveTile(dir),done));
  play.append(grid,controls);arena.append(play);updateTileSaveControls();
 }
