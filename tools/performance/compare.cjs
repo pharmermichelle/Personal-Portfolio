@@ -34,6 +34,13 @@ for (const { name, path, cold } of candidate.games) {
   }
 }
 
+// Choose Your Adventure is intentionally retired from the arcade catalog in this PR.
+// Its standalone portfolio route still exists; do not treat its catalog removal as
+// a performance regression. Keep all other missing baseline routes as failures.
+const retiredStandaloneRoute = '/minigame/game.html';
+if (previous.delete(retiredStandaloneRoute)) {
+  console.log('Excluded intentionally retired arcade catalog route: ' + retiredStandaloneRoute);
+}
 if (previous.size) {
   process.exitCode = 1;
   console.error('Missing baseline catalog routes: ' + [...previous.keys()].join(', '));
