@@ -1,0 +1,29 @@
+const {test,expect}=require('./fixtures');
+test('Rink saves completed holes and restores next hole, not manual skips',async({page})=>{
+  await page.goto('/minigame/hockey_shooter/index.html');
+  await page.evaluate(()=>{strokes=3;onGoalScored();});
+  await page.reload();
+  expect(await page.evaluate(()=>({levelIndex,best:best[0],strokes}))).toEqual({levelIndex:1,best:3,strokes:0});
+  await page.evaluate(()=>nextLevel());
+  await page.reload();
+  expect(await page.evaluate(()=>levelIndex)).toBe(1);
+});
+test('Fallen Grid saves completed sector and retries its next checkpoint',async({page})=>{
+  await page.goto('/minigame/Tide-Tetris/index.html');
+  await page.evaluate(()=>{
+    board=createMatrix(COLS,ROWS);
+    board[ROWS-1]=Array.from({length:COLS},(_,i)=>i===0?null:{type:'garbage1',solid:true});
+    linesCleared=2; score=200;
+    currentPiece={x:0,y:ROWS-1,matrix:[[1]],shapeId:'I'};
+    drop();
+  });
+  await page.reload();
+  expect(await page.evaluate(()=>({level,linesCleared,score}))).toEqual({level:2,linesCleared:3,score:300});
+  await page.evaluate(()=>{linesCleared=4;score=500;});
+  await page.locator('#restartBtn').click();
+  expect(await page.evaluate(()=>({level,linesCleared,score}))).toEqual({level:2,linesCleared:3,score:300});
+  await page.locator('details.instructions summary').click();
+  page.once('dialog',d=>d.accept());
+  await page.locator('#newCampaignBtn').click();
+  expect(await page.evaluate(()=>({level,linesCleared,score}))).toEqual({level:1,linesCleared:0,score:0});
+});

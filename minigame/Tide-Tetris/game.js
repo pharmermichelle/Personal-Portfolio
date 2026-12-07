@@ -64,6 +64,19 @@ let score = 0;
 let gameOver = false;
 
 let animationFrameId = null;
+const GRID_CHECKPOINT_KEY = "retro-fallen-grid-checkpoint-v1";
+function readGridCheckpoint(){
+  try{
+    const c=JSON.parse(localStorage.getItem(GRID_CHECKPOINT_KEY)||"null");
+    if(!c||c.version!==1||!Number.isInteger(c.level)||c.level<2||c.level>LEVEL_COUNT||!Number.isSafeInteger(c.lines)||c.lines<(c.level-1)*3||c.lines>LEVEL_COUNT*3+20||!Number.isSafeInteger(c.score)||c.score<0||c.score>1000000||typeof c.complete!=="boolean"||(c.complete&&(c.level!==LEVEL_COUNT||c.lines<LEVEL_COUNT*3)))return null;
+    return c;
+  }catch{return null;}
+}
+let gridCheckpoint=readGridCheckpoint();
+function saveGridCheckpoint(complete){
+  gridCheckpoint={version:1,level:complete?LEVEL_COUNT:level+1,lines:linesCleared,score,complete};
+  try{localStorage.setItem(GRID_CHECKPOINT_KEY,JSON.stringify(gridCheckpoint));}catch{}
+}
 
 function createMatrix(cols, rows) {
   return Array.from({ length: rows }, () => Array(cols).fill(null));
@@ -409,9 +422,9 @@ function startLevel(levelIndex) {
 }
 
 function resetGame() {
-  level = 1;
-  linesCleared = 0;
-  score = 0;
+  level = gridCheckpoint?.level ?? 1;
+  linesCleared = gridCheckpoint?.lines ?? 0;
+  score = gridCheckpoint?.score ?? 0;
 
   dropCounter = 0;
   lastTime = performance.now();
@@ -419,7 +432,12 @@ function resetGame() {
   clearFlash = 0;
   if (pauseBtn) { pauseBtn.textContent = "Pause"; pauseBtn.setAttribute("aria-pressed", "false"); }
 
-  startLevel(1);
+  if(gridCheckpoint?.complete){
+    board=createMatrix(COLS,ROWS);
+    currentPiece=null;
+    gameOver=true;
+    setStatus("SYSTEM RESTORED // ALL 30 SECTORS CLEARED");
+  }else startLevel(level);
   updateHud();
   draw();
 }
@@ -444,6 +462,7 @@ function drop() {
 
     if (linesCleared >= level * 3) {
       window.RetroLevelXP?.complete(level);
+      saveGridCheckpoint(level>=LEVEL_COUNT);
       if(level>=LEVEL_COUNT){
         gameOver=true;
         setStatus("SYSTEM RESTORED // ALL 30 SECTORS CLEARED");
@@ -612,5 +631,11 @@ restartBtn.addEventListener("click", event => {
   resetGame();
 });
 
+document.getElementById("newCampaignBtn")?.addEventListener("click",()=>{
+  if(!window.confirm("Start over? This clears your saved sector progress on this device. Earned XP is not removed."))return;
+  try{localStorage.removeItem(GRID_CHECKPOINT_KEY);}catch{setStatus("Could not clear saved progress. Please try again.");return;}
+  gridCheckpoint=null;
+  resetGame();
+});
 resetGame();
 animationFrameId = requestAnimationFrame(update);
