@@ -1053,6 +1053,7 @@ function showNode(storyId, nodeKey) {
     const button = document.createElement("button");
     const missing = (option.requires || []).filter((flag) => !state.has(flag));
     button.innerText = missing.length ? "🔒 " + option.text : option.text;
+    if (storyId === "healthcare") button.setAttribute("aria-label", option.text);
     if (missing.length) {
       button.disabled = true;
       button.title = "Find more clues or help friends before choosing this option.";
@@ -1065,6 +1066,7 @@ function showNode(storyId, nodeKey) {
   if (!node.options || node.options.length === 0) {
     const button = document.createElement("button");
     button.innerText = storyId === "healthcare" ? "Revisit the case" : "🔄 Play Again";
+    if (storyId === "healthcare") button.setAttribute("aria-label", "Revisit the case");
     button.addEventListener("click", () => startStory(storyId));
     choices.appendChild(button);
   }
