@@ -205,7 +205,7 @@
     <div id="garden-container" data-arcade-gameplay="">
       <p>
         Build your community by making positive decisions. Each choice you make
-        will impact how your garden grows.
+        will impact how your garden grows. Progress saves automatically on this device.
       </p>
       <div id="button-grid"></div>
 
@@ -279,6 +279,18 @@
       const mapGrid = document.getElementById("map-grid");
       const mergeGuide = document.getElementById("merge-guide");
       let tiles = [];
+      const GARDEN_SAVE_KEY="retro-community-garden-checkpoint-v1";
+      function saveGarden(){
+        try{localStorage.setItem(GARDEN_SAVE_KEY,JSON.stringify({version:1,resources,communityHealth,growthScore,gridSize,tiles}));}catch{}
+      }
+      function restoreGarden(){
+        try{
+          const c=JSON.parse(localStorage.getItem(GARDEN_SAVE_KEY)||"null");
+          const count=n=>Number.isSafeInteger(n)&&n>=0;
+          if(!c||c.version!==1||!count(c.resources)||!count(c.communityHealth)||!count(c.growthScore)||!Number.isInteger(c.gridSize)||c.gridSize<3||c.gridSize>128||!Array.isArray(c.tiles)||c.tiles.length!==c.gridSize*c.gridSize||!c.tiles.every(t=>t==="⬜"||t==="💀"||plantStages.includes(t)))return;
+          resources=c.resources;communityHealth=c.communityHealth;growthScore=c.growthScore;gridSize=c.gridSize;tiles=c.tiles.slice();
+        }catch{}
+      }
 
       function createGrid() {
         const focused = mapGrid.contains(document.activeElement) ? document.activeElement.dataset.index : null;
@@ -310,6 +322,7 @@
             `🌾 Spent 10 Community Points to expand your garden to ${gridSize}x${gridSize}!`
           );
           updateResourceDisplay();
+          saveGarden();
         } else {
           log("🚫 Not enough Community Points to expand the garden.");
         }
@@ -357,6 +370,7 @@
         updateResourceDisplay();
         updateKPI();
         createGrid();
+        saveGarden();
       }
 
       function tryMerge(index) {
@@ -371,6 +385,7 @@
             updateResourceDisplay();
             updateKPI();
             createGrid();
+            saveGarden();
           } else {
             log(`🚫 Not enough Community Points. Need ${upgradeCost}`);
           }
@@ -443,7 +458,11 @@
         logBox.scrollTop = logBox.scrollHeight;
       }
 
+      restoreGarden();
       createGrid();
+      updateCommunityHealth();
+      updateResourceDisplay();
+      updateKPI();
       randomizeButtons();
       updateMergeGuide();
       setInterval(randomizeButtons, 5000);

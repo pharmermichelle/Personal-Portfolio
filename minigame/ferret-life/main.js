@@ -31,6 +31,7 @@ function updateLevelSummary() {
     btn.addEventListener("click", () => {
       if (currentLevelIndex < LEVELS.length - 1) {
         gotoLevel(currentLevelIndex + 1);
+        saveFerretProgress();
         showActionMessage("➡️ Moved to next room!");
       }
     });
@@ -175,6 +176,22 @@ const upgradeState = {
   capacity: 1,
 };
 
+const FERRET_SAVE_KEY="retro-ferret-life-checkpoint-v1";
+function saveFerretProgress(){
+  try{localStorage.setItem(FERRET_SAVE_KEY,JSON.stringify({version:1,room:currentLevelIndex,stash:{...globalStash},speed:upgradeState.speed,capacity:upgradeState.capacity}));}catch{}
+}
+function restoreFerretProgress(){
+  try{
+    const c=JSON.parse(localStorage.getItem(FERRET_SAVE_KEY)||"null");
+    const bounded=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000;
+    if(!c||c.version!==1||!Number.isInteger(c.room)||c.room<0||c.room>=LEVELS.length||!c.stash||!["apple","yarn","coin"].every(k=>bounded(c.stash[k]))||!Number.isInteger(c.speed)||c.speed<0||c.speed>3||!bounded(c.capacity)||c.capacity<1)return;
+    for(const k of ["apple","yarn","coin"])globalStash[k]=c.stash[k];
+    upgradeState.speed=c.speed;upgradeState.capacity=c.capacity;
+    player.speed=1+c.speed*.5;player.capacity=c.capacity;
+    currentLevelIndex=c.room;currentRoom=LEVELS[c.room].room;
+    collectibles=[];rebuildSolids();
+  }catch{}
+}
 const keys = {};
 const touchDirections = new Map();
 const moving = (direction, key) => keys[direction] || keys[key] || [...touchDirections.values()].includes(direction);
@@ -422,6 +439,7 @@ function upgradeSpeed() {
     globalStash.apple -= cost;
     upgradeState.speed++;
     player.speed += 0.5;
+    saveFerretProgress();
     renderUpgradeOptions();
     drawHUD();
   }
@@ -438,6 +456,7 @@ function activateMagnetBoost() {
 
   globalStash.yarn -= 10;
   globalStash.coin -= 5;
+  saveFerretProgress();
   magnetBoostActive = true;
   magnetBoostTimer = MAGNET_BOOST_DURATION;
   magnetCooldown = 600; // 10 seconds cooldown
@@ -453,6 +472,7 @@ function upgradeCapacity() {
     globalStash.coin -= cost;
     upgradeState.capacity++;
     player.capacity++;
+    saveFerretProgress();
     renderUpgradeOptions();
     drawHUD();
   }
@@ -481,6 +501,7 @@ function depositInventory() {
     console.log("Deposited:", player.inventory);
     logAction(`Deposited: ${player.inventory.join(", ")}`);
     player.inventory = [];
+    saveFerretProgress();
     updateInventoryDisplay();
     updateLevelSummary();
     renderUpgradeOptions();
@@ -774,6 +795,7 @@ function gameLoop() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
+  restoreFerretProgress();
   setupControls(); // <-- make sure this runs once
   renderUpgradeOptions(); // build buttons before any clicks
   updateInventoryDisplay();
