@@ -1229,7 +1229,10 @@ window.ClawsAudio = (() => {
     if(!ctx||!master)return;
     master.gain.setTargetAtTime(state.enabled&&!paused()?state.volume/100*.52:0,ctx.currentTime,.04);
     fxBus.gain.setTargetAtTime(state.effects? .86*sharedEffectVolume/100:0,ctx.currentTime,.035);
-    if(!state.music||!state.enabled||paused()) musicBus.gain.setTargetAtTime(.0001,ctx.currentTime,.035);
+    if(!state.music||!state.enabled||paused()) {
+      musicBus.gain.setTargetAtTime(.0001,ctx.currentTime,.035);
+      musicPlaying=false;
+    }
   }
   function unlock(){
     if(!AC||!state.enabled||paused())return false;
