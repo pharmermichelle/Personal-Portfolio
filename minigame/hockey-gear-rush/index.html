@@ -36,14 +36,14 @@
     <div class="mast-emblem" aria-hidden="true">🏒</div>
   </header>
 
-  <section class="scoreboard" aria-label="Current round statistics">
+  <section class="scoreboard" aria-label="Current round statistics" data-arcade-gameplay="">
     <div class="scorebox"><span>Room</span><strong id="level-value">1 / 15</strong></div>
     <div class="scorebox is-clock"><span id="clock-label">Clock</span><strong id="clock-value">0:00</strong></div>
     <div class="scorebox is-progress"><span>Found</span><strong id="found-value">0 / 0</strong></div>
     <div class="scorebox"><span>Best Time</span><strong id="best-value">—</strong></div>
   </section>
 
-  <div class="game-grid">
+  <div class="game-grid" data-arcade-gameplay="">
     <section class="play-column" aria-label="Hockey gear search game">
       <div class="card board-card">
         <div class="board-topline">
@@ -112,14 +112,14 @@
     </aside>
   </div>
 
-  <section class="ad-slot" aria-label="Advertisement">
+  <section class="ad-slot" aria-label="Advertisement" data-arcade-display-ad="">
     <span>Advertisement</span>
     <ins class="adsbygoogle" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins>
   </section>
 </main>
 
 <!-- First-play guide remains separate from the game so active controls can be inert. -->
-<div id="tutorial" class="tutorial-modal" hidden>
+<div id="tutorial" class="tutorial-modal" hidden data-arcade-gameplay="">
   <section class="tutorial-card" role="dialog" aria-modal="true" aria-label="How to play Hockey Gear Rush">
     <div class="tutorial-topline">
       <span class="tutorial-eyebrow">🏒 NEW PLAYER GUIDE</span>

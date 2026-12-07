@@ -66,3 +66,9 @@ The Classics route covers Simon Says, 2048, Minesweeper, Word Scramble, Hangman,
 - Owner must apply and verify the supported publisher exclusions. If the preview cannot select the problematic dynamic control region, use [page exclusions](https://support.google.com/adsense/answer/9262311) narrowly for the affected template as the reliable fallback, preserving manual units. No whole-site change without approval.
 - Physically retest Android Chrome and installed PWA with normal real ad delivery: 2048 board and direction buttons, save/resume, and other representative games. Do not click ads for testing. Review anchor/overlay settings separately if they obstruct controls.
 - Maintain aggregate revenue and retention baselines through the publisher dashboard; there is no guaranteed revenue outcome. Recheck exclusions after DOM changes, particularly the pending Rink Putt redesign. Keep unrelated portfolio routes and rewarded inventory unchanged.
+
+### Consistent source markers
+
+Every one of the 21 HTML templates now identifies existing interactive regions with `data-arcade-gameplay` and the existing manual display-ad containers with `data-arcade-display-ad`. These are internal source/test and inspection markers only, not recognized AdSense directives. The standalone pages already position their manual ads outside the marked gameplay areas; their layout, existing slot markup, scripts, and inventory remain unchanged. Classics retains its new separated region. Lemon Pound Cake retains both manual slots. In the pending Rink Putt redesign, preserve the markers on the new play-stage/control regions and the dedicated ad section during integration.
+
+The browser suite now covers every catalog route for the presence of these markers, preserved slot counts, and separation of manual ads from marked gameplay. Live publisher exclusions remain necessary; these tests intentionally do not request live ads, prove Auto ads placements, or establish native acceptance.

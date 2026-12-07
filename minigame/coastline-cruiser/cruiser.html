@@ -39,24 +39,24 @@
   </style>
 </head>
   <body>
-    <div class="game-header">
+    <div class="game-header" data-arcade-gameplay="">
       <h1>Coastline Cruiser</h1>
       <p>
         Steer with the arrow keys or the buttons below. Dodge obstacles and collect shark teeth.
         After a run, tap Play again or press Enter.
       </p>
     </div>
-    <div class="scoreboard">
+    <div class="scoreboard" data-arcade-gameplay="">
       <h3>Top scores</h3>
       <ul id="highScoresList" class="high-score-list"></ul>
     </div>
 
-    <canvas id="gameCanvas" width="800" height="400"></canvas>
-    <div class="controls">
+    <canvas id="gameCanvas" width="800" height="400" data-arcade-gameplay=""></canvas>
+    <div class="controls" data-arcade-gameplay="">
       <button id="leftBtn" aria-label="Steer left">←</button>
       <button id="rightBtn" aria-label="Steer right">→</button>
     </div>
-    <section class="ad-section" aria-label="Advertisement">
+    <section class="ad-section" aria-label="Advertisement" data-arcade-display-ad="">
       <p class="ad-label">Advertisement</p>
 
       <ins

@@ -31,7 +31,7 @@
   </style>
 </head>
   <body>
-    <div id="upgradeTopBar">
+    <div id="upgradeTopBar" data-arcade-gameplay="">
       <button type="button" id="upgradeHeader" aria-expanded="false" aria-controls="upgradePanel">🛠️ Upgrades</button>
 
       <div id="upgradePanel">
@@ -53,7 +53,7 @@
     </div>
 
     <!-- 🎮 Game Canvas + Overlays -->
-    <div id="gameWrapper">
+    <div id="gameWrapper" data-arcade-gameplay="">
       <div id="gameArea">
         <div id="gameContainer">
           <canvas id="gameCanvas" width="720" height="480"></canvas>
@@ -65,14 +65,14 @@
       </div>
     </div>
 
-    <div class="ferret-touch-controls" role="group" aria-label="Movement">
+    <div class="ferret-touch-controls" role="group" aria-label="Movement" data-arcade-gameplay="">
       <button type="button" data-move="ArrowUp" aria-label="Move up">↑</button>
       <button type="button" data-move="ArrowLeft" aria-label="Move left">←</button>
       <button type="button" data-move="ArrowDown" aria-label="Move down">↓</button>
       <button type="button" data-move="ArrowRight" aria-label="Move right">→</button>
     </div>
 
-    <section class="ad-section" aria-label="Advertisement">
+    <section class="ad-section" aria-label="Advertisement" data-arcade-display-ad="">
       <p class="ad-label">Advertisement</p>
 
       <ins
