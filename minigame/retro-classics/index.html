@@ -104,7 +104,7 @@ body.cornhole-mode .toss-action{height:52px;min-height:52px;padding:6px;white-sp
   .mines.board button[data-cell-state="flagged"] { border-style:dashed; }
 }
 </style>  <script defer src="/portfolio-analytics.js"></script>
-</head><body><main><header><a href="../../retro-game-hub.html">← Game Hub</a><span>RETRO CLASSICS</span></header><nav class="nav" aria-label="Choose a game"><a href="?game=coin">Coin Toss</a><a href="?game=cards">Higher or Lower</a><a href="?game=rps">Rock Paper Scissors</a><a href="?game=ttt">Tic-Tac-Toe</a><a href="?game=cornhole">Cornhole</a><a href="?game=dice">Five Dice</a><a href="?game=memory">Memory Match</a><a href="?game=four">Four in a Row</a><a href="?game=simon">Simon Says</a><a href="?game=2048">2048</a><a href="?game=mines">Minesweeper</a><a href="?game=scramble">Word Scramble</a><a href="?game=hangman">Hangman</a><a href="?game=reaction">Reaction Time</a></nav><h1 id="title"></h1><p id="rules"></p><div class="panel stats"><div><small>ROUND</small><strong id="round">0/10</strong></div><div><small>SCORE</small><strong id="score">0</strong></div><div><small>DEVICE BEST</small><strong id="best">0</strong></div></div><section class="panel" id="arena" aria-label="Game area"></section><p id="status" role="status" aria-live="polite"></p><button id="reset" class="primary">New game</button><p id="xp-state" role="status" class="notice">Sign in to earn 2 XP for your first completed game each UTC day.</p><div style="margin:18px auto;text-align:center;min-height:50px"><p class="muted">Advertisement</p><ins class="adsbygoogle" style="display:block;width:100%;max-width:320px;height:50px;margin:auto" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins></div><details class="panel"><summary>Fair play &amp; saves</summary><p>Free play only. No money, wagers, purchases, prizes or cash-out. Random choices use the browser's cryptographic random generator with rejection sampling to avoid modulo bias, except signed-in Heads or Tails uses independent server-side coin flips. Random odds are disclosed where applicable; Cornhole opponents become harder as you advance, but your own throws use aim and timing. Card draws are without replacement. Device records are stored locally when storage is available. Signed-in players can earn daily participation XP in most classics. Heads or Tails also awards 1 XP per point above the account daily best on completed replays. Cornhole earns 1 XP per net point only on the first attempt at each opponent per UTC day. Placement bonuses reward improvements to your best placement that day. Simon stores authenticated daily and lifetime round records on your account. Other local scores stay on this device. Account time is an estimated visible-tab time.</p></details></main>
+</head><body><main><header><a href="../../retro-game-hub.html">← Game Hub</a><span>RETRO CLASSICS</span></header><nav class="nav" aria-label="Choose a game"><a href="?game=coin">Coin Toss</a><a href="?game=cards">Higher or Lower</a><a href="?game=rps">Rock Paper Scissors</a><a href="?game=ttt">Tic-Tac-Toe</a><a href="?game=cornhole">Cornhole</a><a href="?game=dice">Five Dice</a><a href="?game=memory">Memory Match</a><a href="?game=four">Four in a Row</a><a href="?game=simon">Simon Says</a><a href="?game=2048">2048</a><a href="?game=mines">Minesweeper</a><a href="?game=scramble">Word Scramble</a><a href="?game=hangman">Hangman</a><a href="?game=reaction">Reaction Time</a></nav><h1 id="title"></h1><p id="rules"></p><div class="panel stats"><div><small>ROUND</small><strong id="round">0/10</strong></div><div><small>SCORE</small><strong id="score">0</strong></div><div><small>DEVICE BEST</small><strong id="best">0</strong></div></div><section class="panel" id="arena" aria-label="Game area"></section><p id="status" role="status" aria-live="polite"></p><button id="reset" class="primary">New game</button><section id="tile-save-panel" class="panel" aria-label="2048 save progress" hidden><div class="actions"><button id="tile-save" type="button" disabled>Save progress</button><button id="tile-resume" type="button" disabled>Resume saved game</button></div><p id="tile-save-status" role="status" aria-live="polite" class="muted">Checking save availability…</p></section><p id="xp-state" role="status" class="notice">Sign in to earn 2 XP for your first completed game each UTC day.</p><div style="margin:18px auto;text-align:center;min-height:50px"><p class="muted">Advertisement</p><ins class="adsbygoogle" style="display:block;width:100%;max-width:320px;height:50px;margin:auto" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins></div><details class="panel"><summary>Fair play &amp; saves</summary><p>Free play only. No money, wagers, purchases, prizes or cash-out. Random choices use the browser's cryptographic random generator with rejection sampling to avoid modulo bias, except signed-in Heads or Tails uses independent server-side coin flips. Random odds are disclosed where applicable; Cornhole opponents become harder as you advance, but your own throws use aim and timing. Card draws are without replacement. Device records are stored locally when storage is available. Signed-in players can earn daily participation XP in most classics. Heads or Tails also awards 1 XP per point above the account daily best on completed replays. Cornhole earns 1 XP per net point only on the first attempt at each opponent per UTC day. Placement bonuses reward improvements to your best placement that day. Simon stores authenticated daily and lifetime round records on your account. Other local scores stay on this device. Account time is an estimated visible-tab time.</p></details></main>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), arena=$("arena"), mode= new URLSearchParams(location.search).get("game") || "coin";
@@ -418,8 +418,88 @@ if(game==="simon"){
 function mergeLine(a){const v=a.filter(Boolean),out=[];let gain=0;for(let i=0;i<v.length;i++){if(v[i]===v[i+1]){out.push(v[i]*2);gain+=v[i]*2;i++}else out.push(v[i])}while(out.length<4)out.push(0);return {out,gain}}
 function slideTiles(b,dir){let next=b.slice(),gain=0;for(let i=0;i<4;i++){let ids=Array.from({length:4},(_,j)=>dir==="left"||dir==="right"?i*4+j:j*4+i);if(dir==="right"||dir==="down")ids.reverse();const m=mergeLine(ids.map(k=>b[k]));gain+=m.gain;ids.forEach((k,j)=>next[k]=m.out[j])}return {next,gain,changed:next.some((v,i)=>v!==b[i])}}
 function spawnTile(){const empty=tiles.map((v,i)=>v? -1:i).filter(i=>i>=0);if(empty.length)tiles[empty[randomInt(empty.length)]]=randomInt(10)===0?4:2}
-function moveTile(dir){if(done)return;const m=slideTiles(tiles,dir);if(!m.changed)return;tiles=m.next;score+=m.gain;spawnTile();if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();if(tiles.includes(2048))finishSingle(score,"2048 reached!");else if(!["left","right","up","down"].some(d=>slideTiles(tiles,d).changed))finishSingle(score,"No moves left.");else say("Keep merging tiles.");render2048()}
-function render2048(){arena.replaceChildren();const grid=document.createElement("div");grid.className="board grid2048";tiles.forEach(v=>{const d=document.createElement("div");d.className="tile2048";d.textContent=v||"";grid.append(d)});arena.append(grid);actions([["← Left",()=>moveTile("left")],["↑ Up",()=>moveTile("up")],["↓ Down",()=>moveTile("down")],["→ Right",()=>moveTile("right")]])}
+
+// 2048 manual checkpoint: local, account-scoped, single-use on resume.
+// A checkpoint is convenience state only, never a reward receipt or server proof.
+let tileSaveOwner, tileSaveClient, tileSaveRevision=0, tileMoved=false, tileSaveTransition=false, tileRunId=null;
+function tileSaveKey(){return tileSaveTransition||tileSaveOwner===undefined?null:"retro-2048-checkpoint-v1:"+tileSaveOwner}
+function validTileCheckpoint(v){
+ return !!v&&v.version===1&&Array.isArray(v.tiles)&&v.tiles.length===16&&
+ v.tiles.every(n=>Number.isInteger(n)&&(n===0||(n>=2&&n<=1024&&(n&(n-1))===0)))&&
+ v.tiles.filter(Boolean).length>=2&&Number.isSafeInteger(v.score)&&v.score>=0&&v.score<=1000000&&
+ ["left","right","up","down"].some(d=>slideTiles(v.tiles,d).changed);
+}
+function readTileCheckpoint(){
+ const k=tileSaveKey();if(!k)return {state:"waiting"};
+ let raw;try{raw=localStorage.getItem(k)}catch(_){return {state:"unavailable"}}
+ if(raw===null)return {state:"empty"};
+ try{const data=JSON.parse(raw);return validTileCheckpoint(data)&&typeof data.runId==="string"&&data.runId.length>0&&data.runId.length<=80?{state:"ready",data}:{state:"invalid"}}catch(_){return {state:"invalid"}}
+}
+function tileSaveNotice(t){$("tile-save-status").textContent=t}
+function updateTileSaveControls(){
+ if(game!=="2048")return;
+ const checkpoint=readTileCheckpoint();
+ $("tile-save").disabled=done||!tileMoved||!validTileCheckpoint({version:1,tiles,score})||checkpoint.state==="waiting"||checkpoint.state==="unavailable";
+ $("tile-resume").disabled=checkpoint.state!=="ready";
+ return checkpoint.state;
+}
+function saveTileProgress(){
+ if(game!=="2048"||done||!tileMoved)return;
+ const k=tileSaveKey(),v={version:1,tiles:tiles.slice(),score,runId:tileRunId};if(!k||!validTileCheckpoint(v))return;
+ const previous=readTileCheckpoint();
+ if(previous.state==="unavailable"){tileSaveNotice("Device storage is unavailable.");return}
+ if((previous.state==="ready"||previous.state==="invalid")&&!window.confirm("Replace your previous saved 2048 game?"))return;
+ try{localStorage.setItem(k,JSON.stringify(v));tileSaveNotice("Progress saved on this device. Use Resume saved game when you return.");}
+ catch(_){tileSaveNotice("Could not save progress. Your current game is still open.");}
+ updateTileSaveControls();
+}
+function resumeTileProgress(){
+ if(game!=="2048")return;
+ const k=tileSaveKey(),saved=readTileCheckpoint();if(!k||saved.state!=="ready")return;
+ if(tileMoved&&!done&&!window.confirm("Replace your current board with the saved game?"))return;
+ try{localStorage.removeItem(k)}catch(_){tileSaveNotice("Could not open the saved game. Please try again.");return}
+ if(done)beginReward();
+ tiles=saved.data.tiles.slice();score=saved.data.score;round=0;done=false;tileMoved=true;tileRunId=saved.data.runId;
+ // No XP is granted on restore; the existing daily completion flow stays unchanged.
+ hud();say("Saved game resumed.");render2048();tileSaveNotice("Resumed. Save progress again before leaving.");
+}
+function clearCompletedTileCheckpoint(){
+ const k=tileSaveKey(),saved=readTileCheckpoint();
+ if(k&&saved.state==="ready"&&saved.data.runId===tileRunId){try{localStorage.removeItem(k);tileSaveNotice("Game complete. Its saved checkpoint was cleared.");}catch(_){tileSaveNotice("Game complete. Could not clear the saved checkpoint.");}}
+}
+function applyTileSaveOwner(owner){
+ tileSaveTransition=false;
+ const changed=tileSaveOwner!==undefined&&tileSaveOwner!==owner;
+ tileSaveOwner=owner;
+ if(changed){reset();say("Account changed. Start a new game or resume your own save.");}
+ const state=updateTileSaveControls();
+ tileSaveNotice(state==="ready"?"Saved game available on this device.":state==="invalid"?"Saved game is invalid. Play a new game and save to replace it.":state==="unavailable"?"Device storage is unavailable.":"Save manually before leaving. Saves stay in this browser.");
+}
+function connectTileSaveAuth(){
+ if(game!=="2048")return;
+ const client=window.retroArcadeSupabaseClient;if(!client||client===tileSaveClient)return;
+ tileSaveClient=client;
+ client.auth.onAuthStateChange((_event,session)=>{
+  const owner=session?.user?.id||"guest",revision=++tileSaveRevision;
+  if(tileSaveOwner!==owner){tileSaveTransition=true;$("tile-save").disabled=true;$("tile-resume").disabled=true;}
+  setTimeout(()=>{if(revision===tileSaveRevision&&tileSaveClient===client)applyTileSaveOwner(owner)},0);
+ });
+ const revision=tileSaveRevision;
+ client.auth.getSession().then(({data,error})=>{if(revision!==tileSaveRevision||tileSaveClient!==client)return;if(error)throw error;applyTileSaveOwner(data?.session?.user?.id||"guest")})
+ .catch(()=>{if(revision===tileSaveRevision)tileSaveNotice("Account status unavailable. You can still play.");});
+}
+function initTileSave(){
+ if(game!=="2048")return;
+ $("tile-save-panel").hidden=false;
+ $("tile-save").addEventListener("click",saveTileProgress);
+ $("tile-resume").addEventListener("click",resumeTileProgress);
+ window.addEventListener("retro-arcade-auth-ready",connectTileSaveAuth);
+ connectTileSaveAuth();
+ updateTileSaveControls();
+}
+
+function moveTile(dir){if(done)return;const m=slideTiles(tiles,dir);if(!m.changed)return;tileMoved=true;tiles=m.next;score+=m.gain;spawnTile();if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();if(tiles.includes(2048)){clearCompletedTileCheckpoint();finishSingle(score,"2048 reached!")}else if(!["left","right","up","down"].some(d=>slideTiles(tiles,d).changed)){clearCompletedTileCheckpoint();finishSingle(score,"No moves left.")}else say("Keep merging tiles.");render2048()}
+function render2048(){arena.replaceChildren();const grid=document.createElement("div");grid.className="board grid2048";tiles.forEach(v=>{const d=document.createElement("div");d.className="tile2048";d.textContent=v||"";grid.append(d)});arena.append(grid);actions([["← Left",()=>moveTile("left")],["↑ Up",()=>moveTile("up")],["↓ Down",()=>moveTile("down")],["→ Right",()=>moveTile("right")]]);updateTileSaveControls()}
 function neighbors(i){const r=Math.floor(i/8),col=i%8,a=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){let y=r+dr,x=col+dc;if((dr||dc)&&y>=0&&y<8&&x>=0&&x<8)a.push(y*8+x)}return a}
 function placeMines(first){const safe=new Set([first,...neighbors(first)]);mineSet=new Set(shuffle(Array.from({length:64},(_,i)=>i).filter(i=>!safe.has(i))).slice(0,10))}
 function mineCount(i){return neighbors(i).filter(j=>mineSet.has(j)).length}
@@ -480,6 +560,6 @@ function renderScramble(){arena.replaceChildren();face(round===max?"✓":scrambl
 function renderHangman(){arena.replaceChildren();face(round===max?"✓":[...word].map(v=>lettersUsed.has(v)?v:"_").join(" "),"word");if(round>=max)return;const d=document.createElement("div");d.textContent="Incorrect: "+wrong+"/6";arena.append(d);const grid=document.createElement("div");grid.className="letters";for(const v of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){grid.append(button(v,()=>{if(lettersUsed.has(v))return;lettersUsed.add(v);if(!word.includes(v))wrong++;if([...word].every(ch=>lettersUsed.has(ch)))finishWord(true,"Solved!",renderHangman);else if(wrong>=6)finishWord(false,"Out of guesses.",renderHangman);else{say(word.includes(v)?"Correct letter.":"Incorrect letter.");renderHangman()}},lettersUsed.has(v)))}arena.append(grid)}
 function renderReaction(){arena.replaceChildren();const label=round>=max?"Finished":reactionPhase==="wait"?"WAIT…":reactionPhase==="ready"?"TAP NOW!":"Start attempt";const b=button(label,()=>{if(round>=max)return;if(reactionPhase==="idle"){reactionPhase="wait";renderReaction();say("Wait for green.");const token=epoch;reactionTimer=setTimeout(()=>{if(token!==epoch||reactionPhase!=="wait")return;reactionPhase="ready";renderReaction();reactionStart=performance.now();say("Tap now!")},1200+randomInt(2801))}else if(reactionPhase==="wait"){clearTimeout(reactionTimer);reactionPhase="idle";add(0,"Too early!");renderReaction()}else{const ms=Math.max(0,Math.round(performance.now()-reactionStart));reactionPhase="idle";add(Math.max(0,1000-ms),ms+" ms.");renderReaction()}},round>=max);b.className="reaction "+reactionPhase;arena.append(b)}
 document.addEventListener("keydown",e=>{if(game!=="2048"||done)return;const dir={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"}[e.key];if(dir){e.preventDefault();moveTile(dir)}});
-function reset(){if(game==='cornhole')resetToss();beginReward();epoch++;clearTimeout(reactionTimer);tiles=Array(16).fill(0);mineSet=new Set();revealed=new Set();flags=new Set();flagMode=false;words=[];reactionPhase="idle";if(game==="2048"){spawnTile();spawnTile()}if(game==="scramble"||game==="hangman"){words=shuffle(wordBank.slice()).slice(0,5);word=words[0];} round=0;score=0;done=false;landing=null;aim=0;power=50;board=Array(9).fill("");fourBoard=Array(42).fill("");resetDiceRound();used={};memoryCards=game==="memory"?shuffle([...symbols,...symbols]):[];flipped=[];matched=[];moves=0;if(game==="scramble"||game==="hangman")nextWord();if(game==="cards"){deck=shuffle(Array.from({length:52},(_,i)=>({rank:i%13+2,suit:["♠","♥","♦","♣"][Math.floor(i/13)]})));current=deck.pop()}hud();say((game==="ttt"||game==="four")?"Your turn.":"Ready to play.");({coin:renderCoin,cards:renderCards,rps:renderRps,ttt:renderBoard,cornhole:renderCornhole,dice:renderDice,memory:renderMemory,four:renderFour,simon:renderSimon,"2048":render2048,mines:renderMines,scramble:renderScramble,hangman:renderHangman,reaction:renderReaction})[game]()}
-$("reset").addEventListener("click",()=>{if(game==="cornhole"){if(!cornAuthInitialized||cornLoading)return;if(cornRunOwner==="guest")try{localStorage.removeItem("retro-cornhole-guest-v2")}catch(_){}const wasGuest=cornRunOwner==="guest";reset();if(wasGuest){cornRunOwner="guest";cornGuestSave()}return}reset()});try{if(!globalThis.crypto?.getRandomValues)throw Error("Secure randomness unavailable.");reset();if(game==="cornhole"){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else setTimeout(()=>{if(!cornAuthInitialized&&!cornLoading){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else{cornAuthInitialized=true;cornRunOwner="guest";xpMessage("Account connection unavailable. Playing as guest; reload to reconnect.");renderCornhole()}}},5000)}}catch(e){say("Game could not start: "+e.message);$("reset").disabled=true}
+function reset(){if(game==='cornhole')resetToss();beginReward();epoch++;clearTimeout(reactionTimer);tiles=Array(16).fill(0);mineSet=new Set();revealed=new Set();flags=new Set();flagMode=false;words=[];reactionPhase="idle";if(game==="2048"){tileMoved=false;tileRunId=crypto.randomUUID();spawnTile();spawnTile()}if(game==="scramble"||game==="hangman"){words=shuffle(wordBank.slice()).slice(0,5);word=words[0];} round=0;score=0;done=false;landing=null;aim=0;power=50;board=Array(9).fill("");fourBoard=Array(42).fill("");resetDiceRound();used={};memoryCards=game==="memory"?shuffle([...symbols,...symbols]):[];flipped=[];matched=[];moves=0;if(game==="scramble"||game==="hangman")nextWord();if(game==="cards"){deck=shuffle(Array.from({length:52},(_,i)=>({rank:i%13+2,suit:["♠","♥","♦","♣"][Math.floor(i/13)]})));current=deck.pop()}hud();say((game==="ttt"||game==="four")?"Your turn.":"Ready to play.");({coin:renderCoin,cards:renderCards,rps:renderRps,ttt:renderBoard,cornhole:renderCornhole,dice:renderDice,memory:renderMemory,four:renderFour,simon:renderSimon,"2048":render2048,mines:renderMines,scramble:renderScramble,hangman:renderHangman,reaction:renderReaction})[game]()}
+$("reset").addEventListener("click",()=>{if(game==="cornhole"){if(!cornAuthInitialized||cornLoading)return;if(cornRunOwner==="guest")try{localStorage.removeItem("retro-cornhole-guest-v2")}catch(_){}const wasGuest=cornRunOwner==="guest";reset();if(wasGuest){cornRunOwner="guest";cornGuestSave()}return}reset()});try{if(!globalThis.crypto?.getRandomValues)throw Error("Secure randomness unavailable.");reset();initTileSave();if(game==="cornhole"){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else setTimeout(()=>{if(!cornAuthInitialized&&!cornLoading){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else{cornAuthInitialized=true;cornRunOwner="guest";xpMessage("Account connection unavailable. Playing as guest; reload to reconnect.");renderCornhole()}}},5000)}}catch(e){say("Game could not start: "+e.message);$("reset").disabled=true}
 </script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script><script>try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(_){}</script></body></html>
