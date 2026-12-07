@@ -26,7 +26,27 @@
       this.supersedeAuthActivation=null;
       this.setStatus("Checking saved progress…");
     }
-    setStatus(text) { if(this.status)this.status.textContent=text; }
+    setStatus(text) {
+      if (!this.status) return;
+      // Status describes where progress actually exists, not just whether a save was requested.
+      // Keep detailed messages for existing games and automated tests.
+      const message=String(text);
+      const lower=message.toLowerCase();
+      let state="checking";
+      if (/conflict|choose your save|choose a version/.test(lower)) state="conflict";
+      else if (/invalid|unavailable|could not|do not close|not synced/.test(lower) && !/waiting|pending|backup|device-only save/.test(lower)) state="error";
+      else if (/pending|waiting|syncing|awaiting|backup|retry|cloud unavailable|not synced/.test(lower)) state="pending";
+      else if (/saved to account/.test(lower)) state="cloud";
+      else if (/device|guest/.test(lower)) state="device";
+      else if (/account save ready/.test(lower)) state="ready";
+      if (this.status.dataset) this.status.dataset.saveState=state;
+      if (typeof this.status.setAttribute==="function") {
+        this.status.setAttribute("role","status");
+        this.status.setAttribute("aria-live","polite");
+        this.status.setAttribute("aria-atomic","true");
+      }
+      this.status.textContent=message;
+    }
     modeTo(mode) { this.mode=mode;if(this.options)this.options.hidden=!this.user; }
     key(type,user) { return "retro:account:"+(user||this.user.id)+":"+this.gameId+":"+type+":v1"; }
     validate(value) {
