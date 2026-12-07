@@ -103,6 +103,23 @@ body.cornhole-mode .toss-action{height:52px;min-height:52px;padding:6px;white-sp
   .mines.board button[data-cell-state="revealed"] { border-style:dotted; }
   .mines.board button[data-cell-state="flagged"] { border-style:dashed; }
 }
+
+/* Keep 2048 controls next to the board, regardless of surrounding page height. */
+#arena.arena2048{display:block;min-height:0;height:auto;padding:12px;overflow-anchor:none}
+.tile-play2048{display:block;width:100%;max-width:420px;margin:0 auto;min-height:0}
+#arena.arena2048 .grid2048{width:100%;max-width:420px;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;margin:0 auto;gap:6px}
+#arena.arena2048 .tile2048{min-width:0;min-height:0;aspect-ratio:1}
+.tile-controls2048{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
+.tile-controls2048 button{min-width:0;min-height:48px;padding:8px 6px}
+@media(max-width:460px){
+ body:has(.arena2048) main{padding:10px}
+ body:has(.arena2048) #arena{padding:8px;margin:8px 0}
+ body:has(.arena2048) .stats{padding:6px;margin:8px 0}
+ body:has(.arena2048) #status{min-height:0;margin:6px 0}
+ body:has(.arena2048) #tile-save-panel{padding:10px;margin:8px 0}
+ body:has(.arena2048) #tile-save-panel button{font-size:15px;padding:8px 6px}
+}
+
 </style>  <script defer src="/portfolio-analytics.js"></script>
 </head><body><main><header><a href="../../retro-game-hub.html">← Game Hub</a><span>RETRO CLASSICS</span></header><nav class="nav" aria-label="Choose a game"><a href="?game=coin">Coin Toss</a><a href="?game=cards">Higher or Lower</a><a href="?game=rps">Rock Paper Scissors</a><a href="?game=ttt">Tic-Tac-Toe</a><a href="?game=cornhole">Cornhole</a><a href="?game=dice">Five Dice</a><a href="?game=memory">Memory Match</a><a href="?game=four">Four in a Row</a><a href="?game=simon">Simon Says</a><a href="?game=2048">2048</a><a href="?game=mines">Minesweeper</a><a href="?game=scramble">Word Scramble</a><a href="?game=hangman">Hangman</a><a href="?game=reaction">Reaction Time</a></nav><h1 id="title"></h1><p id="rules"></p><div class="panel stats"><div><small>ROUND</small><strong id="round">0/10</strong></div><div><small>SCORE</small><strong id="score">0</strong></div><div><small>DEVICE BEST</small><strong id="best">0</strong></div></div><section class="panel" id="arena" aria-label="Game area"></section><p id="status" role="status" aria-live="polite"></p><button id="reset" class="primary">New game</button><section id="tile-save-panel" class="panel" aria-label="2048 save progress" hidden><div class="actions"><button id="tile-save" type="button" disabled>Save progress</button><button id="tile-resume" type="button" disabled>Resume saved game</button></div><p id="tile-save-status" role="status" aria-live="polite" class="muted">Checking save availability…</p></section><p id="xp-state" role="status" class="notice">Sign in to earn 2 XP for your first completed game each UTC day.</p><div style="margin:18px auto;text-align:center;min-height:50px"><p class="muted">Advertisement</p><ins class="adsbygoogle" style="display:block;width:100%;max-width:320px;height:50px;margin:auto" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins></div><details class="panel"><summary>Fair play &amp; saves</summary><p>Free play only. No money, wagers, purchases, prizes or cash-out. Random choices use the browser's cryptographic random generator with rejection sampling to avoid modulo bias, except signed-in Heads or Tails uses independent server-side coin flips. Random odds are disclosed where applicable; Cornhole opponents become harder as you advance, but your own throws use aim and timing. Card draws are without replacement. Device records are stored locally when storage is available. Signed-in players can earn daily participation XP in most classics. Heads or Tails also awards 1 XP per point above the account daily best on completed replays. Cornhole earns 1 XP per net point only on the first attempt at each opponent per UTC day. Placement bonuses reward improvements to your best placement that day. Simon stores authenticated daily and lifetime round records on your account. Other local scores stay on this device. Account time is an estimated visible-tab time.</p></details></main>
 <script>
@@ -499,7 +516,16 @@ function initTileSave(){
 }
 
 function moveTile(dir){if(done)return;const m=slideTiles(tiles,dir);if(!m.changed)return;tileMoved=true;tiles=m.next;score+=m.gain;spawnTile();if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();if(tiles.includes(2048)){clearCompletedTileCheckpoint();finishSingle(score,"2048 reached!")}else if(!["left","right","up","down"].some(d=>slideTiles(tiles,d).changed)){clearCompletedTileCheckpoint();finishSingle(score,"No moves left.")}else say("Keep merging tiles.");render2048()}
-function render2048(){arena.replaceChildren();const grid=document.createElement("div");grid.className="board grid2048";tiles.forEach(v=>{const d=document.createElement("div");d.className="tile2048";d.textContent=v||"";grid.append(d)});arena.append(grid);actions([["← Left",()=>moveTile("left")],["↑ Up",()=>moveTile("up")],["↓ Down",()=>moveTile("down")],["→ Right",()=>moveTile("right")]]);updateTileSaveControls()}
+function render2048(){
+ arena.classList.add("arena2048");
+ arena.replaceChildren();
+ const play=document.createElement("div");play.className="tile-play2048";
+ const grid=document.createElement("div");grid.className="board grid2048";
+ tiles.forEach(v=>{const d=document.createElement("div");d.className="tile2048";d.textContent=v||"";grid.append(d)});
+ const controls=document.createElement("div");controls.className="tile-controls2048";
+ for(const [label,dir] of [["← Left","left"],["↑ Up","up"],["↓ Down","down"],["→ Right","right"]])controls.append(button(label,()=>moveTile(dir),done));
+ play.append(grid,controls);arena.append(play);updateTileSaveControls();
+}
 function neighbors(i){const r=Math.floor(i/8),col=i%8,a=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){let y=r+dr,x=col+dc;if((dr||dc)&&y>=0&&y<8&&x>=0&&x<8)a.push(y*8+x)}return a}
 function placeMines(first){const safe=new Set([first,...neighbors(first)]);mineSet=new Set(shuffle(Array.from({length:64},(_,i)=>i).filter(i=>!safe.has(i))).slice(0,10))}
 function mineCount(i){return neighbors(i).filter(j=>mineSet.has(j)).length}
