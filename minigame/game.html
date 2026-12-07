@@ -1,17 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-  <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
-  <link rel="icon" type="image/png" sizes="32x32" href="/arcade-app/favicon-mascot-v3.png">
-
+    <link rel="icon" type="image/png" sizes="64x64" href="../images/favicon-64.png" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0c1424" />
+    <meta name="theme-color" content="#f4f7f8" />
     <meta
       name="description"
-      content="Choose your path in four interactive adventures. Explore enchanted forests, haunted mansions, steampunk inventions, and IT disasters."
+      content="Five original interactive stories: fantasy, mystery, invention, IT comedy and a fictional healthcare triage case."
     />
-    <title>Choose Your Adventure | Interactive Stories</title>
+    <title>Choose Your Adventure | Michelle Waite — Interactive Fiction</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,7 +17,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="game.css?v=20261104-3" />
+    <link rel="stylesheet" href="game.css?v=20261206-fiction" />
 
     <!-- Google Analytics -->
     <script defer src="/portfolio-analytics.js"></script>
@@ -31,34 +29,26 @@
       crossorigin="anonymous"
     ></script>
   
-  <!-- Shared Retro Games Hub navigation -->
-  <script src="../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="choose-adventure" data-layout="normal" defer></script>
-  <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
-  <style id="retro-compact-ad-sizes">
-    ins.adsbygoogle.retro-compact-ad-unit {
-      display: block;
-      width: 100%;
-      max-width: 320px;
-      height: 50px;
-      margin-inline: auto;
-    }
-  </style>
+    <!-- Existing responsive advertisement, separate from reading controls. -->
+    <style>
+      .ad-section ins.adsbygoogle { display: block; width: 100%; max-width: 320px; height: 50px; margin-inline: auto; }
+    </style>
 </head>
   <body>
     <div class="page-shell">
       <header class="site-hero">
-        <nav class="top-nav" aria-label="Page navigation">
-          <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">✦</span> DBMB Games</a>
-          <a class="back-link" href="../index.html">← Back to projects</a>
+        <nav class="top-nav" aria-label="Portfolio navigation">
+          <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">MW</span> michellew.io</a>
+          <a class="back-link" href="../projects.html#adventure">← Back to projects</a>
         </nav>
         <div class="hero-content">
           <p class="eyebrow"><span aria-hidden="true">✧</span> STORIES THAT CHANGE WITH YOU <span aria-hidden="true">✧</span></p>
           <h1>Choose Your <em>Adventure</em></h1>
-          <p class="hero-intro">Four worlds. Countless decisions. Read the story, choose your path, and see where it takes you.</p>
-          <div class="hero-pills" aria-label="Game features">
-            <span>✦ 4 interactive stories</span>
-            <span>✦ Multiple endings</span>
-            <span>✦ Play for free</span>
+          <p class="hero-intro">Five original stories. Follow a character, make a decision, and discover what happens next.</p>
+          <div class="hero-pills" aria-label="Collection features">
+            <span>5 interactive stories</span>
+            <span>Branching narratives</span>
+            <span>Read at your own pace</span>
           </div>
         </div>
       </header>
@@ -67,13 +57,13 @@
         <div class="section-heading">
           <div>
             <p class="eyebrow">THE STORY COLLECTION</p>
-            <h2>Pick your world</h2>
+            <h2>Choose a story</h2>
           </div>
-          <p>Every choice takes you somewhere new.</p>
+          <p>Explore different perspectives and consequences.</p>
         </div>
 
-        <!-- IDs, .story-text and .choices are kept for your existing game.js -->
-        <div id="game-grid" data-arcade-gameplay="">
+        <!-- Preserve existing story IDs and ending records. -->
+        <div id="game-grid">
           <article class="game-container" id="whimsical">
             <div class="card-heading">
               <div class="card-meta"><span>WORLD 01 · FANTASY</span><span class="ending-chip">5 endings</span></div>
@@ -145,13 +135,32 @@
               <div class="choices"></div>
             </div>
           </article>
+          <article class="game-container" id="healthcare">
+            <div class="card-heading">
+              <div class="card-meta"><span>STORY 05 · HEALTHCARE</span><span class="ending-chip">One outcome</span></div>
+              <div class="card-title-row">
+                <div class="world-icon" aria-hidden="true">✚</div>
+                <div><h2>Every Minute Matters</h2><p>One nurse. One patient. A decision that changes everything.</p></div>
+              </div>
+            </div>
+            <p class="case-note">Fictional educational scenario. Incorrect choices rewind to the decision point; they do not represent safe delays in real care. Not clinical guidance or a substitute for local protocols.</p>
+            <section class="story-panel" aria-label="Every Minute Matters story">
+              <p class="panel-label">THE CASE SO FAR</p>
+              <div class="story-text" aria-live="polite" aria-atomic="true"></div>
+            </section>
+            <div class="choice-panel">
+              <p class="panel-label">WHAT WILL YOU DO?</p>
+              <div class="choices"></div>
+            </div>
+            <p class="case-note">Clinical background: <a href="https://professional.heart.org/en/guidelines-statements/2026-guideline-for-the-early-management-of-patients-with-acute-ischemic-strokestr0000000000000513">American Heart Association / American Stroke Association, 2026 acute ischemic stroke guideline</a>. Not independently clinically reviewed.</p>
+          </article>
         </div>
 
-        <!-- One ad unit outside the games, away from choice buttons -->
-        <section class="ad-section" aria-label="Advertisement" data-arcade-display-ad="">
+        <!-- One ad unit outside the stories, away from choices -->
+        <section class="ad-section" aria-label="Advertisement">
           <p class="ad-label">Advertisement</p>
           <ins
-            class="adsbygoogle retro-compact-ad-unit"
+            class="adsbygoogle"
             style="display:block"
             data-ad-client="ca-pub-9258275639543826"
             data-ad-slot="4366267404"
@@ -163,13 +172,13 @@
 
       <footer class="site-footer">
         <span>✦ Every path tells a different story.</span>
-        <a href="../index.html">More games and projects →</a>
+        <a href="../projects.html">More portfolio projects →</a>
       </footer>
     </div>
 
     <script>
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     </script>
-    <script src="./game.js?v=20261104-2"></script>
+    <script src="./game.js?v=20261206-fiction"></script>
   </body>
 </html>

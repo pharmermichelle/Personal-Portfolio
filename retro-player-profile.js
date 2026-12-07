@@ -20,7 +20,6 @@
     ["Lemon Pound Cake", "lemon-pound-cake", "minigame/pound_cake/index.html"],
     ["Wizard's Mana Forge", "wizards-mana", "minigame/clickgame.html"],
     ["Whack-a-Bug", "whack-a-bug", "minigame/whackgame.html"],
-    ["Choose Your Adventure", "choose-adventure", "minigame/game.html"],
     ["Ferret Life", "ferret-life", "minigame/ferret-life/index.html"],
     ["Inbox Hero", "inbox-hero", "minigame/inbox-hero.html"],
     ["Community Garden", "community-garden", "minigame/community-garden.html"],
