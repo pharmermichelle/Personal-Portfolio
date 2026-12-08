@@ -16,6 +16,11 @@ Status: **not deployed**. The live Retro Game Hub database has no `retro_whack_p
 
 Keep proof tables in a non-exposed private schema, with RLS enabled and no direct anon/authenticated table grants. Prefer an authenticated `SECURITY INVOKER` public RPC that calls a private, narrowly scoped `SECURITY DEFINER SET search_path = ''` function when privileged writes are unavoidable. Revoke default PUBLIC EXECUTE; grant only the required wrapper to `authenticated`. Check `auth.uid()` inside privileged code, never take a client-supplied user ID. Use schema-qualified objects and explicit roles. A role named `authenticated` is not sufficient to distinguish anonymous sign-ins: verify the auth identity is a real player per the project’s auth model.
 
+
+## Existing live reward configuration (read-only, 2026-12-08)
+
+The `public.game_xp_rules` row for `whack-a-bug` currently has `enabled = false`, `verification_tier = 'pending_verifier'`, `base_xp = 0`, `step_xp = 0`, `cap_xp = 0`, and `min_seconds = 0`. **Installing an RPC alone would not authorize an XP payout.** A separately reviewed reward-policy decision and explicit hosted change must enable a positive, capped award after the verifier is proven. Do not silently set reward amounts in a migration or bypass the rule table.
+
 ## Isolated acceptance tests (mandatory before migration)
 
 1. Start returns a bounded six-lane schedule; same run ID returns the exact same targets and start time.
