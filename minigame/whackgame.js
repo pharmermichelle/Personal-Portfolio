@@ -141,6 +141,7 @@ replayBtn.addEventListener("click", () => {
 let verifiedRun = null;
 let signedUpStart = false;
 let roundGeneration = 0;
+let verifiedStartTimer = null;
 const whackStatus = document.createElement("p");
 whackStatus.setAttribute("role", "status");
 startBtn.parentElement.appendChild(whackStatus);
@@ -241,8 +242,8 @@ function startGame() {
 
   const run = verifiedRun;
   const beginTimer = () => {
-  if (run && verifiedRun !== run) return;
-  gameTimer = setInterval(() => {
+    if (run && verifiedRun !== run) return;
+    gameTimer = setInterval(() => {
     timeLeft--;
     timeEl.textContent = timeLeft;
     if (timeLeft <= 0) {
@@ -251,9 +252,9 @@ function startGame() {
       showRoundResult();
       if (run) void finishVerifiedRound(run);
     }
-  }, 1000);
+    }, 1000);
   };
-  if (run) setTimeout(beginTimer, Math.max(0, run.startAt - performance.now()));
+  if (run) verifiedStartTimer = setTimeout(beginTimer, Math.max(0, run.startAt - performance.now()));
   else beginTimer();
 
   gameStarted = true;
@@ -265,6 +266,7 @@ function resetGame() {
   whackStatus.textContent = "";
   resultPanel.hidden = true;
   clearInterval(gameTimer);
+  clearTimeout(verifiedStartTimer);
   clearTimeout(bugTimer);
   gameStarted = false;
   score = 0;
@@ -313,7 +315,7 @@ featureCreepEl.addEventListener("click", () => {
   const newHole = document.createElement("div");
   newHole.classList.add("hole");
   gameContainer.appendChild(newHole); // Add new hole to game container
-  holes.push(newHole); // Add the new hole to the array of holes
+  // The six original wells are fixed for verified rounds; extra wells are decorative.
   featureCreepEl.style.display = "none"; // Hide the feature creep message after it's used
   setTimeout(() => {
     featureCreepActive = false; // Deactivate feature creep after a delay
