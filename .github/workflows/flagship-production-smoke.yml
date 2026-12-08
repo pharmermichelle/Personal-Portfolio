@@ -35,10 +35,13 @@ jobs:
               /projects/patient-care-journey/case-study.html \
               /projects/community-operations-console/case-study.html \
               /projects/safety-incident-management/case-study.html; do
-              if ! curl --fail --silent --show-error --location --retry 1 --max-time 15 "https://michellew.io$path" | grep -Fq 'Five-minute reviewer walkthrough'; then
+              response="$(mktemp)"
+              if ! curl --fail --silent --show-error --location --retry 1 --max-time 15 --output "$response" "https://michellew.io$path" || ! grep -Fq 'Five-minute reviewer walkthrough' "$response"; then
+                rm -f "$response"
                 ready=0
                 break
               fi
+              rm -f "$response"
             done
             if [[ "$ready" == 1 ]]; then exit 0; fi
             echo "Public walkthroughs not all visible yet (attempt $attempt/12)"
