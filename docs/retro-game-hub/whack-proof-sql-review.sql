@@ -71,6 +71,7 @@ BEGIN
       VALUES(player,p_run,v_day,v_now,targets) RETURNING * INTO run;
   END IF;
   IF p_action='start' THEN
+    IF run.play_day<>v_day THEN RETURN jsonb_build_object('status','day_changed'); END IF;
     IF run.completed THEN RETURN jsonb_build_object('status','completed'); END IF;
     RETURN jsonb_build_object('status','ready','starts_at',run.started_at,
       'server_now',v_now,'targets',run.targets);
