@@ -5,6 +5,7 @@ const audio = window.RetroArcadeAudio;
 const anchor = document.querySelector('[data-retro-score-controls]');
 if (anchor && audio) {
   const player = createScorePlayer();
+  let disposed = false;
   const names = {
     'pixel-rodeo': 'Pixel Rodeo',
     'neon-overdrive': 'Neon Overdrive',
@@ -51,10 +52,11 @@ if (anchor && audio) {
       status.textContent = 'Music stopped.';
       return;
     }
-    if (paused()) return;
+    if (paused() || disposed) return;
     try {
       audio.configure({ muted: false, track: select.value });
       await player.play(select.value);
+      if (disposed || !player.playing) return;
       button.textContent = 'Stop soundtrack';
       status.textContent = 'Playing ' + names[select.value] + '.';
     } catch {
@@ -65,6 +67,6 @@ if (anchor && audio) {
   window.addEventListener('storage', event => { if (event.key === 'retro-arcade-audio-v1') sync(); });
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('retro-arcade-rewarded-visibility', sync);
-  window.addEventListener('pagehide', () => { void player.dispose(); });
+  window.addEventListener('pagehide', () => { disposed = true; void player.dispose(); });
   sync();
 }
