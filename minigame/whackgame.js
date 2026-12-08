@@ -246,6 +246,7 @@ function startGame() {
   timeEl.textContent = timeLeft;
   featureCreepEl.style.display = "none"; // Hide feature creep message
   bugs = [];
+  gameStarted = true;
   if (verifiedRun) showVerifiedBug(verifiedRun);
   else showBug(); // Start showing bugs
 
@@ -268,8 +269,6 @@ function startGame() {
   };
   if (run) verifiedStartTimer = setTimeout(beginTimer, Math.max(0, run.startAt - performance.now()));
   else beginTimer();
-
-  gameStarted = true;
 }
 
 function resetGame() {
