@@ -1,6 +1,15 @@
 name: Flagship production smoke
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flagship-production-smoke.yml'
+      - 'projects/patient-care-journey/**'
+      - 'projects/community-operations-console/**'
+      - 'projects/safety-incident-management/**'
+      - 'index.html'
+      - 'projects.html'
   workflow_dispatch:
   schedule:
     - cron: '17 13 * * 1'
