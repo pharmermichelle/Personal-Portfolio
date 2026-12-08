@@ -17,6 +17,7 @@ function boot(saved, blocked = false) {
     if (!elements.has(id)) elements.set(id, {
       textContent: '', innerHTML: '', scrollTop: 0, scrollHeight: 0,
       style: {}, classList: { add() {}, remove() {} },
+      children: [], appendChild(child) { this.children.push(child); },
       addEventListener(type, fn) { this[type] = fn; }
     });
     return elements.get(id);
