@@ -1,6 +1,9 @@
 name: Flagship production smoke
 
 on:
+  pull_request:
+    paths:
+      - '.github/workflows/flagship-production-smoke.yml'
   push:
     branches: [main]
     paths:
