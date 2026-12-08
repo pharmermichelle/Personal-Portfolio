@@ -41,6 +41,7 @@ DECLARE
   v_rule public.game_xp_rules%ROWTYPE;
   v_ref text;
   v_is_anonymous boolean;
+  v_rule_enabled boolean;
 BEGIN
   v_is_anonymous := COALESCE((auth.jwt()->>'is_anonymous')::boolean,false);
   IF player IS NULL OR v_is_anonymous THEN
@@ -107,8 +108,9 @@ BEGIN
   SELECT count(*) INTO n_hits FROM whack_proof_private.hits
     WHERE user_id=player AND run_id=p_run;
   SELECT * INTO v_rule FROM public.game_xp_rules WHERE game_id='whack-a-bug';
+  v_rule_enabled := FOUND AND COALESCE(v_rule.enabled,false);
   -- Never award while the configured rule is disabled or pending verification.
-  IF n_hits>=5 AND COALESCE(v_rule.enabled,false) AND v_rule.verification_tier<>'pending_verifier'
+  IF n_hits>=5 AND v_rule_enabled AND v_rule.verification_tier<>'pending_verifier'
     AND v_rule.base_xp>0 AND v_rule.cap_xp>0 THEN
     v_ref := 'whack-a-bug:'||run.play_day::text;
     WITH receipt AS (
