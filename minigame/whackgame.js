@@ -203,6 +203,7 @@ async function startAccountRound() {
   signedUpStart = true;
   startBtn.disabled = true;
   const generation = ++roundGeneration;
+  verifiedRun = null;
   try {
     const client = window.retroArcadeSupabaseClient;
     const session = client && await client.auth.getSession();
@@ -211,11 +212,17 @@ async function startAccountRound() {
       const run = { client, player: player.id, id: crypto.randomUUID(), hits: [], generation };
       const receipt = await whackProof(run, "start");
       if (receipt.status !== "ready") throw new Error("Verified round is unavailable");
-      if (!Array.isArray(receipt.targets) || receipt.targets.some(target => !holes[target.lane])) {
+      if (!Array.isArray(receipt.targets) || receipt.targets.some(target =>
+        !Number.isInteger(target.lane) || target.lane < 0 || target.lane >= holes.length ||
+        !Number.isFinite(target.offset_ms) || target.offset_ms < 0 ||
+        !Number.isFinite(target.duration_ms) || target.duration_ms <= 0 || !target.id)) {
         throw new Error("Invalid verified target schedule");
       }
       run.targets = receipt.targets;
-      run.startAt = performance.now() + Date.parse(receipt.starts_at) - Date.parse(receipt.server_now);
+      const startsAt = Date.parse(receipt.starts_at);
+      const serverNow = Date.parse(receipt.server_now);
+      if (!Number.isFinite(startsAt) || !Number.isFinite(serverNow)) throw new Error("Invalid server clock");
+      run.startAt = performance.now() + startsAt - serverNow;
       if (generation !== roundGeneration) return;
       verifiedRun = run;
       whackStatus.textContent = "Hit at least five scheduled bugs to earn daily XP.";
@@ -223,8 +230,10 @@ async function startAccountRound() {
   } catch {
     if (generation === roundGeneration) whackStatus.textContent = "Account XP is unavailable. You can play on this device.";
   } finally {
-    startBtn.disabled = false;
-    signedUpStart = false;
+    if (generation === roundGeneration) {
+      startBtn.disabled = false;
+      signedUpStart = false;
+    }
   }
   if (generation === roundGeneration) startGame();
 }
@@ -262,6 +271,8 @@ function startGame() {
 
 function resetGame() {
   roundGeneration++;
+  signedUpStart = false;
+  startBtn.disabled = false;
   verifiedRun = null;
   whackStatus.textContent = "";
   resultPanel.hidden = true;
@@ -312,6 +323,7 @@ holes.forEach((hole, index) => {
 featureCreepEl.addEventListener("click", () => {
   featureCreepActive = true;
   const gameContainer = document.getElementById("game");
+  if (verifiedRun) return; // Verified target schedules use the original six wells only.
   const newHole = document.createElement("div");
   newHole.classList.add("hole");
   gameContainer.appendChild(newHole); // Add new hole to game container
