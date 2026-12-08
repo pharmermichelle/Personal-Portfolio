@@ -446,6 +446,27 @@
     },
   };
 
+  // Survive 2026 is a short arcade run: preserve personal records, not volatile hazards.
+  const RECORD_KEY = "retro-survive-2026-record-v1";
+  let best = { score: 0, seconds: 0 };
+  function loadRecord() {
+    try {
+      const value = JSON.parse(localStorage.getItem(RECORD_KEY) || "null");
+      if (value && value.version === 1 &&
+          Number.isSafeInteger(value.score) && value.score >= 0 && value.score <= 100000000 &&
+          Number.isFinite(value.seconds) && value.seconds >= 0 && value.seconds <= 86400) {
+        best = { score: value.score, seconds: value.seconds };
+      }
+    } catch (_) { /* Private browsing and malformed records must not block play. */ }
+  }
+  function saveRecord() {
+    best.score = Math.max(best.score, Math.max(0, Math.floor(state.score)));
+    best.seconds = Math.max(best.seconds, Math.max(0, state.elapsed));
+    try {
+      localStorage.setItem(RECORD_KEY, JSON.stringify({ version: 1, ...best }));
+    } catch (_) { /* Records are optional. */ }
+  }
+
   function createPlayer() {
     return {
       x: state.width * 0.5,
@@ -592,6 +613,7 @@
   }
 
   function endGame() {
+    saveRecord();
     state.running = false;
     state.gameOver = true;
     ui.gameOverOverlay.classList.remove("hidden");
@@ -626,7 +648,9 @@
       Food grabbed: <strong>${state.stats.foodCollected}</strong><br>
       Support grabs: <strong>${state.stats.supportCollected}</strong><br>
       Bad hits: <strong>${state.stats.badHits}</strong><br>
-      Shields used: <strong>${state.stats.shieldsUsed}</strong>
+      Shields used: <strong>${state.stats.shieldsUsed}</strong><br>
+      Device best score: <strong>${best.score}</strong><br>
+      Longest survival: <strong>${best.seconds.toFixed(1)}s</strong>
     `;
 
     ui.finalWardrobe.innerHTML = gearSummary
@@ -1882,6 +1906,7 @@
   }
 
   function init() {
+    loadRecord();
     resize();
     resetGame();
     bindInput();
