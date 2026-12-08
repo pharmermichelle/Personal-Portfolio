@@ -159,3 +159,27 @@ test('theme persists, keyboard can reach content, and large text stays within th
     }
   }
 });
+
+
+test('flagship case studies expose guided walkthroughs without mobile overflow', async ({ page }) => {
+  const cases = [
+    ['patient-care-journey', 'Patient Care Journey', ['?guide=1', '?guide=success']],
+    ['community-operations-console', 'Community Operations Console', ['?guide=1', '?guide=moderation', '?guide=quality']],
+    ['safety-incident-management', 'Safety & Incident Management', ['?guide=1']]
+  ];
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const [slug, title, guides] of cases) {
+      await page.goto(origin + '/projects/' + slug + '/case-study.html');
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
+      await expect(page.getByRole('heading', { name: 'Five-minute reviewer walkthrough' })).toBeVisible();
+      const steps = page.getByRole('heading', { name: 'Five-minute reviewer walkthrough' }).locator('..').locator('ol > li');
+      await expect(steps).toHaveCount(5);
+      const hrefs = await page.locator('a[href*="guide="]').evaluateAll(links => links.map(link => link.getAttribute('href')));
+      for (const guide of guides) expect(hrefs.some(href => href.includes(guide))).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+      await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    }
+  }
+});
