@@ -158,11 +158,11 @@ async function whackProof(run, action, target = null) {
 }
 
 function showVerifiedBug(run, index = 0) {
-  if (verifiedRun !== run || index === run.targets.length) return;
+  if (verifiedRun !== run || index >= run.targets.length || !gameStarted) return;
   const target = run.targets[index];
   const showAt = run.startAt + target.offset_ms;
   bugTimer = setTimeout(() => {
-    if (verifiedRun !== run) return;
+    if (verifiedRun !== run || !gameStarted) return;
     const remaining = showAt + target.duration_ms - performance.now();
     if (remaining <= 0) {
       showVerifiedBug(run, index + 1);
@@ -193,7 +193,7 @@ async function finishVerifiedRound(run) {
     if (run.generation === roundGeneration) {
       whackStatus.textContent = xp > 0 ? `${xp} XP banked` : "No new XP banked this round.";
     }
-    if (xp > 0) window.dispatchEvent(new Event("retro-arcade-xp-updated"));
+    if (xp > 0 && run.generation === roundGeneration) window.dispatchEvent(new Event("retro-arcade-xp-updated"));
   } catch {
     if (run.generation === roundGeneration) whackStatus.textContent = "Whack-a-Bug XP could not be confirmed.";
   }
@@ -257,6 +257,9 @@ function startGame() {
     timeEl.textContent = timeLeft;
     if (timeLeft <= 0) {
       clearInterval(gameTimer);
+      clearTimeout(bugTimer);
+      holes.forEach(hole => { hole.classList.remove("up"); hole.replaceChildren(); });
+      gameStarted = false;
       recordHighScore();
       showRoundResult();
       if (run) void finishVerifiedRound(run);
