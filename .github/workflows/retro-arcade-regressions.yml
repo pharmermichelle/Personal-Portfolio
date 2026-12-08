@@ -31,4 +31,5 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tests/retro-save-auth.test.cjs
+      - run: node --test tests/inbox-hero-checkpoint.test.cjs
       - run: npm run test:browser -- --workers=2
