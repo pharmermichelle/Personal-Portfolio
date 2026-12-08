@@ -40,8 +40,10 @@ DECLARE
   award integer := 0;
   v_rule public.game_xp_rules%ROWTYPE;
   v_ref text;
+  v_is_anonymous boolean;
 BEGIN
-  IF player IS NULL OR COALESCE((auth.jwt()->>'is_anonymous')::boolean,false) THEN
+  v_is_anonymous := COALESCE((auth.jwt()->>'is_anonymous')::boolean,false);
+  IF player IS NULL OR v_is_anonymous THEN
     RAISE EXCEPTION 'Account required' USING ERRCODE='28000';
   END IF;
   IF p_run IS NULL OR p_action IS NULL OR p_action NOT IN ('start','hit','finish')
@@ -73,6 +75,7 @@ BEGIN
     RETURN jsonb_build_object('status','ready','starts_at',run.started_at,
       'server_now',v_now,'targets',run.targets);
   END IF;
+  IF run.play_day<>v_day THEN RETURN jsonb_build_object('status','day_changed'); END IF;
   IF run.completed THEN
     IF p_action='finish' THEN
       RETURN jsonb_build_object('status','complete','awarded_xp',0,'verified_hits',
@@ -104,7 +107,7 @@ BEGIN
     WHERE user_id=player AND run_id=p_run;
   SELECT * INTO v_rule FROM public.game_xp_rules WHERE game_id='whack-a-bug';
   -- Never award while the configured rule is disabled or pending verification.
-  IF n_hits>=5 AND v_rule.enabled AND v_rule.verification_tier<>'pending_verifier'
+  IF n_hits>=5 AND COALESCE(v_rule.enabled,false) AND v_rule.verification_tier<>'pending_verifier'
     AND v_rule.base_xp>0 AND v_rule.cap_xp>0 THEN
     v_ref := 'whack-a-bug:'||run.play_day::text;
     WITH receipt AS (
