@@ -5,6 +5,7 @@ on:
       - 'docs/retro-game-hub/whack-proof-sql-review.sql'
       - 'tests/supabase/whack-proof-review.test.js'
       - '.github/workflows/whack-proof-review.yml'
+      - 'tests/supabase/whack-proof-local-*.sql'
   workflow_dispatch:
 jobs:
   sql-contract:
@@ -15,3 +16,33 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/supabase/whack-proof-review.test.js
+  postgres-behavior:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: localtest
+          POSTGRES_DB: whack_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: localtest
+      PGDATABASE: whack_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create disposable schema and execute SQL
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/supabase/whack-proof-local-fixture.sql
+          psql -v ON_ERROR_STOP=1 -f docs/retro-game-hub/whack-proof-sql-review.sql
+          psql -v ON_ERROR_STOP=1 -f tests/supabase/whack-proof-local-behavior.sql
