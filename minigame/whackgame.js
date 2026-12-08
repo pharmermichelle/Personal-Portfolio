@@ -138,6 +138,97 @@ replayBtn.addEventListener("click", () => {
   startBtn.click();
 });
 
+let verifiedRun = null;
+let signedUpStart = false;
+let roundGeneration = 0;
+const whackStatus = document.createElement("p");
+whackStatus.setAttribute("role", "status");
+startBtn.parentElement.appendChild(whackStatus);
+
+async function whackProof(run, action, target = null) {
+  const params = { p_run: run.id, p_action: action, p_target: target };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const session = await run.client.auth.getSession();
+    if (session.data?.session?.user?.id !== run.player) throw new Error("Arcade account changed");
+    const result = await run.client.rpc("retro_whack_proof", params).catch(() => null);
+    if (result && !result.error && result.data) return result.data;
+  }
+  throw new Error("Whack-a-Bug XP connection unavailable");
+}
+
+function showVerifiedBug(run, index = 0) {
+  if (verifiedRun !== run || index === run.targets.length) return;
+  const target = run.targets[index];
+  const showAt = run.startAt + target.offset_ms;
+  bugTimer = setTimeout(() => {
+    if (verifiedRun !== run) return;
+    const remaining = showAt + target.duration_ms - performance.now();
+    if (remaining <= 0) {
+      showVerifiedBug(run, index + 1);
+      return;
+    }
+    const hole = holes[target.lane];
+    const red = Math.random() < 0.5;
+    const bug = document.createElement("div");
+    bug.className = red ? "bug-red" : "bug";
+    bug.textContent = red ? "🪲" : "🐞";
+    bug.dataset.proofTarget = target.id;
+    hole.classList.add("up");
+    hole.replaceChildren(bug);
+    bugTimer = setTimeout(() => {
+      hole.classList.remove("up");
+      bug.remove();
+      showVerifiedBug(run, index + 1);
+    }, remaining);
+  }, Math.max(0, showAt - performance.now()));
+}
+
+async function finishVerifiedRound(run) {
+  await Promise.allSettled(run.hits);
+  try {
+    const receipt = await whackProof(run, "finish");
+    if (receipt.status !== "complete") throw new Error("Round is not ready to verify");
+    const xp = Number(receipt.awarded_xp);
+    if (run.generation === roundGeneration) {
+      whackStatus.textContent = xp > 0 ? `${xp} XP banked` : "No new XP banked this round.";
+    }
+    if (xp > 0) window.dispatchEvent(new Event("retro-arcade-xp-updated"));
+  } catch {
+    if (run.generation === roundGeneration) whackStatus.textContent = "Whack-a-Bug XP could not be confirmed.";
+  }
+}
+
+async function startAccountRound() {
+  signedUpStart = true;
+  startBtn.disabled = true;
+  const generation = ++roundGeneration;
+  try {
+    const client = window.retroArcadeSupabaseClient;
+    const session = client && await client.auth.getSession();
+    const player = session?.data?.session?.user;
+    if (player && !player.is_anonymous) {
+      const run = { client, player: player.id, id: crypto.randomUUID(), hits: [], generation };
+      const receipt = await whackProof(run, "start");
+      if (receipt.status !== "ready") throw new Error("Verified round is unavailable");
+      if (!Array.isArray(receipt.targets) || receipt.targets.some(target => !holes[target.lane])) {
+        throw new Error("Invalid verified target schedule");
+      }
+      run.targets = receipt.targets;
+      run.startAt = performance.now() + Date.parse(receipt.starts_at) - Date.parse(receipt.server_now);
+      if (generation !== roundGeneration) return;
+      verifiedRun = run;
+      whackStatus.textContent = "Hit at least five scheduled bugs to earn daily XP.";
+    }
+  } catch {
+    if (generation === roundGeneration) whackStatus.textContent = "Account XP is unavailable. You can play on this device.";
+  } finally {
+    startBtn.disabled = false;
+    signedUpStart = false;
+  }
+  if (generation === roundGeneration) startGame();
+}
+
+
 function startGame() {
   score = 0;
   timeLeft = 20;
@@ -145,7 +236,8 @@ function startGame() {
   timeEl.textContent = timeLeft;
   featureCreepEl.style.display = "none"; // Hide feature creep message
   bugs = [];
-  showBug(); // Start showing bugs
+  if (verifiedRun) showVerifiedBug(verifiedRun);
+  else showBug(); // Start showing bugs
 
   gameTimer = setInterval(() => {
     timeLeft--;
@@ -154,6 +246,7 @@ function startGame() {
       clearInterval(gameTimer);
       recordHighScore();
       showRoundResult();
+      if (verifiedRun) void finishVerifiedRound(verifiedRun);
     }
   }, 1000);
 
@@ -161,6 +254,9 @@ function startGame() {
 }
 
 function resetGame() {
+  roundGeneration++;
+  verifiedRun = null;
+  whackStatus.textContent = "";
   resultPanel.hidden = true;
   clearInterval(gameTimer);
   clearTimeout(bugTimer);
@@ -170,7 +266,7 @@ function resetGame() {
   scoreEl.textContent = score;
   timeEl.textContent = timeLeft;
   featureCreepEl.style.display = "none"; // Hide feature creep
-  holes.forEach((hole) => (hole.innerHTML = "")); // Clear any existing bugs
+  holes.forEach((hole) => { hole.classList.remove("up"); hole.innerHTML = ""; }); // Clear any existing bugs
   bugs = [];
 }
 
@@ -194,6 +290,10 @@ holes.forEach((hole, index) => {
       score += 3; // Red bugs are worth 3 points
     }
 
+    if (verifiedRun && bug.dataset.proofTarget) {
+      verifiedRun.hits.push(whackProof(verifiedRun, "hit", bug.dataset.proofTarget).catch(() => null));
+    }
+    hole.classList.remove("up");
     // Remove the bug after it's clicked
     hole.innerHTML = "";
     scoreEl.textContent = score;
@@ -216,7 +316,7 @@ featureCreepEl.addEventListener("click", () => {
 
 // Start button functionality
 startBtn.addEventListener("click", () => {
-  if (!gameStarted) startGame();
+  if (!gameStarted && !signedUpStart) void startAccountRound();
 });
 
 // Reset button functionality
