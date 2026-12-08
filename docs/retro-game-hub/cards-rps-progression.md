@@ -15,3 +15,9 @@ Repository-to-hosted timestamp mappings are PR #35 `20261129034809` → `2026112
 Use dedicated accounts on the isolated service. Finish ten turns, improve across a milestone, repeat that score, retry a failed result and compare the ledger and profile. Verify another account cannot see the run and that a new UTC day clears daily eligibility while retaining lifetime records. Browser tests use synthetic results and block external advertisement requests. `tests/supabase/cards-rps-progression.sql` exercises the actual functions in a rollback-only local transaction.
 
 Run `node --test tests/supabase/cards-rps-concurrency.test.cjs` against the isolated `retro-arcade-db` Docker container to verify simultaneous completions and retries on separate authenticated database connections.
+
+## Hosted preflight (2026-12-08, read-only)
+
+The connected Retro Game Hub Supabase project was ACTIVE_HEALTHY. Its migration history stops at the existing Cornhole record-summary migration `20261129134904`; the Cards/RPS migration `20261129041104` is **not installed**. The existing `public.xp_ledger` and `public.retro_classic_daily_xp(text,text)` are present; `classic_match_private.records` and `public.retro_classic_match_progress(text,text,uuid,integer,integer)` are absent. A read-only query found **zero current ledger receipts** for `higher-or-lower` and `rock-paper-scissors` at the time checked. This is a point-in-time observation, not a guarantee about future credits.
+
+The legacy Classic daily XP RPC uses the same `classic_daily_play_v1` source key and `game:UTC-day` reference as the new match migration, so its existing receipt deduplication contract is preserved. **Not yet verified:** a recoverable hosted backup, isolated SQL/concurrency verification against the production-equivalent schema, migration security advisors, and actual dual-route hosted behavior. Do not run hosted DDL or merge/publish the frontend until separately authorized and these checks are complete.
