@@ -55,6 +55,42 @@ const costs = {
   table100: 30,
 };
 
+const SAVE_KEY = "retro-pound-cake-checkpoint-v1";
+function saveProgress() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      version: 1, points, doubleTakes, uninterestedPassers, gameWon,
+      upgrades: { ...upgrades }, purchased: { ...purchased }
+    }));
+  } catch (_) { /* Device storage can be disabled. Gameplay continues. */ }
+}
+function restoreProgress() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    const validCount = n => Number.isSafeInteger(n) && n >= 0 && n <= 10000000;
+    if (data.version !== 1 || !validCount(data.points) ||
+        !validCount(data.doubleTakes) || !validCount(data.uninterestedPassers) ||
+        typeof data.gameWon !== "boolean" ||
+        !data.upgrades || !data.purchased ||
+        !["cake", "case", "table"].every(k => Number.isInteger(data.upgrades[k]) &&
+          data.upgrades[k] >= 0 && data.upgrades[k] <= 3) ||
+        !Object.keys(purchased).every(k => typeof data.purchased[k] === "boolean"))
+      return;
+    // Never trust inconsistent purchase flags or levels from stored data.
+    if (!["cake", "case", "table"].every(k =>
+      [1, 2, 3].every((level, i) =>
+        data.purchased[k + [15, 50, 100][i]] === (data.upgrades[k] >= level)))) return;
+    points = data.points;
+    doubleTakes = data.doubleTakes;
+    uninterestedPassers = data.uninterestedPassers;
+    gameWon = data.gameWon;
+    upgrades = { cake: data.upgrades.cake, case: data.upgrades.case, table: data.upgrades.table };
+    Object.keys(purchased).forEach(k => { purchased[k] = data.purchased[k]; });
+  } catch (_) { /* Invalid checkpoint: start fresh. */ }
+}
+
 const doubleTakeMessages = [
   "Double-take! Somebody noticed that lemon pound cake.",
   "Double-take! Someone must have the munchies.",
@@ -140,6 +176,7 @@ function updateUI() {
       buttons[id].classList.remove("completed");
     }
   });
+  saveProgress();
 }
 
 function getShareText() {
@@ -567,10 +604,12 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
   ctx.fillText(line, x, y);
 }
 
+restoreProgress();
 updateUI();
+if (gameWon) showWinModal();
 // wait for start
 startGameBtn.addEventListener("click", () => {
   startModal.style.display = "none";
   gameStarted = true;
-  spawnLoop();
+  if (!gameWon) spawnLoop();
 });
