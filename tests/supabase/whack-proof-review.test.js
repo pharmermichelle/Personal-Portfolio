@@ -25,3 +25,7 @@ test('server time and daily deduplication guard rewards', () => {
   assert.match(sql, /ON CONFLICT\(user_id,source_key,source_ref\) DO NOTHING/i);
   assert.doesNotMatch(sql, /UPDATE public\.game_xp_rules/i);
 });
+
+test('stale run cannot be restarted across UTC midnight', () => {
+  assert.match(sql, /IF p_action='start' THEN\s+IF run\.play_day<>v_day THEN RETURN jsonb_build_object\('status','day_changed'\)/i);
+});
