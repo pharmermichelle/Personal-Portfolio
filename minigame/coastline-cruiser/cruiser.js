@@ -38,7 +38,19 @@ const beachAssets = ["palm_tree.png"];
 const vendorAssets = ["vendor_1.png"];
 
 const highScoresKey = "coastlineHighScores";
-let highScores = JSON.parse(localStorage.getItem(highScoresKey)) || [];
+function loadHighScores() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(highScoresKey) || "[]");
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(entry => entry && typeof entry.initials === "string" &&
+      /^[A-Za-z]{1,3}$/.test(entry.initials) &&
+      Number.isSafeInteger(entry.score) && entry.score >= 0)
+      .sort((a, b) => b.score - a.score).slice(0, 5);
+  } catch (_) {
+    return []; // Corrupt or blocked storage must not stop the game.
+  }
+}
+let highScores = loadHighScores();
 updateScoreDropdown();
 
 let loadedImages = 0;
@@ -673,11 +685,15 @@ function submitScore() {
   );
   if (!initials) return;
 
-  highScores.push({ initials, score });
+  const cleanInitials = initials.trim().toUpperCase().slice(0, 3);
+  if (!/^[A-Z]{1,3}$/.test(cleanInitials) || !Number.isSafeInteger(score) || score < 0) return;
+  highScores.push({ initials: cleanInitials, score });
   highScores.sort((a, b) => b.score - a.score);
   highScores = highScores.slice(0, 5); // Keep only top 5
 
-  localStorage.setItem(highScoresKey, JSON.stringify(highScores));
+  try {
+    localStorage.setItem(highScoresKey, JSON.stringify(highScores));
+  } catch (_) { /* Keep the in-memory leaderboard when storage is unavailable. */ }
   updateScoreDropdown();
 
   initialsInput.value = "";
