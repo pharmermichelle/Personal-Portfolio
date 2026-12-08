@@ -78,12 +78,12 @@ BEGIN
       OR result->>'daily_best' IS DISTINCT FROM '6' OR result->>'lifetime_best' IS DISTINCT FROM '8' THEN
       RAISE EXCEPTION 'Cutover failed to preserve existing awards or records: %',result;
     END IF;
-    BEGIN
-      PERFORM public.retro_classic_daily_xp(game,'start');
-      RAISE EXCEPTION 'Legacy reward route still accepts %',game;
-    EXCEPTION WHEN invalid_parameter_value THEN
-      NULL;
-    END;
+    -- Legacy tabs remain supported; an existing base receipt must not be awarded twice.
+    result := public.retro_classic_daily_xp(game,'start');
+    IF result->>'status' IS DISTINCT FROM 'already_awarded'
+      OR result->>'awarded_xp' IS DISTINCT FROM '0' THEN
+      RAISE EXCEPTION 'Legacy route duplicated a current-day base receipt for %: %',game,result;
+    END IF;
     PERFORM set_config('request.jwt.claims',json_build_object('sub',alternate)::text,true);
     result := public.retro_classic_match_progress(game,'record');
     IF result->>'lifetime_best' IS NOT NULL
