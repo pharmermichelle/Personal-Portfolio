@@ -116,7 +116,7 @@ BEGIN
     WITH receipt AS (
       INSERT INTO public.xp_ledger(user_id,game_id,source_key,source_ref,amount,rule_version)
       VALUES(player,'whack-a-bug','whack_verified_daily_v1',v_ref,
-        pg_catalog.least(v_rule.base_xp,v_rule.cap_xp),1)
+        LEAST(v_rule.base_xp,v_rule.cap_xp),1)
       ON CONFLICT(user_id,source_key,source_ref) DO NOTHING RETURNING amount
     ) SELECT COALESCE(sum(amount),0)::integer INTO award FROM receipt;
   END IF;
