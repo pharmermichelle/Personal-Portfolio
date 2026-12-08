@@ -241,6 +241,8 @@ if(classicMatch){
  import("./match-progression.js?v=2").then(({createClassicMatch})=>{
   classicMatchGame=createClassicMatch({gameId:gameIds[game],arena,round:$("round"),score:$("score"),
    best:$("best"),status:$("status"),xp:$("xp-state"),randomInt,shuffle});
+  // The first page reset can run before this module resolves. Render once ready.
+  classicMatchGame.reset();
  }).catch(()=>xpMessage("The game could not load. Reload to retry."));
 }
 function renderCards(){arena.replaceChildren();const d=face(cardText(current),"face cardface"+("♥♦".includes(current.suit)?" red":""));actions([["Higher",()=>guess(1)],["Lower",()=>guess(-1)]]);function guess(dir){if(round>=max)return;const next=deck.pop(),diff=Math.sign(next.rank-current.rank);add(Number(diff===dir),cardText(current)+" → "+cardText(next)+". "+(diff===0?"Tie.":diff===dir?"Correct!":"Incorrect."));current=next;d.textContent=cardText(current);d.classList.toggle("red","♥♦".includes(current.suit));if(round===max)arena.querySelectorAll("button").forEach(b=>b.disabled=true)}}
