@@ -323,13 +323,13 @@ holes.forEach((hole, index) => {
 
 // Feature creep: Add more holes for bugs to pop out of
 featureCreepEl.addEventListener("click", () => {
-  featureCreepActive = true;
-  const gameContainer = document.getElementById("game");
   if (verifiedRun) return; // Verified target schedules use the original six wells only.
+  featureCreepActive = true;
+  const gameContainer = document.getElementById("game"); // Verified target schedules use the original six wells only.
   const newHole = document.createElement("div");
   newHole.classList.add("hole");
   gameContainer.appendChild(newHole); // Add new hole to game container
-  // The six original wells are fixed for verified rounds; extra wells are decorative.
+  // Decorative bonus well: the six playable wells retain their original handlers.
   featureCreepEl.style.display = "none"; // Hide the feature creep message after it's used
   setTimeout(() => {
     featureCreepActive = false; // Deactivate feature creep after a delay
