@@ -74,7 +74,9 @@ BEGIN
       (player,game,test_run,today,clock_timestamp()-interval '1 minute',10,6);
     SET LOCAL ROLE authenticated;
     result := public.retro_classic_match_progress(game,'complete',test_run);
-    IF result->>'run_xp' IS DISTINCT FROM '0' OR result->>'daily_xp' IS DISTINCT FROM '2'
+    -- The legacy base receipt remains unique, but new verified score bands can still earn XP.
+    IF result->>'run_xp' IS DISTINCT FROM (CASE WHEN game='higher-or-lower' THEN '2' ELSE '1' END)
+      OR result->>'daily_xp' IS DISTINCT FROM (CASE WHEN game='higher-or-lower' THEN '4' ELSE '3' END)
       OR result->>'daily_best' IS DISTINCT FROM '6' OR result->>'lifetime_best' IS DISTINCT FROM '8' THEN
       RAISE EXCEPTION 'Cutover failed to preserve existing awards or records: %',result;
     END IF;
