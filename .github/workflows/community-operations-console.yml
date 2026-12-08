@@ -22,7 +22,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node projects/community-operations-console/model.test.mjs
-      - run: npx playwright test --config projects/community-operations-console/playwright.config.cjs --workers 2
+      - run: npm install --prefix "$RUNNER_TEMP/community-axe" --no-audit --no-fund axe-core@4.14.1
+      - run: COMMUNITY_AXE_PATH="$RUNNER_TEMP/community-axe/node_modules/axe-core/axe.min.js" npx playwright test --config projects/community-operations-console/playwright.config.cjs --workers 2
 
   cross-browser:
     runs-on: ubuntu-latest
