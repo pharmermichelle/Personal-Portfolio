@@ -50,8 +50,10 @@ export function createScorePlayer({ AudioContextClass = globalThis.AudioContext 
     if (!Object.hasOwn(scores, name)) throw new RangeError('Unknown soundtrack');
     if (!AudioContextClass) throw new Error('Web Audio is unavailable');
     stop();
+    const token = generation;
     if (!context) context = new AudioContextClass();
     if (context.state === 'suspended') await context.resume();
+    if (token !== generation) return;
     if (!gain) {
       gain = context.createGain();
       gain.connect(context.destination);
@@ -61,7 +63,7 @@ export function createScorePlayer({ AudioContextClass = globalThis.AudioContext 
     step = 0;
     nextAt = context.currentTime + 0.04;
     active = true;
-    schedule(generation);
+    schedule(token);
   }
   function setVolume(value) {
     if (!Number.isFinite(value)) throw new RangeError('Invalid volume');
