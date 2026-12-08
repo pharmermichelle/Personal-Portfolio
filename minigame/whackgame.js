@@ -239,6 +239,9 @@ function startGame() {
   if (verifiedRun) showVerifiedBug(verifiedRun);
   else showBug(); // Start showing bugs
 
+  const run = verifiedRun;
+  const beginTimer = () => {
+  if (run && verifiedRun !== run) return;
   gameTimer = setInterval(() => {
     timeLeft--;
     timeEl.textContent = timeLeft;
@@ -246,9 +249,12 @@ function startGame() {
       clearInterval(gameTimer);
       recordHighScore();
       showRoundResult();
-      if (verifiedRun) void finishVerifiedRound(verifiedRun);
+      if (run) void finishVerifiedRound(run);
     }
   }, 1000);
+  };
+  if (run) setTimeout(beginTimer, Math.max(0, run.startAt - performance.now()));
+  else beginTimer();
 
   gameStarted = true;
 }
