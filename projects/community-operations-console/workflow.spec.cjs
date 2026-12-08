@@ -357,3 +357,17 @@ test('a phase-one browser save upgrades without losing its conversation', async 
   await go(page, 'Community');
   await expect(button(page, 'Workshop thread report')).toBeVisible();
 });
+
+
+test('automated accessibility scan covers the console and recruiter case study', async ({ page }, info) => {
+  const axePath = process.env.COMMUNITY_AXE_PATH;
+  test.skip(!axePath || info.project.use.browserName !== 'chromium', 'axe runs in Chromium CI');
+  for (const target of [url, url + 'case-study.html']) {
+    await page.goto(target);
+    await page.addScriptTag({ path: axePath });
+    const violations = await page.evaluate(async () => (await window.axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
+    })).violations.map(issue => ({ id: issue.id, nodes: issue.nodes.map(node => node.target) })));
+    expect(violations, target).toEqual([]);
+  }
+});
