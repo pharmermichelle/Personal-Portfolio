@@ -4,6 +4,8 @@ on:
     paths:
       - 'retro-arcade-score-player.js'
       - 'retro-arcade-soundtracks.js'
+      - 'retro-arcade-score-controls.js'
+      - 'arcade-soundtrack-preview.html'
       - 'tests/audio/score-player.test.mjs'
       - '.github/workflows/arcade-score-player.yml'
   workflow_dispatch:
@@ -16,3 +18,4 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/audio/score-player.test.mjs
+      - run: node --check retro-arcade-score-player.js && node --check retro-arcade-score-controls.js
