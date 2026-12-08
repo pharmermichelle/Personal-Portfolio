@@ -21,7 +21,7 @@ test('server time and daily deduplication guard rewards', () => {
   assert.match(sql, /clock_timestamp\(\)/i);
   assert.match(sql, /interval '20 seconds'/i);
   assert.match(sql, /n_hits>=5/i);
-  assert.match(sql, /v_rule\.enabled/i);
+  assert.match(sql, /v_rule_enabled := FOUND AND COALESCE\(v_rule\.enabled,false\)/i);
   assert.match(sql, /ON CONFLICT\(user_id,source_key,source_ref\) DO NOTHING/i);
   assert.doesNotMatch(sql, /UPDATE public\.game_xp_rules/i);
 });
