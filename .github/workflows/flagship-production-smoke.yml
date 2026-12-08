@@ -1,0 +1,58 @@
+name: Flagship production smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/flagship-production-smoke.yml'
+      - 'projects/patient-care-journey/**'
+      - 'projects/community-operations-console/**'
+      - 'projects/safety-incident-management/**'
+      - 'index.html'
+      - 'projects.html'
+  workflow_dispatch:
+  schedule:
+    - cron: '17 13 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  production-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check public portfolio and flagship case studies
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin="https://michellew.io"
+          for path in \
+            "/" \
+            "/projects.html" \
+            "/projects/patient-care-journey/" \
+            "/projects/community-operations-console/" \
+            "/projects/safety-incident-management/" \
+            "/projects/patient-care-journey/case-study.html" \
+            "/projects/community-operations-console/case-study.html" \
+            "/projects/safety-incident-management/case-study.html"; do
+            echo "Checking $origin$path"
+            response="$(mktemp)"
+            status="$(curl --silent --show-error --location --retry 2 --retry-delay 2 --max-time 20 --output "$response" --write-out '%{http_code}' "$origin$path")"
+            if [[ "$status" != "200" ]]; then
+              echo "::error::Unexpected HTTP $status for $path"
+              exit 1
+            fi
+            if ! grep -Eiq '<(html|!doctype html)' "$response"; then
+              echo "::error::No HTML document returned for $path"
+              exit 1
+            fi
+            if [[ "$path" == *"/case-study.html" ]]; then
+              if ! grep -Fq 'Five-minute reviewer walkthrough' "$response"; then
+                echo "::error::Walkthrough not present on $path"
+                exit 1
+              fi
+            fi
+            rm -f "$response"
+          done
+          echo "All public HTML smoke checks passed"
