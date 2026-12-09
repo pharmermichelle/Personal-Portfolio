@@ -101,3 +101,86 @@ begin
  if (select count(*) from public.xp_ledger where game_id='lemon-pound-cake' and user_id=current_setting('test.user_id')::uuid)<>1 then raise exception 'Cake ledger incorrect'; end if;
 end $$;
 select 'extended proof award and daily dedup tests passed' as result;
+
+-- Earn every point through real spawn/tap/resolve RPCs. Only the private test
+-- clock is advanced to keep CI fast; no points or upgrades are injected.
+-- A separate fixture account completes twice to verify the UTC daily limit.
+set test.user_id='00000000-0000-4000-8000-000000000003';
+do $$
+declare
+ rid uuid; receipt jsonb; replay jsonb; spawn_receipt jsonb;
+ seq int; earned int; next_upgrade int; cost int; passer int;
+ run_number int; cycles int; interaction text; sheriff_count int;
+begin
+ for run_number in 1..2 loop
+  rid:=gen_random_uuid(); seq:=0; earned:=0; next_upgrade:=1;
+  cycles:=0; sheriff_count:=0;
+  perform setseed(0.42);
+  receipt:=public.retro_cake_proof(rid,seq,'start',0);
+  if receipt->>'status' is distinct from 'ready' then raise exception 'Timed Cake start: %',receipt; end if;
+  update retro_proof_private.cake_runs set started_at=clock_timestamp()-interval '31 seconds' where run_id=rid;
+  while next_upgrade<=9 loop
+   cost:=case ((next_upgrade-1)%3)+1 when 1 then 5 when 2 then 15 else 30 end;
+   if earned>=cost then
+    seq:=seq+1;
+    receipt:=public.retro_cake_proof(rid,seq,'buy',next_upgrade);
+    if receipt->>'status' is distinct from (case when next_upgrade=9 then 'complete' else 'played' end)
+      or (receipt->>'points')::int is distinct from earned-cost
+    then raise exception 'Earned Cake purchase %: %',next_upgrade,receipt; end if;
+    earned:=(receipt->>'points')::int;
+    replay:=public.retro_cake_proof(rid,seq,'buy',next_upgrade);
+    if replay is distinct from receipt then raise exception 'Cake purchase receipt changed on retry: %, %',receipt,replay; end if;
+    next_upgrade:=next_upgrade+1;
+    continue;
+   end if;
+   cycles:=cycles+1;
+   if cycles>900 then raise exception 'Cake passer loop exceeded bounded test budget'; end if;
+   seq:=seq+1;
+   spawn_receipt:=public.retro_cake_proof(rid,seq,'spawn',0);
+   if spawn_receipt->>'status' is distinct from 'played' then raise exception 'Timed Cake spawn: %',spawn_receipt; end if;
+   passer:=(spawn_receipt->>'passer')::int;
+   if passer is distinct from cycles or (spawn_receipt->>'points')::int is distinct from earned
+     or (spawn_receipt->>'resolve_at')::timestamptz-(spawn_receipt->>'server_now')::timestamptz is distinct from interval '4 seconds'
+     or (spawn_receipt->>'next_spawn')::timestamptz-(spawn_receipt->>'server_now')::timestamptz is distinct from interval '4.2 seconds'
+   then raise exception 'Cake spawn contract: %',spawn_receipt; end if;
+   replay:=public.retro_cake_proof(rid,seq,'spawn',0);
+   if replay is distinct from spawn_receipt then raise exception 'Cake spawn retry changed receipt'; end if;
+   if cycles=1 then
+    replay:=public.retro_cake_proof(rid,seq+1,'spawn',0);
+    if replay->>'status' is distinct from 'passer_pending' then raise exception 'Pending passer bypass: %',replay; end if;
+    replay:=public.retro_cake_proof(rid,seq+1,'resolve',passer+1);
+    if replay->>'status' is distinct from 'invalid_passer' then raise exception 'Forged passer accepted: %',replay; end if;
+    replay:=public.retro_cake_proof(rid,seq+1,'resolve',passer);
+    if replay->>'status' is distinct from 'too_soon' then raise exception 'Early resolve accepted: %',replay; end if;
+   end if;
+   if (spawn_receipt->>'sheriff')::boolean then
+    sheriff_count:=sheriff_count+1; interaction:='tap';
+   else
+    interaction:='resolve';
+    update retro_proof_private.cake_runs set resolve_at=clock_timestamp()-interval '1 millisecond' where run_id=rid;
+   end if;
+   seq:=seq+1;
+   receipt:=public.retro_cake_proof(rid,seq,interaction,passer);
+   if receipt->>'status' is distinct from 'played' or
+     ((receipt->>'points')::int-earned) not between 0 and 2 or
+     (interaction='tap' and (receipt->>'points')::int is distinct from earned+2)
+   then raise exception 'Timed Cake interaction: %',receipt; end if;
+   earned:=(receipt->>'points')::int;
+   replay:=public.retro_cake_proof(rid,seq,interaction,passer);
+   if replay is distinct from receipt then raise exception 'Cake interaction retry changed receipt'; end if;
+   if cycles=1 then
+    replay:=public.retro_cake_proof(rid,seq+1,'spawn',0);
+    if replay->>'status' is distinct from 'spawn_too_soon' then raise exception 'Spawn cooldown bypass: %',replay; end if;
+   end if;
+   update retro_proof_private.cake_runs set next_spawn=clock_timestamp()-interval '1 millisecond' where run_id=rid;
+  end loop;
+  if sheriff_count=0 or (receipt->>'awarded_xp')::int is distinct from (case run_number when 1 then 12 else 0 end)
+  then raise exception 'Timed Cake completion/daily dedup: %',receipt; end if;
+  replay:=public.retro_cake_proof(rid,seq+1,'spawn',0);
+  if replay->>'status' is distinct from 'sequence_error' then raise exception 'Finished Cake accepted unrelated request: %',replay; end if;
+ end loop;
+ if (select count(*) from public.xp_ledger where game_id='lemon-pound-cake' and user_id=current_setting('test.user_id')::uuid)<>1
+ or (select sum(amount) from public.xp_ledger where game_id='lemon-pound-cake' and user_id=current_setting('test.user_id')::uuid)<>12
+ then raise exception 'Timed Cake duplicate or missing ledger XP'; end if;
+end $$;
+select 'Cake earned-point passer loop and terminal receipt replay passed' as result;
