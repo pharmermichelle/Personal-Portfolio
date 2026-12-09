@@ -173,3 +173,31 @@ test('recently opened games appear newest first and can be cleared', async ({ pa
   await page.getByRole('button',{name:'Clear recent games',exact:true}).click();
   await expect(page.getByRole('heading',{name:'No recently opened games yet'})).toBeVisible();
 });
+
+test('daily game spotlight rotates at UTC midnight and selects the correct game', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-09T23:59:00Z'));
+  await page.goto(hub);
+  const panel=page.locator('#daily-spotlight');
+  await expect(panel.getByRole('heading')).toHaveText('Tic-Tac-Toe');
+  await expect(panel.getByRole('link')).toHaveAttribute('href','minigame/retro-classics/index.html?game=ttt');
+  await expect(panel.locator('#daily-spotlight-date')).toContainText('2026-12-09 UTC');
+  await page.clock.setFixedTime(new Date('2026-12-10T00:01:00Z'));
+  await page.reload();
+  await expect(panel.getByRole('heading')).toHaveText('Brick Blitz');
+  await expect(panel.getByRole('link')).toHaveAttribute('href','minigame/brick-blitz/index.html');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('daily spotlight launches the same game route as its catalog tile with a real clock',async ({page})=>{
+  await page.goto(hub);
+  const panel=page.locator('#daily-spotlight');
+  const title=await panel.getByRole('heading').textContent();
+  const href=await panel.getByRole('link').getAttribute('href');
+  expect(href).toBeTruthy();
+  await expect(page.getByRole('link',{name:'Play '+title,exact:true})).toHaveAttribute('href',href);
+  const expected=new URL(href,page.url()).href;
+  const [opened]=await Promise.all([page.waitForEvent('popup'),panel.getByRole('link').click()]);
+  await expect(opened).toHaveURL(expected);
+  await expect(opened.locator('body')).toBeVisible();
+  await opened.close();
+});
