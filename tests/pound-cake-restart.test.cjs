@@ -198,3 +198,25 @@ test("device-only fallback invalidates an active proof without a new generation"
   await assert.rejects(h.move(),/round abandoned/);
   assert.equal(h.calls.length,0);assert.equal(h.authCalls.length,0);
 });
+
+
+test("a successful proof receipt is discarded after logout or an account switch",async()=>{
+  for(const next of [null,{id:"other-player"},{id:"player-one",is_anonymous:true}]){
+    let user={id:"player-one"};
+    const h=rpcHarness({session:()=>({data:{session:user?{user}:null}}),rpc:()=>{user=next;return {data:{status:"complete",awarded_xp:12}}}});
+    await assert.rejects(h.move(),/account changed/);
+    assert.equal(h.calls.length,1);
+    assert.equal(h.authCalls.length,2);
+  }
+});
+test("restart while validating the returned receipt discards it without another RPC",async()=>{
+  let release,checks=0;
+  const h=rpcHarness({session:()=>++checks===1?{data:{session:{user:{id:"player-one"}}}}:new Promise(resolve=>{release=resolve;})});
+  const pending=h.move();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(h.calls.length,1);assert.equal(typeof release,"function");
+  h.ctx.cakeStartGeneration++;h.ctx.verifiedCakeRun=null;
+  release({data:{session:{user:{id:"player-one"}}}});
+  await assert.rejects(pending,/round abandoned/);
+  assert.equal(h.calls.length,1);
+});
