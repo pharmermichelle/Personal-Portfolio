@@ -26,6 +26,10 @@ test('Memory Match completes, persists its device best, and restarts', async ({ 
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('800');
   await expect(row).toContainText('Device player');
+  await expect(page.locator('#account-score-game')).toHaveValue('memory-match');
+  await page.locator('#account-score-history summary').click();
+  await expect(page.locator('#account-score-status')).toContainText('Sign in');
+  await expect(page.locator('#account-score-rows tr')).toHaveCount(0);
 });
 
 test('2048 merges tiles with desktop keyboard or mobile touch and retains its best', async ({ page, isMobile, openClassic }) => {
@@ -182,4 +186,19 @@ test('Five Dice Challenge holds dice and scores each category once', async ({ pa
   await expect(page.locator('#round')).toHaveText('5/5');
   await page.getByRole('button', { name: 'New game' }).click();
   await expect(roll).toBeEnabled();
+});
+
+test('combined profile keeps local device scores distinct from empty verified account history', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('retro-browser-test-session','signed-in');
+    localStorage.setItem('retro-device-scores-v1:memory-match',JSON.stringify([{id:'local-only',score:800,at:'2026-12-09T12:00:00Z'}]));
+  });
+  await page.goto('/retro-player-profile.html?game=memory-match#device-score-history');
+  await expect(page.locator('#device-history-game')).toHaveValue('memory-match');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-rows tr')).toContainText('800');
+  await expect(page.locator('#account-score-game')).toHaveValue('memory-match');
+  await page.locator('#account-score-history summary').click();
+  await expect(page.locator('#account-score-status')).toContainText('No verified account scores');
+  await expect(page.locator('#account-score-rows tr')).toHaveCount(0);
 });
