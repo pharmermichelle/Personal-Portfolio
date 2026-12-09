@@ -40,6 +40,7 @@
   if(id==="claws-vs-paws")status.textContent+=" Successful campaign and practice battles only, excluding bonus missions. Simulation time includes game speed; squad upgrades and boosts can affect results.";
   if(id==="wizards-mana")status.textContent+=" Total mana collected at the tenth golem purchase, including passive generation. Lower totals indicate less surplus mana. Restored victories are not dated records.";
   if(id==="revive-nature")status.textContent+=" Dated achievements at 5, 10, 15, 20 and 25 newly restored plots per biome. Harvesting an already restored plot or loading saved progress does not create an achievement.";
+  if(id==="community-garden")status.textContent+=" Dated achievements when positive decisions reach growth goals of 10, 25, 50, 75 or 100. Previously saved growth and spending points do not create records.";
   const labels=["RANK","SCORE","PLAYER","DATE / TIME"];
   rows.forEach((row,i)=>{
    const tr=document.createElement("tr");
