@@ -335,3 +335,23 @@ test("corrupt history is recoverable on a later successful write",()=>{
   assert.equal(api.read(...args,s)[0].score,3);
  }
 });
+
+
+test("Classics deferred history records early completions with their original timestamp",()=>{
+ const vm=require("node:vm");
+ const html=fs.readFileSync(path.join(__dirname,"../minigame/retro-classics/index.html"),"utf8");
+ assert.match(html,/<script defer src="..\/..\/retro-device-score-history\.js\?v=4"><\/script>/);
+ const line=html.split("\n").find(s=>s.startsWith("const historyApi="));
+ assert.ok(line,"history adapter must exist");
+ const handlers=[],writes=[],window={},document={readyState:"loading",addEventListener(name,cb,opts){assert.equal(name,"DOMContentLoaded");assert.equal(opts.once,true);handlers.push(cb)}};
+ let now=Date.parse("2026-12-09T21:00:00Z");
+ class Clock extends Date { constructor(){super(now)} }
+ const api=vm.runInNewContext(line+"\nhistoryApi",{window,document,Date:Clock});
+ api.record("tic-tac-toe",3,"early");assert.equal(writes.length,0);assert.equal(handlers.length,1);
+ now+=10000;window.RetroDeviceScoreHistory={record(...args){writes.push(args)}};
+ handlers.shift()();
+ assert.deepEqual(writes[0],["tic-tac-toe",3,"early",undefined,"2026-12-09T21:00:00.000Z"]);
+ api.record("tic-tac-toe",4,"later");
+ assert.deepEqual(writes[1],["tic-tac-toe",4,"later",undefined,"2026-12-09T21:00:10.000Z"]);
+ assert.equal(handlers.length,0);
+});
