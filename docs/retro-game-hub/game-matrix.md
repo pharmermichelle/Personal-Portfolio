@@ -85,3 +85,17 @@ This section supersedes older branch/head references above for **candidate statu
 ## December 9, 16:00 ET cutoff update
 
 Final pre-cutoff exact-head CI: #146 `dcbc5099` 7/7 success; #147 `1ee70830` 6/6 success; #148 `8bea83ad` 2/2 success. #149 documentation-only head changed during cutoff reconciliation and has no required workflows evidenced. All remain open drafts, not production. The 33 IDs were checked against `retro-game-hub.html` at main and are recorded in [the dated master tracker](./master-game-tracker-2026-12-09.md). The tracker deliberately leaves unknown art, sound, tutorial, per-game real gameplay, cross-device save, and live XP fields unverified. #147 remains stacked on #146 but is not a prerequisite for independent #146 release. See [Codex handoff](./codex-handoff-2026-12-10.md).
+
+
+## December 9 evening interim checkpoint (not midnight cutoff)
+
+The historical 34-game audit above is retained for traceability; the current catalog is **33 titles (14 Classics and 19 standalone)**. Choose Your Adventure is Projects-only. 
+| Candidate | Exact head | Base / evidence as last observed |
+|---|---|---|
+| [#146](https://github.com/pharmermichelle/Personal-Portfolio/pull/146) | `e60347372990e6261364f9f7e6bf76cf7ffb4cd0` | main; latest account-score history workflow [48406797234](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406797234) success, 6 other workflows queued/running when checked; previous catalog test [48406386266](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406386266) passed at be863b4. |
+| [#147](https://github.com/pharmermichelle/Personal-Portfolio/pull/147) | `7bdb33acd7fd85da3eb024c795b442ea3e35baf3` | base branch #146; PR metadata still reports older base dcbc5099, mergeability fluctuated during updates. 5/6 success, performance pending. Cake regression [48405834887](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48405834887) and disposable PostgreSQL [48405834975](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48405834975) passed. Reconcile against actual latest #146 before relying on integrated result. |
+| [#148](https://github.com/pharmermichelle/Personal-Portfolio/pull/148) | `22c58bca065dafd479c49b4f185b8404a7c053ce` | main; documentation-only successor to code/test head c83a0cad2df700d8e029ac8a02480a71e2c539eb, verifier [48406261225](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406261225) passed on code/test head; new head has no returned workflows at check. Offline only. |
+| [#126](https://github.com/pharmermichelle/Personal-Portfolio/pull/126) | `db9a8909b2541a25f8a37715a0c322ddc906a30f` | main; personal library, spotlight and analytics workflows passed; arcade browser [48406716995](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406716995) and performance pending. Overlaps #124/#125. |
+
+
+New synthetic regression coverage: every game records/reloads a device result independently, stage keys are isolated, retries do not duplicate results, transient read errors do not overwrite existing records, and malformed account score fields do not become verified zero. Cake restart transport/auth guard and offline Tic-Tac-Toe attempt model are separate candidates. See [dated tracker](./master-game-tracker-2026-12-09.md) for per-game unknowns and [handoff](./codex-handoff-2026-12-10.md) for exact next steps. No public verified score or new live XP, cloud restore, OpenArt, tutorial or physical device claims.
