@@ -131,3 +131,41 @@ test("attempt store fails closed at its in-memory capacity",()=>{
  assert.equal(store.begin(alice,VERSION).ok,true);
  assert.equal(store.begin(bob,VERSION).reason,"capacity");
 });
+
+
+test("attempt model independently verifies a mixed series of wins, losses and draws",()=>{
+ const {payload,trusted}=fixture(),values=trusted.flat(),results=[];
+ const {store}=attemptFixture({draw:()=>values.shift()});
+ const id=store.begin(alice,VERSION).id;
+ let seq=0,receipt;
+ for(const board of payload.boards){
+   for(const cell of board){receipt=store.move(alice,id,++seq,cell);assert.equal(receipt.ok,true)}
+   results.push(receipt.result);
+ }
+ assert.deepEqual(results,["X","O","draw","X","X"]);assert.equal(receipt.terminal,true);
+ assert.equal(receipt.score,3);assert.equal(values.length,0);
+});
+test("expired nonce cannot be reissued within the lifetime of the store",()=>{
+ const h=attemptFixture({ttlMs:10,nonce:()=>"repeated"});
+ const id=h.store.begin(alice,VERSION).id;h.advance(10);
+ assert.equal(h.store.move(alice,id,1,0).reason,"unavailable");
+ assert.equal(h.store.begin(alice,VERSION).reason,"nonce");
+ assert.equal(h.store.begin(bob,VERSION).reason,"nonce");
+});
+test("nonce history is bounded and invalid nonce sources fail closed",()=>{
+ const h=attemptFixture({maxNonceHistory:1,ttlMs:1});
+ assert.equal(h.store.begin(alice,VERSION).ok,true);h.advance(1);
+ assert.equal(h.store.begin(bob,VERSION).reason,"capacity");
+ for(const nonce of [()=>"",()=>"x".repeat(129),()=>{throw Error("entropy")}])
+   assert.equal(attemptFixture({nonce}).store.begin(alice,VERSION).reason,"nonce");
+});
+test("invalid limits, backward clocks and entropy errors cannot progress an attempt",()=>{
+ for(const ttlMs of [0,-1,NaN,Infinity,1.2])assert.throws(()=>createAttemptStore({ttlMs}),/Invalid attempt limits/);
+ let time=100,draws=0;
+ const {store}=attemptFixture({now:()=>time,draw:()=>{if(draws++===0)throw Error("entropy");return 2}});
+ const id=store.begin(alice,VERSION).id;
+ time=99;assert.equal(store.move(alice,id,1,0).reason,"clock");
+ time=NaN;assert.equal(store.move(alice,id,1,0).reason,"clock");
+ time=101;assert.equal(store.move(alice,id,1,0).reason,"opponent_source");
+ assert.equal(store.move(alice,id,1,0).sequence,1);
+});
