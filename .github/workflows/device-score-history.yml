@@ -1,0 +1,22 @@
+name: Device score history regression
+on:
+  pull_request:
+    paths:
+      - 'retro-device-score-history.js'
+      - 'retro-device-score-profile.js'
+      - 'retro-player-profile.html'
+      - 'minigame/retro-classics/index.html'
+      - 'tests/device-score-history.test.cjs'
+      - '.github/workflows/device-score-history.yml'
+permissions:
+  contents: read
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/device-score-history.test.cjs
