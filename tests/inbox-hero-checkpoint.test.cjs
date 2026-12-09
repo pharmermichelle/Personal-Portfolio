@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, '../minigame/inbox-hero.html')
 const script = html.match(/<script>\s*(const messages = \[.*?function toggleInstructions\(\) \{[\s\S]*?\n      \})\s*<\/script>/s);
 assert.ok(script, 'Inbox Hero inline gameplay script is available');
 
-function boot(saved, blocked = false) {
+function boot(saved, blocked = false, client = null) {
   const values = new Map(saved == null ? [] : [['retro-inbox-hero-checkpoint-v1', saved]]);
   const elements = new Map();
   let timerId = 0;
@@ -33,6 +33,7 @@ function boot(saved, blocked = false) {
     setInterval: fn => { const id = ++timerId; intervals.set(id, fn); return id; },
     clearInterval: id => intervals.delete(id),
     setTimeout: () => 0,
+    ...(client ? { window: { retroArcadeSupabaseClient: client }, crypto: { randomUUID: () => '11111111-1111-4111-8111-111111111111' } } : {}),
     Math
   };
   vm.createContext(context);
@@ -80,4 +81,35 @@ test('restarting a running game does not duplicate timers', () => {
   h.element('inbox-new-run').click();
   h.element('inbox-new-run').click();
   assert.equal(h.intervals.size, 1);
+});
+
+test('signed-in restored progress stays local until a fresh run is selected', async () => {
+  const calls = [];
+  const client = {
+    auth: { getSession: async () => ({ data: { session: { user: { id: 'qa-user' } } } }) },
+    rpc: async (name, params) => {
+      calls.push({ name, params });
+      return { data: { status: 'ready', item: 0 } };
+    }
+  };
+  const h = boot(JSON.stringify({ version: 1, score: 35, lives: 2 }), false, client);
+  assert.equal(h.intervals.size, 1);
+  assert.match(h.element('inbox-xp-status').textContent, /saved device game without verified XP/);
+  assert.equal(calls.length, 0);
+  assert.equal(vm.runInContext('accountRun', h.context), null);
+  h.element('inbox-new-run').click();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].name, 'retro_inbox_proof');
+  assert.equal(calls[0].params.p_turn, 0);
+  assert.equal(vm.runInContext('lives', h.context), 3);
+  assert.equal(h.intervals.size, 1);
+  assert.match(h.element('inbox-xp-status').textContent, /ten-item set/);
+});
+test('exhausted signed-in device run never requests a server proof on load', async () => {
+  const client = { auth: { getSession: async () => { assert.fail('exhausted run must not request auth'); } } };
+  const h = boot(JSON.stringify({ version: 1, score: 15, lives: 0 }), false, client);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(h.intervals.size, 0);
+  assert.match(h.element('inbox-xp-status').textContent, /Start a new run/);
 });
