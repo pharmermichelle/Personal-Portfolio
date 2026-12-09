@@ -329,11 +329,25 @@
 
       async function proof(run, turn, action) {
         const params = { p_run: run.id, p_turn: turn, p_action: action };
-        for (let attempt = 0; attempt < 2; attempt++) {
+        const assertCurrent = () => {
+          if (run.generation !== runGeneration || (turn !== 0 && accountRun !== run))
+            throw new Error("Inbox run abandoned");
+        };
+        const assertOwner = async () => {
+          assertCurrent();
           const session = await run.client.auth.getSession();
-          if (session.data?.session?.user?.id !== run.player) throw new Error("Arcade account changed");
+          assertCurrent();
+          if (session.error || session.data?.session?.user?.id !== run.player || session.data?.session?.user?.is_anonymous)
+            throw new Error("Arcade account changed");
+        };
+        for (let attempt = 0; attempt < 2; attempt++) {
+          await assertOwner();
           const result = await run.client.rpc("retro_inbox_proof", params).catch(() => null);
-          if (result && !result.error && result.data) return result.data;
+          assertCurrent();
+          if (result && !result.error && result.data) {
+            await assertOwner();
+            return result.data;
+          }
         }
         throw new Error("Inbox XP connection unavailable");
       }
@@ -453,12 +467,13 @@
               window.addEventListener("retro-arcade-auth-ready", done, { once: true });
             });
           }
+          if (generation !== runGeneration) return;
           const client = window.retroArcadeSupabaseClient;
           const session = client && await client.auth.getSession();
           const player = session?.data?.session?.user;
           if (generation !== runGeneration) return;
           if (player && !player.is_anonymous) {
-            const run = { id: crypto.randomUUID(), client, player: player.id, turn: 0, correct: 0 };
+            const run = { id: crypto.randomUUID(), client, player: player.id, generation, turn: 0, correct: 0 };
             const receipt = await proof(run, 0, null);
             if (generation !== runGeneration) return;
             if (receipt.status === "ready" && messages[receipt.item]) {
