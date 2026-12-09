@@ -1348,9 +1348,10 @@ function reportSessionStorage(user){
           document.getElementById("daily-spotlight-date").textContent="Daily pick • "+pick.date+" UTC • New pick at 00:00 UTC";
           const link=document.getElementById("daily-spotlight-play");
           link.href=pick.game.href;
+          link.dataset.gameId=pick.game.id;
           link.setAttribute("aria-label","Try today's pick: "+pick.game.title);
-          panel.hidden=false;
         }
+        panel.hidden=false;
         spotlightTimer=setTimeout(refreshSpotlight,Math.max(1000,pick.nextAt-now+100));
       }
       refreshSpotlight();
@@ -1360,9 +1361,10 @@ function reportSessionStorage(user){
       // --- Modern library browse: live title search + combinable tag filters. ---
       const state = { filters: { platform: new Set(), genre: new Set() }, query: "", view:"all" };
       const library=window.RetroPersonalLibrary?.createLibrary(GAMES.map(g=>g.id));
-      document.getElementById("daily-spotlight-play").addEventListener("click",()=>{
-        const pick=window.RetroDailySpotlight?.pick(GAMES,Date.now());
-        if(pick)library?.opened(pick.game.id);
+      document.getElementById("daily-spotlight-play").addEventListener("click",event=>{
+        // Record the game actually displayed and linked, even if UTC midnight
+        // passes before the scheduled refresh fires in a backgrounded tab.
+        library?.opened(event.currentTarget.dataset.gameId);
       });
       const librarySnapshot=()=>library?.snapshot()||{favorites:[],recent:[],persistent:false};
       const $ = (q, el = document) => el.querySelector(q);
