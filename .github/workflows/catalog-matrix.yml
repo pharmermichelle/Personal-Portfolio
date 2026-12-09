@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'retro-game-hub.html'
+      - 'retro-device-score-history.js'
+      - 'retro-standalone-score-games.js'
       - 'docs/retro-game-hub/game-matrix.md'
       - 'tests/catalog-matrix.test.cjs'
       - '.github/workflows/catalog-matrix.yml'
