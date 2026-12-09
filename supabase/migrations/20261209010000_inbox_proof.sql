@@ -16,6 +16,7 @@ declare
  u uuid:=auth.uid(); d date:=(clock_timestamp() at time zone 'UTC')::date;
  r retro_proof_private.inbox_runs%rowtype; idx int; expected text; ok boolean;
  award int:=0; v_ref text;
+ rule_amount int:=0;
  labels text[]:=array[
  'approve','approve','approve','approve','approve','approve','approve','approve','approve','approve','approve','approve',
  'delete','delete','delete','delete','delete','delete','delete','delete','delete','delete','delete',
@@ -45,10 +46,15 @@ begin
  r.turn:=p_turn; r.actions:=array_append(r.actions,p_action);
  r.finished:=r.turn=10 or r.lives=0;
  if r.finished and r.correct>=8 and r.lives>0 and clock_timestamp()-r.started_at>=interval '10 seconds' then
+  select least(base_xp,cap_xp,10) into rule_amount from public.game_xp_rules
+  where game_id='inbox-hero' and enabled is true and verification_tier is not null
+  and verification_tier<>'pending_verifier' and base_xp>0 and cap_xp>0;
+  if coalesce(rule_amount,0)>0 then
   v_ref:='inbox-hero:'||d::text;
   insert into public.xp_ledger(user_id,game_id,source_key,source_ref,amount,rule_version)
-  values(u,'inbox-hero','inbox_proof_daily_v1',v_ref,10,1)
+  values(u,'inbox-hero','inbox_proof_daily_v1',v_ref,rule_amount,1)
   on conflict(user_id,source_key,source_ref) do nothing returning amount into award;
+  end if;
  end if;
  update retro_proof_private.inbox_runs set turn=r.turn,correct=r.correct,lives=r.lives,actions=r.actions,finished=r.finished,awarded_xp=coalesce(award,0) where run_id=p_run;
  return jsonb_build_object('status',case when r.finished then case when r.lives=0 then 'failed' else 'complete' end else 'played' end,'correct',r.correct,'lives',r.lives,'item',case when r.finished then null else r.items[r.turn+1] end,'awarded_xp',coalesce(award,0));
