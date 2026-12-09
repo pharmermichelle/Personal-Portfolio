@@ -160,3 +160,71 @@ test('restored Inbox run records only new final transition, without proof calls'
  await h.act(vm.runInContext("['approve','delete','moderate'].find(a=>a!==currentMessage.type)",h.context));
  assert.deepEqual(rows,[{game:'inbox-hero',score:35,id:'resumed-local'}]);
 });
+
+
+test('restarting Inbox during a failed proof request never retries the abandoned turn',async()=>{
+ let resolveOld;let ids=0;
+ const calls=[],client={
+   auth:{getSession:async()=>({data:{session:{user:{id:'qa-user'}}}})},
+   rpc:async(name,p)=>{
+     calls.push({...p});
+     if(p.p_turn===0)return {data:{status:'ready',item:0}};
+     return new Promise(resolve=>{resolveOld=resolve});
+   }
+ };
+ const h=boot(null,false,client);
+ h.context.crypto.randomUUID=()=> 'new-run-'+(++ids);
+ await new Promise(resolve=>setImmediate(resolve));
+ const pending=h.act('approve');await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(typeof resolveOld,'function');
+ h.element('inbox-new-run').click();
+ await new Promise(resolve=>setImmediate(resolve));
+ resolveOld({error:{message:'network'}});
+ await pending;
+ assert.equal(calls.filter(c=>c.p_turn===1).length,1);
+ assert.equal(vm.runInContext('score',h.context),0);
+ assert.equal(vm.runInContext('lives',h.context),3);
+ assert.equal(h.intervals.size,1);
+});
+test('Inbox drops a successful old-account receipt after logout or account change',async()=>{
+ for(const next of [null,{id:'other-user'},{id:'qa-user',is_anonymous:true}]){
+   let user={id:'qa-user'};const events=[],calls=[];
+   const client={
+     auth:{getSession:async()=>({data:{session:user?{user}:null}})},
+     rpc:async(name,p)=>{
+       calls.push({...p});
+       if(p.p_turn===0)return {data:{status:'ready',item:0}};
+       user=next;return {data:{status:'complete',correct:1,lives:3,awarded_xp:10}};
+     }
+   };
+   const h=boot(null,false,client);
+   h.context.window.dispatchEvent=e=>events.push(e.type);
+   h.context.Event=class{constructor(type){this.type=type}};
+   await new Promise(resolve=>setImmediate(resolve));
+   await h.act('approve');
+   assert.deepEqual(events,[]);
+   assert.equal(vm.runInContext('accountRun',h.context),null);
+   assert.match(h.element('inbox-xp-status').textContent,/could not be confirmed/);
+   assert.equal(vm.runInContext('score',h.context),10,'device play remains available');
+   assert.equal(calls.length,2);
+ }
+});
+test('transport retry uses the identical Inbox proof turn and applies it only once',async()=>{
+ let failed=false;const calls=[];
+ const client={
+  auth:{getSession:async()=>({data:{session:{user:{id:'qa-user'}}}})},
+  rpc:async(name,p)=>{
+   calls.push({...p});
+   if(p.p_turn===0)return {data:{status:'ready',item:0}};
+   if(!failed){failed=true;throw Error('network')}
+   return {data:{status:'played',correct:1,lives:3,item:0}};
+  }
+ };
+ const h=boot(null,false,client);
+ await new Promise(resolve=>setImmediate(resolve));
+ await h.act('approve');
+ assert.deepEqual(calls[1],calls[2]);
+ assert.equal(vm.runInContext('score',h.context),10);
+ assert.equal(vm.runInContext('accountRun.turn',h.context),1);
+ assert.equal(h.intervals.size,1);
+});
