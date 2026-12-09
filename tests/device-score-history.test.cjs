@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,24);
+ assert.equal(Object.keys(api.games).length,25);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -98,7 +98,7 @@ test("Snake and Pong record different units and retain their original local best
  s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
  assert.equal(extra.legacyBest("grass-snake",s),92);
  assert.equal(extra.legacyBest("neon-pong",s),12);
- assert.equal(extra.games.length,10);
+ assert.equal(extra.games.length,11);
 });
 test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
  const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
@@ -191,4 +191,22 @@ test("Acorn placement increments only on valid placement and hint revelation exc
  assert.match(game,/hintedShapes.add\(next.id\);\s*revealedHint=true;/);
  assert.match(game,/if\(historyRunId&&!revealedHint\)window\.RetroStageHistory\?\.record\("acorn-ascent",currentLevel\+1,placementCount,historyRunId\)/);
  assert.match(game,/placementCount=0;revealedHint=false;/);
+});
+
+test("Cheese level shot records are bounded and ranked independently",()=>{
+ const stage=require("../retro-stage-history.js"),s=memory();
+ assert.equal(stage.record("cut-the-cheese",200,7,"a",s,date(1)),true);
+ assert.equal(stage.record("cut-the-cheese",200,5,"b",s,date(2)),true);
+ assert.deepEqual(stage.read("cut-the-cheese",200,s).map(r=>r.score),[5,7]);
+ assert.deepEqual(stage.read("cut-the-cheese",199,s),[]);
+ assert.equal(stage.record("cut-the-cheese",201,1,"x",s,date(1)),false);
+ assert.equal(stage.record("cut-the-cheese",1,0,"x",s,date(1)),false);
+ s.setItem("retro-cut-cheese-highest-level-v1","12");
+ assert.equal(stage.legacyBest("cut-the-cheese",1,s),null);
+});
+test("Cheese records are made on board clear, not timeout, and a fresh board gets a fresh ID",()=>{
+ const game=fs.readFileSync(path.join(__dirname,"../minigame/Cut-the-Cheese/game.js"),"utf8");
+ assert.match(game,/function advanceLevelIfNeeded\(\) \{\s*if\(grid.length\)return;\s*const finished=level;\s*if\(historyRunId\)\{window\.RetroStageHistory\?\.record\("cut-the-cheese",finished,shots,historyRunId\)/);
+ assert.match(game,/function resetLevelBoard\(\)\{\s*historyRunId=window\.RetroStageHistory\?\.newRun\(\)/);
+ assert.doesNotMatch(game.slice(game.indexOf('function endGame('),game.indexOf('function setAimFromPoint(')),/RetroStageHistory/);
 });
