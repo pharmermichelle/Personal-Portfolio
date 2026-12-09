@@ -200,4 +200,6 @@ test('daily spotlight launches the same game route as its catalog tile with a re
   await expect(opened).toHaveURL(expected);
   await expect(opened.locator('body')).toBeVisible();
   await opened.close();
+  await page.getByRole('button',{name:'Recently opened',exact:true}).click();
+  await expect(page.locator('#gallery .game-tile h3').first()).toHaveText(title);
 });
