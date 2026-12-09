@@ -20,3 +20,9 @@ test("blocked storage retains in-memory preferences without interrupting browsin
  const l=createLibrary(["a"],{getItem(){throw Error("blocked")},setItem(){throw Error("blocked")}});
  l.toggle("a");l.opened("a");assert.deepEqual(l.snapshot(),{favorites:["a"],recent:["a"],persistent:false});
 });
+
+test("hub view updates and focus restoration use collection selectors",()=>{
+ const html=require("node:fs").readFileSync(require("node:path").join(__dirname,"../retro-game-hub.html"),"utf8");
+ assert.equal(html.split('$$("[data-library-view]").forEach').length-1,2);
+ assert.ok(html.includes('$$("[data-favorite-id]").find'));
+});
