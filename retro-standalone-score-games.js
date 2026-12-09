@@ -1,10 +1,14 @@
 /* Optional catalog for standalone device histories. Existing records stay separate. */
 (function(root){
 "use strict";
-const games=[["coastline-cruiser","Coastline Cruiser"],["survive-2026","Survive 2026"],["grass-snake","Grass Snake: Bug Hunt"],["neon-pong","Neon Pong"],["bugged-out","Bugged Out!"],["fallen-grid","Fallen Grid"],["brick-blitz","Brick Blitz"],["rink-putt","Rink Putt"],["hockey-gear-rush","Hockey Gear Rush"],["acorn-ascent","Acorn Ascent"],["cut-the-cheese","Cut the Cheese"],["claws-vs-paws","Claws vs. Paws"],["wizards-mana","Wizard’s Mana Forge"],["revive-nature","Revive Nature"],["community-garden","Community Garden"],["ferret-life","Ferret Life"]];
+const games=[["coastline-cruiser","Coastline Cruiser"],["survive-2026","Survive 2026"],["grass-snake","Grass Snake: Bug Hunt"],["neon-pong","Neon Pong"],["bugged-out","Bugged Out!"],["fallen-grid","Fallen Grid"],["brick-blitz","Brick Blitz"],["rink-putt","Rink Putt"],["hockey-gear-rush","Hockey Gear Rush"],["acorn-ascent","Acorn Ascent"],["cut-the-cheese","Cut the Cheese"],["claws-vs-paws","Claws vs. Paws"],["wizards-mana","Wizard’s Mana Forge"],["revive-nature","Revive Nature"],["community-garden","Community Garden"],["ferret-life","Ferret Life"],["whack-a-bug","Whack-a-Bug"]];
 function legacyBest(id,s){
  try{
   s=s??root.localStorage;
+  if(id==="whack-a-bug"){
+   const raw=s.getItem("highScore"),n=Number(raw);
+   return raw?.trim()&&Number.isSafeInteger(n)&&n>=0&&n<=1e9?n:null;
+  }
   if(id==="coastline-cruiser"){
    const rows=JSON.parse(s.getItem("coastlineHighScores")||"[]");
    if(!Array.isArray(rows))return null;
