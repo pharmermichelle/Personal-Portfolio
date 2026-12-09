@@ -54,3 +54,33 @@ test('rejects invalid volume and permits replay after disposal', async () => {
   assert.equal(player.playing, true);
   await player.dispose();
 });
+
+test('stop cancels a pending asynchronous audio unlock', async () => {
+  let release;
+  class SuspendedContext extends FakeContext {
+    state = 'suspended';
+    resume() { return new Promise(resolve => { release = resolve; }); }
+  }
+  const player = createScorePlayer({ AudioContextClass: SuspendedContext });
+  const starting = player.play('pixel-rodeo');
+  player.stop();
+  release();
+  await starting;
+  assert.equal(player.playing, false);
+  await player.dispose();
+});
+test('a later track wins over an earlier pending audio unlock', async () => {
+  let release;
+  class SuspendedContext extends FakeContext {
+    state = 'suspended';
+    resume() { return new Promise(resolve => { release = resolve; }); }
+  }
+  const player = createScorePlayer({ AudioContextClass: SuspendedContext });
+  const first = player.play('pixel-rodeo');
+  const second = player.play('neon-overdrive');
+  release();
+  await Promise.all([first, second]);
+  assert.equal(player.track, 'neon-overdrive');
+  assert.equal(player.playing, true);
+  await player.dispose();
+});
