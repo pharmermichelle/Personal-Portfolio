@@ -39,3 +39,20 @@ test("zero wins remains a valid completed series",()=>{
  const payload={version:VERSION,boards:Array.from({length:5},()=>loss.slice()),claimedScore:0};
  assert.equal(verifySeries(payload,Array.from({length:5},()=>lossDraws.slice())).score,0);
 });
+
+test("rejects malformed payload shapes and forged opponent outcomes",()=>{
+ const {payload,trusted}=fixture();
+ for(const bad of [null,undefined,[],{},42,"score"]){
+  assert.equal(verifySeries(bad,trusted).ok,false);
+ }
+ for(const claimedScore of [NaN,Infinity,-1,2.5,"3",null]){
+  assert.equal(verifySeries({...payload,claimedScore},trusted).reason,"score_range");
+ }
+ for(const bad of [null,{},[],[null],["0"],[0.5],[true]]){
+  const forged=[bad,...trusted.slice(1)];
+  assert.equal(verifySeries(payload,forged).ok,false);
+ }
+ // An alternate opponent choice may yield a different legal game, but it
+ // must never be accepted without its matching, independently owned record.
+ assert.equal(verifySeries(payload,[[0,1],...trusted.slice(1)]).ok,false);
+});
