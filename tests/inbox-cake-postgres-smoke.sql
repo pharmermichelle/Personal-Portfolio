@@ -2,6 +2,7 @@
 create role authenticated nologin;
 create role anon nologin;
 create schema auth;
+grant usage on schema auth to authenticated;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.user_id',true),'')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select jsonb_build_object('is_anonymous',coalesce(nullif(current_setting('test.is_anonymous',true),'')::boolean,false)) $$;
 create table public.xp_ledger (
