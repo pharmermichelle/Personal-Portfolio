@@ -1,7 +1,7 @@
 /* Local per-stage records. Lower values are better; never used for XP or public ranking. */
 (function(root){
 "use strict";
-const descriptors=Object.freeze({"rink-putt":Object.freeze({count:10,label:"Hole",unit:"strokes",min:1,max:1000000}),"hockey-gear-rush":Object.freeze({count:15,label:"Room",unit:"seconds",min:1,max:99999,scale:10}),"acorn-ascent":Object.freeze({count:10,label:"Branch",unit:"placements",min:1,max:1000000}),"cut-the-cheese":Object.freeze({count:200,label:"Level",unit:"shots",min:1,max:1000000})});
+const descriptors=Object.freeze({"rink-putt":Object.freeze({count:10,label:"Hole",unit:"strokes",min:1,max:1000000}),"hockey-gear-rush":Object.freeze({count:15,label:"Room",unit:"seconds",min:1,max:99999,scale:10}),"acorn-ascent":Object.freeze({count:10,label:"Branch",unit:"placements",min:1,max:1000000}),"cut-the-cheese":Object.freeze({count:200,label:"Level",unit:"shots",min:1,max:1000000}),"claws-vs-paws":Object.freeze({count:999,label:"Level",unit:"battle seconds",min:1,max:1000000,scale:10})});
 const descriptor=id=>Object.hasOwn(descriptors,id)?descriptors[id]:null;
 const validStage=(id,stage)=>Number.isInteger(stage)&&stage>=1&&stage<=(descriptor(id)?.count||0);
 const key=(id,stage)=>"retro-device-stage-records-v1:"+id+":"+stage;
@@ -31,6 +31,7 @@ function legacyBest(id,stage,s){
 }
 function newRun(){try{return root.crypto.randomUUID()}catch{return null;}}
 function rushTime(seconds,mode,assisted){if(mode!=="rush"||assisted||!Number.isFinite(seconds)||seconds<=0||seconds>=10000)return null;const n=Math.round(seconds*10);return n>=1&&n<=99999?n:null;}
-const api={descriptor,validStage,read,record,legacyBest,newRun,rushTime};
+function battleTime(seconds,won,bonus){if(!won||bonus||!Number.isFinite(seconds)||seconds<=0)return null;const n=Math.round(seconds*10);return n>=1&&n<=1000000?n:null;}
+const api={descriptor,validStage,read,record,legacyBest,newRun,rushTime,battleTime};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.RetroStageHistory=api;
 })(typeof window!=="undefined"?window:globalThis);
