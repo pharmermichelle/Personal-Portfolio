@@ -208,6 +208,7 @@ function hideWinModal() {
 
 let verifiedCakeRun = null;
 let cakeStartPending = false;
+let cakeStartGeneration = 0;
 const cakeXpStatus = document.createElement("p");
 cakeXpStatus.setAttribute("role", "status");
 statusText.after(cakeXpStatus);
@@ -255,6 +256,7 @@ function scheduleVerifiedPasser(run) {
 }
 
 async function startCakeRound() {
+  const generation = cakeStartGeneration;
   if (cakeStartPending) return;
   cakeStartPending = true;
   const client = window.retroArcadeSupabaseClient;
@@ -264,13 +266,18 @@ async function startCakeRound() {
     if (player && !player.is_anonymous) {
       const run = { id: crypto.randomUUID(), player: player.id, client, step: 0, queue: Promise.resolve() };
       if ((await cakeRpc(run, 0, "start", 0)).status !== "ready") throw new Error("Cake run unavailable");
+      if (generation !== cakeStartGeneration) return;
       verifiedCakeRun = run;
       cakeXpStatus.textContent = "Finish the display to earn eligible daily XP.";
     }
   } catch {
-    cakeXpStatus.textContent = "Account XP is unavailable. You can play on this device.";
+    if (generation === cakeStartGeneration) cakeXpStatus.textContent = "Account XP is unavailable. You can play on this device.";
   } finally {
     cakeStartPending = false;
+  }
+  if (generation !== cakeStartGeneration) {
+    if (gameStarted && !gameWon) void startCakeRound();
+    return;
   }
   if (verifiedCakeRun) scheduleVerifiedPasser(verifiedCakeRun);
   else spawnLoop();
@@ -278,6 +285,7 @@ async function startCakeRound() {
 
 function restartGame() {
   spawnGeneration++;
+  cakeStartGeneration++;
   verifiedCakeRun = null;
   points = 0;
   doubleTakes = 0;
