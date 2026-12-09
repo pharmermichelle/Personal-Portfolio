@@ -169,7 +169,7 @@ test('Wizard forge tenth golem purchase records once and survives reload',async(
 
 test('Revive Nature records new plot restoration milestones, not repeated harvests or reloads',async({page})=>{
   await page.goto('/minigame/Revive-nature/revive-index.html');
-  await page.waitForFunction(()=>Object.keys(BIOMES).length===4);
+  await page.waitForFunction(()=>typeof BIOMES!=='undefined'&&Object.keys(BIOMES).length===4);
   await page.evaluate(()=>{
     startNewGame('pasture');
     const b=state.biomes.pasture;
@@ -181,7 +181,7 @@ test('Revive Nature records new plot restoration milestones, not repeated harves
   expect(records).toHaveLength(1);
   expect(records[0].score).toBe(5);
   await page.reload();
-  await page.waitForFunction(()=>state?.biomes?.pasture?.restoredCount===5);
+  await page.waitForFunction(()=>typeof state!=='undefined'&&state?.biomes?.pasture?.restoredCount===5);
   expect(await page.evaluate(()=>RetroStageHistory.read('revive-nature',1))).toEqual(records);
   await page.goto('/retro-player-profile.html?game=revive-nature&stage=1#device-score-history');
   await expect(page.locator('#device-history-stage option:checked')).toHaveText('Pasture');
