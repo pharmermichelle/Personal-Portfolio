@@ -71,9 +71,10 @@ test('stop cancels a pending asynchronous audio unlock', async () => {
 });
 test('a later track wins over an earlier pending audio unlock', async () => {
   let release;
+  const gate = new Promise(resolve => { release = resolve; });
   class SuspendedContext extends FakeContext {
     state = 'suspended';
-    resume() { return new Promise(resolve => { release = resolve; }); }
+    resume() { return gate; }
   }
   const player = createScorePlayer({ AudioContextClass: SuspendedContext });
   const first = player.play('pixel-rodeo');
