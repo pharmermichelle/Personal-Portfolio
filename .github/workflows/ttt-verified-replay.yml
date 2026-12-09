@@ -1,0 +1,20 @@
+name: Tic-Tac-Toe replay verifier pilot
+on:
+  pull_request:
+    paths:
+      - 'tools/verified-scores/**'
+      - 'tests/ttt-verified-replay.test.cjs'
+      - '.github/workflows/ttt-verified-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ttt-verified-replay.test.cjs
