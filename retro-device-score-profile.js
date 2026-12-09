@@ -9,7 +9,7 @@
  const requested=new URLSearchParams(location.search).get("game");
  if(api.supported(requested))select.value=requested;
  function render(){
-  const id=select.value,rows=api.read(id),best=api.legacyBest(id);
+  const id=select.value,rows=api.read(id),best=api.legacyBest(id)??window.RetroStandaloneHistory?.legacyBest(id)??null;
   body.replaceChildren();
   legacy.textContent=best===null?"":"Existing device best: "+best.toLocaleString()+" (date and player not recorded"+(id==="simon-says"?"; guest runs only":"")+").";
   status.textContent=rows.length?rows.length+" completed result"+(rows.length===1?"":"s")+" saved on this browser. Times shown in your local timezone.":"No dated completed results yet. Play a full game to start your history.";
