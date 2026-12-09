@@ -1,7 +1,7 @@
 /* Optional catalog for standalone device histories. Existing records stay separate. */
 (function(root){
 "use strict";
-const games=[["coastline-cruiser","Coastline Cruiser"],["survive-2026","Survive 2026"],["grass-snake","Grass Snake: Bug Hunt"],["neon-pong","Neon Pong"]];
+const games=[["coastline-cruiser","Coastline Cruiser"],["survive-2026","Survive 2026"],["grass-snake","Grass Snake: Bug Hunt"],["neon-pong","Neon Pong"],["bugged-out","Bugged Out!"]];
 function legacyBest(id,s){
  try{
   s=s??root.localStorage;
