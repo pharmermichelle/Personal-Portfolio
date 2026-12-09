@@ -56,6 +56,7 @@ const costs = {
 };
 
 const SAVE_KEY = "retro-pound-cake-checkpoint-v1";
+let continuingDeviceCheckpoint = false;
 function saveProgress() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
@@ -82,6 +83,7 @@ function restoreProgress() {
     if (!["cake", "case", "table"].every(k =>
       [1, 2, 3].every((level, i) =>
         data.purchased[k + [15, 50, 100][i]] === (data.upgrades[k] >= level)))) return;
+    continuingDeviceCheckpoint = data.points > 0 || data.doubleTakes > 0 || data.uninterestedPassers > 0 || Object.values(data.purchased).some(Boolean);
     points = data.points;
     doubleTakes = data.doubleTakes;
     uninterestedPassers = data.uninterestedPassers;
@@ -258,6 +260,11 @@ function scheduleVerifiedPasser(run) {
 async function startCakeRound() {
   const generation = cakeStartGeneration;
   if (cakeStartPending) return;
+  if (continuingDeviceCheckpoint) {
+    cakeXpStatus.textContent = "Continuing your saved device game without verified XP. Restart for a new eligible round.";
+    spawnLoop();
+    return;
+  }
   cakeStartPending = true;
   const client = window.retroArcadeSupabaseClient;
   try {
@@ -287,6 +294,7 @@ function restartGame() {
   spawnGeneration++;
   cakeStartGeneration++;
   verifiedCakeRun = null;
+  continuingDeviceCheckpoint = false;
   points = 0;
   doubleTakes = 0;
   uninterestedPassers = 0;
