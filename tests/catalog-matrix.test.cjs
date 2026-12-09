@@ -17,3 +17,12 @@ test('catalog documentation count stays synchronized',()=>{
  assert.match(docs,/14 modes.*19 standalone/);
  assert.doesNotMatch(docs,/\| Choose Your Adventure \|/);
 });
+
+test('device history contains exactly the public game catalog IDs',()=>{
+ const vm=require('node:vm');
+ const window={};
+ for(const name of ['retro-standalone-score-games.js','retro-device-score-history.js']){
+   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..',name),'utf8'),{window});
+ }
+ assert.deepEqual(Object.keys(window.RetroDeviceScoreHistory.games).sort(),[...ids].sort());
+});
