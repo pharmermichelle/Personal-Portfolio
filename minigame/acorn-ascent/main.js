@@ -186,6 +186,7 @@ const levels = CONFIG.map((_, index) => generateLevel(index));
 let currentLevel = 0;
 let acornCount = 0;
 let placedPieces = [];
+let historyRunId=null,placementCount=0,revealedHint=false;
 let selection = null; // { shape, blocks, original?: placedRecord }
 let hoverPlacement = null;
 let pointerDrag = null;
@@ -570,6 +571,7 @@ function placeSelected(candidate) {
   if (selection.original) previous.push(selection.original);
   history.push(previous);
   placedPieces.push({ shape: selection.shape, blocks: selection.blocks.map(b => [...b]), row: candidate.row, col: candidate.col });
+  placementCount++;
   selection = null; hoverPlacement = null; clearDragGhost();
   renderPieceTray(); updateUI(); draw();
   message("Piece placed! Keep filling the hollow.", "success");
@@ -598,6 +600,7 @@ function revealHint(sourceNote="") {
   const next=remaining.find(shape=>!hintedShapes.has(shape.id))||remaining[0];
   if(!next){message("All pieces are already placed.");return false;}
   hintedShapes.add(next.id);
+  revealedHint=true;
   const target={shape:next};
   hintTarget=target;
   updateUI();draw();
@@ -768,6 +771,8 @@ function checkWin() {
   const filled = new Set(placedPieces.flatMap(p => p.blocks.map(([r, c]) => `${p.row + r},${p.col + c}`)));
   if (filled.size !== levelData().size ** 2) return;
   levelLocked = true;
+  if(historyRunId&&!revealedHint)window.RetroStageHistory?.record("acorn-ascent",currentLevel+1,placementCount,historyRunId);
+  historyRunId=null;
   acornCount++;
   updateUI();
   trackEvent("complete_level", { level: currentLevel + 1, acorns: acornCount });
@@ -794,6 +799,10 @@ function checkWin() {
   }
 }
 function resetLevel() {
+  historyRunId=completed?null:window.RetroStageHistory?.newRun();
+  placementCount=0;revealedHint=false;
+  const historyLink=$("acorn-history-link");
+  if(historyLink)historyLink.href="../../retro-player-profile.html?game=acorn-ascent&stage="+(currentLevel+1)+"#device-score-history";
   ++acornProgressionRun;
   acornProgression?.resetRun();
   window.clearTimeout(transitionTimer);
