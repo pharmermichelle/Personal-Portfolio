@@ -314,6 +314,7 @@
       let intervalId = null;
       let accountRun = null;
       let answerPending = false;
+      let runGeneration = 0;
 
       const messageBox = document.getElementById("message-box");
       const scoreBox = document.getElementById("score");
@@ -344,11 +345,13 @@
       async function handleAction(action) {
         if (!currentMessage || lives <= 0 || answerPending) return;
         const correct = action === currentMessage.type;
+        const generation = runGeneration;
         if (accountRun) {
           const run = accountRun;
           answerPending = true;
           try {
             const receipt = await proof(run, run.turn + 1, action);
+            if (generation !== runGeneration) return;
             if (!["played", "complete", "failed"].includes(receipt.status) ||
                 receipt.correct !== run.correct + Number(correct) ||
                 receipt.lives !== lives - Number(!correct) ||
@@ -365,10 +368,11 @@
               if (amount > 0) window.dispatchEvent(new Event("retro-arcade-xp-updated"));
             }
           } catch {
+            if (generation !== runGeneration) return;
             accountRun = null;
             rewardStatus.textContent = "Inbox XP could not be confirmed. You can finish this game on this device.";
           } finally {
-            answerPending = false;
+            if (generation === runGeneration) answerPending = false;
           }
         }
         const logEntry = document.createElement("div");
@@ -416,6 +420,7 @@
       }
 
       async function startGame() {
+        const generation = runGeneration;
         try {
           if (!window.retroArcadeSupabaseClient) {
             await new Promise(resolve => {
@@ -431,9 +436,11 @@
           const client = window.retroArcadeSupabaseClient;
           const session = client && await client.auth.getSession();
           const player = session?.data?.session?.user;
+          if (generation !== runGeneration) return;
           if (player && !player.is_anonymous) {
             const run = { id: crypto.randomUUID(), client, player: player.id, turn: 0, correct: 0 };
             const receipt = await proof(run, 0, null);
+            if (generation !== runGeneration) return;
             if (receipt.status === "ready" && messages[receipt.item]) {
               run.item = receipt.item;
               accountRun = run;
@@ -441,6 +448,7 @@
             }
           }
         } catch {
+          if (generation !== runGeneration) return;
           rewardStatus.textContent = "Account XP is unavailable. You can play on this device.";
         }
         if (lives <= 0) return;
@@ -450,7 +458,7 @@
       }
 
       document.getElementById("inbox-new-run").addEventListener("click",()=>{
-        clearInterval(intervalId);accountRun=null;answerPending=false;score=0;lives=3;currentMessage=null;
+        runGeneration++;clearInterval(intervalId);accountRun=null;answerPending=false;score=0;lives=3;currentMessage=null;
         scoreBox.textContent="Score: 0";updateLivesDisplay();gameOverBox.textContent="";
         logBox.innerHTML="<strong>Action Log:</strong>";saveRun();startGame();
       });
