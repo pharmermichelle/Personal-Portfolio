@@ -217,10 +217,18 @@ statusText.after(cakeXpStatus);
 
 async function cakeRpc(run, step, action, target) {
   const params = { p_run: run.id, p_step: step, p_action: action, p_target: target };
+  const assertCurrent = () => {
+    if (run.generation !== cakeStartGeneration || (step !== 0 && verifiedCakeRun !== run))
+      throw new Error("Cake round abandoned");
+  };
   for (let attempt = 0; attempt < 2; attempt++) {
+    assertCurrent();
     const session = await run.client.auth.getSession();
-    if (session.data?.session?.user?.id !== run.player) throw new Error("Arcade account changed");
+    assertCurrent();
+    if (session.data?.session?.user?.id !== run.player || session.data?.session?.user?.is_anonymous)
+      throw new Error("Arcade account changed");
     const result = await run.client.rpc("retro_cake_proof", params).catch(() => null);
+    assertCurrent();
     if (result && !result.error && result.data) return result.data;
   }
   throw new Error("Cake XP connection unavailable");
@@ -296,7 +304,7 @@ async function startCakeRound() {
     const session = client && await client.auth.getSession();
     const player = session?.data?.session?.user;
     if (player && !player.is_anonymous) {
-      const run = { id: crypto.randomUUID(), player: player.id, client, step: 0, queue: Promise.resolve() };
+      const run = { id: crypto.randomUUID(), player: player.id, client, generation, step: 0, queue: Promise.resolve() };
       if ((await cakeRpc(run, 0, "start", 0)).status !== "ready") throw new Error("Cake run unavailable");
       if (generation !== cakeStartGeneration) return;
       verifiedCakeRun = run;
