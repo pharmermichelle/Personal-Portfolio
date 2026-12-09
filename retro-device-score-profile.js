@@ -44,6 +44,7 @@
   if(id==="ferret-life")status.textContent+=" Banked apples, yarn and coins at the Living Room exit into the Dining Room. The game is a work in progress; no later room completion is available. Restoring a room or spending items does not create records.";
   if(id==="whack-a-bug")status.textContent+=" Final points from completed 20-second rounds. Red bugs count for three points. Device scores are not verified XP receipts.";
   if(id==="inbox-hero")status.textContent+=" Final points when all three lives are lost, including resumed device runs. Correct actions earn ten points; mistakes cost five. XP proof sets are separate.";
+  if(id==="lemon-pound-cake")status.textContent+=" Uninterested passers at the first 100% double-take victory, including resumed runs. Fewer is better; restoring a won display does not add a result.";
   const labels=["RANK","SCORE","PLAYER","DATE / TIME"];
   rows.forEach((row,i)=>{
    const tr=document.createElement("tr");
