@@ -1,7 +1,10 @@
 const {test,expect}=require('./fixtures');
 test('Rink saves completed holes and restores next hole, not manual skips',async({page})=>{
   await page.goto('/minigame/hockey_shooter/index.html');
-  await page.evaluate(()=>{strokes=3;onGoalScored();});
+  await page.evaluate(()=>{strokes=3;onGoalScored();onGoalScored();});
+  const records=await page.evaluate(()=>JSON.parse(localStorage.getItem('retro-device-stage-records-v1:rink-putt:1')));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(3);
   await page.reload();
   expect(await page.evaluate(()=>({levelIndex,best:best[0],strokes}))).toEqual({levelIndex:1,best:3,strokes:0});
   await page.evaluate(()=>nextLevel());
@@ -57,4 +60,23 @@ test('Fallen Grid records a terminal attempt but not checkpoint reloads',async({
   await page.getByRole('link',{name:'Device score history'}).click();
   await expect(page.locator('#device-history-game')).toHaveValue('fallen-grid');
   await expect(page.locator('#device-history-status')).toContainText('terminal campaign points');
+});
+
+test('Rink history filters by hole and puts the fewest strokes first',async({page})=>{
+  await page.goto('/minigame/hockey_shooter/index.html');
+  await page.evaluate(()=>{
+    RetroStageHistory.record('rink-putt',1,5,'first');
+    RetroStageHistory.record('rink-putt',1,2,'second');
+    RetroStageHistory.record('rink-putt',2,4,'third');
+  });
+  await page.getByRole('link',{name:'Device hole records'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('rink-putt');
+  await expect(page.locator('#device-history-stage')).toHaveValue('1');
+  await expect(page.locator('#device-history-rows tr').nth(0).locator('td').nth(1)).toHaveText('2');
+  await expect(page.locator('#device-history-rows tr').nth(1).locator('td').nth(1)).toHaveText('5');
+  await page.locator('#device-history-stage').selectOption('2');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-rows tr td').nth(1)).toHaveText('4');
+  await page.locator('#device-history-game').selectOption('memory-match');
+  await expect(page.locator('#device-history-stage-field')).toBeHidden();
 });
