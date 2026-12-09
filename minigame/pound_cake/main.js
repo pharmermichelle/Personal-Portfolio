@@ -278,7 +278,6 @@ async function startCakeRound() {
 
 function restartGame() {
   spawnGeneration++;
-  const restartVerified = verifiedCakeRun !== null;
   verifiedCakeRun = null;
   points = 0;
   doubleTakes = 0;
@@ -298,10 +297,7 @@ function restartGame() {
   statusText.textContent = "A few people are walking by...";
   updateUI();
   hideWinModal();
-  if (gameStarted) {
-    if (restartVerified) void startCakeRound();
-    else spawnLoop();
-  }
+  if (gameStarted) void startCakeRound();
 }
 
 function tryBuy(id, category, newLevel) {
@@ -436,7 +432,7 @@ function createPasser(proof = null) {
   }
 
   function rewardDoubleTake(source = "normal") {
-    if (reacted) return;
+    if (reacted || generation !== spawnGeneration) return;
 
     reacted = true;
     passer.classList.add("double-take");
@@ -476,6 +472,7 @@ function createPasser(proof = null) {
   }
 
   function verifyPasser(action) {
+    if (!proof || generation !== spawnGeneration || verifiedCakeRun !== proof.run) return;
     cakeMove(proof.run, action, proof.id, receipt => {
       if (receipt.status !== "played" || reacted) return;
       if (receipt.points > points) rewardDoubleTake(action === "tap" ? "tap" : "normal");
@@ -485,7 +482,9 @@ function createPasser(proof = null) {
     });
   }
 
-  if (proof) setTimeout(() => verifyPasser("resolve"), proof.visibleFor);
+  if (proof) setTimeout(() => {
+    if (generation === spawnGeneration && verifiedCakeRun === proof.run && !reacted) verifyPasser("resolve");
+  }, proof.visibleFor);
   if (isSheriff) {
     passer.style.cursor = "pointer";
 
