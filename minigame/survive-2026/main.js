@@ -449,6 +449,7 @@
   // Survive 2026 is a short arcade run: preserve personal records, not volatile hazards.
   const RECORD_KEY = "retro-survive-2026-record-v1";
   let best = { score: 0, seconds: 0 };
+  let historyRunId = null;
   function loadRecord() {
     try {
       const value = JSON.parse(localStorage.getItem(RECORD_KEY) || "null");
@@ -552,6 +553,7 @@
 
   function startGame() {
     resetGame();
+    historyRunId = window.RetroStandaloneHistory?.newRun();
     state.running = true;
     ui.startOverlay.classList.add("hidden");
     ui.gameOverOverlay.classList.add("hidden");
@@ -614,6 +616,7 @@
 
   function endGame() {
     saveRecord();
+    if(historyRunId)window.RetroDeviceScoreHistory?.record("survive-2026",Math.max(0,Math.floor(state.score)),historyRunId);
     state.running = false;
     state.gameOver = true;
     ui.gameOverOverlay.classList.remove("hidden");
@@ -649,7 +652,7 @@
       Support grabs: <strong>${state.stats.supportCollected}</strong><br>
       Bad hits: <strong>${state.stats.badHits}</strong><br>
       Shields used: <strong>${state.stats.shieldsUsed}</strong><br>
-      Device best score: <strong>${best.score}</strong><br>
+      <a href="../../retro-player-profile.html?game=survive-2026#device-score-history" style="color:inherit;text-decoration:underline">Device best score: <strong>${best.score}</strong></a><br>
       Longest survival: <strong>${best.seconds.toFixed(1)}s</strong>
     `;
 
