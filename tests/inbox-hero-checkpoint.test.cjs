@@ -113,3 +113,50 @@ test('exhausted signed-in device run never requests a server proof on load', asy
   assert.equal(h.intervals.size, 0);
   assert.match(h.element('inbox-xp-status').textContent, /Start a new run/);
 });
+
+test('verified Inbox set receipt does not end local history; last-life transition does', async () => {
+  let correct=0;
+  let lives=3;
+  const calls=[];
+  const client={
+    auth:{getSession:async()=>({data:{session:{user:{id:'qa-user'}}}})},
+    rpc:async(name,p)=>{
+      calls.push(p);
+      if(p.p_turn===0)return {data:{status:'ready',item:0}};
+      if(p.p_action==='approve')correct++;else lives--;
+      return {data:{status:p.p_turn===10?'complete':'played',correct,lives,item:0,awarded_xp:p.p_turn===10?2:0}};
+    }
+  };
+  const h=boot(null,false,client);
+  const rows=[],events=[];
+  h.context.window.RetroStandaloneHistory={newRun:()=> 'local-completed-run'};
+  h.context.window.RetroDeviceScoreHistory={record:(game,score,id)=>rows.push({game,score,id})};
+  h.context.window.dispatchEvent=e=>events.push(e.type);
+  h.context.Event=class{constructor(type){this.type=type;}};
+  await new Promise(resolve=>setImmediate(resolve));
+  for(let i=0;i<10;i++){
+    await h.act('approve');
+    if(i!==9)vm.runInContext('showMessage()',h.context);
+  }
+  assert.equal(calls.length,11);
+  assert.match(h.element('inbox-xp-status').textContent,/2 XP banked/);
+  assert.deepEqual(events,['retro-arcade-xp-updated']);
+  assert.deepEqual(rows,[]);
+  assert.equal(vm.runInContext('accountRun',h.context),null);
+  for(let i=0;i<3;i++){
+    vm.runInContext('showMessage()',h.context);
+    await h.act(vm.runInContext("['approve','delete','moderate'].find(a=>a!==currentMessage.type)",h.context));
+  }
+  assert.deepEqual(rows,[{game:'inbox-hero',score:85,id:'local-completed-run'}]);
+  assert.equal(calls.length,11,'local continuation does not call proof');
+  assert.equal(h.intervals.size,0);
+});
+test('restored Inbox run records only new final transition, without proof calls',async()=>{
+ const client={auth:{getSession:async()=>{assert.fail('resumed device run must not request proof');}}};
+ const h=boot(JSON.stringify({version:1,score:40,lives:1}),false,client);
+ const rows=[];
+ h.context.window.RetroStandaloneHistory={newRun:()=> 'resumed-local'};
+ h.context.window.RetroDeviceScoreHistory={record:(game,score,id)=>rows.push({game,score,id})};
+ await h.act(vm.runInContext("['approve','delete','moderate'].find(a=>a!==currentMessage.type)",h.context));
+ assert.deepEqual(rows,[{game:'inbox-hero',score:35,id:'resumed-local'}]);
+});
