@@ -1,7 +1,7 @@
 /* Local per-stage records. Lower values are better; never used for XP or public ranking. */
 (function(root){
 "use strict";
-const descriptors=Object.freeze({"rink-putt":Object.freeze({count:10,label:"Hole",unit:"strokes",min:1,max:1000000}),"hockey-gear-rush":Object.freeze({count:15,label:"Room",unit:"seconds",min:1,max:99999,scale:10}),"acorn-ascent":Object.freeze({count:10,label:"Branch",unit:"placements",min:1,max:1000000}),"cut-the-cheese":Object.freeze({count:200,label:"Level",unit:"shots",min:1,max:1000000}),"claws-vs-paws":Object.freeze({count:999,label:"Level",unit:"battle seconds",min:1,max:1000000,scale:10})});
+const descriptors=Object.freeze({"rink-putt":Object.freeze({count:10,label:"Hole",unit:"strokes",min:1,max:1000000}),"hockey-gear-rush":Object.freeze({count:15,label:"Room",unit:"seconds",min:1,max:99999,scale:10}),"acorn-ascent":Object.freeze({count:10,label:"Branch",unit:"placements",min:1,max:1000000}),"cut-the-cheese":Object.freeze({count:200,label:"Level",unit:"shots",min:1,max:1000000}),"claws-vs-paws":Object.freeze({count:999,label:"Level",unit:"battle seconds",min:1,max:1000000,scale:10}),"wizards-mana":Object.freeze({count:1,label:"Forge",unit:"mana channeled",min:1,max:Number.MAX_SAFE_INTEGER})});
 const descriptor=id=>Object.hasOwn(descriptors,id)?descriptors[id]:null;
 const validStage=(id,stage)=>Number.isInteger(stage)&&stage>=1&&stage<=(descriptor(id)?.count||0);
 const key=(id,stage)=>"retro-device-stage-records-v1:"+id+":"+stage;
