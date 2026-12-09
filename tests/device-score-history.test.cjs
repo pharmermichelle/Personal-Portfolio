@@ -33,3 +33,23 @@ test("Classics hooks only completed rounds and initializes distinct run IDs",()=
  assert.match(html,/function reset\(\)\{startHistoryRun\(\);/);
  assert.match(html,/retro-player-profile\.html\?game=/);
 });
+
+test("all 14 canonical Classics games have independent history",()=>{
+ const s=memory();assert.equal(Object.keys(history.games).length,14);
+ assert.equal(history.record("backyard-cornhole",5,"corn-1",s,date(1)),true);
+ assert.equal(history.record("simon-says",40,"simon-1",s,date(2)),true);
+ assert.equal(history.record("backyard-cornhole",5,"corn-1",s,date(3)),true);
+ assert.equal(history.read("backyard-cornhole",s).length,1);
+ assert.equal(history.read("simon-says",s)[0].score,40);
+ s.setItem("retro-classics-preview-best-cornhole-tournament-v1","3");
+ s.setItem("retro-classics-preview-best-simon","9");
+ assert.equal(history.legacyBest("backyard-cornhole",s),3);
+ assert.equal(history.legacyBest("simon-says",s),9);
+});
+test("special game hooks record terminal results, not restored or unfinished rounds",()=>{
+ const html=fs.readFileSync(path.join(__dirname,"../minigame/retro-classics/index.html"),"utf8");
+ const simon=fs.readFileSync(path.join(__dirname,"../minigame/retro-classics/simon-progression.js"),"utf8");
+ assert.match(html,/function cornFinish\(\).*historyApi\?\.record\(gameIds\.cornhole,corn\.wins,cornRunId\)/);
+ assert.match(html,/onComplete:\(value,runId\)=>historyApi\?\.record\(gameIds\.simon,value,runId\)/);
+ assert.match(simon,/if \(current.phase === "finished"\) \{\s*try \{ onComplete\?\.\(current.cleared, current.id\)/);
+});
