@@ -228,3 +228,27 @@ test('Ferret room transition records banked items once, not restored progress',a
   await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
   await expect(page.locator('#device-history-status')).toContainText('work in progress');
 });
+
+test('Whack a Bug records a finished round, not an abandoned round',async({page})=>{
+  await page.clock.install();
+  await page.goto('/minigame/whackgame.html');
+  await expect(page.locator('#start-btn')).toBeEnabled();
+  await page.locator('#start-btn').click();
+  await page.clock.runFor(3000);
+  await page.locator('#reset-btn').click();
+  expect(await page.evaluate(()=>RetroDeviceScoreHistory.read('whack-a-bug'))).toEqual([]);
+  await page.locator('#start-btn').click();
+  await page.locator('.hole .bug, .hole .bug-red').first().click();
+  const score=Number(await page.locator('#score').textContent());
+  expect(score).toBeGreaterThan(0);
+  await page.clock.runFor(21000);
+  await expect(page.locator('#whack-result')).toBeVisible();
+  const records=await page.evaluate(()=>RetroDeviceScoreHistory.read('whack-a-bug'));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(score);
+  await page.reload();
+  expect(await page.evaluate(()=>RetroDeviceScoreHistory.read('whack-a-bug'))).toEqual(records);
+  await page.getByRole('link',{name:'Device round records'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('whack-a-bug');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+});
