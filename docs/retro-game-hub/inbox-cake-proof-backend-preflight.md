@@ -27,7 +27,7 @@ Status: **NOT DEPLOYABLE / review only**. Prepared from read-only production sch
 
 The combined proof/history branch carries the previously reviewed SQL unchanged. It is an integration candidate only. It is intentionally separate from the main-based device-history-only PR #146.
 
-- Inbox and Cake migrations currently insert directly into xp_ledger without consulting game_xp_rules. Resolve disabled or absent rule behavior, and prove no XP is written when the rule is disabled/absent, before authorizing any backend deployment.
+- Draft correction: Inbox and Cake consult game_xp_rules at terminal award time. Missing, disabled, pending-verifier and nonpositive rules award zero; enabled rules are capped by both configured base/cap and original hard limits (10 and 12). Disposable PostgreSQL regression exercises seven independent rule conditions and immutable terminal receipts after rule re-enablement. Exact-head CI must pass before this blocker can be cleared. No production rule rows are created or changed.
 - Review Cake passer scheduling and retry recovery for passer_pending, too_soon and too_late responses; confirm no stranded or duplicated proof steps.
 - Verify original Whack, Inbox and Cake SQL tests in disposable PostgreSQL, and signed-in and guest browser behavior together with the new device history.
 - Verify recoverable backup/restore evidence, obtain separate hosted SQL authorization, and verify actual account ledger receipts before publication. No production SQL has been run.
