@@ -276,3 +276,26 @@ test('Inbox Hero records a resumed run on last life, not restored game over',asy
   await expect(page.locator('#device-history-game')).toHaveValue('inbox-hero');
   await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
 });
+
+test('Lemon Pound Cake records the final upgrade victory, not restored wins',async({page})=>{
+  await page.addInitScript(()=>{
+    if(sessionStorage.getItem('cake-history-seeded'))return;
+    sessionStorage.setItem('cake-history-seeded','1');
+    localStorage.setItem('retro-pound-cake-checkpoint-v1',JSON.stringify({version:1,points:30,doubleTakes:100,uninterestedPassers:42,gameWon:false,upgrades:{cake:3,case:3,table:2},purchased:{cake15:true,cake50:true,cake100:true,case15:true,case50:true,case100:true,table15:true,table50:true,table100:false}}));
+  });
+  await page.goto('/minigame/pound_cake/index.html');
+  expect(await page.evaluate(()=>RetroStageHistory.read('lemon-pound-cake',1))).toEqual([]);
+  await page.evaluate(()=>tryBuy('table100','table',3));
+  await expect(page.locator('#finalUninterested')).toHaveText('42');
+  const records=await page.evaluate(()=>RetroStageHistory.read('lemon-pound-cake',1));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(42);
+  await page.reload();
+  await expect(page.locator('#finalUninterested')).toHaveText('42');
+  expect(await page.evaluate(()=>RetroStageHistory.read('lemon-pound-cake',1))).toEqual(records);
+  await page.goto('/retro-player-profile.html?game=lemon-pound-cake#device-score-history');
+  await expect(page.locator('#device-history-game')).toHaveValue('lemon-pound-cake');
+  await expect(page.locator('#device-history-stage-field')).toBeHidden();
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-status')).toContainText('uninterested passers');
+});
