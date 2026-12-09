@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,23);
+ assert.equal(Object.keys(api.games).length,24);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -98,7 +98,7 @@ test("Snake and Pong record different units and retain their original local best
  s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
  assert.equal(extra.legacyBest("grass-snake",s),92);
  assert.equal(extra.legacyBest("neon-pong",s),12);
- assert.equal(extra.games.length,9);
+ assert.equal(extra.games.length,10);
 });
 test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
  const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
@@ -173,4 +173,22 @@ test("Gear Rush recording occurs after cleanup exclusion and uses the Rush eligi
  assert.match(game,/historyTime=window\.RetroStageHistory\?\.rushTime\(elapsed,chosenMode,assisted\)/);
  assert.match(game,/if\(historyRunId&&Number.isSafeInteger\(historyTime\)\)window\.RetroStageHistory\?\.record\("hockey-gear-rush",level,historyTime,historyRunId\)/);
  assert.match(game,/historyRunId=window\.RetroStageHistory\?\.newRun\(\)/);
+});
+
+test("Acorn branch placement records are sorted independently and do not import progress",()=>{
+ const stage=require("../retro-stage-history.js"),s=memory();
+ assert.equal(stage.record("acorn-ascent",1,4,"a",s,date(1)),true);
+ assert.equal(stage.record("acorn-ascent",1,3,"b",s,date(2)),true);
+ assert.deepEqual(stage.read("acorn-ascent",1,s).map(r=>r.score),[3,4]);
+ assert.deepEqual(stage.read("acorn-ascent",2,s),[]);
+ assert.equal(stage.record("acorn-ascent",11,9,"invalid",s,date(1)),false);
+ s.setItem("acorn-ascent-progress-v2",JSON.stringify({level:4,acorns:4,complete:false}));
+ assert.equal(stage.legacyBest("acorn-ascent",1,s),null);
+});
+test("Acorn placement increments only on valid placement and hint revelation excludes a clear",()=>{
+ const game=fs.readFileSync(path.join(__dirname,"../minigame/acorn-ascent/main.js"),"utf8");
+ assert.match(game,/placedPieces.push\(\{ shape: selection.shape,.*\}\);\s*placementCount\+\+/);
+ assert.match(game,/hintedShapes.add\(next.id\);\s*revealedHint=true;/);
+ assert.match(game,/if\(historyRunId&&!revealedHint\)window\.RetroStageHistory\?\.record\("acorn-ascent",currentLevel\+1,placementCount,historyRunId\)/);
+ assert.match(game,/placementCount=0;revealedHint=false;/);
 });
