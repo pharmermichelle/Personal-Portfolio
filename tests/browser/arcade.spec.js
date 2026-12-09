@@ -146,3 +146,30 @@ test('explicitly import a Whack-a-Bug device score and restore the synced copy',
   await expect(page.locator('#high-score-value')).toHaveText('31');
   await expect(page.locator('#whack-save-status')).toHaveText('Saved to account');
 });
+
+test('favorite games survive reload and can be removed without opening a game', async ({ page }) => {
+  await page.goto(hub);
+  await page.getByRole('button', { name: 'Add Brick Blitz to favorites', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Remove Brick Blitz from favorites', exact: true })).toHaveAttribute('aria-pressed','true');
+  await page.reload();
+  await page.getByRole('button', { name: '★ Favorites', exact: true }).click();
+  await expect(page.locator('#gallery .game-tile')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Play Brick Blitz', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Remove Brick Blitz from favorites', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'No favorite games yet' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+test('recently opened games appear newest first and can be cleared', async ({ page }) => {
+  await page.goto(hub);
+  for (const game of ['Brick Blitz','Heads or Tails']) {
+    const [opened] = await Promise.all([page.waitForEvent('popup'),page.getByRole('link',{name:'Play '+game,exact:true}).click()]);
+    await opened.close();
+  }
+  await page.getByRole('button',{name:'Recently opened',exact:true}).click();
+  await expect(page.locator('#gallery .game-tile h3')).toHaveText(['Heads or Tails','Brick Blitz']);
+  await page.reload();
+  await page.getByRole('button',{name:'Recently opened',exact:true}).click();
+  await expect(page.locator('#gallery .game-tile')).toHaveCount(2);
+  await page.getByRole('button',{name:'Clear recent games',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'No recently opened games yet'})).toBeVisible();
+});
