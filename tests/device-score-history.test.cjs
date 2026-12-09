@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,21);
+ assert.equal(Object.keys(api.games).length,22);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -98,7 +98,7 @@ test("Snake and Pong record different units and retain their original local best
  s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
  assert.equal(extra.legacyBest("grass-snake",s),92);
  assert.equal(extra.legacyBest("neon-pong",s),12);
- assert.equal(extra.games.length,7);
+ assert.equal(extra.games.length,8);
 });
 test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
  const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
@@ -131,4 +131,26 @@ test("Grid and Brick progress is not a historical best",()=>{
  assert.match(grid,/if\(level>=LEVEL_COUNT\)\{\s*gameOver=true;\s*recordTerminalScore\(\)/);
  assert.match(grid,/historyRunId=gridCheckpoint\?\.complete\?null:window\.RetroStandaloneHistory\?\.newRun\(\)/);
  assert.match(brick,/function clear\(\)\{\s*if\(historyRunId\)\{window\.RetroDeviceScoreHistory\?\.record\("brick-blitz",score,historyRunId\);historyRunId=null;/);
+});
+
+test("Rink stage records sort lowest strokes first, isolate holes, and retain ten",()=>{
+ const stage=require("../retro-stage-history.js"),s=memory();
+ for(let i=1;i<=12;i++)assert.equal(stage.record("rink-putt",1,i,"r"+i,s,date(i)),true);
+ assert.deepEqual(stage.read("rink-putt",1,s).map(r=>r.score),[1,2,3,4,5,6,7,8,9,10]);
+ assert.equal(stage.record("rink-putt",1,99,"r1",s,date(2)),true);
+ assert.equal(stage.read("rink-putt",1,s)[0].score,1);
+ assert.equal(stage.record("rink-putt",2,2,"other",s,date(0)),true);
+ assert.equal(stage.read("rink-putt",2,s).length,1);
+ assert.equal(stage.record("rink-putt",11,1,"bad",s,date(1)),false);
+ assert.equal(stage.record("rink-putt",1,0,"bad",s,date(1)),false);
+ assert.deepEqual(stage.read("rink-putt",0,s),[]);
+});
+test("Rink checkpoint best is separate from dated history",()=>{
+ const stage=require("../retro-stage-history.js"),s=memory();
+ s.setItem("retro-rink-checkpoint-v1",JSON.stringify({version:1,next:1,best:[3,...Array(9).fill(null)]}));
+ assert.equal(stage.legacyBest("rink-putt",1,s),3);
+ assert.equal(stage.legacyBest("rink-putt",2,s),null);
+ assert.deepEqual(stage.read("rink-putt",1,s),[]);
+ const blocked={getItem(){throw Error("blocked")},setItem(){throw Error("blocked")}};
+ assert.equal(stage.record("rink-putt",1,3,"x",blocked,date(1)),false);
 });
