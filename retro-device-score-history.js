@@ -11,7 +11,7 @@ return (Array.isArray(rows)?rows:[]).filter(r=>valid(r)&&!seen.has(r.id)&&seen.a
 function read(id,s){try{return supported(id)?top(JSON.parse((s??root.localStorage).getItem(key(id))||"[]")):[];}catch{return [];}}
 function record(id,score,runId,s,at=new Date().toISOString()){
 const row={id:runId,score,at};if(!supported(id)||!valid(row))return false;
-try{s=s??root.localStorage;const rows=read(id,s);if(!rows.some(r=>r.id===runId))s.setItem(key(id),JSON.stringify(top([...rows,row])));return true;}catch{return false;}
+try{s=s??root.localStorage;const raw=s.getItem(key(id));let rows;try{rows=top(JSON.parse(raw||"[]"));}catch{rows=[];}if(!rows.some(r=>r.id===runId))s.setItem(key(id),JSON.stringify(top([...rows,row])));return true;}catch{return false;}
 }
 function legacyBest(id,s){try{if(!supported(id)||!modes[id])return null;const raw=(s??root.localStorage).getItem("retro-classics-preview-best-"+modes[id]);const n=Number(raw);return raw?.trim()&&Number.isSafeInteger(n)&&n>=0&&n<=1e9?n:null;}catch{return null;}}
 const api={games,supported,read,record,legacyBest};
