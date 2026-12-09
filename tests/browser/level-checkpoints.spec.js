@@ -80,3 +80,25 @@ test('Rink history filters by hole and puts the fewest strokes first',async({pag
   await page.locator('#device-history-game').selectOption('memory-match');
   await expect(page.locator('#device-history-stage-field')).toBeHidden();
 });
+
+test('Gear Rush room history renders tenths of a second and keeps rooms separate',async({page})=>{
+  await page.goto('/minigame/hockey-gear-rush/index.html');
+  await page.evaluate(()=>{
+    localStorage.setItem('retro:gear-rush:locker-progress:v2',JSON.stringify({version:2,unlocked:1,bestTimes:{1:1},stars:{},matches:1,cleanups:0,collection:[]}));
+    RetroStageHistory.record('hockey-gear-rush',1,123,'one');
+    RetroStageHistory.record('hockey-gear-rush',1,95,'two');
+    RetroStageHistory.record('hockey-gear-rush',2,151,'three');
+  });
+  if(await page.locator('#tutorial-skip').isVisible())await page.locator('#tutorial-skip').click();
+  await page.getByRole('link',{name:'Device Rush room records'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('hockey-gear-rush');
+  await expect(page.locator('#device-history-stage')).toHaveValue('1');
+  await expect(page.locator('#device-history-stage-field label')).toHaveText('Choose a room');
+  await expect(page.locator('#device-history-rows tr').nth(0).locator('td').nth(1)).toHaveText('9.5');
+  await expect(page.locator('#device-history-rows tr').nth(1).locator('td').nth(1)).toHaveText('12.3');
+  await expect(page.locator('#device-history-legacy')).toHaveText('');
+  await expect(page.locator('#device-history-status')).toContainText('Only unassisted Rush clears');
+  await page.locator('#device-history-stage').selectOption('2');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-rows tr td').nth(1)).toHaveText('15.1');
+});
