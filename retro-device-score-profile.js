@@ -37,6 +37,7 @@
   if(id==="hockey-gear-rush")status.textContent+=" Only unassisted Rush clears are included. Existing mixed-mode best times stay in the game.";
   if(id==="acorn-ascent")status.textContent+=" Successful placements and re-placements count, even if undone later. Only completed branches without revealed hints are included.";
   if(id==="cut-the-cheese")status.textContent+=" Completed board clears only, levels 1–200. Tools and time extensions are allowed, and boards may vary; these are personal device records, not competitive rankings.";
+  if(id==="claws-vs-paws")status.textContent+=" Successful campaign and practice battles only, excluding bonus missions. Simulation time includes game speed; squad upgrades and boosts can affect results.";
   const labels=["RANK","SCORE","PLAYER","DATE / TIME"];
   rows.forEach((row,i)=>{
    const tr=document.createElement("tr");
