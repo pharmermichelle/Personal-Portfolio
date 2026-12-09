@@ -53,6 +53,7 @@ end $$;
 reset role;
 select 'proof migration smoke tests passed' as result;
 
+reset test.is_anonymous;
 -- Complete a ten-turn Inbox run by looking up the private test fixture's server-selected items.
 reset role;
 set test.user_id='00000000-0000-4000-8000-000000000001';
