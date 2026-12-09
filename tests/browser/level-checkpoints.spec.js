@@ -252,3 +252,27 @@ test('Whack a Bug records a finished round, not an abandoned round',async({page}
   await expect(page.locator('#device-history-game')).toHaveValue('whack-a-bug');
   await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
 });
+
+test('Inbox Hero records a resumed run on last life, not restored game over',async({page})=>{
+  await page.addInitScript(()=>{
+    if(sessionStorage.getItem('inbox-history-seeded'))return;
+    sessionStorage.setItem('inbox-history-seeded','1');
+    localStorage.setItem('retro-inbox-hero-checkpoint-v1',JSON.stringify({version:1,score:40,lives:1}));
+  });
+  await page.goto('/minigame/inbox-hero.html');
+  await expect(page.locator('#score')).toHaveText('Score: 40');
+  expect(await page.evaluate(()=>RetroDeviceScoreHistory.read('inbox-hero'))).toEqual([]);
+  await page.evaluate(()=>{const wrong=['approve','delete','moderate'].find(a=>a!==currentMessage.type);handleAction(wrong);});
+  await expect(page.locator('#score')).toHaveText('Score: 35');
+  const records=await page.evaluate(()=>RetroDeviceScoreHistory.read('inbox-hero'));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(35);
+  await page.reload();
+  await expect(page.locator('#game-over')).toContainText('Game Over');
+  expect(await page.evaluate(()=>RetroDeviceScoreHistory.read('inbox-hero'))).toEqual(records);
+  await page.locator('#inbox-new-run').click();
+  expect(await page.evaluate(()=>RetroDeviceScoreHistory.read('inbox-hero'))).toEqual(records);
+  await page.getByRole('link',{name:'Device sorting records'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('inbox-hero');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+});
