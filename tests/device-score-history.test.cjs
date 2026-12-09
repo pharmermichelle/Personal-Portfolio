@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,22);
+ assert.equal(Object.keys(api.games).length,23);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -98,7 +98,7 @@ test("Snake and Pong record different units and retain their original local best
  s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
  assert.equal(extra.legacyBest("grass-snake",s),92);
  assert.equal(extra.legacyBest("neon-pong",s),12);
- assert.equal(extra.games.length,8);
+ assert.equal(extra.games.length,9);
 });
 test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
  const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
@@ -153,4 +153,24 @@ test("Rink checkpoint best is separate from dated history",()=>{
  assert.deepEqual(stage.read("rink-putt",1,s),[]);
  const blocked={getItem(){throw Error("blocked")},setItem(){throw Error("blocked")}};
  assert.equal(stage.record("rink-putt",1,3,"x",blocked,date(1)),false);
+});
+
+test("Rush records use tenths of seconds and exclude assisted, relaxed and cleanup play",()=>{
+ const stage=require("../retro-stage-history.js"),s=memory();
+ assert.equal(stage.rushTime(12.34,"rush",false),123);
+ assert.equal(stage.rushTime(12.36,"rush",false),124);
+ for(const [seconds,mode,assisted] of [[0,"rush",false],[Infinity,"rush",false],[12,"rush",true],[12,"relaxed",false],[12,"cleanup",false]])assert.equal(stage.rushTime(seconds,mode,assisted),null);
+ assert.equal(stage.record("hockey-gear-rush",15,123,"a",s,date(1)),true);
+ assert.equal(stage.record("hockey-gear-rush",15,100,"b",s,date(2)),true);
+ assert.deepEqual(stage.read("hockey-gear-rush",15,s).map(r=>r.score),[100,123]);
+ assert.deepEqual(stage.read("hockey-gear-rush",14,s),[]);
+ assert.equal(stage.record("hockey-gear-rush",16,100,"x",s,date(1)),false);
+ s.setItem("retro:gear-rush:locker-progress:v2",JSON.stringify({version:2,bestTimes:{15:1}}));
+ assert.equal(stage.legacyBest("hockey-gear-rush",15,s),null);
+});
+test("Gear Rush recording occurs after cleanup exclusion and uses the Rush eligibility helper",()=>{
+ const game=fs.readFileSync(path.join(__dirname,"../minigame/hockey-gear-rush/gear-rush.js"),"utf8");
+ assert.match(game,/historyTime=window\.RetroStageHistory\?\.rushTime\(elapsed,chosenMode,assisted\)/);
+ assert.match(game,/if\(historyRunId&&Number.isSafeInteger\(historyTime\)\)window\.RetroStageHistory\?\.record\("hockey-gear-rush",level,historyTime,historyRunId\)/);
+ assert.match(game,/historyRunId=window\.RetroStageHistory\?\.newRun\(\)/);
 });
