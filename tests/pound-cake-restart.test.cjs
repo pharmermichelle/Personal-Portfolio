@@ -58,3 +58,85 @@ test("finished or unstarted games do not schedule new passers", () => {
   ctx.gameWon = true;
   vm.runInContext("spawnLoop()", ctx);
 });
+
+const moveSource=functionSource("cakeMove","scheduleVerifiedPasser");
+const scheduleStart=source.indexOf("function scheduleVerifiedPasser(");
+const scheduleEnd=source.indexOf("\nasync function startCakeRound(",scheduleStart);
+assert.ok(scheduleStart>=0&&scheduleEnd>scheduleStart);
+const scheduleSource=source.slice(scheduleStart,scheduleEnd);
+function recoveryHarness(replies,options={}){
+ const calls=[],applied=[],timers=[],created=[],status={textContent:""};
+ const run={step:0,queue:Promise.resolve()};
+ let fallbacks=0;
+ const context={
+  verifiedCakeRun:run,gameWon:false,cakeXpStatus:status,
+  cakeRpc:async(r,step,action,target)=>{
+   calls.push({step,action,target});
+   assert.ok(replies.length,"unexpected RPC");
+   return replies.shift();
+  },
+  setTimeout(fn,ms){timers.push(ms);if(options.defer)options.defer.push(fn);else fn();},
+  spawnLoop(){fallbacks++;},
+  createPasser(proof){created.push(proof);},
+  performance:{now:()=>1000},Date,Math,Number,Error,Promise
+ };
+ vm.createContext(context);
+ vm.runInContext(moveSource+"\n"+scheduleSource,context);
+ return {run,context,calls,applied,timers,created,status,fallbacks:()=>fallbacks,
+  async move(action,target){context.cakeMove(run,action,target,(receipt,actual)=>applied.push({receipt,actual}));await run.queue;}};
+}
+test("early resolve retries the same step and advances only for an accepted receipt",async()=>{
+ const h=recoveryHarness([{status:"too_soon"},{status:"too_soon"},{status:"played",points:1}]);
+ await h.move("resolve",4);
+ assert.deepEqual(h.calls,[{step:1,action:"resolve",target:4},{step:1,action:"resolve",target:4},{step:1,action:"resolve",target:4}]);
+ assert.equal(h.run.step,1);assert.equal(h.applied.length,1);
+ assert.deepEqual(h.timers,[150,150]);assert.equal(h.fallbacks(),0);
+});
+test("late sheriff tap resolves the same passer at the same step instead of stalling",async()=>{
+ const h=recoveryHarness([{status:"too_late"},{status:"played",points:0}]);
+ await h.move("tap",7);
+ assert.deepEqual(h.calls,[{step:1,action:"tap",target:7},{step:1,action:"resolve",target:7}]);
+ assert.equal(h.run.step,1);assert.equal(h.applied[0].actual,"resolve");
+});
+test("spawn cooldown retries, then creates a single passer without a premature next-spawn timer",async()=>{
+ const h=recoveryHarness([{status:"spawn_too_soon"},{status:"played",passer:1,sheriff:false,server_now:"2026-12-09T18:00:00Z",resolve_at:"2026-12-09T18:00:04Z",next_spawn:"2026-12-09T18:00:04.200Z",points:0}]);
+ h.context.scheduleVerifiedPasser(h.run);await h.run.queue;
+ assert.deepEqual(h.calls,[{step:1,action:"spawn",target:0},{step:1,action:"spawn",target:0}]);
+ assert.equal(h.created.length,1);assert.equal(h.created[0].nextSpawnAt,5200);
+ assert.deepEqual(h.timers,[150]);assert.equal(h.run.step,1);
+});
+test("unexpected pending passer or exhausted timing retries falls back exactly once without advancing",async()=>{
+ for(const replies of [[{status:"passer_pending"}],Array.from({length:20},()=>({status:"spawn_too_soon"}))]){
+  const h=recoveryHarness(replies);await h.move("spawn",0);
+  assert.equal(h.run.step,0);assert.equal(h.fallbacks(),1);assert.equal(h.applied.length,0);
+  assert.equal(h.context.verifiedCakeRun,null);
+  assert.match(h.status.textContent,/Continue on this device/);
+ }
+});
+test("restart during a timing retry cannot advance the abandoned run",async()=>{
+ const deferred=[];
+ const h=recoveryHarness([{status:"too_soon"}],{defer:deferred});
+ const done=h.move("resolve",9);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(deferred.length,1);
+ h.context.verifiedCakeRun={step:0};deferred.shift()();
+ await done;
+ assert.equal(h.calls.length,1);assert.equal(h.run.step,0);
+ assert.equal(h.applied.length,0);assert.equal(h.fallbacks(),0);
+});
+test("passer callback is single-flight and schedules next spawn only after accepted resolution",()=>{
+ const start=source.indexOf("  let resolutionPending = false;");
+ const end=source.indexOf("\n  if (proof) setTimeout(",start);
+ assert.ok(start>=0&&end>start);
+ const run={},calls=[],timers=[];
+ const ctx={proof:{run,id:8,nextSpawnAt:5200},reacted:false,generation:1,spawnGeneration:1,verifiedCakeRun:run,gameWon:false,points:2,performance:{now:()=>5100},
+  cakeMove(r,a,t,apply){calls.push({r,a,t,apply});},
+  rewardDoubleTake(){ctx.reacted=true;},markUninterested(){ctx.reacted=true;},
+  updateUI(){},setTimeout(fn,ms){timers.push(ms);},scheduleVerifiedPasser(){}};
+ vm.createContext(ctx);vm.runInContext(source.slice(start,end),ctx);
+ ctx.verifyPasser("tap");ctx.verifyPasser("resolve");ctx.verifyPasser("tap");
+ assert.equal(calls.length,1);assert.deepEqual(timers,[]);
+ calls[0].apply({status:"played",points:4},"tap");
+ assert.equal(ctx.points,4);assert.deepEqual(timers,[100]);
+ ctx.verifyPasser("resolve");assert.equal(calls.length,1);
+});
