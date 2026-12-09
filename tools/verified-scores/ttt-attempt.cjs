@@ -9,8 +9,15 @@ function outcome(board){
   return board.every(Boolean)?"draw":null;
 }
 const fail=reason=>({ok:false,reason});
-function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.randomUUID,ttlMs=15*60*1000,maxPerWindow=5,windowMs=60*60*1000,maxAttempts=1000}={}){
-  const attempts=new Map(),starts=new Map();
+function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.randomUUID,ttlMs=15*60*1000,maxPerWindow=5,windowMs=60*60*1000,maxAttempts=1000,maxNonceHistory=10000}={}){
+  if (![ttlMs,maxPerWindow,windowMs,maxAttempts,maxNonceHistory].every(n=>Number.isSafeInteger(n)&&n>0)) throw new TypeError("Invalid attempt limits");
+  const attempts=new Map(),starts=new Map(),usedNonces=new Set();
+  let latestTime=-1;
+  function readTime(){
+    let time;try{time=now()}catch{return null;}
+    if(!Number.isSafeInteger(time)||time<0||time<latestTime||time>Number.MAX_SAFE_INTEGER-ttlMs)return null;
+    latestTime=time;return time;
+  }
   const ownerOf=session=>session&&!session.is_anonymous&&typeof session.id==="string"&&session.id.length>0&&session.id.length<=128?session.id:null;
   function sweep(time){
     for(const [id,a] of attempts)if(a.expires<=time)attempts.delete(id);
@@ -23,22 +30,25 @@ function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.ran
     const owner=ownerOf(session);
     if(!owner)return fail("authentication");
     if(version!==VERSION)return fail("version");
-    const time=now();sweep(time);
+    const time=readTime();if(time===null)return fail("clock");sweep(time);
     if([...attempts.values()].some(a=>a.owner===owner&&!a.done))return fail("active_attempt");
     const times=starts.get(owner)||[];
     if(times.length>=maxPerWindow)return fail("rate_limit");
     if(attempts.size>=maxAttempts||(!starts.has(owner)&&starts.size>=maxAttempts))return fail("capacity");
-    const id=nonce();
-    if(typeof id!=="string"||!id||attempts.has(id))return fail("nonce");
+    if(usedNonces.size>=maxNonceHistory)return fail("capacity");
+    let id;try{id=nonce()}catch{return fail("nonce");}
+    if(typeof id!=="string"||!id||id.length>128||usedNonces.has(id))return fail("nonce");
     const a={owner,expires:time+ttlMs,seq:0,boards:[],draws:[],board:Array(9).fill(""),moves:[],opponent:[],results:[],done:false,last:null};
-    attempts.set(id,a);starts.set(owner,[...times,time]);
+    // Process-lifetime tombstones prevent an expired nonce from being reused.
+    // Capacity exhaustion fails closed; production requires durable storage.
+    usedNonces.add(id);attempts.set(id,a);starts.set(owner,[...times,time]);
     return {ok:true,id,version:VERSION,expiresAt:a.expires,sequence:0,board:a.board.slice()};
   }
   function move(session,id,sequence,cell){
     const owner=ownerOf(session);
     if(!owner)return fail("authentication");
     if(typeof id!=="string"||id.length>128)return fail("unavailable");
-    const time=now();sweep(time);
+    const time=readTime();if(time===null)return fail("clock");sweep(time);
     const a=attempts.get(id);
     if(!a||a.owner!==owner)return fail("unavailable");
     if(!Number.isInteger(sequence)||sequence<1||sequence>25||!Number.isInteger(cell)||cell<0||cell>8)return fail("invalid_move");
@@ -50,7 +60,7 @@ function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.ran
     const board=a.board.slice();board[cell]="X";
     let result=outcome(board),opponentCell=null,index=null;
     if(!result){
-      const legal=board.flatMap((v,i)=>v?[]:[i]);index=draw(legal.length);
+      const legal=board.flatMap((v,i)=>v?[]:[i]);try{index=draw(legal.length)}catch{return fail("opponent_source");}
       if(!Number.isInteger(index)||index<0||index>=legal.length)return fail("opponent_source");
       opponentCell=legal[index];board[opponentCell]="O";result=outcome(board);
     }
