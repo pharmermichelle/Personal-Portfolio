@@ -313,3 +313,25 @@ test("Lemon Pound Cake ranks fewer uninterested passers first, including zero",(
  const game=fs.readFileSync(path.join(__dirname,"../minigame/pound_cake/main.js"),"utf8");
  assert.match(game,/function checkWin\(\) \{\s*if \(gameWon\) return;\s*if \(getDoubleTakeChance\(\) >= 100\) \{\s*gameWon = true;\s*const historyId=window\.RetroStageHistory\?\.newRun\(\);\s*if\(historyId\)window\.RetroStageHistory\?\.record\("lemon-pound-cake",1,uninterestedPassers,historyId\)/);
 });
+
+
+test("transient storage read failures never overwrite an existing score history",()=>{
+ const stage=require("../retro-stage-history.js");
+ for(const [api,args] of [[history,["2048"]],[stage,["rink-putt",1]]]){
+  const saved=memory();
+  assert.equal(api.record(...args,7,"old-run",saved,date(0)),true);
+  let writes=0;
+  const unavailable={getItem(){throw Error("temporary read failure")},setItem(k,v){writes++;saved.setItem(k,v);}};
+  assert.equal(api.record(...args,3,"new-run",unavailable,date(1)),false);
+  assert.equal(writes,0);
+  assert.equal(api.read(...args,saved)[0].id,"old-run");
+ }
+});
+test("corrupt history is recoverable on a later successful write",()=>{
+ const stage=require("../retro-stage-history.js");
+ for(const [api,args,key] of [[history,["2048"],"retro-device-scores-v1:2048"],[stage,["rink-putt",1],"retro-device-stage-records-v1:rink-putt:1"]]){
+  const s=memory();s.setItem(key,"not json");
+  assert.equal(api.record(...args,3,"new-run",s,date(1)),true);
+  assert.equal(api.read(...args,s)[0].score,3);
+ }
+});
