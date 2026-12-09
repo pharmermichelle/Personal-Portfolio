@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,18);
+ assert.equal(Object.keys(api.games).length,19);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -98,7 +98,7 @@ test("Snake and Pong record different units and retain their original local best
  s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
  assert.equal(extra.legacyBest("grass-snake",s),92);
  assert.equal(extra.legacyBest("neon-pong",s),12);
- assert.equal(extra.games.length,4);
+ assert.equal(extra.games.length,5);
 });
 test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
  const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
@@ -107,4 +107,14 @@ test("Snake/Pong history uses terminal run metrics rather than XP or imported ac
  assert.match(pong,/function finish\(won\)\{state="over";if\(historyRunId\)window\.RetroDeviceScoreHistory\?\.record\("neon-pong",matchBest,historyRunId\)/);
  assert.match(snake,/retro-player-profile\.html\?game=grass-snake#device-score-history/);
  assert.match(pong,/retro-player-profile\.html\?game=neon-pong#device-score-history/);
+});
+
+test("Bugged Out checkpoint is never an invented historical best",()=>{
+ const extra=require("../retro-standalone-score-games.js"),s=memory();
+ s.setItem("retro-bugged-out-checkpoint-v1",JSON.stringify({version:1,score:400,wave:3,strawberries:2}));
+ assert.equal(extra.legacyBest("bugged-out",s),null);
+ const html=fs.readFileSync(path.join(__dirname,"../minigame/bugged-out/index.html"),"utf8");
+ const game=fs.readFileSync(path.join(__dirname,"../minigame/bugged-out/main.js"),"utf8");
+ assert.match(html,/retro-player-profile\.html\?game=bugged-out#device-score-history/);
+ assert.match(game,/gameOver = true;\s*if\(historyRunId\)window\.RetroDeviceScoreHistory\?\.record\("bugged-out",score,historyRunId\)/);
 });
