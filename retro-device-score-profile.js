@@ -18,6 +18,8 @@
   if(id==="grass-snake")status.textContent+=" Scores are completed survival seconds.";
   if(id==="neon-pong")status.textContent+=" Scores are best rally lengths in completed matches, across CPU difficulties.";
   if(id==="bugged-out")status.textContent+=" Scores are final garden-defense points; retries can start from a saved wave.";
+  if(id==="fallen-grid")status.textContent+=" Scores are terminal campaign points; retries can start from a saved sector.";
+  if(id==="brick-blitz")status.textContent+=" Scores are points earned in successful individual level clears across all levels, not accumulated progress.";
   const labels=["RANK","SCORE","PLAYER","DATE / TIME"];
   rows.forEach((row,i)=>{
    const tr=document.createElement("tr");
