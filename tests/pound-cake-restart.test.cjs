@@ -18,7 +18,7 @@ test("restart invalidates stale spawn callbacks and starts exactly one fresh loo
   const callbacks = [];
   let spawns = 0;
   const ctx = {
-    spawnGeneration: 0, gameStarted: true, gameWon: false,
+    spawnGeneration: 0, cakeStartGeneration: 0, verifiedCakeRun: null, gameStarted: true, gameWon: false,
     points: 30, doubleTakes: 5, uninterestedPassers: 2,
     upgrades: { cake: 2, case: 1, table: 1 },
     purchased: { cake15: true, case15: true },
