@@ -7,7 +7,7 @@ Prepared December 9, 2026, 15:00 ET. **Preliminary; final 16:00 reconciliation p
 - Main baseline observed: `fcb3cdde6785182481947c51b3705126d4b5dd26` (reconfirm tomorrow).
 - [#146](https://github.com/pharmermichelle/Personal-Portfolio/pull/146) device/account history integration at `dcbc509980afa9d9fe4d9a8c088adfb7df3ef61b`, based on main baseline: 7/7 hosted workflows passed. Independently reviewable from XP.
 - [#147](https://github.com/pharmermichelle/Personal-Portfolio/pull/147) XP proof/history integration at `1ee7083049372ed134a5c2ff45433ecb481efc3e`, based on #146 head: 6/6 hosted workflows passed. Contains unapplied Inbox/Cake SQL, reward-rule safeguards, and bounded Cake retry/device fallback.
-- [#148](https://github.com/pharmermichelle/Personal-Portfolio/pull/148) Global Best offline verifier at `8bea83add5b167ac63ef9a3e01313b7b92cabdbb` (verify full SHA and CI at cutoff), main-based: seven synthetic fixture tests locally, hosted CI on previous head was green; latest head requires recheck.
+- [#148](https://github.com/pharmermichelle/Personal-Portfolio/pull/148) Global Best offline verifier at `8bea83add5b167ac63ef9a3e01313b7b92cabdb` (verify full SHA and CI at cutoff), main-based: seven synthetic fixture tests locally, hosted CI on previous head was green; latest head requires recheck.
 - [#128](https://github.com/pharmermichelle/Personal-Portfolio/pull/128) is design-only verified-score contract. Its design is incorporated into #148; reconcile before merging.
 - [GH-154](https://michellew-team.atlassian.net/browse/GH-154): XP backend release gate. [GH-155](https://michellew-team.atlassian.net/browse/GH-155): Global Best. [GH-156](https://michellew-team.atlassian.net/browse/GH-156): 33-game matrix.
 
