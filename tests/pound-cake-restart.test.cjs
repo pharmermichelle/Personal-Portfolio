@@ -140,3 +140,61 @@ test("passer callback is single-flight and schedules next spawn only after accep
  assert.equal(ctx.points,4);assert.deepEqual(timers,[100]);
  ctx.verifyPasser("resolve");assert.equal(calls.length,1);
 });
+
+
+const rpcStart=source.indexOf("async function cakeRpc(");
+const rpcEnd=source.indexOf("\nfunction cakeMove(",rpcStart);
+assert.ok(rpcStart>=0&&rpcEnd>rpcStart);
+const rpcSource=source.slice(rpcStart,rpcEnd);
+function rpcHarness({session,rpc}={}){
+  const calls=[],authCalls=[];
+  const run={id:"run-one",player:"player-one",generation:3};
+  const ctx={cakeStartGeneration:3,verifiedCakeRun:run};
+  run.client={
+    auth:{getSession:async()=>{authCalls.push(1);return session?session(ctx):{data:{session:{user:{id:run.player}}}};}},
+    rpc:async(name,params)=>{calls.push({name,...params});return rpc?rpc(ctx,calls.length):{data:{status:"played"}};}
+  };
+  vm.createContext(ctx);vm.runInContext(rpcSource,ctx);
+  return {run,ctx,calls,authCalls,move:(step=1)=>ctx.cakeRpc(run,step,step===0?"start":"spawn",0)};
+}
+test("transient transport failure retries exactly the same proof payload",async()=>{
+  const h=rpcHarness({rpc:(_,n)=>n===1?Promise.reject(Error("network")):{data:{status:"played"}}});
+  assert.equal((await h.move()).status,"played");
+  assert.equal(h.calls.length,2);assert.deepEqual(h.calls[0],h.calls[1]);
+});
+test("restart while an RPC is in flight prevents stale retries and receipt acceptance",async()=>{
+  for(const reply of [{error:{message:"network"}},{data:{status:"played"}}]){
+    let release;
+    const h=rpcHarness({rpc:()=>new Promise(resolve=>{release=resolve;})});
+    const pending=h.move();
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(h.calls.length,1);
+    h.ctx.cakeStartGeneration++;h.ctx.verifiedCakeRun=null;
+    release(reply);
+    await assert.rejects(pending,/round abandoned/);
+    assert.equal(h.calls.length,1);
+  }
+});
+test("restart during session lookup prevents even the first stale start RPC",async()=>{
+  let release;
+  const h=rpcHarness({session:()=>new Promise(resolve=>{release=resolve;})});
+  h.ctx.verifiedCakeRun=null;
+  const pending=h.move(0);
+  await new Promise(resolve=>setImmediate(resolve));
+  h.ctx.cakeStartGeneration++;
+  release({data:{session:{user:{id:h.run.player}}}});
+  await assert.rejects(pending,/round abandoned/);
+  assert.equal(h.calls.length,0);
+});
+test("anonymous or switched account cannot submit a proof RPC",async()=>{
+  for(const user of [{id:"player-one",is_anonymous:true},{id:"other-player"}]){
+    const h=rpcHarness({session:()=>({data:{session:{user}}})});
+    await assert.rejects(h.move(),/account changed/);
+    assert.equal(h.calls.length,0);
+  }
+});
+test("device-only fallback invalidates an active proof without a new generation",async()=>{
+  const h=rpcHarness();h.ctx.verifiedCakeRun=null;
+  await assert.rejects(h.move(),/round abandoned/);
+  assert.equal(h.calls.length,0);assert.equal(h.authCalls.length,0);
+});
