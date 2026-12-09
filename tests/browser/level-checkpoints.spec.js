@@ -38,3 +38,23 @@ test('invalid checkpoint data safely starts a fresh game',async({page})=>{
   await page.reload();
   expect(await page.evaluate(()=>({level,score}))).toEqual({level:1,score:0});
 });
+
+test('Fallen Grid records a terminal attempt but not checkpoint reloads',async({page})=>{
+  await page.goto('/minigame/Tide-Tetris/index.html');
+  await page.evaluate(()=>{
+    localStorage.setItem('retro-fallen-grid-checkpoint-v1',JSON.stringify({version:1,level:2,lines:3,score:300,complete:false}));
+  });
+  await page.reload();
+  expect(await page.evaluate(()=>localStorage.getItem('retro-device-scores-v1:fallen-grid'))).toBeNull();
+  await page.evaluate(()=>{score=500;endGame();endGame();});
+  const results=await page.evaluate(()=>JSON.parse(localStorage.getItem('retro-device-scores-v1:fallen-grid')));
+  expect(results).toHaveLength(1);
+  expect(results[0].score).toBe(500);
+  await page.locator('#restartBtn').click();
+  expect(await page.evaluate(()=>score)).toBe(300);
+  await page.evaluate(()=>{score=600;endGame();});
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('retro-device-scores-v1:fallen-grid')).map(r=>r.score))).toEqual([600,500]);
+  await page.getByRole('link',{name:'Device score history'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('fallen-grid');
+  await expect(page.locator('#device-history-status')).toContainText('terminal campaign points');
+});
