@@ -5,7 +5,7 @@ const audio = window.RetroArcadeAudio;
 const anchor = document.querySelector('[data-retro-score-controls]');
 if (anchor && audio) {
   const player = createScorePlayer();
-  let disposed = false;
+  let playbackRequest = 0;
   const names = {
     'pixel-rodeo': 'Pixel Rodeo',
     'neon-overdrive': 'Neon Overdrive',
@@ -37,26 +37,29 @@ if (anchor && audio) {
     volume.value = settings.musicVolume;
     player.setVolume(settings.musicVolume / 100 * 0.25);
     player.setMuted(settings.muted);
-    if (settings.muted || paused()) { player.stop(); button.textContent = 'Play soundtrack'; }
+    if (settings.muted || paused()) { playbackRequest++; player.stop(); button.textContent = 'Play soundtrack'; }
   }
   select.addEventListener('change', () => {
     audio.configure({ track: select.value });
+    playbackRequest++;
     player.stop();
     button.textContent = 'Play soundtrack';
   });
   volume.addEventListener('input', () => audio.configure({ musicVolume: Number(volume.value) }));
   button.addEventListener('click', async () => {
     if (player.playing) {
+      playbackRequest++;
       player.stop();
       button.textContent = 'Play soundtrack';
       status.textContent = 'Music stopped.';
       return;
     }
-    if (paused() || disposed) return;
+    if (paused()) return;
+    const request = ++playbackRequest;
     try {
       audio.configure({ muted: false, track: select.value });
       await player.play(select.value);
-      if (disposed || !player.playing) return;
+      if (request !== playbackRequest || !player.playing) return;
       button.textContent = 'Stop soundtrack';
       status.textContent = 'Playing ' + names[select.value] + '.';
     } catch {
@@ -67,6 +70,11 @@ if (anchor && audio) {
   window.addEventListener('storage', event => { if (event.key === 'retro-arcade-audio-v1') sync(); });
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('retro-arcade-rewarded-visibility', sync);
-  window.addEventListener('pagehide', () => { disposed = true; void player.dispose(); });
+  window.addEventListener('pagehide', () => {
+    playbackRequest++;
+    player.stop();
+    button.textContent = 'Play soundtrack';
+    void player.dispose();
+  });
   sync();
 }
