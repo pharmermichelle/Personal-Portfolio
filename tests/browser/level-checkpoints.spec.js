@@ -120,3 +120,22 @@ test('Cut the Cheese history displays fewest shots by level and discloses assist
   await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
   await expect(page.locator('#device-history-rows tr td').nth(1)).toHaveText('8');
 });
+
+test('Claws records a simulated victorious battle in its level history',async({page})=>{
+  await page.goto('/minigame/claws-vs-paws/index.html?test=1');
+  await page.getByRole('button',{name:'Got it!',exact:true}).click();
+  await page.getByRole('button',{name:'🐾 Paw-some! Got It',exact:true}).click();
+  await page.getByRole('button',{name:'Close menu',exact:true}).click();
+  await page.locator('#startBtn').click();
+  const records=await page.evaluate(()=>{
+    window.__gameTest.tick(2);
+    if(!window.__gameTest.simulateVictory())throw Error('Battle not active');
+    return RetroStageHistory.read('claws-vs-paws',1);
+  });
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBeGreaterThanOrEqual(20);
+  await page.goto('/retro-player-profile.html?game=claws-vs-paws&stage=1#device-score-history');
+  await expect(page.locator('#device-history-stage')).toHaveValue('1');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-status')).toContainText('excluding bonus missions');
+});
