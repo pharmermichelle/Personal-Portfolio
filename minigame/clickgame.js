@@ -189,6 +189,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (coins < upgradeCost || golemCount >= 80 || !Number.isSafeInteger(costFor(golemCount + 1))) return;
     coins -= upgradeCost;
     golemCount++;
+    // Record the real purchase transition, not the victory dialog restored at boot.
+    if(golemCount===10){
+      const runId=window.RetroStageHistory?.newRun();
+      if(runId)window.RetroStageHistory?.record("wizards-mana",1,totalManaCollected,runId);
+    }
     cps = golemCount;
     upgradeCost = costFor(golemCount);
     appendGolem(golemCount);
