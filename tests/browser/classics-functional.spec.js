@@ -11,11 +11,21 @@ test('Memory Match completes, persists its device best, and restarts', async ({ 
   await expect(page.locator('#round')).toHaveText('8/8');
   await expect(page.locator('#status')).toContainText('Game complete!');
   await expect(page.locator('#best')).toHaveText('800');
+  const records = await page.evaluate(() => JSON.parse(localStorage.getItem('retro-device-scores-v1:memory-match')));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(800);
+  expect(Number.isFinite(Date.parse(records[0].at))).toBe(true);
   await page.getByRole('button', { name: 'New game' }).click();
   await expect(page.locator('#round')).toHaveText('0/8');
   await expect(page.locator('.memory .matched')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('#best')).toHaveText('800');
+  await page.getByRole('link', { name: 'View device score history for Memory Match' }).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('memory-match');
+  const row = page.locator('#device-history-rows tr');
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText('800');
+  await expect(row).toContainText('Device player');
 });
 
 test('2048 merges tiles with desktop keyboard or mobile touch and retains its best', async ({ page, isMobile, openClassic }) => {
@@ -51,6 +61,9 @@ test('Simon Says increases sequence length and ends on a wrong input', async ({ 
   await page.clock.runFor(2300);
   await page.getByRole('button', { name: 'Blue', exact: true }).click();
   await expect(page.locator('#status')).toContainText('Wrong color');
+  const records = await page.evaluate(() => JSON.parse(localStorage.getItem('retro-device-scores-v1:simon-says')));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(2);
   await page.getByRole('button', { name: 'New game' }).click();
   await expect(page.locator('#score')).toHaveText('0');
 });
