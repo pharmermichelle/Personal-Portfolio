@@ -1,13 +1,13 @@
 /* Local per-stage records. Lower values are better; never used for XP or public ranking. */
 (function(root){
 "use strict";
-const descriptors=Object.freeze({"rink-putt":Object.freeze({count:10,label:"Hole",unit:"strokes",min:1,max:1000000}),"hockey-gear-rush":Object.freeze({count:15,label:"Room",unit:"seconds",min:1,max:99999,scale:10}),"acorn-ascent":Object.freeze({count:10,label:"Branch",unit:"placements",min:1,max:1000000}),"cut-the-cheese":Object.freeze({count:200,label:"Level",unit:"shots",min:1,max:1000000}),"claws-vs-paws":Object.freeze({count:999,label:"Level",unit:"battle seconds",min:1,max:1000000,scale:10}),"wizards-mana":Object.freeze({count:1,label:"Forge",unit:"mana channeled",min:1,max:Number.MAX_SAFE_INTEGER}),"revive-nature":Object.freeze({count:4,label:"Biome",unit:"plots restored",min:5,max:25,step:5,higher:true,names:Object.freeze(["Pasture","Lakeside","Desert","Forested Mountain"])})});
+const descriptors=Object.freeze({"community-garden":Object.freeze({count:1,label:"Garden",unit:"growth",min:10,max:100,higher:true,values:Object.freeze([10,25,50,75,100])}),"rink-putt":Object.freeze({count:10,label:"Hole",unit:"strokes",min:1,max:1000000}),"hockey-gear-rush":Object.freeze({count:15,label:"Room",unit:"seconds",min:1,max:99999,scale:10}),"acorn-ascent":Object.freeze({count:10,label:"Branch",unit:"placements",min:1,max:1000000}),"cut-the-cheese":Object.freeze({count:200,label:"Level",unit:"shots",min:1,max:1000000}),"claws-vs-paws":Object.freeze({count:999,label:"Level",unit:"battle seconds",min:1,max:1000000,scale:10}),"wizards-mana":Object.freeze({count:1,label:"Forge",unit:"mana channeled",min:1,max:Number.MAX_SAFE_INTEGER}),"revive-nature":Object.freeze({count:4,label:"Biome",unit:"plots restored",min:5,max:25,step:5,higher:true,names:Object.freeze(["Pasture","Lakeside","Desert","Forested Mountain"])})});
 const descriptor=id=>Object.hasOwn(descriptors,id)?descriptors[id]:null;
 const validStage=(id,stage)=>Number.isInteger(stage)&&stage>=1&&stage<=(descriptor(id)?.count||0);
 const key=(id,stage)=>"retro-device-stage-records-v1:"+id+":"+stage;
 function validRow(id,r){
  const d=descriptor(id);
- return d&&r&&typeof r.id==="string"&&r.id.length>0&&r.id.length<=80&&Number.isSafeInteger(r.score)&&r.score>=d.min&&r.score<=d.max&&(!d.step||r.score%d.step===0)&&typeof r.at==="string"&&r.at.length<=30&&Number.isFinite(Date.parse(r.at));
+ return d&&r&&typeof r.id==="string"&&r.id.length>0&&r.id.length<=80&&Number.isSafeInteger(r.score)&&r.score>=d.min&&r.score<=d.max&&(!d.step||r.score%d.step===0)&&(!d.values||d.values.includes(r.score))&&typeof r.at==="string"&&r.at.length<=30&&Number.isFinite(Date.parse(r.at));
 }
 function normalize(id,rows){
  const seen=new Set();
