@@ -66,3 +66,18 @@ Playwright exercises Memory Match completion, replay and device bests, 2048 keyb
 Minesweeper now has a browser regression for first-click safety, flag mode and restart. Word Scramble covers keyboard submission, feedback, completing all five rounds and replay.
 
 Higher or Lower checks a ten-guess run, best score and replay. Tic-Tac-Toe exercises winning and restarting a five-board series. Five Dice Challenge covers held dice, one award per category, round completion and restart.
+
+## December 9 release-candidate reconciliation (15:00 ET)
+
+This section supersedes older branch/head references above for **candidate status only**; retain the historical audit detail. All changes remain **draft** and no hosted SQL, merge, or publication was performed.
+
+| Workstream | Draft PR | Exact candidate head | Evidence and limit |
+| --- | --- | --- | --- |
+| All 33 device histories and account-only profile readout | [#146](https://github.com/pharmermichelle/Personal-Portfolio/pull/146) | `dcbc509980afa9d9fe4d9a8c088adfb7df3ef61b` | 7/7 exact-head CI green. No live gameplay or production release verification. |
+| Inbox/Cake proof + device-history integration | [#147](https://github.com/pharmermichelle/Personal-Portfolio/pull/147) | `1ee7083049372ed134a5c2ff45433ecb481efc3e` | 6/6 exact-head CI green, including isolated PostgreSQL reward-rule and Cake recovery tests. Based on #146 head; separate backend approval and signed-in QA required. |
+| Global Best verifier design and offline pilot | [#148](https://github.com/pharmermichelle/Personal-Portfolio/pull/148) | `8bea83add5b167ac63ef9a3e01313b7b92cabdb` | Pure Tic-Tac-Toe replay verifier, 33/33 candidate eligibility inventory. Seven synthetic cases pass local JS execution; fresh exact-head hosted CI must be rechecked. No global score service or verified public rankings. |
+| Verified-score design only | [#128](https://github.com/pharmermichelle/Personal-Portfolio/pull/128) | `64c56f135aa37020c4e0efff2dcb49d1194c11b3` | Its proposal is incorporated into #148; do not merge both without duplicate-document reconciliation. |
+
+**Important:** A green automated workflow verifies its own test scope, not 33 real game completions, live XP, restore across devices, OpenArt completeness, accessibility, or public deployment. Account history, local history, verified XP and independently verified Global Best are four different concepts. The 33-game catalog inventory in #148 is exact; it is a **proposed verification classification**, not proof of production support.
+
+**Codex Dec 10 priorities:** (1) recheck exact PR heads, base ancestry, conflicts and required workflows; (2) review #146 as independent, no-SQL candidate; (3) review #147 Cake network recovery and security, confirm actual recoverable backup and request separate SQL approval before any hosted change; (4) verify live signed-in/guest/mobile receipts without claiming server XP from device-only play; (5) continue #148 with server-owned random transcript/nonce and private authenticated attempt model in disposable tests only; (6) complete GH-156 per-game evidence for XP, save/restore, art, sound, tutorials, performance and deployment. Never assume CI or a local best establishes a verified Global Best.
