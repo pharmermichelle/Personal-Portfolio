@@ -81,3 +81,12 @@ Classification is a proposed implementation route, not a certification. **No gam
 The opponent transcript must **never** be accepted as user input. A production implementation needs server-owned per-turn random choices, authenticated run ownership and unpredictable nonce, expiry, version binding, atomic sequence enforcement, payload/attempt limits, idempotent terminal persistence and opt-in display. The offline verifier is only a pure scoring component; it is not evidence that a human played, an authenticated run is valid, or a leaderboard is safe to expose. CI runs synthetic fixtures only.
 
 Do not deploy a migration or expose this pilot as an endpoint without separate review and authorization.
+
+
+## December 9 evening: offline attempt reference model
+
+`tools/verified-scores/ttt-attempt.cjs` is a second offline component, not an API or database. It accepts identity only from a **trusted server session adapter** (not request data), issues an opaque nonce using Node crypto by default, generates each opponent draw after an accepted player move, keeps all transcripts private, recomputes the terminal score through the replay verifier, and returns detached receipts. It rejects invalid/cross-owner/expired/out-of-order moves; exact latest-step retries are idempotent. One active attempt per account, a configurable per-account rolling start budget, expiry and bounded in-memory capacity are reference safeguards.
+
+Dedicated test workflow [48406261225](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406261225) passed on code/test head `c83a0cad2df700d8e029ac8a02480a71e2c539eb`. This documentation edit is a new head; recheck CI. These synthetic tests do not prove production auth or human play.
+
+Production blockers: no durable storage, no persistence across restarts or replicas, no atomic cross-process transaction or durable nonce tombstone, no authenticated endpoint/session verification, no server-side abuse monitoring or payload middleware, no public score consent/read view, no schema/security advisor/backup verification, and no deployment approval. Dependency injection of clock, nonce and draw is for trusted tests only and must not be controllable by a client. Keep the offline model isolated; a production design must enforce durable attempt identity, rate limits and idempotent terminal persistence in server-owned transactions. Never expose unplayed random events or use XP/device history as public verified scores.
