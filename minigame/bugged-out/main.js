@@ -37,6 +37,8 @@ let inBuildPhase = true;
 let pendingSpawns = 0;
 let gameOver = false;
 let resetting = false;
+// A retry reloads the checkpoint and begins a distinct terminal attempt.
+const historyRunId = window.RetroStandaloneHistory?.newRun();
 const checkpointKey = "retro-bugged-out-checkpoint-v1";
 const saveStatus = document.getElementById("bugged-save-status");
 const waveText = document.getElementById("wave");
@@ -471,6 +473,7 @@ function updateGame(timestamp) {
       if (strawberries <= 0) {
         endNotice.hidden = false;
         gameOver = true;
+        if(historyRunId)window.RetroDeviceScoreHistory?.record("bugged-out",score,historyRunId);
         endNotice.textContent = "Garden overrun · Final score " + score + ". Retry your last checkpoint or start a new garden.";
         document.getElementById("bugged-retry").hidden = false;
         alert("Game Over!");
