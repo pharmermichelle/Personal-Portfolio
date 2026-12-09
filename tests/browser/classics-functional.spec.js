@@ -218,3 +218,24 @@ test('standalone device history shows dated runs separately from legacy records'
   await expect(page.locator('#device-history-legacy')).toContainText('120');
   await expect(page.locator('#device-history-rows tr')).toHaveCount(0);
 });
+
+test('Snake and Pong device records show the correct game and metric', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('retro:grass-snake:device:v1',JSON.stringify({bestSeconds:92,runs:3,bugs:7}));
+    localStorage.setItem('retro:neon-pong:stats:v1',JSON.stringify({wins:1,bestRally:12,matches:2}));
+    localStorage.setItem('retro-device-scores-v1:grass-snake',JSON.stringify([{id:'snake-test',score:87,at:'2026-12-09T12:00:00Z'}]));
+    localStorage.setItem('retro-device-scores-v1:neon-pong',JSON.stringify([{id:'pong-test',score:11,at:'2026-12-09T12:00:00Z'}]));
+  });
+  await page.goto('/minigame/grass-snake/index.html');
+  await page.getByRole('link',{name:'Device survival records'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('grass-snake');
+  await expect(page.locator('#device-history-status')).toContainText('completed survival seconds');
+  await expect(page.locator('#device-history-legacy')).toContainText('92');
+  await expect(page.locator('#device-history-rows tr')).toContainText('87');
+  await page.goto('/minigame/neon-pong/index.html');
+  await page.getByRole('link',{name:'Device rally records'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('neon-pong');
+  await expect(page.locator('#device-history-status')).toContainText('best rally lengths');
+  await expect(page.locator('#device-history-legacy')).toContainText('12');
+  await expect(page.locator('#device-history-rows tr')).toContainText('11');
+});
