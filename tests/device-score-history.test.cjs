@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,28);
+ assert.equal(Object.keys(api.games).length,29);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -98,7 +98,7 @@ test("Snake and Pong record different units and retain their original local best
  s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
  assert.equal(extra.legacyBest("grass-snake",s),92);
  assert.equal(extra.legacyBest("neon-pong",s),12);
- assert.equal(extra.games.length,14);
+ assert.equal(extra.games.length,15);
 });
 test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
  const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
@@ -258,4 +258,14 @@ test("Revive restoration achievements rank actual five-plot milestones by biome"
  const game=fs.readFileSync(path.join(__dirname,"../minigame/Revive-nature/revive-game.js"),"utf8");
  assert.match(game,/if \(!tile.restored\) \{\s*tile.restored = true;\s*biomeState.restoredCount \+= 1;\s*if \(biomeState.restoredCount % 5 === 0\) \{/);
  assert.match(game,/record\("revive-nature",stage,biomeState.restoredCount,runId\)/);
+});
+
+test("Garden records only configured growth milestones, highest first",()=>{
+ const stage=require("../retro-stage-history.js"),s=memory();
+ for(const n of [10,25,50,75,100])assert.equal(stage.record("community-garden",1,n,"garden"+n,s,date(1)),true);
+ assert.deepEqual(stage.read("community-garden",1,s).map(r=>r.score),[100,75,50,25,10]);
+ for(const n of [0,9,11,20,101])assert.equal(stage.record("community-garden",1,n,"invalid",s,date(1)),false);
+ const game=fs.readFileSync(path.join(__dirname,"../minigame/community-garden.html"),"utf8");
+ assert.match(game,/growthScore\+\+;\s*if\(KPIs.includes\(growthScore\)\)/);
+ assert.match(game,/record\("community-garden",1,growthScore,runId\)/);
 });
