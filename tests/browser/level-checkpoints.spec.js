@@ -102,3 +102,21 @@ test('Gear Rush room history renders tenths of a second and keeps rooms separate
   await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
   await expect(page.locator('#device-history-rows tr td').nth(1)).toHaveText('15.1');
 });
+
+test('Cut the Cheese history displays fewest shots by level and discloses assistance',async({page})=>{
+  await page.goto('/minigame/Cut-the-Cheese/index.html');
+  await page.evaluate(()=>{
+    RetroStageHistory.record('cut-the-cheese',1,9,'cheese-a');
+    RetroStageHistory.record('cut-the-cheese',1,5,'cheese-b');
+    RetroStageHistory.record('cut-the-cheese',2,8,'cheese-c');
+  });
+  await page.getByRole('link',{name:'Device level shot records'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('cut-the-cheese');
+  await expect(page.locator('#device-history-stage')).toHaveValue('1');
+  await expect(page.locator('#device-history-rows tr').nth(0).locator('td').nth(1)).toHaveText('5');
+  await expect(page.locator('#device-history-rows tr').nth(1).locator('td').nth(1)).toHaveText('9');
+  await expect(page.locator('#device-history-status')).toContainText('Tools and time extensions are allowed');
+  await page.locator('#device-history-stage').selectOption('2');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-rows tr td').nth(1)).toHaveText('8');
+});
