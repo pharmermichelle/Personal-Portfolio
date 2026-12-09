@@ -230,6 +230,8 @@
       <div id="kpi"></div>
     </div>
 
+    <p><a href="../retro-player-profile.html?game=community-garden#device-score-history" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline">Device growth achievements</a></p>
+    <script src="../retro-stage-history.js?v=8"></script>
     <script>
       let resources = 0;
       let communityHealth = 0;
@@ -350,6 +352,10 @@
           resources += 5;
           communityHealth += 10;
           growthScore++;
+          if(KPIs.includes(growthScore)){
+            const runId=window.RetroStageHistory?.newRun();
+            if(runId)window.RetroStageHistory?.record("community-garden",1,growthScore,runId);
+          }
           if (index !== -1) {
             tiles[index] = plantStages[0];
           }
