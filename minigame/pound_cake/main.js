@@ -56,6 +56,7 @@ const costs = {
 };
 
 const SAVE_KEY = "retro-pound-cake-checkpoint-v1";
+let continuingDeviceCheckpoint = false;
 function saveProgress() {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
@@ -82,6 +83,7 @@ function restoreProgress() {
     if (!["cake", "case", "table"].every(k =>
       [1, 2, 3].every((level, i) =>
         data.purchased[k + [15, 50, 100][i]] === (data.upgrades[k] >= level)))) return;
+    continuingDeviceCheckpoint = data.points > 0 || data.doubleTakes > 0 || data.uninterestedPassers > 0 || Object.values(data.purchased).some(Boolean);
     points = data.points;
     doubleTakes = data.doubleTakes;
     uninterestedPassers = data.uninterestedPassers;
@@ -121,6 +123,7 @@ const startModal = document.getElementById("startModal");
 const startGameBtn = document.getElementById("startGameBtn");
 
 let gameStarted = false;
+let spawnGeneration = 0;
 
 function getDoubleTakeChance() {
   const base = 20;
@@ -205,7 +208,93 @@ function hideWinModal() {
   winModal.classList.add("hidden");
 }
 
+let verifiedCakeRun = null;
+let cakeStartPending = false;
+let cakeStartGeneration = 0;
+const cakeXpStatus = document.createElement("p");
+cakeXpStatus.setAttribute("role", "status");
+statusText.after(cakeXpStatus);
+
+async function cakeRpc(run, step, action, target) {
+  const params = { p_run: run.id, p_step: step, p_action: action, p_target: target };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const session = await run.client.auth.getSession();
+    if (session.data?.session?.user?.id !== run.player) throw new Error("Arcade account changed");
+    const result = await run.client.rpc("retro_cake_proof", params).catch(() => null);
+    if (result && !result.error && result.data) return result.data;
+  }
+  throw new Error("Cake XP connection unavailable");
+}
+
+function cakeMove(run, action, target, apply) {
+  run.queue = run.queue.then(async () => {
+    if (verifiedCakeRun !== run || gameWon) return;
+    const receipt = await cakeRpc(run, run.step + 1, action, target);
+    if (verifiedCakeRun !== run) return;
+    if (receipt.status === "played" || receipt.status === "complete") run.step += 1;
+    apply(receipt);
+  }).catch(() => {
+    if (verifiedCakeRun !== run) return;
+    verifiedCakeRun = null;
+    cakeXpStatus.textContent = "Account XP could not be confirmed. Continue on this device.";
+    spawnLoop();
+  });
+}
+
+function scheduleVerifiedPasser(run) {
+  if (verifiedCakeRun !== run || gameWon) return;
+  cakeMove(run, "spawn", 0, receipt => {
+    if (receipt.status === "spawn_too_soon") {
+      setTimeout(() => scheduleVerifiedPasser(run), 100);
+      return;
+    }
+    if (receipt.status !== "played" || !Number.isInteger(receipt.passer)) throw new Error("Invalid passer");
+    const serverNow = Date.parse(receipt.server_now);
+    const visibleFor = Date.parse(receipt.resolve_at) - serverNow;
+    const nextSpawn = Date.parse(receipt.next_spawn) - serverNow;
+    createPasser({ run, id: receipt.passer, sheriff: receipt.sheriff, visibleFor });
+    setTimeout(() => scheduleVerifiedPasser(run), Math.max(0, nextSpawn));
+  });
+}
+
+async function startCakeRound() {
+  const generation = cakeStartGeneration;
+  if (cakeStartPending) return;
+  if (continuingDeviceCheckpoint) {
+    cakeXpStatus.textContent = "Continuing your saved device game without verified XP. Restart for a new eligible round.";
+    spawnLoop();
+    return;
+  }
+  cakeStartPending = true;
+  const client = window.retroArcadeSupabaseClient;
+  try {
+    const session = client && await client.auth.getSession();
+    const player = session?.data?.session?.user;
+    if (player && !player.is_anonymous) {
+      const run = { id: crypto.randomUUID(), player: player.id, client, step: 0, queue: Promise.resolve() };
+      if ((await cakeRpc(run, 0, "start", 0)).status !== "ready") throw new Error("Cake run unavailable");
+      if (generation !== cakeStartGeneration) return;
+      verifiedCakeRun = run;
+      cakeXpStatus.textContent = "Finish the display to earn eligible daily XP.";
+    }
+  } catch {
+    if (generation === cakeStartGeneration) cakeXpStatus.textContent = "Account XP is unavailable. You can play on this device.";
+  } finally {
+    cakeStartPending = false;
+  }
+  if (generation !== cakeStartGeneration) {
+    if (gameStarted && !gameWon) void startCakeRound();
+    return;
+  }
+  if (verifiedCakeRun) scheduleVerifiedPasser(verifiedCakeRun);
+  else spawnLoop();
+}
+
 function restartGame() {
+  spawnGeneration++;
+  cakeStartGeneration++;
+  verifiedCakeRun = null;
+  continuingDeviceCheckpoint = false;
   points = 0;
   doubleTakes = 0;
   uninterestedPassers = 0;
@@ -224,6 +313,7 @@ function restartGame() {
   statusText.textContent = "A few people are walking by...";
   updateUI();
   hideWinModal();
+  if (gameStarted) void startCakeRound();
 }
 
 function tryBuy(id, category, newLevel) {
@@ -237,7 +327,25 @@ function tryBuy(id, category, newLevel) {
     return;
   }
 
+  if (verifiedCakeRun) {
+    const target = ["cake", "case", "table"].indexOf(category) * 3 + newLevel;
+    cakeMove(verifiedCakeRun, "buy", target, receipt => {
+      if (!["played", "complete"].includes(receipt.status)) return;
+      points = receipt.points;
+      markPurchased(id, category, newLevel);
+      if (receipt.status === "complete") {
+        const xp = Number(receipt.awarded_xp);
+        cakeXpStatus.textContent = xp > 0 ? `${xp} XP banked` : "No new XP banked this run.";
+        if (xp > 0) window.dispatchEvent(new Event("retro-arcade-xp-updated"));
+      }
+    });
+    return;
+  }
   points -= costs[id];
+  markPurchased(id, category, newLevel);
+}
+
+function markPurchased(id, category, newLevel) {
   purchased[id] = true;
   upgrades[category] = newLevel;
 
@@ -268,13 +376,14 @@ buttons.table100.addEventListener("click", () =>
 
 downloadScoreBtn.addEventListener("click", downloadScoreImage);
 
-function createPasser() {
+function createPasser(proof = null) {
+  const generation = spawnGeneration;
   if (gameWon) return;
   if (!gameStarted) return;
 
   const passer = document.createElement("div");
   passer.className = "passer";
-  const isSheriff = Math.random() < 0.08;
+  const isSheriff = proof ? proof.sheriff : Math.random() < 0.08;
 
   if (isSheriff) {
     passer.classList.add("sheriff");
@@ -308,7 +417,7 @@ function createPasser() {
   passerLane.appendChild(passer);
 
   let x = -60;
-  const speed = 1.6 + Math.random() * 1.4;
+  const speed = proof ? 280 * 16 / proof.visibleFor : 1.6 + Math.random() * 1.4;
   let reacted = false;
 
   const randomModifier = Math.floor(Math.random() * 15) - 6;
@@ -339,7 +448,7 @@ function createPasser() {
   }
 
   function rewardDoubleTake(source = "normal") {
-    if (reacted) return;
+    if (reacted || generation !== spawnGeneration) return;
 
     reacted = true;
     passer.classList.add("double-take");
@@ -378,6 +487,20 @@ function createPasser() {
     checkWin();
   }
 
+  function verifyPasser(action) {
+    if (!proof || generation !== spawnGeneration || verifiedCakeRun !== proof.run) return;
+    cakeMove(proof.run, action, proof.id, receipt => {
+      if (receipt.status !== "played" || reacted) return;
+      if (receipt.points > points) rewardDoubleTake(action === "tap" ? "tap" : "normal");
+      else markUninterested();
+      points = receipt.points;
+      updateUI();
+    });
+  }
+
+  if (proof) setTimeout(() => {
+    if (generation === spawnGeneration && verifiedCakeRun === proof.run && !reacted) verifyPasser("resolve");
+  }, proof.visibleFor);
   if (isSheriff) {
     passer.style.cursor = "pointer";
 
@@ -390,7 +513,8 @@ function createPasser() {
       event.preventDefault();
       event.stopPropagation();
       if (reacted || gameWon) return;
-      rewardDoubleTake("tap");
+      if (proof) verifyPasser("tap");
+      else rewardDoubleTake("tap");
     };
 
     tapTarget.addEventListener("click", tapSheriff);
@@ -400,7 +524,7 @@ function createPasser() {
   }
 
   const interval = setInterval(() => {
-    if (gameWon) {
+    if (gameWon || generation !== spawnGeneration || (proof && verifiedCakeRun !== proof.run)) {
       clearInterval(interval);
       passer.remove();
       return;
@@ -409,7 +533,7 @@ function createPasser() {
     x += speed;
     passer.style.left = `${x}px`;
 
-    if (!reacted && x > 220) {
+    if (!proof && !reacted && x > 220) {
       const roll = Math.random() * 100;
 
       if (roll < chance) {
@@ -426,10 +550,11 @@ function createPasser() {
   }, 16);
 }
 
-function spawnLoop() {
+function spawnLoop(generation = spawnGeneration) {
+  if (generation !== spawnGeneration || gameWon || !gameStarted) return;
   createPasser();
   const nextSpawn = 550 + Math.random() * 700;
-  setTimeout(spawnLoop, nextSpawn);
+  setTimeout(() => spawnLoop(generation), nextSpawn);
 }
 
 function checkWin() {
@@ -613,5 +738,5 @@ if (gameWon) showWinModal();
 startGameBtn.addEventListener("click", () => {
   startModal.style.display = "none";
   gameStarted = true;
-  if (!gameWon) spawnLoop();
+  if (!gameWon) void startCakeRound();
 });
