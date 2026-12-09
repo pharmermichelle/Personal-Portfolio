@@ -119,6 +119,7 @@
   });
 
   let grid, projectile, queue, level, shots, seconds, clearEvents, parms;
+  let historyRunId=null;
   let running = false;
   let aimAngle = -Math.PI / 2;
   let lastTime = 0;
@@ -341,6 +342,7 @@
     displayTimer();
   }
   function resetLevelBoard(){
+    historyRunId=window.RetroStageHistory?.newRun();
     grid=[];projectile=null;
     if(level===1)createOpeningBoard();
     else{
@@ -550,6 +552,7 @@
   function advanceLevelIfNeeded() {
     if(grid.length)return;
     const finished=level;
+    if(historyRunId){window.RetroStageHistory?.record("cut-the-cheese",finished,shots,historyRunId);historyRunId=null;}
     // Notify the authenticated reward gateway about an actual completed board.
     // Cloud save data never authorizes XP; it is a separate once-per-level claim.
     window.CutCheeseBridge.onComplete(finished);
@@ -1077,6 +1080,8 @@ projectile = {
   } // <-- THIS was missing
 
   function updateHud() {
+    const historyLink=document.getElementById("cheese-history-link");
+    if(historyLink)historyLink.href="../../retro-player-profile.html?game=cut-the-cheese&stage="+Math.min(200,level)+"#device-score-history";
   levelEl.textContent = level;
   shotsEl.textContent = shots;
   parmEl.textContent = parms;
