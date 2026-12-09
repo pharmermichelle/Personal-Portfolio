@@ -229,10 +229,35 @@ async function cakeRpc(run, step, action, target) {
 function cakeMove(run, action, target, apply) {
   run.queue = run.queue.then(async () => {
     if (verifiedCakeRun !== run || gameWon) return;
-    const receipt = await cakeRpc(run, run.step + 1, action, target);
-    if (verifiedCakeRun !== run) return;
-    if (receipt.status === "played" || receipt.status === "complete") run.step += 1;
-    apply(receipt);
+    // Keep the same sequence step for rejected timing requests. Only an
+    // accepted server receipt advances it. Never retry a stale run.
+    let effectiveAction = action;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const receipt = await cakeRpc(run, run.step + 1, effectiveAction, target);
+      if (verifiedCakeRun !== run || gameWon) return;
+      if (receipt.status === "played" || receipt.status === "complete") {
+        run.step += 1;
+        apply(receipt, effectiveAction);
+        return;
+      }
+      if (effectiveAction === "tap" && receipt.status === "too_late") {
+        effectiveAction = "resolve";
+        continue;
+      }
+      if ((effectiveAction === "resolve" && receipt.status === "too_soon") ||
+          (effectiveAction === "spawn" && receipt.status === "spawn_too_soon")) {
+        await new Promise(resolve => setTimeout(resolve, 150));
+        if (verifiedCakeRun !== run || gameWon) return;
+        continue;
+      }
+      // A pending/invalid passer cannot be recovered safely from an unknown
+      // server state. Fail closed to device play rather than invent points.
+      if (effectiveAction === "spawn" || effectiveAction === "tap" || effectiveAction === "resolve")
+        throw new Error("Cake passer could not be reconciled: " + receipt.status);
+      apply(receipt, effectiveAction);
+      return;
+    }
+    throw new Error("Cake timing recovery exhausted");
   }).catch(() => {
     if (verifiedCakeRun !== run) return;
     verifiedCakeRun = null;
@@ -244,16 +269,16 @@ function cakeMove(run, action, target, apply) {
 function scheduleVerifiedPasser(run) {
   if (verifiedCakeRun !== run || gameWon) return;
   cakeMove(run, "spawn", 0, receipt => {
-    if (receipt.status === "spawn_too_soon") {
-      setTimeout(() => scheduleVerifiedPasser(run), 100);
-      return;
-    }
     if (receipt.status !== "played" || !Number.isInteger(receipt.passer)) throw new Error("Invalid passer");
     const serverNow = Date.parse(receipt.server_now);
     const visibleFor = Date.parse(receipt.resolve_at) - serverNow;
     const nextSpawn = Date.parse(receipt.next_spawn) - serverNow;
-    createPasser({ run, id: receipt.passer, sheriff: receipt.sheriff, visibleFor });
-    setTimeout(() => scheduleVerifiedPasser(run), Math.max(0, nextSpawn));
+    if (!Number.isFinite(visibleFor) || visibleFor <= 0 ||
+        !Number.isFinite(nextSpawn) || nextSpawn < visibleFor || nextSpawn > 10000)
+      throw new Error("Invalid passer timing");
+    // The next spawn is scheduled only after this passer's accepted resolution.
+    createPasser({ run, id: receipt.passer, sheriff: receipt.sheriff, visibleFor,
+      nextSpawnAt: performance.now() + nextSpawn });
   });
 }
 
@@ -487,14 +512,20 @@ function createPasser(proof = null) {
     checkWin();
   }
 
+  let resolutionPending = false;
   function verifyPasser(action) {
-    if (!proof || generation !== spawnGeneration || verifiedCakeRun !== proof.run) return;
-    cakeMove(proof.run, action, proof.id, receipt => {
-      if (receipt.status !== "played" || reacted) return;
-      if (receipt.points > points) rewardDoubleTake(action === "tap" ? "tap" : "normal");
+    if (!proof || reacted || resolutionPending || generation !== spawnGeneration ||
+        verifiedCakeRun !== proof.run || gameWon) return;
+    resolutionPending = true;
+    cakeMove(proof.run, action, proof.id, (receipt, acceptedAction) => {
+      if (receipt.status !== "played" || reacted) throw new Error("Invalid passer receipt");
+      if (!Number.isSafeInteger(receipt.points) || receipt.points < points ||
+          receipt.points - points > 2) throw new Error("Invalid passer points");
+      if (receipt.points > points) rewardDoubleTake(acceptedAction === "tap" ? "tap" : "normal");
       else markUninterested();
       points = receipt.points;
       updateUI();
+      setTimeout(() => scheduleVerifiedPasser(proof.run), Math.max(0, proof.nextSpawnAt - performance.now()));
     });
   }
 
