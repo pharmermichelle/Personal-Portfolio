@@ -202,3 +202,19 @@ test('combined profile keeps local device scores distinct from empty verified ac
   await expect(page.locator('#account-score-status')).toContainText('No verified account scores');
   await expect(page.locator('#account-score-rows tr')).toHaveCount(0);
 });
+
+test('standalone device history shows dated runs separately from legacy records', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('coastlineHighScores', JSON.stringify([{initials:'ABC',score:80}]));
+    localStorage.setItem('retro-survive-2026-record-v1', JSON.stringify({version:1,score:120,seconds:30}));
+    localStorage.setItem('retro-device-scores-v1:coastline-cruiser',JSON.stringify([{id:'cruiser-run',score:50,at:'2026-12-09T12:00:00Z'}]));
+  });
+  await page.goto('/retro-player-profile.html?game=coastline-cruiser#device-score-history');
+  await expect(page.locator('#device-history-game')).toHaveValue('coastline-cruiser');
+  await expect(page.locator('#device-history-legacy')).toContainText('80');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-rows tr')).toContainText('50');
+  await page.locator('#device-history-game').selectOption('survive-2026');
+  await expect(page.locator('#device-history-legacy')).toContainText('120');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(0);
+});
