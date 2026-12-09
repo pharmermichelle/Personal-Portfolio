@@ -188,3 +188,20 @@ test('Revive Nature records new plot restoration milestones, not repeated harves
   await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
   await expect(page.locator('#device-history-status')).toContainText('newly restored plots');
 });
+
+test('Community Garden records new positive-decision goals but not restored growth',async({page})=>{
+  await page.goto('/minigame/community-garden.html');
+  for(let i=0;i<10;i++)await page.getByRole('button',{name:'Approve Message',exact:true}).click();
+  const records=await page.evaluate(()=>RetroStageHistory.read('community-garden',1));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(10);
+  await page.reload();
+  expect(await page.evaluate(()=>RetroStageHistory.read('community-garden',1))).toEqual(records);
+  await page.getByRole('button',{name:'Post Rude Comment',exact:true}).click();
+  expect(await page.evaluate(()=>RetroStageHistory.read('community-garden',1))).toEqual(records);
+  await page.getByRole('link',{name:'Device growth achievements'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('community-garden');
+  await expect(page.locator('#device-history-stage-field')).toBeHidden();
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-status')).toContainText('positive decisions reach growth goals');
+});
