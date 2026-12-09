@@ -1,7 +1,7 @@
 /* Optional catalog for standalone device histories. Existing records stay separate. */
 (function(root){
 "use strict";
-const games=[["coastline-cruiser","Coastline Cruiser"],["survive-2026","Survive 2026"],["grass-snake","Grass Snake: Bug Hunt"],["neon-pong","Neon Pong"],["bugged-out","Bugged Out!"],["fallen-grid","Fallen Grid"],["brick-blitz","Brick Blitz"],["rink-putt","Rink Putt"],["hockey-gear-rush","Hockey Gear Rush"],["acorn-ascent","Acorn Ascent"]];
+const games=[["coastline-cruiser","Coastline Cruiser"],["survive-2026","Survive 2026"],["grass-snake","Grass Snake: Bug Hunt"],["neon-pong","Neon Pong"],["bugged-out","Bugged Out!"],["fallen-grid","Fallen Grid"],["brick-blitz","Brick Blitz"],["rink-putt","Rink Putt"],["hockey-gear-rush","Hockey Gear Rush"],["acorn-ascent","Acorn Ascent"],["cut-the-cheese","Cut the Cheese"]];
 function legacyBest(id,s){
  try{
   s=s??root.localStorage;
