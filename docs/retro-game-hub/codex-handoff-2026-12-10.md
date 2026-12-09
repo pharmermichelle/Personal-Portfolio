@@ -49,3 +49,33 @@ The four relevant PRs remain **open drafts**, unmerged. Exact-head pull-request 
 The dated [master game tracker](./master-game-tracker-2026-12-09.md) lists all 33 catalog IDs and explicitly marks evidence gaps; [game matrix](./game-matrix.md) retains historical QA evidence. Jira GH-154/155/156 should remain open for approval and verification, not be transitioned to Done.
 
 **Codex first steps Dec 10:** re-read PR heads and all CI, resolve any conflicts; inspect #146 independent metrics and mobile/account isolation; audit #147 backend security and Cake retry behavior, confirm backup and get separate SQL approval before hosted action; verify signed-in/guest receipts; keep #148 isolated and build server-owned nonce/transcript before public scores; update per-game tracker from actual playthroughs and hosted evidence. Do not claim that green CI equals production deployment.
+
+
+## December 9 evening interim checkpoint (not midnight cutoff)
+
+Main directly resolved through GitHub commit lookup to `fcb3cdde6785182481947c51b3705126d4b5dd26` at evening start. Open PR search returned 38 entries: #149–#129, #128–#119, #117, #114, #85, #55, #43, #42, #39 (note #118 is not in the result). This is the search inventory; individual exact-head CI for all precursor drafts has not been fully reconciled. No merge, publication, production SQL, migration edits or paid resources.
+
+
+| Candidate | Exact head | Base / evidence as last observed |
+|---|---|---|
+| [#146](https://github.com/pharmermichelle/Personal-Portfolio/pull/146) | `e60347372990e6261364f9f7e6bf76cf7ffb4cd0` | main; latest account-score history workflow [48406797234](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406797234) success, 6 other workflows queued/running when checked; previous catalog test [48406386266](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406386266) passed at be863b4. |
+| [#147](https://github.com/pharmermichelle/Personal-Portfolio/pull/147) | `7bdb33acd7fd85da3eb024c795b442ea3e35baf3` | base branch #146; PR metadata still reports older base dcbc5099, mergeability fluctuated during updates. 5/6 success, performance pending. Cake regression [48405834887](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48405834887) and disposable PostgreSQL [48405834975](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48405834975) passed. Reconcile against actual latest #146 before relying on integrated result. |
+| [#148](https://github.com/pharmermichelle/Personal-Portfolio/pull/148) | `22c58bca065dafd479c49b4f185b8404a7c053ce` | main; documentation-only successor to code/test head c83a0cad2df700d8e029ac8a02480a71e2c539eb, verifier [48406261225](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406261225) passed on code/test head; new head has no returned workflows at check. Offline only. |
+| [#126](https://github.com/pharmermichelle/Personal-Portfolio/pull/126) | `db9a8909b2541a25f8a37715a0c322ddc906a30f` | main; personal library, spotlight and analytics workflows passed; arcade browser [48406716995](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406716995) and performance pending. Overlaps #124/#125. |
+
+
+### Implemented in drafts
+- #147 Cake: `minigame/pound_cake/main.js` guards abandoned run generation before/after auth and transport, rejects anonymous/switching sessions, and cannot retry after restart/fallback; five regression cases in `tests/pound-cake-restart.test.cjs`. Existing earned-point disposable SQL test remains unchanged.
+- #146: `retro-device-score-history.js` and `retro-stage-history.js` no longer overwrite stored records when getItem fails; malformed JSON can recover on a later successful write. `retro-account-score-history.js` rejects coercion of invalid fields to verified zero. New all-33 storage and per-stage isolation regression in `tests/catalog-matrix.test.cjs`. No XP logic in this branch.
+- #148: `tools/verified-scores/ttt-attempt.cjs` is a pure in-memory, server-owned attempt reference; tests cover nonce, ownership, expiry, replay, sequence, capacity, per-account start budget and score recomputation. No production adapter, persistence or public scores.
+- #126: `retro-game-hub.html` associates the spotlight link with the actual displayed game ID and records that launch across delayed UTC refresh; new browser regression in `tests/browser/arcade.spec.js`.
+
+### Next safe Codex tasks (recheck latest heads before editing)
+1. #147 branch `integration/proof-history-20261209`: reconcile current #146 base without touching main; inspect exact changes and rerun `node --test tests/pound-cake-restart.test.cjs tests/inbox-hero-checkpoint.test.cjs` plus disposable PostgreSQL workflow `.github/workflows/inbox-cake-postgres.yml`. Extend delayed/lost receipt and authenticated/guest browser coverage; confirm no duplicate award or stale callback. Production backup/restore, SQL authorization, ledger proof and exact-head approval remain blocked.
+2. #146 branch `integration/all-device-history-20261209`: run `node --test tests/device-score-history.test.cjs tests/account-score-history.test.cjs tests/catalog-matrix.test.cjs tests/leaderboard-deep-links.test.cjs`. Review actual gameplay across devices; verify score units, no cross-account leak and no data loss. Independently review no-SQL release; do not merge overlapping precursor PRs.
+3. #148 branch `feature/ttt-verified-replay-pilot-20261209`: run `node --test tests/ttt-verified-replay.test.cjs`. Extend mixed-outcome/abuse fixtures and design durable server-owned attempt transactions, server session adapter and nonce tombstones; no migration or public endpoint without approval.
+4. #126 branch `integration/hub-library-spotlight-20261209`: run `node --test tests/personal-library.test.cjs tests/daily-game-spotlight.test.cjs` and configured Playwright suite in `tests/browser/arcade.spec.js`; verify midnight delay case and mobile keyboard/focus behavior. Reconcile #124/#125 overlap. No new XP.
+5. #55 Memory Match and #114 Cards/RPS remain draft, SQL-gated and need current base reconciliation, isolated tests, backup and explicit approvals; no production changes. #117 Whack proof SQL remains a review draft; #147 is the integrated candidate.
+6. GH-156: maintain exact evidence per game for XP, save/cloud restore, art, tutorials, sound, accessibility, device performance and deployment. Do not turn unknowns into passes from synthetic tests.
+
+Jira updates added to GH-154/155/156/157/158; all remain open. This is an interim checkpoint, not an assertion that work ran until midnight. Reconcile all current branches and CI again at the actual cutoff.
