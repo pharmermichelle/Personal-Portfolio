@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,31);
+ assert.equal(Object.keys(api.games).length,32);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -98,7 +98,7 @@ test("Snake and Pong record different units and retain their original local best
  s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
  assert.equal(extra.legacyBest("grass-snake",s),92);
  assert.equal(extra.legacyBest("neon-pong",s),12);
- assert.equal(extra.games.length,17);
+ assert.equal(extra.games.length,18);
 });
 test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
  const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
@@ -292,4 +292,12 @@ test("Whack device round scores remain separate from old best and account proof"
  assert.match(game,/function startGame\(\) \{\s*historyRunId=window\.RetroStandaloneHistory\?\.newRun\(\)/);
  assert.match(game,/if \(timeLeft <= 0\) \{[\s\S]*?record\("whack-a-bug",score,historyRunId\)/);
  assert.match(game,/function resetGame\(\) \{\s*historyRunId=null;/);
+});
+
+test("Inbox history is recorded only on the last-life transition",()=>{
+ const extra=require("../retro-standalone-score-games.js"),s=memory();
+ s.setItem("retro-inbox-hero-checkpoint-v1",JSON.stringify({version:1,score:50,lives:0}));
+ assert.equal(extra.legacyBest("inbox-hero",s),null);
+ const game=fs.readFileSync(path.join(__dirname,"../minigame/inbox-hero.html"),"utf8");
+ assert.match(game,/if \(lives === 0\) \{\s*const historyId=window\.RetroStandaloneHistory\?\.newRun\(\);\s*if\(historyId\)window\.RetroDeviceScoreHistory\?\.record\("inbox-hero",score,historyId\)/);
 });
