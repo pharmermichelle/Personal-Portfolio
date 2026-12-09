@@ -32,8 +32,9 @@ begin
  if not found or r.user_id<>u then raise exception 'Run unavailable' using errcode='28000'; end if;
  if r.play_day<>d then return jsonb_build_object('status','day_changed'); end if;
  if p_step=0 and p_action='start' then return jsonb_build_object('status','ready'); end if;
- if r.finished then return jsonb_build_object('status','complete','awarded_xp',0,'points',r.points); end if;
+ -- Exact retries must replay the original receipt, including a terminal XP award.
  if p_step=r.step and r.last_action=p_action and r.last_target is not distinct from p_target then return r.last_receipt; end if;
+ if r.finished then return jsonb_build_object('status','sequence_error'); end if;
  if p_step<>r.step+1 then return jsonb_build_object('status','sequence_error'); end if;
  if p_action='spawn' then
   if p_target is distinct from 0 then return jsonb_build_object('status','invalid_spawn_target'); end if;
