@@ -207,6 +207,8 @@ function ensureCurrentBiome() {
 }
 
 function renderEverything() {
+  const historyLink=$("#revive-history-link"),stage=["pasture","lakeside","desert","mountain"].indexOf(state?.currentBiome)+1;
+  if(historyLink&&stage>0)historyLink.href="../../retro-player-profile.html?game=revive-nature&stage="+stage+"#device-score-history";
   const biome = BIOMES[state.currentBiome];
   const biomeState = state.biomes[state.currentBiome];
 
@@ -552,6 +554,9 @@ function harvestPlant(index) {
     tile.restored = true;
     biomeState.restoredCount += 1;
     if (biomeState.restoredCount % 5 === 0) {
+      const stage=["pasture","lakeside","desert","mountain"].indexOf(state.currentBiome)+1;
+      const runId=window.RetroStageHistory?.newRun();
+      if(runId&&stage>0)window.RetroStageHistory?.record("revive-nature",stage,biomeState.restoredCount,runId);
       const idx = biomeState.restoredCount / 5 - 1;
       if (biomeState.rewardMilestones < idx + 1) {
         milestoneBonus = RESTORATION_REWARDS[idx];
