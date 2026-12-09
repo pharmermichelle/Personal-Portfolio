@@ -205,3 +205,26 @@ test('Community Garden records new positive-decision goals but not restored grow
   await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
   await expect(page.locator('#device-history-status')).toContainText('positive decisions reach growth goals');
 });
+
+test('Ferret room transition records banked items once, not restored progress',async({page})=>{
+  await page.addInitScript(()=>{
+    if(sessionStorage.getItem('ferret-history-seeded'))return;
+    sessionStorage.setItem('ferret-history-seeded','1');
+    localStorage.setItem('retro-ferret-life-checkpoint-v1',JSON.stringify({version:1,room:0,stash:{apple:11,yarn:5,coin:5},speed:0,capacity:1}));
+  });
+  await page.goto('/minigame/ferret-life/index.html');
+  await expect(page.locator('#moveToNextLevelBtn')).toBeEnabled();
+  expect(await page.evaluate(()=>RetroStageHistory.read('ferret-life',1))).toEqual([]);
+  await page.locator('#upgradeHeader').click();
+  await page.locator('#moveToNextLevelBtn').click();
+  const records=await page.evaluate(()=>RetroStageHistory.read('ferret-life',1));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(21);
+  await page.reload();
+  await expect(page.locator('#levelName')).toContainText('Dining Room');
+  expect(await page.evaluate(()=>RetroStageHistory.read('ferret-life',1))).toEqual(records);
+  await page.goto('/retro-player-profile.html?game=ferret-life#device-score-history');
+  await expect(page.locator('#device-history-stage-field')).toBeHidden();
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-status')).toContainText('work in progress');
+});
