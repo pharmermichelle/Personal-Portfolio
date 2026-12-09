@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,19);
+ assert.equal(Object.keys(api.games).length,21);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -98,7 +98,7 @@ test("Snake and Pong record different units and retain their original local best
  s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
  assert.equal(extra.legacyBest("grass-snake",s),92);
  assert.equal(extra.legacyBest("neon-pong",s),12);
- assert.equal(extra.games.length,5);
+ assert.equal(extra.games.length,7);
 });
 test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
  const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
@@ -117,4 +117,18 @@ test("Bugged Out checkpoint is never an invented historical best",()=>{
  const game=fs.readFileSync(path.join(__dirname,"../minigame/bugged-out/main.js"),"utf8");
  assert.match(html,/retro-player-profile\.html\?game=bugged-out#device-score-history/);
  assert.match(game,/gameOver = true;\s*if\(historyRunId\)window\.RetroDeviceScoreHistory\?\.record\("bugged-out",score,historyRunId\)/);
+});
+
+test("Grid and Brick progress is not a historical best",()=>{
+ const extra=require("../retro-standalone-score-games.js"),s=memory();
+ s.setItem("retro-fallen-grid-checkpoint-v1",JSON.stringify({version:1,level:2,lines:3,score:300,complete:false}));
+ s.setItem("retro:brick-blitz:progress:v1",JSON.stringify({unlocked:5,score:1500}));
+ assert.equal(extra.legacyBest("fallen-grid",s),null);
+ assert.equal(extra.legacyBest("brick-blitz",s),null);
+ const grid=fs.readFileSync(path.join(__dirname,"../minigame/Tide-Tetris/game.js"),"utf8");
+ const brick=fs.readFileSync(path.join(__dirname,"../minigame/brick-blitz/index.html"),"utf8");
+ assert.match(grid,/function endGame\(\) \{\s*gameOver = true;\s*recordTerminalScore\(\)/);
+ assert.match(grid,/if\(level>=LEVEL_COUNT\)\{\s*gameOver=true;\s*recordTerminalScore\(\)/);
+ assert.match(grid,/historyRunId=gridCheckpoint\?\.complete\?null:window\.RetroStandaloneHistory\?\.newRun\(\)/);
+ assert.match(brick,/function clear\(\)\{\s*if\(historyRunId\)\{window\.RetroDeviceScoreHistory\?\.record\("brick-blitz",score,historyRunId\);historyRunId=null;/);
 });
