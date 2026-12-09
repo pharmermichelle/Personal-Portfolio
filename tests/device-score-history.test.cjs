@@ -53,3 +53,40 @@ test("special game hooks record terminal results, not restored or unfinished rou
  assert.match(html,/onComplete:\(value,runId\)=>historyApi\?\.record\(gameIds\.simon,value,runId\)/);
  assert.match(simon,/if \(current.phase === "finished"\) \{\s*try \{ onComplete\?\.\(current.cleared, current.id\)/);
 });
+
+test("optional standalone catalog uses the same bounded storage without changing default Classics",()=>{
+ const vm=require("node:vm");
+ const code=fs.readFileSync(path.join(__dirname,"../retro-device-score-history.js"),"utf8");
+ const extra=fs.readFileSync(path.join(__dirname,"../retro-standalone-score-games.js"),"utf8");
+ const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
+ vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
+ const api=window.RetroDeviceScoreHistory;
+ assert.equal(Object.keys(api.games).length,16);
+ assert.equal(Object.keys(history.games).length,14);
+ assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
+ assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
+ assert.equal(api.read("coastline-cruiser",store)[0].score,30);
+ assert.equal(api.record("survive-2026",120,"s1",store,date(2)),true);
+ assert.equal(api.read("survive-2026",store)[0].score,120);
+ assert.equal(api.legacyBest("survive-2026",store),null);
+ assert.equal(window.RetroStandaloneHistory.newRun(),"new-run");
+});
+test("standalone legacy bests retain existing scores, never manufacture dated history",()=>{
+ const extra=require("../retro-standalone-score-games.js");
+ const s=memory();
+ s.setItem("coastlineHighScores",JSON.stringify([{initials:"ABC",score:50},{initials:"XYZ",score:100},{initials:"bad",score:1000}]));
+ s.setItem("retro-survive-2026-record-v1",JSON.stringify({version:1,score:240,seconds:30}));
+ assert.equal(extra.legacyBest("coastline-cruiser",s),100);
+ assert.equal(extra.legacyBest("survive-2026",s),240);
+ assert.equal(extra.legacyBest("unknown",s),null);
+ s.setItem("coastlineHighScores","invalid");
+ assert.equal(extra.legacyBest("coastline-cruiser",s),null);
+});
+test("standalone hooks are bound to completed runs and use canonical profile links",()=>{
+ const cruiser=fs.readFileSync(path.join(__dirname,"../minigame/coastline-cruiser/cruiser.js"),"utf8");
+ const survive=fs.readFileSync(path.join(__dirname,"../minigame/survive-2026/main.js"),"utf8");
+ assert.match(cruiser,/if \(gameOver\) \{\s*if\(historyRunId\)window\.RetroDeviceScoreHistory\?\.record\("coastline-cruiser",score,historyRunId\)/);
+ assert.match(survive,/function endGame\(\) \{\s*saveRecord\(\);\s*if\(historyRunId\)window\.RetroDeviceScoreHistory\?\.record\("survive-2026"/);
+ assert.match(survive,/function startGame\(\) \{\s*resetGame\(\);\s*historyRunId/);
+ assert.match(survive,/retro-player-profile\.html\?game=survive-2026#device-score-history/);
+});
