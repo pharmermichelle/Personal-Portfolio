@@ -777,6 +777,7 @@ function movingRect({ x, y, w, h, axis = "x", min, max, speed }) {
 }
 
 let strokes = 0;
+let historyRunId=null;
 let best = rinkCheckpoint ? rinkCheckpoint.best.map(n=>n===null?undefined:n) : [];
 
 const state = {
@@ -875,6 +876,9 @@ const goalie = {
 };
 
 function resetLevel(idx = levelIndex) {
+  historyRunId=window.RetroStageHistory?.newRun();
+  const historyLink=document.getElementById("rink-history-link");
+  if(historyLink)historyLink.href="../../retro-player-profile.html?game=rink-putt&stage="+(idx+1)+"#device-score-history";
   const L = LEVELS[idx];
   state.puck.x = L.start.x;
   state.puck.y = L.start.y;
@@ -1300,6 +1304,7 @@ function onGoalScored() {
   state.phase = "scored";
   const L = LEVELS[levelIndex];
   const total = strokes;
+  if(historyRunId){window.RetroStageHistory?.record("rink-putt",levelIndex+1,total,historyRunId);historyRunId=null;}
   best[levelIndex] = Math.min(best[levelIndex] ?? Infinity, total);
   saveRinkCheckpoint();
   banner.text = `GOAL! Strokes: ${total}  ${
