@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,30);
+ assert.equal(Object.keys(api.games).length,31);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -98,7 +98,7 @@ test("Snake and Pong record different units and retain their original local best
  s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
  assert.equal(extra.legacyBest("grass-snake",s),92);
  assert.equal(extra.legacyBest("neon-pong",s),12);
- assert.equal(extra.games.length,16);
+ assert.equal(extra.games.length,17);
 });
 test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
  const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
@@ -282,4 +282,14 @@ test("Ferret room unlock history records real banked totals, not saved room prog
  const game=fs.readFileSync(path.join(__dirname,"../minigame/ferret-life/main.js"),"utf8");
  assert.match(game,/currentLevelIndex < LEVELS.length - 1 && globalStash.apple >= goal.apple && globalStash.yarn >= goal.yarn && globalStash.coin >= goal.coin/);
  assert.match(game,/record\("ferret-life",1,globalStash.apple\+globalStash.yarn\+globalStash.coin,runId\)/);
+});
+
+test("Whack device round scores remain separate from old best and account proof",()=>{
+ const extra=require("../retro-standalone-score-games.js"),s=memory();
+ s.setItem("highScore","17");assert.equal(extra.legacyBest("whack-a-bug",s),17);
+ s.setItem("highScore","-1");assert.equal(extra.legacyBest("whack-a-bug",s),null);
+ const game=fs.readFileSync(path.join(__dirname,"../minigame/whackgame.js"),"utf8");
+ assert.match(game,/function startGame\(\) \{\s*historyRunId=window\.RetroStandaloneHistory\?\.newRun\(\)/);
+ assert.match(game,/if \(timeLeft <= 0\) \{[\s\S]*?record\("whack-a-bug",score,historyRunId\)/);
+ assert.match(game,/function resetGame\(\) \{\s*historyRunId=null;/);
 });
