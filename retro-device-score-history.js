@@ -1,8 +1,8 @@
 /* Device-only completed-run history. Never used for XP or public rankings. */
 (function(root){
  "use strict";
- const games=Object.freeze({"heads-or-tails":"Heads or Tails","higher-or-lower":"Higher or Lower","rock-paper-scissors":"Rock Paper Scissors","tic-tac-toe":"Tic-Tac-Toe","five-dice-challenge":"Five Dice Challenge","memory-match":"Memory Match","four-in-a-row":"Four in a Row","2048":"2048","minesweeper":"Minesweeper","word-scramble":"Word Scramble","hangman":"Hangman","reaction-time":"Reaction Time"});
- const modes=Object.freeze({"heads-or-tails":"coin","higher-or-lower":"cards","rock-paper-scissors":"rps","tic-tac-toe":"ttt","five-dice-challenge":"dice","memory-match":"memory","four-in-a-row":"four","2048":"2048","minesweeper":"mines","word-scramble":"scramble","hangman":"hangman","reaction-time":"reaction"});
+ const games=Object.freeze({"heads-or-tails":"Heads or Tails","higher-or-lower":"Higher or Lower","rock-paper-scissors":"Rock Paper Scissors","tic-tac-toe":"Tic-Tac-Toe","five-dice-challenge":"Five Dice Challenge","memory-match":"Memory Match","four-in-a-row":"Four in a Row","2048":"2048","minesweeper":"Minesweeper","word-scramble":"Word Scramble","hangman":"Hangman","reaction-time":"Reaction Time","backyard-cornhole":"Backyard Cornhole","simon-says":"Simon Says"});
+ const modes=Object.freeze({"heads-or-tails":"coin","higher-or-lower":"cards","rock-paper-scissors":"rps","tic-tac-toe":"ttt","five-dice-challenge":"dice","memory-match":"memory","four-in-a-row":"four","2048":"2048","minesweeper":"mines","word-scramble":"scramble","hangman":"hangman","reaction-time":"reaction","backyard-cornhole":"cornhole-tournament-v1","simon-says":"simon"});
  const supported=id=>Object.hasOwn(games,id);
  const key=id=>"retro-device-scores-v1:"+id;
  const validScore=n=>Number.isSafeInteger(n)&&Math.abs(n)<=1000000000;
