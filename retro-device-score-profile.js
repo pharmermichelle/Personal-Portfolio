@@ -43,6 +43,7 @@
   if(id==="community-garden")status.textContent+=" Dated achievements when positive decisions reach growth goals of 10, 25, 50, 75 or 100. Previously saved growth and spending points do not create records.";
   if(id==="ferret-life")status.textContent+=" Banked apples, yarn and coins at the Living Room exit into the Dining Room. The game is a work in progress; no later room completion is available. Restoring a room or spending items does not create records.";
   if(id==="whack-a-bug")status.textContent+=" Final points from completed 20-second rounds. Red bugs count for three points. Device scores are not verified XP receipts.";
+  if(id==="inbox-hero")status.textContent+=" Final points when all three lives are lost, including resumed device runs. Correct actions earn ten points; mistakes cost five. XP proof sets are separate.";
   const labels=["RANK","SCORE","PLAYER","DATE / TIME"];
   rows.forEach((row,i)=>{
    const tr=document.createElement("tr");
