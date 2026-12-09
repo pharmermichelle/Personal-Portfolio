@@ -79,3 +79,11 @@ Main directly resolved through GitHub commit lookup to `fcb3cdde6785182481947c51
 6. GH-156: maintain exact evidence per game for XP, save/cloud restore, art, tutorials, sound, accessibility, device performance and deployment. Do not turn unknowns into passes from synthetic tests.
 
 Jira updates added to GH-154/155/156/157/158; all remain open. This is an interim checkpoint, not an assertion that work ran until midnight. Reconcile all current branches and CI again at the actual cutoff.
+
+
+### Later evening CI refresh (interim)
+- #147 `7bdb33acd7fd85da3eb024c795b442ea3e35baf3`: **6/6 success**, including [performance](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48405834930), [Cake restart](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48405834887) and [PostgreSQL](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48405834975). PR still reports older #146 base SHA; current-base integration must be reverified.
+- #146 `e60347372990e6261364f9f7e6bf76cf7ffb4cd0`: 4/7 success (device, account, leaderboard links, catalog), 3 pending (analytics, arcade, performance). [Latest catalog](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406797082) and [account](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406797234) jobs succeeded.
+- #148 `22c58bca065dafd479c49b4f185b8404a7c053ce`: [verifier](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48407054088) success, arcade pending.
+- #126 `db9a8909b2541a25f8a37715a0c322ddc906a30f`: 4/5 success including [browser regression](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406716995), performance pending.
+- #121–125 individual exact heads each returned 4/4 success; they are overlapping precursor candidates, not separate release approvals. Full 38-PR exact-head enumeration was interrupted by connector call limits; complete remaining older PRs later without assuming green CI.
