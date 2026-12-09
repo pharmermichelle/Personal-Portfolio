@@ -1,0 +1,35 @@
+/* Local per-stage records. Lower values are better; never used for XP or public ranking. */
+(function(root){
+"use strict";
+const descriptors=Object.freeze({"rink-putt":Object.freeze({count:10,label:"Hole",unit:"strokes",min:1,max:1000000})});
+const descriptor=id=>Object.hasOwn(descriptors,id)?descriptors[id]:null;
+const validStage=(id,stage)=>Number.isInteger(stage)&&stage>=1&&stage<=(descriptor(id)?.count||0);
+const key=(id,stage)=>"retro-device-stage-records-v1:"+id+":"+stage;
+function validRow(id,r){
+ const d=descriptor(id);
+ return d&&r&&typeof r.id==="string"&&r.id.length>0&&r.id.length<=80&&Number.isSafeInteger(r.score)&&r.score>=d.min&&r.score<=d.max&&typeof r.at==="string"&&r.at.length<=30&&Number.isFinite(Date.parse(r.at));
+}
+function normalize(id,rows){
+ const seen=new Set();
+ return (Array.isArray(rows)?rows:[]).filter(r=>validRow(id,r)&&!seen.has(r.id)&&seen.add(r.id)).map(({id,score,at})=>({id,score,at})).sort((a,b)=>a.score-b.score||Date.parse(a.at)-Date.parse(b.at)||a.id.localeCompare(b.id)).slice(0,10);
+}
+function read(id,stage,s){
+ if(!validStage(id,stage))return [];
+ try{return normalize(id,JSON.parse((s??root.localStorage).getItem(key(id,stage))||"[]"));}catch{return [];}
+}
+function record(id,stage,score,runId,s,at=new Date().toISOString()){
+ const row={id:runId,score,at};if(!validStage(id,stage)||!validRow(id,row))return false;
+ try{s=s??root.localStorage;const rows=read(id,stage,s);if(!rows.some(r=>r.id===runId))s.setItem(key(id,stage),JSON.stringify(normalize(id,[...rows,row])));return true;}catch{return false;}
+}
+function legacyBest(id,stage,s){
+ if(id!=="rink-putt"||!validStage(id,stage))return null;
+ try{
+  const r=JSON.parse((s??root.localStorage).getItem("retro-rink-checkpoint-v1")||"null");
+  if(r?.version!==1||!Number.isInteger(r.next)||r.next<0||r.next>=10||!Array.isArray(r.best)||r.best.length!==10||!r.best.every(n=>n===null||(Number.isSafeInteger(n)&&n>=1&&n<=1000000)))return null;
+  return r.best[stage-1];
+ }catch{return null;}
+}
+function newRun(){try{return root.crypto.randomUUID()}catch{return null;}}
+const api={descriptor,validStage,read,record,legacyBest,newRun};
+if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.RetroStageHistory=api;
+})(typeof window!=="undefined"?window:globalThis);
