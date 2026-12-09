@@ -56,3 +56,78 @@ test("rejects malformed payload shapes and forged opponent outcomes",()=>{
  // must never be accepted without its matching, independently owned record.
  assert.equal(verifySeries(payload,[[0,1],...trusted.slice(1)]).ok,false);
 });
+
+
+const {createAttemptStore}=require("../tools/verified-scores/ttt-attempt.cjs");
+const alice={id:"alice"},bob={id:"bob"};
+function attemptFixture(options={}){
+ let time=1000,serial=0,draws=0;
+ const store=createAttemptStore({now:()=>time,nonce:()=>"nonce-"+(++serial),draw:()=>[2,1][draws++%2],...options});
+ return {store,advance:ms=>{time+=ms;},drawCount:()=>draws};
+}
+function finishWins(store,session,id){
+ let result,seq=0;
+ for(let n=0;n<5;n++)for(const cell of [0,1,2])result=store.move(session,id,++seq,cell);
+ return result;
+}
+test("server-owned attempt computes five wins, with no client score or draw input",()=>{
+ const {store,drawCount}=attemptFixture();
+ const start=store.begin(alice,VERSION);
+ assert.equal(start.ok,true);assert.equal(start.sequence,0);
+ assert.equal(Object.hasOwn(start,"owner"),false);assert.equal(Object.hasOwn(start,"draws"),false);
+ const final=finishWins(store,alice,start.id);
+ assert.equal(final.terminal,true);assert.equal(final.score,5);assert.equal(final.completedBoards,5);
+ assert.equal(drawCount(),10);
+ assert.deepEqual(store.move(alice,start.id,15,2),final);
+ assert.equal(store.move(alice,start.id,16,0).reason,"terminal");
+});
+test("attempt requires authentication and binds opaque identity and game version",()=>{
+ const {store}=attemptFixture();
+ for(const session of [null,{}, {id:"anon",is_anonymous:true}])assert.equal(store.begin(session,VERSION).reason,"authentication");
+ assert.equal(store.begin(alice,"bad-version").reason,"version");
+ const start=store.begin(alice,VERSION);
+ assert.equal(store.begin(alice,VERSION).reason,"active_attempt");
+ assert.equal(store.move(bob,start.id,1,0).reason,"unavailable");
+ assert.equal(store.move(alice,"guessed-nonce",1,0).reason,"unavailable");
+ assert.equal(store.move(null,start.id,1,0).reason,"authentication");
+ assert.equal(store.move(alice,start.id,1,0).ok,true);
+});
+test("duplicate, out-of-order and occupied moves cannot reroll or mutate receipts",()=>{
+ const {store,drawCount}=attemptFixture(),id=store.begin(alice,VERSION).id;
+ assert.equal(store.move(alice,id,2,0).reason,"sequence");
+ assert.equal(store.move(alice,id,1,9).reason,"invalid_move");
+ const first=store.move(alice,id,1,0);
+ assert.equal(first.opponentCell,3);first.board[0]="forged";
+ const retry=store.move(alice,id,1,0);
+ assert.equal(retry.board[0],"X");assert.equal(drawCount(),1);
+ assert.equal(store.move(alice,id,1,2).reason,"sequence");
+ assert.equal(store.move(alice,id,2,3).reason,"occupied");
+ assert.equal(drawCount(),1);
+ assert.equal(store.move(alice,id,2,1).ok,true);assert.equal(drawCount(),2);
+ assert.equal(store.move(alice,id,1,0).reason,"sequence");
+});
+test("expired attempts cannot continue; per-account start budget is independent",()=>{
+ const h=attemptFixture({ttlMs:100,maxPerWindow:1,windowMs:1000});
+ const id=h.store.begin(alice,VERSION).id;
+ h.advance(100);
+ assert.equal(h.store.move(alice,id,1,0).reason,"unavailable");
+ assert.equal(h.store.begin(alice,VERSION).reason,"rate_limit");
+ assert.equal(h.store.begin(bob,VERSION).ok,true);
+ h.advance(900);
+ const fresh=h.store.begin(alice,VERSION);
+ assert.equal(fresh.ok,true);assert.notEqual(fresh.id,id);
+ assert.equal(h.store.move(alice,id,1,0).reason,"unavailable");
+});
+test("invalid trusted opponent draw never consumes a move",()=>{
+ let draws=0;
+ const {store}=attemptFixture({draw:()=>draws++===0?999:2});
+ const id=store.begin(alice,VERSION).id;
+ assert.equal(store.move(alice,id,1,0).reason,"opponent_source");
+ const result=store.move(alice,id,1,0);
+ assert.equal(result.ok,true);assert.equal(result.sequence,1);assert.equal(result.opponentCell,3);
+});
+test("attempt store fails closed at its in-memory capacity",()=>{
+ const {store}=attemptFixture({maxAttempts:1});
+ assert.equal(store.begin(alice,VERSION).ok,true);
+ assert.equal(store.begin(bob,VERSION).reason,"capacity");
+});
