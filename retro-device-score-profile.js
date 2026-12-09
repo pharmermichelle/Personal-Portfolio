@@ -35,6 +35,7 @@
   if(id==="brick-blitz")status.textContent+=" Scores are points earned in successful individual level clears across all levels, not accumulated progress.";
   if(d)status.textContent+=" "+d.label+" "+stage+": fewest "+d.unit+" first. Other "+d.label.toLowerCase()+"s have separate records.";
   if(id==="hockey-gear-rush")status.textContent+=" Only unassisted Rush clears are included. Existing mixed-mode best times stay in the game.";
+  if(id==="acorn-ascent")status.textContent+=" Successful placements and re-placements count, even if undone later. Only completed branches without revealed hints are included.";
   const labels=["RANK","SCORE","PLAYER","DATE / TIME"];
   rows.forEach((row,i)=>{
    const tr=document.createElement("tr");
