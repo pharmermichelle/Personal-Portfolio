@@ -17,6 +17,7 @@
   if(id==="simon-says")status.textContent+=" Scores are rounds cleared in finished runs.";
   if(id==="grass-snake")status.textContent+=" Scores are completed survival seconds.";
   if(id==="neon-pong")status.textContent+=" Scores are best rally lengths in completed matches, across CPU difficulties.";
+  if(id==="bugged-out")status.textContent+=" Scores are final garden-defense points; retries can start from a saved wave.";
   const labels=["RANK","SCORE","PLAYER","DATE / TIME"];
   rows.forEach((row,i)=>{
    const tr=document.createElement("tr");
