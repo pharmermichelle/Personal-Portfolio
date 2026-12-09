@@ -139,3 +139,30 @@ test('Claws records a simulated victorious battle in its level history',async({p
   await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
   await expect(page.locator('#device-history-status')).toContainText('excluding bonus missions');
 });
+
+test('Wizard forge tenth golem purchase records once and survives reload',async({page})=>{
+  await page.clock.install();
+  await page.addInitScript(()=>{
+    if(sessionStorage.getItem('wizard-history-seeded'))return;
+    sessionStorage.setItem('wizard-history-seeded','1');
+    localStorage.setItem('retro-wizard-mana-checkpoint-v1',JSON.stringify({
+      version:1,coins:5000,totalManaCollected:10000,golemCount:9,lastManaMilestone:10000,surgeUntil:0,tomeUntil:0,cooldownUntil:0
+    }));
+  });
+  await page.goto('/minigame/clickgame.html');
+  await expect(page.locator('#cps')).toHaveText('9');
+  expect(await page.evaluate(()=>RetroStageHistory.read('wizards-mana',1))).toEqual([]);
+  await page.locator('#upgrade-btn').click();
+  await expect(page.locator('#cps')).toHaveText('10');
+  const records=await page.evaluate(()=>RetroStageHistory.read('wizards-mana',1));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBeGreaterThanOrEqual(10000);
+  await page.reload();
+  await expect(page.locator('#cps')).toHaveText('10');
+  expect(await page.evaluate(()=>RetroStageHistory.read('wizards-mana',1))).toEqual(records);
+  await page.goto('/retro-player-profile.html?game=wizards-mana#device-score-history');
+  await expect(page.locator('#device-history-game')).toHaveValue('wizards-mana');
+  await expect(page.locator('#device-history-stage-field')).toBeHidden();
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-status')).toContainText('tenth golem purchase');
+});
