@@ -272,6 +272,7 @@ buttons.table100.addEventListener("click", () =>
 downloadScoreBtn.addEventListener("click", downloadScoreImage);
 
 function createPasser() {
+  const generation = spawnGeneration;
   if (gameWon) return;
   if (!gameStarted) return;
 
@@ -403,7 +404,7 @@ function createPasser() {
   }
 
   const interval = setInterval(() => {
-    if (gameWon) {
+    if (gameWon || generation !== spawnGeneration) {
       clearInterval(interval);
       passer.remove();
       return;
