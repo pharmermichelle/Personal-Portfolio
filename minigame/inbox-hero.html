@@ -421,6 +421,21 @@
 
       async function startGame() {
         const generation = runGeneration;
+        // Device checkpoints do not contain the server's run/turn identity.
+        // Never attach a fresh proof to a partially played or exhausted run.
+        if (lives <= 0) {
+          rewardStatus.textContent = "Start a new run for verified account XP.";
+          gameOverBox.textContent = "💀 Game Over! Start a new run to play again.";
+          return;
+        }
+        if (score !== 0 || lives !== 3) {
+          rewardStatus.textContent = "Continuing your saved device game without verified XP. Start a new run for account XP.";
+          showMessage();
+          clearInterval(intervalId);
+          intervalId = setInterval(showMessage, 4000);
+          return;
+        }
+        rewardStatus.textContent = "Account XP requires a verified round.";
         try {
           if (!window.retroArcadeSupabaseClient) {
             await new Promise(resolve => {
