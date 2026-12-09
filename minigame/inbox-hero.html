@@ -451,7 +451,10 @@
           if (generation !== runGeneration) return;
           rewardStatus.textContent = "Account XP is unavailable. You can play on this device.";
         }
-        if (lives <= 0) return;
+        if (lives <= 0) {
+          gameOverBox.textContent = "💀 Game Over! Start a new run to play again.";
+          return;
+        }
         showMessage();
         clearInterval(intervalId);
         intervalId = setInterval(showMessage, 4000);
