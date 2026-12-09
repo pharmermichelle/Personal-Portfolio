@@ -11,8 +11,10 @@
  function render(){
   const id=select.value,rows=api.read(id),best=api.legacyBest(id);
   body.replaceChildren();
-  legacy.textContent=best===null?"":"Existing device best: "+best.toLocaleString()+" (date and player not recorded).";
+  legacy.textContent=best===null?"":"Existing device best: "+best.toLocaleString()+" (date and player not recorded"+(id==="simon-says"?"; guest runs only":"")+").";
   status.textContent=rows.length?rows.length+" completed result"+(rows.length===1?"":"s")+" saved on this browser. Times shown in your local timezone.":"No dated completed results yet. Play a full game to start your history.";
+  if(id==="backyard-cornhole")status.textContent+=" Scores are tournament matches won.";
+  if(id==="simon-says")status.textContent+=" Scores are rounds cleared in finished runs.";
   const labels=["RANK","SCORE","PLAYER","DATE / TIME"];
   rows.forEach((row,i)=>{
    const tr=document.createElement("tr");
