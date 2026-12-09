@@ -203,3 +203,23 @@ test('daily spotlight launches the same game route as its catalog tile with a re
   await page.getByRole('button',{name:'Recently opened',exact:true}).click();
   await expect(page.locator('#gallery .game-tile h3').first()).toHaveText(title);
 });
+
+
+test('spotlight records the displayed launch when the clock crosses UTC midnight before refresh',async ({page})=>{
+  await page.clock.setFixedTime(new Date('2026-12-09T23:50:00Z'));
+  await page.goto(hub);
+  const panel=page.locator('#daily-spotlight'),link=panel.getByRole('link');
+  await expect(panel.getByRole('heading')).toHaveText('Tic-Tac-Toe');
+  await expect(link).toHaveAttribute('href','minigame/retro-classics/index.html?game=ttt');
+  // Change Date without advancing the scheduled timeout; simulate a delayed refresh.
+  await page.clock.setFixedTime(new Date('2026-12-10T00:00:01Z'));
+  await expect(panel.getByRole('heading')).toHaveText('Tic-Tac-Toe');
+  const expected=new URL(await link.getAttribute('href'),page.url()).href;
+  const [opened]=await Promise.all([page.waitForEvent('popup'),link.click()]);
+  await expect(opened).toHaveURL(expected);
+  await opened.close();
+  const recent=await page.evaluate(()=>JSON.parse(localStorage.getItem('retro-hub-personal-library-v1')).recent);
+  expect(recent[0]).toBe('tic-tac-toe');
+  await page.getByRole('button',{name:'Recently opened',exact:true}).click();
+  await expect(page.locator('#gallery .game-tile h3').first()).toHaveText('Tic-Tac-Toe');
+});
