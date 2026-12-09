@@ -237,6 +237,7 @@
       <div id="log"><strong>Action Log:</strong></div>
       <div id="game-over"></div>
       <p id="inbox-save-status" role="status" aria-live="polite">Checking device progress…</p>
+      <p id="inbox-xp-status" role="status" aria-live="polite">Account XP requires a verified round.</p>
       <button id="inbox-new-run" type="button" style="min-height:44px">Start new run</button>
     </div>
 
@@ -311,6 +312,8 @@
       let score = 0;
       let lives = 3;
       let intervalId = null;
+      let accountRun = null;
+      let answerPending = false;
 
       const messageBox = document.getElementById("message-box");
       const scoreBox = document.getElementById("score");
@@ -318,16 +321,56 @@
       const logBox = document.getElementById("log");
       const gameOverBox = document.getElementById("game-over");
 
+      const rewardStatus = document.getElementById("inbox-xp-status");
+
+      async function proof(run, turn, action) {
+        const params = { p_run: run.id, p_turn: turn, p_action: action };
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const session = await run.client.auth.getSession();
+          if (session.data?.session?.user?.id !== run.player) throw new Error("Arcade account changed");
+          const result = await run.client.rpc("retro_inbox_proof", params).catch(() => null);
+          if (result && !result.error && result.data) return result.data;
+        }
+        throw new Error("Inbox XP connection unavailable");
+      }
+
       function showMessage() {
-        const random = messages[Math.floor(Math.random() * messages.length)];
+        if (answerPending || (accountRun && currentMessage)) return;
+        const random = accountRun ? messages[accountRun.item] : messages[Math.floor(Math.random() * messages.length)];
         currentMessage = random;
         messageBox.textContent = random.text;
       }
 
-      function handleAction(action) {
-        if (!currentMessage || lives <= 0) return;
-
+      async function handleAction(action) {
+        if (!currentMessage || lives <= 0 || answerPending) return;
         const correct = action === currentMessage.type;
+        if (accountRun) {
+          const run = accountRun;
+          answerPending = true;
+          try {
+            const receipt = await proof(run, run.turn + 1, action);
+            if (!["played", "complete", "failed"].includes(receipt.status) ||
+                receipt.correct !== run.correct + Number(correct) ||
+                receipt.lives !== lives - Number(!correct) ||
+                (receipt.status === "played" && !messages[receipt.item])) {
+              throw new Error("Inbox proof diverged from the displayed set");
+            }
+            run.correct = receipt.correct;
+            run.turn += 1;
+            run.item = receipt.item;
+            if (receipt.status !== "played") {
+              accountRun = null;
+              const amount = Number(receipt.awarded_xp);
+              rewardStatus.textContent = amount > 0 ? `${amount} XP banked` : "No new XP banked this set.";
+              if (amount > 0) window.dispatchEvent(new Event("retro-arcade-xp-updated"));
+            }
+          } catch {
+            accountRun = null;
+            rewardStatus.textContent = "Inbox XP could not be confirmed. You can finish this game on this device.";
+          } finally {
+            answerPending = false;
+          }
+        }
         const logEntry = document.createElement("div");
         logEntry.classList.add("log-item");
 
@@ -372,15 +415,42 @@
         )}`;
       }
 
-      function startGame() {
-        if(lives<=0){gameOverBox.textContent="💀 Game Over! Start a new run to play again.";return;}
+      async function startGame() {
+        try {
+          if (!window.retroArcadeSupabaseClient) {
+            await new Promise(resolve => {
+              const timer = setTimeout(done, 1500);
+              function done() {
+                clearTimeout(timer);
+                window.removeEventListener("retro-arcade-auth-ready", done);
+                resolve();
+              }
+              window.addEventListener("retro-arcade-auth-ready", done, { once: true });
+            });
+          }
+          const client = window.retroArcadeSupabaseClient;
+          const session = client && await client.auth.getSession();
+          const player = session?.data?.session?.user;
+          if (player && !player.is_anonymous) {
+            const run = { id: crypto.randomUUID(), client, player: player.id, turn: 0, correct: 0 };
+            const receipt = await proof(run, 0, null);
+            if (receipt.status === "ready" && messages[receipt.item]) {
+              run.item = receipt.item;
+              accountRun = run;
+              rewardStatus.textContent = "Earn account XP by completing this ten-item set with eight correct actions and a life left.";
+            }
+          }
+        } catch {
+          rewardStatus.textContent = "Account XP is unavailable. You can play on this device.";
+        }
+        if (lives <= 0) return;
         showMessage();
         clearInterval(intervalId);
         intervalId = setInterval(showMessage, 4000);
       }
 
       document.getElementById("inbox-new-run").addEventListener("click",()=>{
-        clearInterval(intervalId);score=0;lives=3;currentMessage=null;
+        clearInterval(intervalId);accountRun=null;answerPending=false;score=0;lives=3;currentMessage=null;
         scoreBox.textContent="Score: 0";updateLivesDisplay();gameOverBox.textContent="";
         logBox.innerHTML="<strong>Action Log:</strong>";saveRun();startGame();
       });
