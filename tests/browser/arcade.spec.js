@@ -146,3 +146,19 @@ test('explicitly import a Whack-a-Bug device score and restore the synced copy',
   await expect(page.locator('#high-score-value')).toHaveText('31');
   await expect(page.locator('#whack-save-status')).toHaveText('Saved to account');
 });
+
+test('daily game spotlight rotates at UTC midnight and opens the correct game', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-09T23:59:00Z'));
+  await page.goto(hub);
+  const panel=page.locator('#daily-spotlight');
+  await expect(panel.getByRole('heading')).toHaveText('Tic-Tac-Toe');
+  await expect(panel.getByRole('link')).toHaveAttribute('href','minigame/retro-classics/index.html?game=ttt');
+  await expect(panel.locator('#daily-spotlight-date')).toContainText('2026-12-09 UTC');
+  await page.clock.setFixedTime(new Date('2026-12-10T00:01:00Z'));
+  await page.reload();
+  await expect(panel.getByRole('heading')).toHaveText('Brick Blitz');
+  const [opened]=await Promise.all([page.waitForEvent('popup'),panel.getByRole('link').click()]);
+  await expect(opened.getByRole('heading',{name:'Brick Blitz',exact:true})).toBeVisible();
+  await opened.close();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
