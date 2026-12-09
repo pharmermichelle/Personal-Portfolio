@@ -206,7 +206,7 @@ function randomInt(n){if(!Number.isInteger(n)||n<1||n>4294967296)throw Error("In
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 let round=0,score=0,best=0,deck=[],current=null,board=[],done=false,aim=0,power=50,landing=null;
 let historyRunId=null;
-const historyApi={record(...a){const h=window.RetroDeviceScoreHistory;if(h)h.record(...a);else if(document.readyState!=="complete")window.addEventListener("load",()=>window.RetroDeviceScoreHistory?.record(...a),{once:true})}};
+const historyApi={record(id,value,run){const at=new Date().toISOString(),save=()=>window.RetroDeviceScoreHistory?.record(id,value,run,undefined,at);if(window.RetroDeviceScoreHistory)save();else if(document.readyState!=="complete")document.addEventListener("DOMContentLoaded",save,{once:true})}};
 const historyLink=$("device-history-link");
 historyLink.href="../../retro-player-profile.html?game="+gameIds[game]+"#device-score-history";
 historyLink.setAttribute("aria-label","View device score history for "+title);
