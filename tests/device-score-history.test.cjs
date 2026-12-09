@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,25);
+ assert.equal(Object.keys(api.games).length,26);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -98,7 +98,7 @@ test("Snake and Pong record different units and retain their original local best
  s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
  assert.equal(extra.legacyBest("grass-snake",s),92);
  assert.equal(extra.legacyBest("neon-pong",s),12);
- assert.equal(extra.games.length,11);
+ assert.equal(extra.games.length,12);
 });
 test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
  const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
@@ -209,4 +209,24 @@ test("Cheese records are made on board clear, not timeout, and a fresh board get
  assert.match(game,/function advanceLevelIfNeeded\(\) \{\s*if\(grid.length\)return;\s*const finished=level;\s*if\(historyRunId\)\{window\.RetroStageHistory\?\.record\("cut-the-cheese",finished,shots,historyRunId\)/);
  assert.match(game,/function resetLevelBoard\(\)\{\s*historyRunId=window\.RetroStageHistory\?\.newRun\(\)/);
  assert.doesNotMatch(game.slice(game.indexOf('function endGame('),game.indexOf('function setAimFromPoint(')),/RetroStageHistory/);
+});
+
+test("Claws battle timing records only victorious nonbonus battles",()=>{
+ const stage=require("../retro-stage-history.js"),s=memory();
+ assert.equal(stage.battleTime(12.34,true,false),123);
+ assert.equal(stage.battleTime(12.36,true,false),124);
+ for(const [seconds,won,bonus] of [[0,true,false],[Infinity,true,false],[10,false,false],[10,true,true]])assert.equal(stage.battleTime(seconds,won,bonus),null);
+ assert.equal(stage.record("claws-vs-paws",999,123,"a",s,date(1)),true);
+ assert.equal(stage.record("claws-vs-paws",999,100,"b",s,date(2)),true);
+ assert.deepEqual(stage.read("claws-vs-paws",999,s).map(r=>r.score),[100,123]);
+ assert.deepEqual(stage.read("claws-vs-paws",998,s),[]);
+ assert.equal(stage.record("claws-vs-paws",1000,100,"invalid",s,date(1)),false);
+ assert.equal(stage.legacyBest("claws-vs-paws",1,s),null);
+});
+test("Claws battle records are created before campaign, replay or bonus state changes",()=>{
+ const game=fs.readFileSync(path.join(__dirname,"../minigame/claws-vs-paws/index.html"),"utf8");
+ assert.match(game,/function enterBattle\(\).*resetBattle\(\);historyRunId=window\.RetroStageHistory\?\.newRun\(\);phase='battle'/);
+ assert.match(game,/const historyTime=window\.RetroStageHistory\?\.battleTime\(time,won,!!activeBonus\)/);
+ assert.match(game,/record\('claws-vs-paws',battleLevel\(\),historyTime,historyRunId\)/);
+ assert.match(game,/function resetBattle\(\)\{historyRunId=null;/);
 });
