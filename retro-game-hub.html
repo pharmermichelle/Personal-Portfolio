@@ -28,6 +28,7 @@
     <meta name="twitter:card" content="summary">
     <!-- Google tag (gtag.js) -->
     <script defer src="/portfolio-analytics.js"></script>
+    <script src="retro-daily-spotlight.js?v=1"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="style.css" />
@@ -698,7 +699,8 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
 }
 
 
-/* Icon-first game library: compact, touch-friendly tiles instead of screenshots. */
+.daily-spotlight{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 14px;padding:14px;border:2px solid #a690cf;border-radius:14px;background:#251b46;color:#fff8ff}.daily-spotlight[hidden]{display:none}.daily-spotlight-copy{flex:1 1 180px;min-width:0}.daily-spotlight h2{margin:3px 0;font-size:clamp(19px,4vw,25px);overflow-wrap:anywhere}.daily-spotlight p{margin:3px 0;font-size:14px}.daily-spotlight-icon{font-size:34px;line-height:1}.daily-spotlight-kicker{color:#ffed56;font-weight:800;letter-spacing:.06em;font-size:12px}.daily-spotlight .hub-action{min-height:44px;text-align:center}.daily-spotlight .hub-action:focus-visible{outline:3px solid #4eeaff;outline-offset:3px}
+ /* Icon-first game library: compact, touch-friendly tiles instead of screenshots. */
 .grid.compact-game-grid {
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 12px;
@@ -934,6 +936,16 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
           <a href="arcade-floor.html" class="hub-action primary">🎮 Enter the Arcade Floor</a>
           <a href="retro-leaderboards.html" class="hub-action secondary">🏆 View Leaderboards</a>
         </div>
+      </section>
+      <section id="daily-spotlight" class="daily-spotlight" aria-labelledby="daily-spotlight-title" hidden>
+        <span class="daily-spotlight-icon" id="daily-spotlight-icon" aria-hidden="true"></span>
+        <div class="daily-spotlight-copy">
+          <span class="daily-spotlight-kicker">✦ GAME OF THE DAY</span>
+          <h2 id="daily-spotlight-title"></h2>
+          <p id="daily-spotlight-description"></p>
+          <p id="daily-spotlight-date"></p>
+        </div>
+        <a id="daily-spotlight-play" class="hub-action primary" target="_blank" rel="noopener noreferrer">Try today's pick ↗</a>
       </section>
       <div class="content">
         <section class="browse-search" aria-labelledby="browse-heading">
@@ -1309,6 +1321,30 @@ function reportSessionStorage(user){
           platform: ["desktop", "mobile"],
         },
       ];
+
+      // Daily discovery uses a fixed UTC rotation and the existing mobile-ready catalog.
+      let spotlightTimer;
+      function refreshSpotlight(){
+        clearTimeout(spotlightTimer);
+        const panel=document.getElementById("daily-spotlight");
+        const now=Date.now(),pick=window.RetroDailySpotlight?.pick(GAMES,now);
+        if(!pick){panel.hidden=true;return;}
+        if(panel.dataset.day!==pick.date){
+          panel.dataset.day=pick.date;
+          document.getElementById("daily-spotlight-icon").textContent=pick.game.icon;
+          document.getElementById("daily-spotlight-title").textContent=pick.game.title;
+          document.getElementById("daily-spotlight-description").textContent=pick.game.desc;
+          document.getElementById("daily-spotlight-date").textContent="Daily pick • "+pick.date+" UTC • New pick at 00:00 UTC";
+          const link=document.getElementById("daily-spotlight-play");
+          link.href=pick.game.href;
+          link.setAttribute("aria-label","Try today's pick: "+pick.game.title);
+          panel.hidden=false;
+        }
+        spotlightTimer=setTimeout(refreshSpotlight,Math.max(1000,pick.nextAt-now+100));
+      }
+      refreshSpotlight();
+      window.addEventListener("pageshow",refreshSpotlight);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshSpotlight();});
 
       // --- Modern library browse: live title search + combinable tag filters. ---
       const state = { filters: { platform: new Set(), genre: new Set() }, query: "" };
