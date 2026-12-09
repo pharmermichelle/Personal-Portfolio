@@ -22,3 +22,12 @@ Status: **NOT DEPLOYABLE / review only**. Prepared from read-only production sch
 7. Only then request separate approval to merge/publish PR #119 and #120.
 
 **No SQL or production changes are authorized by this document.**
+
+## Reconciled history candidate — release blockers (2026-12-09)
+
+The combined proof/history branch carries the previously reviewed SQL unchanged. It is an integration candidate only. It is intentionally separate from the main-based device-history-only PR #146.
+
+- Inbox and Cake migrations currently insert directly into xp_ledger without consulting game_xp_rules. Resolve disabled or absent rule behavior, and prove no XP is written when the rule is disabled/absent, before authorizing any backend deployment.
+- Review Cake passer scheduling and retry recovery for passer_pending, too_soon and too_late responses; confirm no stranded or duplicated proof steps.
+- Verify original Whack, Inbox and Cake SQL tests in disposable PostgreSQL, and signed-in and guest browser behavior together with the new device history.
+- Verify recoverable backup/restore evidence, obtain separate hosted SQL authorization, and verify actual account ledger receipts before publication. No production SQL has been run.
