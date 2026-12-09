@@ -61,7 +61,7 @@ test("optional standalone catalog uses the same bounded storage without changing
  const store=memory(),window={localStorage:store,crypto:{randomUUID:()=>"new-run"}};
  vm.runInNewContext(extra,{window});vm.runInNewContext(code,{window});
  const api=window.RetroDeviceScoreHistory;
- assert.equal(Object.keys(api.games).length,16);
+ assert.equal(Object.keys(api.games).length,18);
  assert.equal(Object.keys(history.games).length,14);
  assert.equal(api.record("coastline-cruiser",30,"c1",store,date(0)),true);
  assert.equal(api.record("coastline-cruiser",99,"c1",store,date(1)),true);
@@ -89,4 +89,22 @@ test("standalone hooks are bound to completed runs and use canonical profile lin
  assert.match(survive,/function endGame\(\) \{\s*saveRecord\(\);\s*if\(historyRunId\)window\.RetroDeviceScoreHistory\?\.record\("survive-2026"/);
  assert.match(survive,/function startGame\(\) \{\s*resetGame\(\);\s*historyRunId/);
  assert.match(survive,/retro-player-profile\.html\?game=survive-2026#device-score-history/);
+});
+
+test("Snake and Pong record different units and retain their original local bests",()=>{
+ const extra=require("../retro-standalone-score-games.js");
+ const s=memory();
+ s.setItem("retro:grass-snake:device:v1",JSON.stringify({bestSeconds:92,runs:3,bugs:7}));
+ s.setItem("retro:neon-pong:stats:v1",JSON.stringify({wins:1,bestRally:12,matches:2}));
+ assert.equal(extra.legacyBest("grass-snake",s),92);
+ assert.equal(extra.legacyBest("neon-pong",s),12);
+ assert.equal(extra.games.length,4);
+});
+test("Snake/Pong history uses terminal run metrics rather than XP or imported account records",()=>{
+ const snake=fs.readFileSync(path.join(__dirname,"../minigame/grass-snake/index.html"),"utf8");
+ const pong=fs.readFileSync(path.join(__dirname,"../minigame/neon-pong/index.html"),"utf8");
+ assert.match(snake,/function end\(cleared=false\)\{\s*if\(state!=="running"\)return;\s*state="over";const seconds=Math.floor\(elapsed\/1000\);\s*if\(historyRunId\)window\.RetroDeviceScoreHistory\?\.record\("grass-snake",seconds,historyRunId\)/);
+ assert.match(pong,/function finish\(won\)\{state="over";if\(historyRunId\)window\.RetroDeviceScoreHistory\?\.record\("neon-pong",matchBest,historyRunId\)/);
+ assert.match(snake,/retro-player-profile\.html\?game=grass-snake#device-score-history/);
+ assert.match(pong,/retro-player-profile\.html\?game=neon-pong#device-score-history/);
 });
