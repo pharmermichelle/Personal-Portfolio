@@ -36,11 +36,11 @@ begin
  begin
   perform public.retro_inbox_proof('11111111-1111-4111-8111-111111111111',0,null);
   raise exception 'Cross-user Inbox access accepted';
- exception when insufficient_privilege then null; end;
+ exception when insufficient_privilege or invalid_authorization_specification then null; end;
  begin
   perform public.retro_cake_proof('22222222-2222-4222-8222-222222222222',0,'start',0);
   raise exception 'Cross-user Cake access accepted';
- exception when insufficient_privilege then null; end;
+ exception when insufficient_privilege or invalid_authorization_specification then null; end;
 end $$;
 set test.is_anonymous='true';
 do $$
@@ -48,7 +48,7 @@ begin
  begin
   perform public.retro_cake_proof('33333333-3333-4333-8333-333333333333',0,'start',0);
   raise exception 'Anonymous account accepted';
- exception when insufficient_privilege then null; end;
+ exception when insufficient_privilege or invalid_authorization_specification then null; end;
 end $$;
 reset role;
 select 'proof migration smoke tests passed' as result;
