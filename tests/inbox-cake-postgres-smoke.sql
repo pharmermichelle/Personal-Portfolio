@@ -10,6 +10,15 @@ create table public.xp_ledger (
  source_key text not null,source_ref text not null,amount int not null,rule_version int not null,
  created_at timestamptz default now(),unique(user_id,source_key,source_ref)
 );
+-- Minimal production-shaped reward rule fixture. These rows exist only in disposable CI.
+create table public.game_xp_rules (
+ game_id text primary key, reward_type text not null default 'daily_completion',
+ base_xp int not null, step_xp int not null default 0, cap_xp int not null,
+ min_seconds int not null default 0, enabled boolean not null,
+ verification_tier text not null
+);
+insert into public.game_xp_rules(game_id,base_xp,cap_xp,enabled,verification_tier)
+ values ('inbox-hero',10,10,true,'verified'),('lemon-pound-cake',12,12,true,'verified');
 \ir ../supabase/migrations/20261209010000_inbox_proof.sql
 \ir ../supabase/migrations/20261209020000_cake_proof.sql
 set role authenticated;
@@ -184,3 +193,67 @@ begin
  then raise exception 'Timed Cake duplicate or missing ledger XP'; end if;
 end $$;
 select 'Cake earned-point passer loop and terminal receipt replay passed' as result;
+
+-- Every condition is exercised with an independent account so daily dedup
+-- cannot conceal a bad award. Only disposable fixture state is changed.
+do $$
+declare
+ mode text; uid uuid; inbox_id uuid; cake_id uuid; receipt jsonb;
+ inbox_final jsonb; cake_final jsonb; i int; item int; act text;
+ expected_inbox int; expected_cake int; ledger_count int;
+begin
+ foreach mode in array array['missing','disabled','pending','zero_base','zero_cap','capped','above_hard_limit'] loop
+  uid:=gen_random_uuid(); inbox_id:=gen_random_uuid(); cake_id:=gen_random_uuid();
+  perform set_config('test.user_id',uid::text,false);
+  delete from public.game_xp_rules where game_id in ('inbox-hero','lemon-pound-cake');
+  if mode<>'missing' then
+   insert into public.game_xp_rules(game_id,base_xp,cap_xp,enabled,verification_tier)
+   values
+    ('inbox-hero',case mode when 'zero_base' then 0 when 'above_hard_limit' then 99 else 10 end,
+      case mode when 'zero_cap' then 0 when 'capped' then 3 when 'above_hard_limit' then 99 else 10 end,
+      mode<>'disabled',case mode when 'pending' then 'pending_verifier' else 'verified' end),
+    ('lemon-pound-cake',case mode when 'zero_base' then 0 when 'above_hard_limit' then 99 else 12 end,
+      case mode when 'zero_cap' then 0 when 'capped' then 4 when 'above_hard_limit' then 99 else 12 end,
+      mode<>'disabled',case mode when 'pending' then 'pending_verifier' else 'verified' end);
+  end if;
+  expected_inbox:=case mode when 'capped' then 3 when 'above_hard_limit' then 10 else 0 end;
+  expected_cake:=case mode when 'capped' then 4 when 'above_hard_limit' then 12 else 0 end;
+  receipt:=public.retro_inbox_proof(inbox_id,0,null);
+  if receipt->>'status' is distinct from 'ready' then raise exception 'Rule test Inbox start %: %',mode,receipt; end if;
+  update retro_proof_private.inbox_runs set started_at=clock_timestamp()-interval '20 seconds' where run_id=inbox_id;
+  for i in 1..10 loop
+   item:=(receipt->>'item')::int;
+   act:=case when item<12 then 'approve' when item<23 then 'delete' else 'moderate' end;
+   receipt:=public.retro_inbox_proof(inbox_id,i,act);
+  end loop;
+  inbox_final:=receipt;
+  if receipt->>'status' is distinct from 'complete' or (receipt->>'awarded_xp')::int is distinct from expected_inbox
+  then raise exception 'Rule test Inbox %: expected %, got %',mode,expected_inbox,receipt; end if;
+  receipt:=public.retro_cake_proof(cake_id,0,'start',0);
+  if receipt->>'status' is distinct from 'ready' then raise exception 'Rule test Cake start %: %',mode,receipt; end if;
+  -- Fixture funds isolate rule gating. Earlier earned-point test covers gameplay.
+  update retro_proof_private.cake_runs set points=200,started_at=clock_timestamp()-interval '60 seconds' where run_id=cake_id;
+  for i in 1..9 loop
+   receipt:=public.retro_cake_proof(cake_id,i,'buy',i);
+   if receipt->>'status' is distinct from (case when i=9 then 'complete' else 'played' end)
+   then raise exception 'Rule test Cake purchase %, %: %',mode,i,receipt; end if;
+  end loop;
+  cake_final:=receipt;
+  if (receipt->>'awarded_xp')::int is distinct from expected_cake
+  then raise exception 'Rule test Cake %: expected %, got %',mode,expected_cake,receipt; end if;
+  select count(*) into ledger_count from public.xp_ledger where user_id=uid;
+  if ledger_count is distinct from (case when expected_inbox>0 then 2 else 0 end)
+     or (select coalesce(sum(amount),0) from public.xp_ledger where user_id=uid and game_id='inbox-hero') is distinct from expected_inbox::bigint
+     or (select coalesce(sum(amount),0) from public.xp_ledger where user_id=uid and game_id='lemon-pound-cake') is distinct from expected_cake::bigint
+  then raise exception 'Rule test ledger mismatch %',mode; end if;
+  -- Enabling a rule later must not retroactively award an already terminal run.
+  insert into public.game_xp_rules(game_id,base_xp,cap_xp,enabled,verification_tier)
+   values ('inbox-hero',10,10,true,'verified'),('lemon-pound-cake',12,12,true,'verified')
+   on conflict(game_id) do update set base_xp=excluded.base_xp,cap_xp=excluded.cap_xp,enabled=true,verification_tier='verified';
+  if public.retro_inbox_proof(inbox_id,10,act) is distinct from inbox_final
+     or public.retro_cake_proof(cake_id,9,'buy',9) is distinct from cake_final
+     or (select count(*) from public.xp_ledger where user_id=uid) is distinct from ledger_count::bigint
+  then raise exception 'Rule test terminal retry changed receipt or ledger %',mode; end if;
+ end loop;
+end $$;
+select 'Missing, disabled, pending, zero and capped reward rules; terminal replay passed' as result;
