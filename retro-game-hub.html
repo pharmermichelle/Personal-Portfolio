@@ -1355,7 +1355,7 @@ function reportSessionStorage(user){
         const visibleGames = eligible.filter(passFilters);
         $("#library-note").textContent=saved.persistent?"Favorites and recently opened games are saved in this browser.":"Browser storage unavailable. Preferences may not survive reload.";
         $("#clear-recent-games").hidden=state.view!=="recent"||saved.recent.length===0;
-        $("[data-library-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.libraryView===state.view)));
+        $$("[data-library-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.libraryView===state.view)));
         $("#game-empty-state h3").textContent=state.view==="all"||eligible.length?"No games match those filters":state.view==="favorites"?"No favorite games yet":"No recently opened games yet";
         $("#game-empty-state p").textContent=state.view==="favorites"&&!eligible.length?"Add a favorite using the star button on any game.":state.view==="recent"&&!eligible.length?"Open a game from the library to see it here.":"Try a different game name, or clear your filters to browse the full arcade.";
         visibleGames.forEach((g) => {
@@ -1376,7 +1376,7 @@ function reportSessionStorage(user){
       }
 
       function bindFilters() {
-        $("[data-library-view]").forEach(btn=>btn.addEventListener("click",()=>{
+        $$("[data-library-view]").forEach(btn=>btn.addEventListener("click",()=>{
           state.view=btn.dataset.libraryView;
           renderGallery();
         }));
@@ -1386,7 +1386,7 @@ function reportSessionStorage(user){
           if(favorite){
             const id=favorite.dataset.favoriteId;
             library?.toggle(id);renderGallery();
-            const next=$("[data-favorite-id]").find(b=>b.dataset.favoriteId===id);
+            const next=$$("[data-favorite-id]").find(b=>b.dataset.favoriteId===id);
             (next||$('[data-library-view="favorites"]')).focus();
             return;
           }
