@@ -21,6 +21,7 @@ declare
  r retro_proof_private.cake_runs%rowtype;
  now_at timestamptz:=clock_timestamp(); category int; level int; cost int;
  chance int; award int:=0; receipt jsonb; v_ref text;
+ rule_amount int:=0;
 begin
  if u is null or coalesce((auth.jwt()->>'is_anonymous')::boolean,false) then raise exception 'Signed-in account required' using errcode='28000'; end if;
  if p_run is null or p_step is null or p_step<0 or p_step>2000 or p_action is null or p_action not in ('start','spawn','tap','resolve','buy') then raise exception 'Invalid request' using errcode='22023'; end if;
@@ -63,10 +64,15 @@ begin
   chance:=20+(array[0,10,22,36])[r.upgrades[1]+1]+(array[0,7,15,24])[r.upgrades[2]+1]+(array[0,5,11,20])[r.upgrades[3]+1];
   r.finished:=chance>=100;
   if r.finished and now_at-r.started_at>=interval '30 seconds' then
+   select least(base_xp,cap_xp,12) into rule_amount from public.game_xp_rules
+   where game_id='lemon-pound-cake' and enabled is true and verification_tier is not null
+   and verification_tier<>'pending_verifier' and base_xp>0 and cap_xp>0;
+   if coalesce(rule_amount,0)>0 then
    v_ref:='lemon-pound-cake:'||d::text;
    insert into public.xp_ledger(user_id,game_id,source_key,source_ref,amount,rule_version)
-   values(u,'lemon-pound-cake','cake_proof_daily_v1',v_ref,12,1)
+   values(u,'lemon-pound-cake','cake_proof_daily_v1',v_ref,rule_amount,1)
    on conflict(user_id,source_key,source_ref) do nothing returning amount into award;
+   end if;
   end if;
   receipt:=jsonb_build_object('status',case when r.finished then 'complete' else 'played' end,'points',r.points,'awarded_xp',coalesce(award,0));
  else return jsonb_build_object('status','invalid_action'); end if;
