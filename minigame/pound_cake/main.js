@@ -221,15 +221,24 @@ async function cakeRpc(run, step, action, target) {
     if (run.generation !== cakeStartGeneration || (step !== 0 && verifiedCakeRun !== run))
       throw new Error("Cake round abandoned");
   };
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const assertOwner = async () => {
     assertCurrent();
     const session = await run.client.auth.getSession();
     assertCurrent();
-    if (session.data?.session?.user?.id !== run.player || session.data?.session?.user?.is_anonymous)
+    if (session.error || session.data?.session?.user?.id !== run.player || session.data?.session?.user?.is_anonymous)
       throw new Error("Arcade account changed");
+  };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    assertCurrent();
+    await assertOwner();
     const result = await run.client.rpc("retro_cake_proof", params).catch(() => null);
     assertCurrent();
-    if (result && !result.error && result.data) return result.data;
+    if (result && !result.error && result.data) {
+      // The server may have accepted the old account's request just before
+      // logout. Never apply its receipt to a newly signed-in player's UI.
+      await assertOwner();
+      return result.data;
+    }
   }
   throw new Error("Cake XP connection unavailable");
 }
