@@ -147,7 +147,7 @@ test('explicitly import a Whack-a-Bug device score and restore the synced copy',
   await expect(page.locator('#whack-save-status')).toHaveText('Saved to account');
 });
 
-test('daily game spotlight rotates at UTC midnight and opens the correct game', async ({ page }) => {
+test('daily game spotlight rotates at UTC midnight and selects the correct game', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-09T23:59:00Z'));
   await page.goto(hub);
   const panel=page.locator('#daily-spotlight');
@@ -157,8 +157,20 @@ test('daily game spotlight rotates at UTC midnight and opens the correct game', 
   await page.clock.setFixedTime(new Date('2026-12-10T00:01:00Z'));
   await page.reload();
   await expect(panel.getByRole('heading')).toHaveText('Brick Blitz');
-  const [opened]=await Promise.all([page.waitForEvent('popup'),panel.getByRole('link').click()]);
-  await expect(opened.getByRole('heading',{name:'Brick Blitz',exact:true})).toBeVisible();
-  await opened.close();
+  await expect(panel.getByRole('link')).toHaveAttribute('href','minigame/brick-blitz/index.html');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('daily spotlight launches the same game route as its catalog tile with a real clock',async ({page})=>{
+  await page.goto(hub);
+  const panel=page.locator('#daily-spotlight');
+  const title=await panel.getByRole('heading').textContent();
+  const href=await panel.getByRole('link').getAttribute('href');
+  expect(href).toBeTruthy();
+  await expect(page.getByRole('link',{name:'Play '+title,exact:true})).toHaveAttribute('href',href);
+  const expected=new URL(href,page.url()).href;
+  const [opened]=await Promise.all([page.waitForEvent('popup'),panel.getByRole('link').click()]);
+  await expect(opened).toHaveURL(expected);
+  await expect(opened.locator('body')).toBeVisible();
+  await opened.close();
 });
