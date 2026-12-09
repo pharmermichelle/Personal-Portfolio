@@ -24,6 +24,7 @@ test("restart invalidates stale spawn callbacks and starts exactly one fresh loo
     purchased: { cake15: true, case15: true },
     statusText: { textContent: "" },
     updateUI() {}, hideWinModal() {},
+    startCakeRound() { spawns++; callbacks.push(() => { if (ctx.spawnGeneration === 1) spawns++; }); },
     createPasser() { spawns++; },
     setTimeout(fn) { callbacks.push(fn); },
     Math
