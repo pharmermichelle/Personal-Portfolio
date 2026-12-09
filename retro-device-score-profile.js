@@ -13,6 +13,7 @@
  function render(){
   const id=select.value,d=stageApi?.descriptor(id);
   stageField.hidden=!d;
+  if(d)stageField.querySelector("label").textContent="Choose a "+d.label.toLowerCase();
   if(stageGame!==id){
    stageGame=id;stageSelect.replaceChildren();
    if(d){for(let n=1;n<=d.count;n++){const o=document.createElement("option");o.value=String(n);o.textContent=d.label+" "+n;stageSelect.append(o);}
@@ -32,11 +33,12 @@
   if(id==="bugged-out")status.textContent+=" Scores are final garden-defense points; retries can start from a saved wave.";
   if(id==="fallen-grid")status.textContent+=" Scores are terminal campaign points; retries can start from a saved sector.";
   if(id==="brick-blitz")status.textContent+=" Scores are points earned in successful individual level clears across all levels, not accumulated progress.";
-  if(d)status.textContent+=" "+d.label+" "+stage+": fewest "+d.unit+" first. Other holes have separate records.";
+  if(d)status.textContent+=" "+d.label+" "+stage+": fewest "+d.unit+" first. Other "+d.label.toLowerCase()+"s have separate records.";
+  if(id==="hockey-gear-rush")status.textContent+=" Only unassisted Rush clears are included. Existing mixed-mode best times stay in the game.";
   const labels=["RANK","SCORE","PLAYER","DATE / TIME"];
   rows.forEach((row,i)=>{
    const tr=document.createElement("tr");
-   [String(i+1),row.score.toLocaleString(),"Device player",new Date(row.at).toLocaleString()].forEach((value,j)=>{
+   [String(i+1),d?.scale?(row.score/d.scale).toFixed(1):row.score.toLocaleString(),"Device player",new Date(row.at).toLocaleString()].forEach((value,j)=>{
     const td=document.createElement("td");td.dataset.label=labels[j];td.textContent=value;tr.append(td);
    });
    body.append(tr);
