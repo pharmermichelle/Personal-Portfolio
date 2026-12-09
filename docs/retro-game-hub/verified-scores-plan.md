@@ -33,3 +33,51 @@ Status: **design only; not implemented or deployed**. Linked Jira [GH-155](https
 2. Pilot one deterministic Retro Classics mode using synthetic tests and an isolated, non-production verifier.
 3. Obtain separate migration/RLS approval; introduce read-only verified leaderboard endpoint and no-results state.
 4. Expand per game only after abuse, privacy and mobile acceptance tests pass.
+
+## Initial eligibility inventory (33 active games)
+
+Classification is a proposed implementation route, not a certification. **No game is approved for public verified score writes.** Existing XP receipts do not by themselves prove the device-history metric.
+
+| Canonical game ID | Candidate verification path | Required work |
+| --- | --- | --- |
+| heads-or-tails | Existing server-mediated turns | Review private run receipt and independently counted correct guesses; rate limits |
+| higher-or-lower | Server-owned deck | Reconcile pending proof candidate; enforce draw/order and terminal receipt |
+| rock-paper-scissors | Server-owned opponent turns | Reconcile proof candidate; count wins over ten rounds |
+| tic-tac-toe | Server-owned opponent transcript | Offline verifier pilot below; bind each move to authenticated attempt |
+| five-dice-challenge | Server-owned dice draws | Validate holds, roll counts, categories, scoring |
+| memory-match | Server-owned shuffled layout | Validate reveals, matches, attempts; prevent future layout disclosure |
+| four-in-a-row | Server-owned opponent transcript | Validate legal columns and terminal boards, version AI |
+| 2048 | Deterministic replay with server-controlled spawns | Verify board transitions, scoring, terminal state and restored run identity |
+| minesweeper | Server-owned board | First-click safety, reveal/flag rules; avoid exposing unrevealed mines |
+| word-scramble | Server-owned word selection | Version dictionary, enforce attempts and skips |
+| hangman | Server-owned word selection | Validate letters, attempts and five-word completion |
+| reaction-time | Hold: timing-sensitive | Server-observable timing model; network/device fairness unresolved |
+| backyard-cornhole | Hold: physics/timing-sensitive | Versioned simulation and bounded input, validate tournament outcomes |
+| simon-says | Server-owned sequence | Inspect verified sequence and terminal receipts, prevent future-sequence disclosure |
+| brick-blitz | Hold: physics/timing-sensitive | Versioned deterministic ball and paddle simulation, per-level metric |
+| neon-pong | Hold: physics/timing-sensitive | Versioned match replay; verify rally and difficulty |
+| grass-snake | Hold: movement/timing-sensitive | Verify movement, collisions and elapsed survival from bounded events |
+| claws-vs-paws | Hold: simulation and progression | Version battle simulation, upgrades, boosts, mode and level |
+| cut-the-cheese | Hold: physics and tools | Board seed, shots, tool inventory and per-level rules |
+| fallen-grid | Deterministic replay candidate | Version piece stream, movement and scoring, checkpoint binding |
+| revive-nature | Hold: simulation/progression | Server-owned biome and milestone state; not a comparative score yet |
+| rink-putt | Hold: physics/timing-sensitive | Versioned puck simulation, per-hole strokes and resets |
+| hockey-gear-rush | Hold: timed level completion | Validate unassisted mode and authoritative timing, room/version |
+| survive-2026 | Hold: physics/timing-sensitive | Versioned simulation, score and terminal state |
+| acorn-ascent | Deterministic replay candidate | Version puzzle layout, validate placements/undo and hint exclusions |
+| bugged-out | Hold: simulation and progression | Version enemy/wave simulation and checkpoint retries |
+| coastline-cruiser | Hold: physics/timing-sensitive | Versioned driving simulation and terminal score |
+| lemon-pound-cake | Existing XP proof draft, metric mismatch | Server must independently count uninterested passers; XP completion is not that score |
+| wizards-mana | Hold: incremental simulation | Server-authoritative mana generation, purchases, tenth golem metric |
+| whack-a-bug | Existing XP proof draft, metric mismatch | Server must own bug point values and validated hits; current receipt verifies hits, not weighted points |
+| ferret-life | Hold: WIP and progression | Define actual room completion, inventory and comparable metric |
+| inbox-hero | Existing XP proof draft, metric mismatch | Ten-item proof is not final three-life game score; define full server-observed run or distinct metric |
+| community-garden | Hold: milestone/progression | Verify positive decisions, milestones; avoid inventing competitive ranking |
+
+## Offline Tic-Tac-Toe pilot
+
+`tools/verified-scores/ttt-series.cjs` mirrors the existing Classic rules: X plays first, the opponent chooses one legal empty cell after each nonterminal X move, one point per win, exactly five completed boards. The verifier receives the player's bounded board-move transcript and a **separate trusted server-owned opponent-draw transcript**. It rejects impossible or incomplete boards, illegal moves, trailing events, version mismatch and a claimed score differing from recomputation. It does not access Supabase or publish scores.
+
+The opponent transcript must **never** be accepted as user input. A production implementation needs server-owned per-turn random choices, authenticated run ownership and unpredictable nonce, expiry, version binding, atomic sequence enforcement, payload/attempt limits, idempotent terminal persistence and opt-in display. The offline verifier is only a pure scoring component; it is not evidence that a human played, an authenticated run is valid, or a leaderboard is safe to expose. CI runs synthetic fixtures only.
+
+Do not deploy a migration or expose this pilot as an endpoint without separate review and authorization.
