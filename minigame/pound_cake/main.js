@@ -121,6 +121,7 @@ const startModal = document.getElementById("startModal");
 const startGameBtn = document.getElementById("startGameBtn");
 
 let gameStarted = false;
+let spawnGeneration = 0;
 
 function getDoubleTakeChance() {
   const base = 20;
@@ -206,6 +207,7 @@ function hideWinModal() {
 }
 
 function restartGame() {
+  spawnGeneration++;
   points = 0;
   doubleTakes = 0;
   uninterestedPassers = 0;
@@ -224,6 +226,7 @@ function restartGame() {
   statusText.textContent = "A few people are walking by...";
   updateUI();
   hideWinModal();
+  if (gameStarted) spawnLoop();
 }
 
 function tryBuy(id, category, newLevel) {
@@ -426,10 +429,11 @@ function createPasser() {
   }, 16);
 }
 
-function spawnLoop() {
+function spawnLoop(generation = spawnGeneration) {
+  if (generation !== spawnGeneration || gameWon || !gameStarted) return;
   createPasser();
   const nextSpawn = 550 + Math.random() * 700;
-  setTimeout(spawnLoop, nextSpawn);
+  setTimeout(() => spawnLoop(generation), nextSpawn);
 }
 
 function checkWin() {
