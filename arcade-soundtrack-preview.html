@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script defer src="/portfolio-analytics.js"></script>
+  <title>Arcade Soundtrack Preview</title>
+  <style>
+    :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#120b2b;color:#fff8ff}
+    body{max-width:680px;margin:0 auto;padding:clamp(16px,5vw,48px)}
+    h1{font-size:clamp(1.6rem,5vw,2.4rem)}
+    p{max-width:55ch}
+    a{color:#4eeaff}
+    [data-retro-score-controls]{display:block;margin:24px 0}
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/retro-game-hub.html">Back to Retro Game Hub</a>
+    <h1>Original arcade soundtrack preview</h1>
+    <p>Preview four original synthesized tracks. Music is off until you press Play. Your existing arcade mute and volume preferences apply. This preview does not change any game.</p>
+    <div data-retro-score-controls></div>
+  </main>
+  <script src="/retro-arcade-audio.js" data-capability="external-effects"></script>
+  <script type="module" src="/retro-arcade-score-controls.js"></script>
+</body>
+</html>
