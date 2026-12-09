@@ -6,10 +6,22 @@
  if(!select||!body||!status||!legacy)return;
  if(!api){status.textContent="Device history is unavailable.";return;}
  for(const [id,label] of Object.entries(api.games)){const opt=document.createElement("option");opt.value=id;opt.textContent=label;select.append(opt);}
- const requested=new URLSearchParams(location.search).get("game");
+ const params=new URLSearchParams(location.search),requested=params.get("game");
+ const stageApi=window.RetroStageHistory,stageField=$("device-history-stage-field"),stageSelect=$("device-history-stage");
+ let stageGame=null;
  if(api.supported(requested))select.value=requested;
  function render(){
-  const id=select.value,rows=api.read(id),best=api.legacyBest(id)??window.RetroStandaloneHistory?.legacyBest(id)??null;
+  const id=select.value,d=stageApi?.descriptor(id);
+  stageField.hidden=!d;
+  if(stageGame!==id){
+   stageGame=id;stageSelect.replaceChildren();
+   if(d){for(let n=1;n<=d.count;n++){const o=document.createElement("option");o.value=String(n);o.textContent=d.label+" "+n;stageSelect.append(o);}
+    const n=Number(params.get("stage"));stageSelect.value=String(id===requested&&stageApi.validStage(id,n)?n:1);
+   }
+  }
+  const stage=Number(stageSelect.value);
+  const rows=d?stageApi.read(id,stage):api.read(id);
+  const best=d?stageApi.legacyBest(id,stage):(api.legacyBest(id)??window.RetroStandaloneHistory?.legacyBest(id)??null);
   body.replaceChildren();
   legacy.textContent=best===null?"":"Existing device best: "+best.toLocaleString()+" (date and player not recorded"+(id==="simon-says"?"; guest runs only":"")+").";
   status.textContent=rows.length?rows.length+" completed result"+(rows.length===1?"":"s")+" saved on this browser. Times shown in your local timezone.":"No dated completed results yet. Play a full game to start your history.";
@@ -20,6 +32,7 @@
   if(id==="bugged-out")status.textContent+=" Scores are final garden-defense points; retries can start from a saved wave.";
   if(id==="fallen-grid")status.textContent+=" Scores are terminal campaign points; retries can start from a saved sector.";
   if(id==="brick-blitz")status.textContent+=" Scores are points earned in successful individual level clears across all levels, not accumulated progress.";
+  if(d)status.textContent+=" "+d.label+" "+stage+": fewest "+d.unit+" first. Other holes have separate records.";
   const labels=["RANK","SCORE","PLAYER","DATE / TIME"];
   rows.forEach((row,i)=>{
    const tr=document.createElement("tr");
@@ -30,6 +43,7 @@
   });
  }
  select.addEventListener("change",render);
+ stageSelect.addEventListener("change",render);
  window.addEventListener("storage",render);
  window.addEventListener("pageshow",render);
  render();
