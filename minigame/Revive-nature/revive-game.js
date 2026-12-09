@@ -207,8 +207,8 @@ function ensureCurrentBiome() {
 }
 
 function renderEverything() {
-  const historyLink=$("#revive-history-link"),stage=["pasture","lakeside","desert","mountain"].indexOf(state?.currentBiome)+1;
-  if(historyLink&&stage>0)historyLink.href="../../retro-player-profile.html?game=revive-nature&stage="+stage+"#device-score-history";
+  const historyLink=$("#revive-history-link"),historyStage=["pasture","lakeside","desert","mountain"].indexOf(state?.currentBiome)+1;
+  if(historyLink&&historyStage>0)historyLink.href="../../retro-player-profile.html?game=revive-nature&stage="+historyStage+"#device-score-history";
   const biome = BIOMES[state.currentBiome];
   const biomeState = state.biomes[state.currentBiome];
 
