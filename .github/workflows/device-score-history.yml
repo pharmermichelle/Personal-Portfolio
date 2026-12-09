@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'retro-device-score-history.js'
+      - 'retro-standalone-score-games.js'
+      - 'retro-stage-history.js'
       - 'retro-device-score-profile.js'
       - 'retro-player-profile.html'
       - 'minigame/retro-classics/index.html'
