@@ -5,6 +5,8 @@ for (const width of [320, 390]) {
     test.skip(!isMobile, 'Requires a touch profile.');
     await page.setViewportSize({ width, height: 600 });
     await page.goto('/minigame/survive-2026/index.html');
+    const start = page.getByRole('button', { name: 'Start Surviving' });
+    await expect(start).toBeInViewport({ ratio: 1 });
     await page.locator('#helpBtn').tap();
     const card = page.locator('#helpOverlay .card');
     await expect(card).toBeVisible();
@@ -22,7 +24,7 @@ for (const width of [320, 390]) {
     await expect.poll(() => card.evaluate(element => element.scrollTop), { timeout: 2000 }).toBeGreaterThan(0);
     await page.locator('#closeHelpBtn').tap();
     await expect(card).toBeHidden();
-    await page.locator('#startBtn').tap();
+    await start.tap();
     await expect(page.locator('#startOverlay')).toBeHidden();
     await expect(page.locator('#timeValue')).not.toHaveText('0.0s');
     await expect(page.locator('#gameCanvas')).toHaveCSS('touch-action', 'none');

@@ -258,6 +258,10 @@ ul {
   gap: 10px;
 }
 
+#startOverlay .actions {
+  margin: 10px 0 14px;
+}
+
 button {
   appearance: none;
   border: 0;
