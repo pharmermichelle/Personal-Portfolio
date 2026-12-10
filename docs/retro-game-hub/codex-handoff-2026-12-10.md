@@ -1,5 +1,7 @@
 # Retro Game Hub executive handoff — December 10, 2026
 
+> See the [core infrastructure sprint](./core-infrastructure-sprint-2026-12-10.md) for owner acceptance, newer candidate heads and account/XP verification.
+
 Current main is `fcb3cdde6785182481947c51b3705126d4b5dd26`. The public Hub HTML matched this revision byte for byte and reports v1.0.8. GitHub returned 39 open PRs at the final inventory, including the new [independent QA draft #150](https://github.com/pharmermichelle/Personal-Portfolio/pull/150). The [open-PR audit](./codex-morning-audit-2026-12-10.md#december-10-sprint-inventory) records their exact heads, base ancestry, mergeability and workflow links. The [33-game tracker](./master-game-tracker-2026-12-09.md) records the current per-title evidence and [game matrix](./game-matrix.md) preserves the historical source audit.
 
 ## Release decisions

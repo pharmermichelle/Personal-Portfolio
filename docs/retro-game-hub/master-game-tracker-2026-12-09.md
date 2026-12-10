@@ -1,5 +1,7 @@
 # Retro Game Hub — 33-game evidence tracker
 
+> See the [core infrastructure sprint](./core-infrastructure-sprint-2026-12-10.md) for owner acceptance, newer candidate heads and account/XP verification.
+
 Updated December 10, 2026. The hub HTML served by michellew.io matched the public catalog in main at `fcb3cdde6785182481947c51b3705126d4b5dd26` byte for byte. This establishes the catalog and served Hub version v1.0.8. Every title still needs direct evidence for live rewards, accessibility, cross-device restore and physical-device performance.
 
 Device metrics below describe draft #146 at `b0506e3dad28ac421e21391d32e9329248e8da40`. The synthetic persistence suite covered every ID. ↑ ranks higher scores first and ↓ ranks lower values first. The account selector lists all 33 titles and reads existing verified rows for the current owner. Coverage of score producers and populated account histories remains unknown per title. Global Best remains offline-only in #148, which pilots Tic-Tac-Toe.
