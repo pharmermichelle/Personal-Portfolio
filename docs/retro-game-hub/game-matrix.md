@@ -112,3 +112,7 @@ New synthetic regression coverage: every game records/reloads a device result in
 - #126 `db9a8909b2541a25f8a37715a0c322ddc906a30f`: 5/5 exact-head workflows passed including [performance](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406717045); ready for review only, no release approval inferred.
 
 Jira GH-154/155/156/157/158 updated. No merges, publication, production SQL, migrations edited or paid resources. No change to per-game live XP/save/art/tutorial evidence from these synthetic tests.
+
+## December 10 reconciliation pointer
+
+Historical source matrix retained. For current 33-title QA, consult [Session 2 tracker](https://github.com/pharmermichelle/Personal-Portfolio/blob/19fb52fa1125d816edf5ffcd6c4dd71622e22e3b/docs/retro-game-hub/master-game-tracker-2026-12-10.md), [afternoon release and art reconciliation](./codex-evening-reconciliation-2026-12-10.md) and [art tracker](https://github.com/pharmermichelle/Personal-Portfolio/blob/art/asset-sprint-20261210-v9/docs/retro-game-hub/art-sprint-2026-12-10/master-artwork-tracker.md). Do not promote candidate implementation or mocked receipts to production evidence. The current catalog remains 33 titles; Choose Your Adventure excluded from catalog, portfolio disposition pending separate verification.
