@@ -643,9 +643,8 @@ function gameLoop(ts) {
         const lowestTopScore =
           highScores.length < 5 ? 0 : highScores[highScores.length - 1].score;
         if (score > lowestTopScore) {
-          setTimeout(() => {
-            submitScore();
-          }, 100);
+          const finalScore = score;
+          setTimeout(() => submitScore(finalScore), 100);
         }
         car.promptedInitials = true;
       }
@@ -658,6 +657,12 @@ function resetGame() {
   powerups = [];
   beachDecor = [];
   vendorDecor = [];
+  floatingTexts = [];
+  spawnTimer = performance.now();
+  toothTimer = spawnTimer;
+  lastUpgradeLevel = 1;
+  upgradeAnimationTimer = 0;
+  car.lane = 1;
   score = 0;
   toothCount = 0;
   gameOver = false;
@@ -667,15 +672,15 @@ function resetGame() {
 }
 
 // --- Leaderboard ---
-function submitScore() {
+function submitScore(finalScore) {
   const initials = prompt(
     "You made the high score! Enter your initials (3 letters):"
   );
   if (!initials) return;
 
   const cleanInitials = initials.trim().toUpperCase().slice(0, 3);
-  if (!/^[A-Z]{1,3}$/.test(cleanInitials) || !Number.isSafeInteger(score) || score < 0) return;
-  highScores.push({ initials: cleanInitials, score });
+  if (!/^[A-Z]{1,3}$/.test(cleanInitials) || !Number.isSafeInteger(finalScore) || finalScore < 0) return;
+  highScores.push({ initials: cleanInitials, score: finalScore });
   highScores.sort((a, b) => b.score - a.score);
   highScores = highScores.slice(0, 5); // Keep only top 5
 
