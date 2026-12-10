@@ -29,3 +29,7 @@ Current main is `fcb3cdde6785182481947c51b3705126d4b5dd26`. The public Hub HTML 
 5. **GH-156** — extend the tracker with direct OpenArt provenance, per-game sound/mute and tutorials, terminal/replay evidence, physical input and assistive technology, performance, cross-device saves and live ledger proof.
 
 Jira GH-157 and GH-158 are in owner review. GH-154, GH-155 and GH-156 remain in progress. This sprint changed development branches and documentation. Production remains at v1.0.8. No production SQL, merge to main, publication or paid resources were initiated.
+
+## Afternoon reconciliation — current source of truth
+
+The [December 10 afternoon reconciliation and eight-hour queue](./codex-evening-reconciliation-2026-12-10.md) supersedes earlier exact-head and open-PR counts. GitHub returned 42 open PRs; 40/40 exact-head workflows passed on 11 priority candidates. #146/#147/#148 have newer heads, #151–153 now present. Survive V9 isolated artwork/wardrobe owner-approved; actual integration and gameplay/performance acceptance pending. Main remains fcb3cdde. No production publication. Use the newer reconciliation for release order and scope; retain the older tables as historical evidence.
