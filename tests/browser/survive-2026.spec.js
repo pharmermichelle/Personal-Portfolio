@@ -41,7 +41,7 @@ test('Survive 2026 ends on hazard collisions and starts a fresh run', async ({ p
   else await start.click();
   const canvas = page.locator('#gameCanvas');
   await expect.poll(() => canvas.evaluate(element =>
-    Math.abs(element.height - Math.floor(element.clientHeight * Math.min(devicePixelRatio, 2)))
+    Math.abs(element.height - Math.floor(element.clientHeight * Math.min(devicePixelRatio, element.clientWidth <= 720 ? 1 : 2)))
   )).toBeLessThanOrEqual(2);
   const bounds = await canvas.boundingBox();
   // With this random stream, bills travel from the left toward the interior.
@@ -57,10 +57,17 @@ test('Survive 2026 ends on hazard collisions and starts a fresh run', async ({ p
   await expect(result).toBeVisible();
   await expect(page.locator('#gameOverSummary')).toContainText('You survived');
   await expect(page.locator('#finalStats')).toContainText(/Bad hits:\s*3/);
+  const deviceRecord = () => page.evaluate(() =>
+    JSON.parse(localStorage.getItem('retro-survive-2026-record-v1')));
+  const record = await deviceRecord();
+  expect(record.version).toBe(1);
+  expect(record.seconds).toBeGreaterThan(0);
   const replay = page.locator('#restartBtn');
   if (isMobile) await replay.tap();
   else await replay.click();
   await expect(result).toBeHidden();
   await page.clock.runFor(350);
   await expect(page.locator('#timeValue')).toHaveText(/^0\.[1-9]s$/);
+  await page.reload();
+  expect(await deviceRecord()).toEqual(record);
 });
