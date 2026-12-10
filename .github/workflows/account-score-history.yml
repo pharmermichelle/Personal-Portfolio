@@ -6,6 +6,8 @@ on:
       - 'retro-player-profile.js'
       - 'retro-player-profile.html'
       - 'tests/account-score-history.test.cjs'
+      - 'tests/supabase/account-history-rls.sql'
+      - 'supabase/migrations/**'
       - '.github/workflows/account-score-history.yml'
 permissions:
   contents: read
@@ -19,3 +21,17 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/account-score-history.test.cjs
+  database-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker run --rm --network none -e POSTGRES_HOST_AUTH_METHOD=trust -d --name account-history \
+            -v "$PWD:/source:ro" postgres:17
+          trap 'docker stop account-history' EXIT
+          for attempt in {1..30}; do
+            if docker exec account-history pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec account-history psql -h 127.0.0.1 -U postgres -X -f /source/tests/supabase/account-history-rls.sql
