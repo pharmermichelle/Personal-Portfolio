@@ -13,7 +13,13 @@
     if(token!==revision||owner!==account)return;
     if(error)throw error;
     if(!Array.isArray(data))throw Error("Invalid score response");
-    const rows=data.slice(0,10).filter(r=>r&&Number.isSafeInteger(Number(r.score))&&Number(r.score)>=0&&typeof r.created_at==="string"&&Number.isFinite(Date.parse(r.created_at))).map(r=>({score:Number(r.score),at:r.created_at}));
+    // A missing, boolean or blank score is not a verified zero. Some database
+    // clients return integral numeric columns as strings; accept digits only.
+    const rows=data.slice(0,10).filter(r=>r&&
+      (typeof r.score==="number"||(typeof r.score==="string"&&/^\d+$/.test(r.score)))&&
+      Number.isSafeInteger(Number(r.score))&&Number(r.score)>=0&&
+      typeof r.created_at==="string"&&Number.isFinite(Date.parse(r.created_at)))
+      .map(r=>({score:Number(r.score),at:r.created_at}));
     onState({status:"ready",rows});
    }catch{if(token===revision&&owner===account)onState({status:"error",rows:[]});}
   }

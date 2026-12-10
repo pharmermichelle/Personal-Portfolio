@@ -32,3 +32,18 @@ test("new game selection wins over old requests",async()=>{
 test("query error and canceled request do not leave stale scores",async()=>{
  const {client}=stub(async()=>({error:{message:"failed"}}));const states=[];const reader=createReader(client,s=>states.push(s));reader.setOwner("owner-a");await reader.load("2048");assert.deepEqual(states.at(-1),{status:"error",rows:[]});reader.cancel();assert.deepEqual(states.at(-1),{status:"idle",rows:[]});
 });
+
+
+test("verified account history rejects missing, coerced and malformed scores while retaining real zero",async()=>{
+ const data=[null,undefined,false,true,""," ",[],{},"1e2",0].map((score,i)=>({id:"r"+i,score,created_at:"2026-12-09T00:00:00Z"}));
+ const {client}=stub(async()=>({data}));const states=[];const reader=createReader(client,s=>states.push(s));
+ reader.setOwner("owner-a");await reader.load("2048");
+ assert.deepEqual(states.at(-1),{status:"ready",rows:[{score:0,at:"2026-12-09T00:00:00Z"}]});
+});
+test("verified history accepts digit-only integral strings and rejects unsafe values",async()=>{
+ const data=["12","0","-1","1.5",Number.MAX_SAFE_INTEGER+1,Infinity,3].map((score,i)=>({id:"r"+i,score,created_at:"2026-12-09T00:00:00Z"}));
+ data.push({score:8,created_at:"invalid-date"});
+ const {client}=stub(async()=>({data}));const states=[];const reader=createReader(client,s=>states.push(s));
+ reader.setOwner("owner-a");await reader.load("2048");
+ assert.deepEqual(states.at(-1).rows.map(r=>r.score),[12,0,3]);
+});

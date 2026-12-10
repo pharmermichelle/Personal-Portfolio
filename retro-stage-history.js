@@ -19,7 +19,7 @@ function read(id,stage,s){
 }
 function record(id,stage,score,runId,s,at=new Date().toISOString()){
  const row={id:runId,score,at};if(!validStage(id,stage)||!validRow(id,row))return false;
- try{s=s??root.localStorage;const rows=read(id,stage,s);if(!rows.some(r=>r.id===runId))s.setItem(key(id,stage),JSON.stringify(normalize(id,[...rows,row])));return true;}catch{return false;}
+ try{s=s??root.localStorage;const raw=s.getItem(key(id,stage));let rows;try{rows=normalize(id,JSON.parse(raw||"[]"));}catch{rows=[];}if(!rows.some(r=>r.id===runId))s.setItem(key(id,stage),JSON.stringify(normalize(id,[...rows,row])));return true;}catch{return false;}
 }
 function legacyBest(id,stage,s){
  if(id!=="rink-putt"||!validStage(id,stage))return null;
