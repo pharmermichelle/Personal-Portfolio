@@ -223,3 +223,59 @@ test('spotlight records the displayed launch when the clock crosses UTC midnight
   await page.getByRole('button',{name:'Recently opened',exact:true}).click();
   await expect(page.locator('#gallery .game-tile h3').first()).toHaveText('Tic-Tac-Toe');
 });
+
+test('library controls preserve keyboard focus and clear history across reloads', async ({ page }, testInfo) => {
+  const widths = testInfo.project.name === 'mobile' ? [320, 390] : [1280];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(hub);
+    const all = page.getByRole('button', { name: 'All games', exact: true });
+    const favorites = page.getByRole('button', { name: '★ Favorites', exact: true });
+    const recent = page.getByRole('button', { name: 'Recently opened', exact: true });
+    const play = page.getByRole('link', { name: 'Play Brick Blitz', exact: true });
+    const add = page.getByRole('button', { name: 'Add Brick Blitz to favorites', exact: true });
+    const remove = page.getByRole('button', { name: 'Remove Brick Blitz from favorites', exact: true });
+    const clear = page.getByRole('button', { name: 'Clear recent games', exact: true });
+
+    await play.focus();
+    await page.keyboard.press('Tab');
+    await expect(add).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(remove).toBeFocused();
+    await expect(remove).toHaveAttribute('aria-pressed', 'true');
+    await expect(remove).toHaveCSS('outline-style', 'solid');
+    expect(await remove.evaluate(button => button.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+
+    await favorites.focus();
+    await page.keyboard.press('Enter');
+    await expect(favorites).toHaveAttribute('aria-pressed', 'true');
+    await remove.focus();
+    await page.keyboard.press('Enter');
+    await expect(favorites).toBeFocused();
+
+    await all.press('Enter');
+    await play.focus();
+    const [opened] = await Promise.all([page.waitForEvent('popup'), page.keyboard.press('Enter')]);
+    await expect(opened).toHaveURL(/\/minigame\/brick-blitz\/index\.html$/);
+    await opened.close();
+    await recent.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(clear).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(recent).toBeFocused();
+    await page.reload();
+    await recent.press('Enter');
+    await expect(page.getByRole('heading', { name: 'No recently opened games yet' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('open spotlight refreshes after midnight without reloading the page', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-09T23:59:30Z') });
+  await page.goto(hub);
+  const panel = page.locator('#daily-spotlight');
+  await expect(panel.getByRole('heading')).toHaveText('Tic-Tac-Toe');
+  await page.clock.fastForward(31_000);
+  await expect(panel.getByRole('heading')).toHaveText('Brick Blitz');
+  await expect(panel.getByRole('link')).toHaveAttribute('href', 'minigame/brick-blitz/index.html');
+});
