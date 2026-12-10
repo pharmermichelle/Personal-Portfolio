@@ -9,14 +9,15 @@ function outcome(board){
   return board.every(Boolean)?"draw":null;
 }
 const fail=reason=>({ok:false,reason});
-function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.randomUUID,ttlMs=15*60*1000,maxPerWindow=5,windowMs=60*60*1000,maxAttempts=1000,maxNonceHistory=10000}={}){
+function makeState(){return {attempts:new Map(),starts:new Map(),usedNonces:new Set(),latestTime:-1};}
+const digest=id=>crypto.createHash("sha256").update(id).digest("hex");
+function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.randomUUID,ttlMs=15*60*1000,maxPerWindow=5,windowMs=60*60*1000,maxAttempts=1000,maxNonceHistory=10000}={},state=makeState()){
   if (![ttlMs,maxPerWindow,windowMs,maxAttempts,maxNonceHistory].every(n=>Number.isSafeInteger(n)&&n>0)) throw new TypeError("Invalid attempt limits");
-  const attempts=new Map(),starts=new Map(),usedNonces=new Set();
-  let latestTime=-1;
+  const {attempts,starts,usedNonces}=state;
   function readTime(){
     let time;try{time=now()}catch{return null;}
-    if(!Number.isSafeInteger(time)||time<0||time<latestTime||time>Number.MAX_SAFE_INTEGER-ttlMs)return null;
-    latestTime=time;return time;
+    if(!Number.isSafeInteger(time)||time<0||time<state.latestTime||time>Number.MAX_SAFE_INTEGER-ttlMs)return null;
+    state.latestTime=time;return time;
   }
   const ownerOf=session=>session&&!session.is_anonymous&&typeof session.id==="string"&&session.id.length>0&&session.id.length<=128?session.id:null;
   function sweep(time){
@@ -37,19 +38,21 @@ function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.ran
     if(attempts.size>=maxAttempts||(!starts.has(owner)&&starts.size>=maxAttempts))return fail("capacity");
     if(usedNonces.size>=maxNonceHistory)return fail("capacity");
     let id;try{id=nonce()}catch{return fail("nonce");}
-    if(typeof id!=="string"||!id||id.length>128||usedNonces.has(id))return fail("nonce");
+    if(typeof id!=="string"||!id||id.length>128)return fail("nonce");
+    const key=digest(id);
+    if(usedNonces.has(key))return fail("nonce");
     const a={owner,expires:time+ttlMs,seq:0,boards:[],draws:[],board:Array(9).fill(""),moves:[],opponent:[],results:[],done:false,last:null};
-    // Process-lifetime tombstones prevent an expired nonce from being reused.
-    // Capacity exhaustion fails closed; production requires durable storage.
-    usedNonces.add(id);attempts.set(id,a);starts.set(owner,[...times,time]);
+    // Nonce tombstones prevent expired attempts from reusing the same identifier.
+    // Capacity exhaustion fails closed.
+    usedNonces.add(key);attempts.set(key,a);starts.set(owner,[...times,time]);
     return {ok:true,id,version:VERSION,expiresAt:a.expires,sequence:0,board:a.board.slice()};
   }
   function status(session,id){
     const owner=ownerOf(session);
     if(!owner)return fail("authentication");
-    if(typeof id!=="string"||id.length>128)return fail("unavailable");
+    if(typeof id!=="string"||!id||id.length>128)return fail("unavailable");
     const time=readTime();if(time===null)return fail("clock");
-    const a=attempts.get(id);
+    const a=attempts.get(digest(id));
     if(!a||a.owner!==owner||a.expires<=time)return fail("unavailable");
     return {
       ok:true,version:VERSION,expiresAt:a.expires,sequence:a.seq,
@@ -60,9 +63,9 @@ function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.ran
   function move(session,id,sequence,cell){
     const owner=ownerOf(session);
     if(!owner)return fail("authentication");
-    if(typeof id!=="string"||id.length>128)return fail("unavailable");
+    if(typeof id!=="string"||!id||id.length>128)return fail("unavailable");
     const time=readTime();if(time===null)return fail("clock");sweep(time);
-    const a=attempts.get(id);
+    const a=attempts.get(digest(id));
     if(!a||a.owner!==owner)return fail("unavailable");
     if(!Number.isInteger(sequence)||sequence<1||sequence>25||!Number.isInteger(cell)||cell<0||cell>8)return fail("invalid_move");
     // An exact last-step retry returns a detached copy of the same receipt.
@@ -98,4 +101,4 @@ function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.ran
   }
   return Object.freeze({begin,move,status});
 }
-module.exports={createAttemptStore};
+module.exports={createAttemptStore,makeState};
