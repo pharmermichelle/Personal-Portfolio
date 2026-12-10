@@ -87,3 +87,7 @@ Local Chromium 156.0.8078.79 on the repository low profile (360px viewport, 6× 
 ## Evidence to collect
 
 For each title, verify the terminal gameplay event and score order, device reload and replay, private account history with populated rows, save/restore where applicable, real XP ledger receipts, audio and mute controls, tutorial, art provenance, physical desktop and mobile, keyboard and assistive technology, and per-route performance. Keep unsupported or untested fields open.
+
+## Afternoon cross-session reconciliation
+
+This dated tracker is historical. Use the [Dec 10 per-title QA tracker](https://github.com/pharmermichelle/Personal-Portfolio/blob/19fb52fa1125d816edf5ffcd6c4dd71622e22e3b/docs/retro-game-hub/master-game-tracker-2026-12-10.md) for newer gameplay, replay and sound evidence, and the [afternoon reconciliation](./codex-evening-reconciliation-2026-12-10.md) for current exact heads, artwork and release gates. All 33 routes load on three Chromium profiles. Survive V9 isolated owner visual acceptance is recorded (GH-102); 39 item assets and alternate layered rig approved overall, not integrated or physically gameplay-tested. Candidate Garden, Inbox and 33 catalog icons prepared; no new paid OpenArt provenance or live art claims. #146 current device/account candidate head 732df397fcb8feda39e17e85cbb01aff9c62885f, 7/7 workflows. Keep live XP, hosted restore and physical QA separate.
