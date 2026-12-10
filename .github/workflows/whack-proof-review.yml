@@ -4,6 +4,8 @@ on:
     paths:
       - 'docs/retro-game-hub/whack-proof-sql-review.sql'
       - 'tests/supabase/whack-proof-review.test.js'
+      - 'tests/whack-proof-session.test.cjs'
+      - 'minigame/whackgame.js'
       - '.github/workflows/whack-proof-review.yml'
       - 'tests/supabase/whack-proof-local-*.sql'
   workflow_dispatch:
@@ -15,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/supabase/whack-proof-review.test.js
+      - run: node --test tests/supabase/whack-proof-review.test.js tests/whack-proof-session.test.cjs
   postgres-behavior:
     runs-on: ubuntu-latest
     services:

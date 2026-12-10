@@ -149,11 +149,26 @@ startBtn.parentElement.appendChild(whackStatus);
 
 async function whackProof(run, action, target = null) {
   const params = { p_run: run.id, p_action: action, p_target: target };
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const assertCurrent = () => {
+    if (run.generation !== roundGeneration) throw new Error("Whack-a-Bug round abandoned");
+  };
+  const assertOwner = async () => {
+    assertCurrent();
     const session = await run.client.auth.getSession();
-    if (session.data?.session?.user?.id !== run.player) throw new Error("Arcade account changed");
+    assertCurrent();
+    const user = session.data?.session?.user;
+    if (session.error || user?.id !== run.player || user?.is_anonymous) {
+      throw new Error("Arcade account changed");
+    }
+  };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await assertOwner();
     const result = await run.client.rpc("retro_whack_proof", params).catch(() => null);
-    if (result && !result.error && result.data) return result.data;
+    assertCurrent();
+    if (result && !result.error && result.data) {
+      await assertOwner();
+      return result.data;
+    }
   }
   throw new Error("Whack-a-Bug XP connection unavailable");
 }
