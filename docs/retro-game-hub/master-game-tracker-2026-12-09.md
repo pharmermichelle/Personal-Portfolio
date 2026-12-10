@@ -1,70 +1,87 @@
-# Retro Game Hub — master 33-game tracker, 2026-12-09 cutoff
+# Retro Game Hub — 33-game evidence tracker
 
-Source: 33 unique canonical IDs extracted from `retro-game-hub.html` on main. **Status is evidence-limited, not a claim of release.** The #146 branch contains proposed device history across all 33 games with 7/7 CI green; production availability is not established. #147 contains isolated proof/XP integration with 6/6 CI green; no hosted SQL or live receipt validation. #148 contains offline Global Best verifier (Tic-Tac-Toe pilot only), 2/2 CI green; **no public verified global leaderboard**.
+Updated December 10, 2026. The hub HTML served by michellew.io matched the public catalog in main at `fcb3cdde6785182481947c51b3705126d4b5dd26` byte for byte. This establishes the catalog and served Hub version v1.0.8. Every title still needs direct evidence for live rewards, accessibility, cross-device restore and physical-device performance.
 
-Legend: **draft/CI** means candidate code tested in GitHub, not published; **unknown** means no current title-specific verified evidence; **not live** means the feature has not been published from these PRs. Account history is not cloud game-state save. Device Best history is not the same as saving a resumable game.
+Device metrics below describe draft #146 at `b0506e3dad28ac421e21391d32e9329248e8da40`. The synthetic persistence suite covered every ID. ↑ ranks higher scores first and ↓ ranks lower values first. The account selector lists all 33 titles and reads existing verified rows for the current owner. Coverage of score producers and populated account histories remains unknown per title. Global Best remains offline-only in #148, which pilots Tic-Tac-Toe.
 
-| Game ID | Device Best history | Account history | XP live / rule type | Resumable save/cloud restore | OpenArt art | Tutorial | Sound | Desktop/mobile real QA | Global Best |
-|---|---|---|---|---|---|---|---|---|---|
-| `simon-says` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `2048` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `minesweeper` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `word-scramble` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `hangman` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `reaction-time` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `five-dice-challenge` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `memory-match` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `four-in-a-row` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `heads-or-tails` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `higher-or-lower` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `rock-paper-scissors` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `tic-tac-toe` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `backyard-cornhole` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `brick-blitz` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `neon-pong` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `grass-snake` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `claws-vs-paws` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `cut-the-cheese` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `fallen-grid` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `revive-nature` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `rink-putt` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `hockey-gear-rush` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `survive-2026` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `acorn-ascent` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `bugged-out` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `coastline-cruiser` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `lemon-pound-cake` | #146 draft/CI | #146 draft/CI | #147 proof draft; live unverified | unknown | unknown | unknown | unknown | unknown | not live |
-| `wizards-mana` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `whack-a-bug` | #146 draft/CI | #146 draft/CI | #147 proof draft; live unverified | unknown | unknown | unknown | unknown | unknown | not live |
-| `ferret-life` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
-| `inbox-hero` | #146 draft/CI | #146 draft/CI | #147 proof draft; live unverified | unknown | unknown | unknown | unknown | unknown | not live |
-| `community-garden` | #146 draft/CI | #146 draft/CI | unknown | unknown | unknown | unknown | unknown | unknown | not live |
+XP, saves, onboarding and audio fields describe repository source or scoped test evidence. A cloud adapter indicates an integration whose cross-device restore still needs testing. Artwork tracks files or manifest evidence where available. OpenArt provenance and completeness remain unknown for every title. A scoped browser check may exercise visible UI, input and replay under mocked services. The [independent QA draft #150](https://github.com/pharmermichelle/Personal-Portfolio/pull/150) confirms Survive 2026 help and input affordances in source. See the [executive handoff](./codex-handoff-2026-12-10.md) for the exact browser and performance results and [game matrix](./game-matrix.md) for historical evidence.
 
-## Verification to collect tomorrow
+| Game ID | #146 device metric | XP rule in source or draft | Local save / cloud evidence | Onboarding | Sound / mute evidence | Art evidence | Browser evidence and gaps |
+|---|---|---|---|---|---|---|---|
+| `simon-says` | Rounds survived ↑ | Round 10 plus daily improvement | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Round failure and restart |
+| `2048` | Merge points ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Keyboard/touch move and reset |
+| `minesweeper` | Board clear score ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | First reveal, flag and reset. Scripted win/loss |
+| `word-scramble` | Correct words ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Five words and replay |
+| `hangman` | Correct words ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Five puzzles and replay |
+| `reaction-time` | Reaction points ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Five trials with early-tap rejection |
+| `five-dice-challenge` | Dice category points ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Five categories and replay |
+| `memory-match` | Pair score ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Eight pairs, dated record, profile and reload |
+| `four-in-a-row` | Wins ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Five-board loss series and reset |
+| `heads-or-tails` | Correct guesses ↑ | Server daily completion and improvement | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Mock server complete flow |
+| `higher-or-lower` | Correct guesses ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Ten guesses and replay |
+| `rock-paper-scissors` | Round wins ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Ten rounds and replay |
+| `tic-tac-toe` | Board wins ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Five boards and replay |
+| `backyard-cornhole` | Tournament score ↑ | Net points and 2/6/10 placement tiers | Guest recovery and account summary | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Tournament suites exist |
+| `brick-blitz` | Level-clear points ↑ | First clears | Device progress / cloud adapter | Unknown | Unknown | Unknown | Title-specific completion, accessibility and performance pending |
+| `neon-pong` | Best completed rally ↑ | Per-match tiers | Device stats / cloud adapter | Controls and XP guide | Unknown | Unknown | Title-specific completion, accessibility and performance pending |
+| `grass-snake` | Completed survival seconds ↑ | Records and time milestones | Device records and account-run code | Unknown | Unknown | Unknown | Title-specific completion, accessibility and performance pending |
+| `claws-vs-paws` | Battle seconds per level ↓ | Coins and unlocks | Device progress / cloud adapter | Replayable tutorial | Game audio code | Manifest artwork | Simulated battle result and visible tutorial steps |
+| `cut-the-cheese` | Shots per level ↓ | Guarded clears and cosmetics | Progress and inventory / cloud adapter | First-level tutorial | Unknown | Manifest artwork | Seeded level table displays shot ordering and assistance |
+| `fallen-grid` | Terminal campaign points ↑ | First clears | Cloud adapter | Unknown | Unknown | Unknown | Injected sector and terminal transitions, checkpoint retry |
+| `revive-nature` | Plots restored per biome ↑ | Unknown | Local ecosystem state | First-play tour | Unknown | Unknown | Simulated plot milestones and reload |
+| `rink-putt` | Strokes per hole ↓ | First clears | Cloud adapter and checkpoint | Unknown | Tracked puck sounds | Manifest artwork | Seeded hole ordering, checkpoint restore and next-hole state |
+| `hockey-gear-rush` | Unassisted Rush seconds per room ↓ | Room clears and wearables | Device progress | First-play and replay tutorial | Unknown | Manifest artwork | Seeded room history and tenths-of-a-second display |
+| `survive-2026` | Terminal score ↑ | Unknown | Device record. Resume unknown | Tutorial panel | Unknown | Catalog thumbnail missing in source audit | Title-specific completion, accessibility and performance pending |
+| `acorn-ascent` | Hint-free placements per branch ↓ | Verified branch clears and cosmetic | Device progress / cloud adapter | Hints | Unknown | Manifest artwork | Title-specific completion, accessibility and performance pending |
+| `bugged-out` | Terminal defense points ↑ | Unknown | Device checkpoint suite exists | Unknown | Unknown | Manifest artwork | Build clicks, checkpoint retry and injected terminal transitions. Desktop in catalog |
+| `coastline-cruiser` | Terminal driving score ↑ | Unknown | Device records. Resume unknown | Unknown | Unknown | Tracked art | Title-specific completion, accessibility and performance pending |
+| `lemon-pound-cake` | Uninterested passers at first full display ↓ | #147 draft. Daily proof, cap 12 | Resume and cloud unknown | Unknown | Unknown | Manifest artwork | Seeded final upgrade, terminal record and reload. Full timed browser run pending |
+| `wizards-mana` | Mana at tenth golem ↓ | Unknown | Device checkpoint suite exists | Unknown | Unknown | Unknown | Actual purchase after seeded ninth golem, save and reload. Full forge run pending |
+| `whack-a-bug` | Final 20-second score ↑ | #147 draft. At least five verified hits under configured daily rule | Guest best / optional account best. Resume unknown | Unknown | Unknown | Tracked art | Completed guest round, canceled round and record reload on #146. Guest replay on #147 |
+| `ferret-life` | Banked items at room unlock ↑ | Unknown | Local banked progress | Unknown | Unknown | Manifest artwork | Seeded banked-item room transition and reload. Desktop in catalog |
+| `inbox-hero` | Final three-life score ↑ | #147 draft. Ten turns, eight correct, lives remaining and minimum time. Cap 10 | Local checkpoint | Unknown | Unknown | Unknown | Seeded last-life transition and reload. Full browser session pending |
+| `community-garden` | Positive growth milestone ↑ | Unknown | Checkpoint suite exists | Unknown | Unknown | Unknown | Ten approval clicks, growth record, negative-action exclusion and reload |
 
-For each game: exact production commit and URL; XP enabled/rule and verified ledger receipt or no-XP explanation; local Device Best top 10; account top 10 and account isolation; manual/automatic/no resumable save and cloud restore; OpenArt asset status; tutorial/first-play guidance; mute/effects controls; real desktop and 320/390 px mobile completion/replay; performance and accessibility; dated tester evidence. **Do not mark unknown cells complete from catalog presence, generic CI, or earlier unlinked claims.**
+## Measured candidate startup
 
-Prioritize #146 independent review, then #147 SQL/XP authorization and authenticated QA, then #148 server-owned scoring trust boundary. See [executive handoff](./codex-handoff-2026-12-10.md) and [historical game matrix](./game-matrix.md).
+Local Chromium 156.0.8078.79 on the repository low profile (360px viewport, 6× CPU slowdown, 180 ms network latency). These are cold startup samples with external services blocked. The trace measures transfer and layout shift for this run. A separate Simon Says rerun on pinned Playwright Chromium 159 passed the 175,000-byte transfer budget at 174,769 bytes and matched main CLS at 0.322. Physical touch, accessibility and sustained gameplay performance remain open. The standalone browser suite distinguishes user-input tests from seeded checkpoints and simulated transitions.
 
+| Game ID | Cold bytes | CLS | LCP (ms) |
+|---|---:|---:|---:|
+| `simon-says` | 183,868 | 0.322 | 1724 |
+| `2048` | 160,471 | 0.697 | 4624 |
+| `minesweeper` | 160,471 | 0.261 | 2016 |
+| `word-scramble` | 160,471 | 0.261 | 2804 |
+| `hangman` | 160,471 | 0.261 | 1812 |
+| `reaction-time` | 160,471 | 0.261 | 2112 |
+| `five-dice-challenge` | 160,471 | 0.347 | 2844 |
+| `memory-match` | 165,154 | 0.261 | 2076 |
+| `four-in-a-row` | 160,471 | 0.261 | 2436 |
+| `heads-or-tails` | 161,917 | 0.261 | 3108 |
+| `higher-or-lower` | 160,471 | 0.261 | 2920 |
+| `rock-paper-scissors` | 160,471 | 0.261 | 3692 |
+| `tic-tac-toe` | 160,471 | 0.261 | 3120 |
+| `backyard-cornhole` | 161,917 | 0.531 | 1560 |
+| `brick-blitz` | 125,846 | 0.000 | 3740 |
+| `neon-pong` | 115,192 | 0.322 | 3600 |
+| `grass-snake` | 98,418 | 0.322 | 3284 |
+| `claws-vs-paws` | 606,407 | 0.322 | 13004 |
+| `cut-the-cheese` | 1,145,176 | 0.252 | 4444 |
+| `fallen-grid` | 102,183 | 0.261 | 3100 |
+| `revive-nature` | 132,758 | 0.000 | 2312 |
+| `rink-putt` | 2,181,170 | 0.343 | 1780 |
+| `hockey-gear-rush` | 212,196 | 0.000 | 4080 |
+| `survive-2026` | 136,521 | 0.000 | 1956 |
+| `acorn-ascent` | 345,811 | 0.261 | 3748 |
+| `bugged-out` | 88,741 | 0.251 | 1060 |
+| `coastline-cruiser` | 467,400 | 0.000 | 1412 |
+| `lemon-pound-cake` | 341,152 | 0.792 | 3792 |
+| `wizards-mana` | 81,875 | 0.192 | 2128 |
+| `whack-a-bug` | 99,389 | 0.000 | 1396 |
+| `ferret-life` | 307,259 | 0.240 | 3156 |
+| `inbox-hero` | 80,835 | 0.243 | 2124 |
+| `community-garden` | 81,299 | 0.252 | 1700 |
 
-## December 9 evening interim checkpoint (not midnight cutoff)
+## Evidence to collect
 
-The earlier 7/7 and 6/6 CI counts above belong to afternoon heads, not the latest evening commits. 
-| Candidate | Exact head | Base / evidence as last observed |
-|---|---|---|
-| [#146](https://github.com/pharmermichelle/Personal-Portfolio/pull/146) | `e60347372990e6261364f9f7e6bf76cf7ffb4cd0` | main; latest account-score history workflow [48406797234](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406797234) success, 6 other workflows queued/running when checked; previous catalog test [48406386266](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406386266) passed at be863b4. |
-| [#147](https://github.com/pharmermichelle/Personal-Portfolio/pull/147) | `7bdb33acd7fd85da3eb024c795b442ea3e35baf3` | base branch #146; PR metadata still reports older base dcbc5099, mergeability fluctuated during updates. 5/6 success, performance pending. Cake regression [48405834887](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48405834887) and disposable PostgreSQL [48405834975](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48405834975) passed. Reconcile against actual latest #146 before relying on integrated result. |
-| [#148](https://github.com/pharmermichelle/Personal-Portfolio/pull/148) | `22c58bca065dafd479c49b4f185b8404a7c053ce` | main; documentation-only successor to code/test head c83a0cad2df700d8e029ac8a02480a71e2c539eb, verifier [48406261225](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406261225) passed on code/test head; new head has no returned workflows at check. Offline only. |
-| [#126](https://github.com/pharmermichelle/Personal-Portfolio/pull/126) | `db9a8909b2541a25f8a37715a0c322ddc906a30f` | main; personal library, spotlight and analytics workflows passed; arcade browser [48406716995](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406716995) and performance pending. Overlaps #124/#125. |
-
-
-All 33 catalog IDs passed synthetic persistence/reload, duplicate prevention and independent game/stage storage on #146 code/test head `be863b4b44c1203852f3220227be60cfaf1e837f` ([workflow](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406386266)). This improves the **device history API** evidence for all rows; it does not establish real terminal gameplay, current production deployment, signed-in account rows, resumable saves or cross-device cloud restore. Latest #146 head also rejects malformed account-score coercion; focused account CI passed. No game has been newly certified for live XP, art, tutorial, sound, physical mobile QA or Global Best. Keep per-title unknowns until direct evidence exists.
-
-## December 9 evening — continuation checkpoint (not midnight)
-
-- #146 `b0506e3dad28ac421e21391d32e9329248e8da40`: previous head e6034737 failed performance (Simon 175008 vs 175000 bytes; low-profile CLS >0.1 in Classics plus Claws/Cheese/Rink/Acorn). Reduced Classics startup overhead by deferring history and preserving original completion timestamps; CSS formatting compaction, no changed performance budgets. [History CI](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48416951529) passed; [performance](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48416951609) and arcade regression running at observation. Do not mark CLS fixed until verified.
-- #147 `0d48c2b8ca614ca9630c8a7425d94753cfa8c218`: Cake checks account after successful proof receipt, rejects stale or anonymous account before applying receipt. [Restart regression](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48417059019) passed. No SQL changes. Exact-head other workflows pending. Compare current #146 vs #147: 9 base-only / 34 proof-only commits, common ancestor dcbc509980afa9d9fe4d9a8c088adfb7df3ef61b, no intersecting changed paths. Need current-base integrated testing; no merge or force-push performed.
-- #148 `e94c04e382521f2b5acc0dd95fa9c242eec321e3`: added process-lifetime bounded nonce tombstones, rejects backward/invalid clock, invalid limits and entropy failures, tested mixed outcomes. [Verifier CI](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48417217902) queued at observation. In-memory only; durable nonce history and transactions still needed. No production service.
-- #126 `db9a8909b2541a25f8a37715a0c322ddc906a30f`: 5/5 exact-head workflows passed including [performance](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406717045); ready for review only, no release approval inferred.
-
-Jira GH-154/155/156/157/158 updated. No merges, publication, production SQL, migrations edited or paid resources. No change to per-game live XP/save/art/tutorial evidence from these synthetic tests.
+For each title, verify the terminal gameplay event and score order, device reload and replay, private account history with populated rows, save/restore where applicable, real XP ledger receipts, audio and mute controls, tutorial, art provenance, physical desktop and mobile, keyboard and assistive technology, and per-route performance. Keep unsupported or untested fields open.
