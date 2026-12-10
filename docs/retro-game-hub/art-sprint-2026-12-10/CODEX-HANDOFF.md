@@ -52,3 +52,7 @@ If a destination already exists, review and resolve it explicitly; do not overwr
 5. Audit next titles before replacing game artwork; see full tracker. Keep real-game acceptance separate from isolated asset QA.
 
 Jira: GH-102 Survive regression, GH-118 catalog art, GH-156 tracker; GH-119 Cornhole wearables and GH-103 Acorn remain future review. No issue should be marked Done solely because artwork is prepared.
+
+## December 10 owner acceptance and current QA
+
+Michelle tested both isolated Survive V9 phone previews and approved overall art and wardrobe visuals; she requested publication and agreed to wait for integrated validation. GH-102 comment 10481 and #150 review 6285574083. The alternate layered rig is approved for integration, not proof of per-layer performance, gameplay or XP. No further isolated visual signoff needed. #150 head 19fb52fa1125d816edf5ffcd6c4dd71622e22e3b passed 3/3 hosted workflows; newer local render optimization achieved low p95 33.3/33.3 ms (50 ms budget), mid 16.8/16.7 ms (34 ms budget), before art integration. Prior over-budget samples above are historical. Re-run after assets are installed. No art integration, production deploy or unrelated release authorization. Full rig assets remain in Library ZIP, not the static JSON. See [current evening reconciliation](https://github.com/pharmermichelle/Personal-Portfolio/blob/docs/codex-handoff-20261209/docs/retro-game-hub/codex-evening-reconciliation-2026-12-10.md). Other art packs remain candidates awaiting review.
