@@ -169,3 +169,29 @@ test("invalid limits, backward clocks and entropy errors cannot progress an atte
  time=101;assert.equal(store.move(alice,id,1,0).reason,"opponent_source");
  assert.equal(store.move(alice,id,1,0).sequence,1);
 });
+
+test("only the owner can recover an interrupted attempt or terminal receipt",()=>{
+ const h=attemptFixture({ttlMs:100}),{store}=h;
+ const start=store.begin(alice,VERSION);
+ const id=start.id;
+ assert.equal(store.status(null,id).reason,"authentication");
+ assert.equal(store.status(bob,id).reason,"unavailable");
+ assert.equal(store.status(alice,id).lastReceipt,null);
+ const first=store.move(alice,id,1,0);
+ const recovered=store.status(alice,id);
+ assert.deepEqual(recovered.lastReceipt,first);
+ recovered.board[0]="forged";
+ recovered.lastReceipt.board[0]="forged";
+ assert.equal(store.status(alice,id).board[0],"X");
+ assert.equal(store.status(alice,id).lastReceipt.board[0],"X");
+ assert.equal(h.drawCount(),1);
+
+ const final=finishWins(store,alice,id);
+ const terminal=store.status(alice,id);
+ assert.equal(terminal.terminal,true);
+ assert.equal(terminal.completedBoards,5);
+ assert.deepEqual(terminal.lastReceipt,final);
+ assert.equal(store.status(bob,id).reason,"unavailable");
+ h.advance(100);
+ assert.equal(store.status(alice,id).reason,"unavailable");
+});

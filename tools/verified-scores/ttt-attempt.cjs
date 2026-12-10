@@ -44,6 +44,19 @@ function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.ran
     usedNonces.add(id);attempts.set(id,a);starts.set(owner,[...times,time]);
     return {ok:true,id,version:VERSION,expiresAt:a.expires,sequence:0,board:a.board.slice()};
   }
+  function status(session,id){
+    const owner=ownerOf(session);
+    if(!owner)return fail("authentication");
+    if(typeof id!=="string"||id.length>128)return fail("unavailable");
+    const time=readTime();if(time===null)return fail("clock");
+    const a=attempts.get(id);
+    if(!a||a.owner!==owner||a.expires<=time)return fail("unavailable");
+    return {
+      ok:true,version:VERSION,expiresAt:a.expires,sequence:a.seq,
+      board:a.board.slice(),completedBoards:a.results.length,terminal:a.done,
+      lastReceipt:a.last?structuredClone(a.last.receipt):null,
+    };
+  }
   function move(session,id,sequence,cell){
     const owner=ownerOf(session);
     if(!owner)return fail("authentication");
@@ -83,6 +96,6 @@ function createAttemptStore({now=Date.now,draw=crypto.randomInt,nonce=crypto.ran
     a.last={cell,receipt:structuredClone(receipt)};
     return receipt;
   }
-  return Object.freeze({begin,move});
+  return Object.freeze({begin,move,status});
 }
 module.exports={createAttemptStore};
