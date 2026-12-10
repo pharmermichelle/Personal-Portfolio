@@ -38,3 +38,45 @@ The combined proof/history branch carries the previously reviewed SQL unchanged.
 - Review `20261209010000_inbox_proof.sql` and `20261209020000_cake_proof.sql`. The Whack proof is still review SQL under `docs/retro-game-hub/`. Stage an orderable migration from that reviewed implementation and keep its reward disabled until policy is approved.
 - Perform and record a backup restore rehearsal before any production change. After approved SQL, verify the deployed RPCs with two controlled accounts and guest mode, including account switch during an in-flight request, lost responses, replay after a terminal receipt and a duplicate award on the same UTC day. Validate XP against ledger rows.
 - Whack now checks the current round and non-anonymous owner on both sides of a successful RPC. A restart cancels client receipt handling and disables retries for the abandoned round. A retry on the current round reuses the original request.
+
+## Core integration sprint approval packet
+
+The three artifacts were exercised in network-isolated PostgreSQL 17. The Inbox/Cake fixture and Whack fixture were dumped independently with `pg_dump -Fc` and restored into fresh databases. Restored ledger and reward-rule fingerprints and RPC execution ACLs matched the original fixtures. Whack's rewarded terminal receipt survived duplicate finish and a simulated UTC rollover with exactly one ledger entry. This rehearsal establishes local restore mechanics. Hosted backup identity, cluster roles and restore capabilities need production-owner evidence.
+
+| Order | Reviewed artifact | SHA-256 |
+| --- | --- | --- |
+| 1 | `supabase/migrations/20261209010000_inbox_proof.sql` | `2736e964bc4eb6cbc787283113cbbc1a1b3361b0c5d3cb3459f50658f57b8827` |
+| 2 | `supabase/migrations/20261209020000_cake_proof.sql` | `09716635adf6986c8bce9db25cdc59c8b051bb7f25c7609d674b1d20f311e767` |
+| 3 | `docs/retro-game-hub/whack-proof-sql-review.sql` | `d40557f38f036fca74f7ab493bfb31bc6a75da49ae6f9ed9331df157331ca3ed` |
+
+The third file is review SQL. Promote it byte for byte into a versioned migration and record the resulting exact head and migration filenames before requesting execution. Latest draft expectations are Inbox daily award capped at 10, Cake daily award capped at 12, and Whack daily award based on its configured cap with at least five verified hits in a 20-second run. Confirm the actual production rows, including missing or disabled registrations, before defining any activation plan. A separate policy approval is required for reward enablement.
+
+### Read-only production verification queries for the approved operator
+
+```sql
+select game_id, enabled, verification_tier, base_xp, cap_xp
+from public.game_xp_rules
+where game_id in ('inbox-hero', 'lemon-pound-cake', 'whack-a-bug')
+order by game_id;
+
+select n.nspname, p.oid::regprocedure as routine, p.prosecdef, p.proconfig,
+       has_function_privilege('anon', p.oid, 'execute') as anon_can_call,
+       has_function_privilege('authenticated', p.oid, 'execute') as authenticated_can_call
+from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+where p.proname in ('retro_inbox_proof', 'retro_cake_proof', 'retro_whack_proof')
+order by 1, 2;
+
+select game_id, source_key, sum(amount) as total, count(*) as receipt_count
+from public.xp_ledger
+where user_id = :qa_account_id
+  and game_id in ('inbox-hero', 'lemon-pound-cake', 'whack-a-bug')
+group by game_id, source_key;
+```
+
+Verify that public RPCs accept authenticated callers, reject anonymous sessions, expose no private proof table reads, and match expected argument types. Capture controlled-account totals before and after each receipt. A duplicate request must leave the ledger unchanged.
+
+### Approval and recovery sequence
+
+1. Confirm the target project, migration order, artifact checksums, schema prerequisites and a recoverable production restore point. Obtain separate written approval for the exact SQL package.
+2. Apply the approved schema package with reward rules disabled or absent. Run the read-only checks and the controlled-account verification plan. Obtain approval for any reward-rule activation and for the separately gated frontend head.
+3. If verification fails, keep or restore the previous Pages release. Ask the database operator to disable only affected rules if that change is approved, preserve existing ledger and proof records, and capture diagnostics. Any schema reversal or hosted point-in-time restore requires its own authorization and an impact review. A restore could remove unrelated writes made after the checkpoint.

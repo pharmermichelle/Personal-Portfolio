@@ -77,14 +77,12 @@ BEGIN
     RETURN jsonb_build_object('status','ready','starts_at',run.started_at,
       'server_now',v_now,'targets',run.targets);
   END IF;
-  IF run.play_day<>v_day THEN RETURN jsonb_build_object('status','day_changed'); END IF;
-  IF run.completed THEN
-    IF p_action='finish' THEN
-      RETURN jsonb_build_object('status','complete','awarded_xp',0,'verified_hits',
-        (SELECT count(*) FROM whack_proof_private.hits WHERE user_id=player AND run_id=p_run));
-    END IF;
-    RETURN jsonb_build_object('status','completed');
+  IF run.completed AND p_action='finish' THEN
+    RETURN jsonb_build_object('status','complete','awarded_xp',run.awarded_xp,'verified_hits',
+      (SELECT count(*) FROM whack_proof_private.hits WHERE user_id=player AND run_id=p_run));
   END IF;
+  IF run.play_day<>v_day THEN RETURN jsonb_build_object('status','day_changed'); END IF;
+  IF run.completed THEN RETURN jsonb_build_object('status','completed'); END IF;
   IF p_action='hit' THEN
     SELECT value INTO target FROM pg_catalog.jsonb_array_elements(run.targets)
       WHERE value->>'id'=p_target LIMIT 1;
