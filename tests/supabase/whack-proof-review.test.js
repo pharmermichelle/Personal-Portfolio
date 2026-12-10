@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const sql = fs.readFileSync(path.join(__dirname, '../../docs/retro-game-hub/whack-proof-sql-review.sql'), 'utf8');
+const sql = fs.readFileSync(path.join(__dirname, '../../supabase/migrations/20261210165412_whack_proof.sql'), 'utf8');
 test('private run and hit tables are protected', () => {
   assert.match(sql, /CREATE SCHEMA whack_proof_private/i);
   assert.match(sql, /ALTER TABLE whack_proof_private\.runs ENABLE ROW LEVEL SECURITY/i);

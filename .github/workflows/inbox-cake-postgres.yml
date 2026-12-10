@@ -4,7 +4,10 @@ on:
     paths:
       - 'supabase/migrations/20261209010000_inbox_proof.sql'
       - 'supabase/migrations/20261209020000_cake_proof.sql'
+      - 'supabase/migrations/20261210165412_whack_proof.sql'
       - 'tests/inbox-cake-postgres-smoke.sql'
+      - 'tests/supabase/xp-package-local.sql'
+      - 'tests/supabase/whack-proof-local-behavior.sql'
       - '.github/workflows/inbox-cake-postgres.yml'
   workflow_dispatch:
 jobs:
@@ -24,4 +27,4 @@ jobs:
       - name: Apply migrations and test against PostgreSQL
         run: |
           docker cp . proof-postgres:/work
-          docker exec -w /work -e PGPASSWORD=proof proof-postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d proof -f tests/inbox-cake-postgres-smoke.sql
+          docker exec -w /work -e PGPASSWORD=proof proof-postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d proof -f tests/supabase/xp-package-local.sql

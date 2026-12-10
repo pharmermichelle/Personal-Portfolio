@@ -1,5 +1,5 @@
 -- Run only in a disposable Supabase-compatible PostgreSQL database after installing
--- docs/retro-game-hub/whack-proof-sql-review.sql. DO NOT run against production.
+-- supabase/migrations/20261210165412_whack_proof.sql. DO NOT run against production.
 -- Structural security assertions; behavioral tests need isolated authenticated test users.
 DO $checks$
 DECLARE v_count integer;

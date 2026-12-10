@@ -24,7 +24,7 @@ BEGIN
  IF r->>'status'<>'complete' OR (r->>'awarded_xp')::integer<>0 THEN
    RAISE EXCEPTION 'repeat finish awarded XP: %',r;
  END IF;
- IF (SELECT count(*) FROM public.xp_ledger)<>0 THEN RAISE EXCEPTION 'ledger modified'; END IF;
+ IF (SELECT count(*) FROM public.xp_ledger WHERE game_id='whack-a-bug')<>0 THEN RAISE EXCEPTION 'ledger modified'; END IF;
 END $$;
 -- Cross-account run isolation
 SET request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';

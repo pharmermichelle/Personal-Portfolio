@@ -35,7 +35,7 @@ The combined proof/history branch carries the previously reviewed SQL unchanged.
 ## December 10 migration and session checklist
 
 - Confirm the target schema has Supabase `auth.uid()` and `auth.jwt()`, the `anon` and `authenticated` roles, private schema protection, the expected `game_xp_rules` columns, and an `xp_ledger` unique constraint on `(user_id, source_key, source_ref)`. Review the three RPC signatures, ownership, role grants, search paths and production rule rows against the target before asking for SQL approval.
-- Review `20261209010000_inbox_proof.sql` and `20261209020000_cake_proof.sql`. The Whack proof is still review SQL under `docs/retro-game-hub/`. Stage an orderable migration from that reviewed implementation and keep its reward disabled until policy is approved.
+- Review `20261209010000_inbox_proof.sql` and `20261209020000_cake_proof.sql`. The Whack proof is staged as `20261210165412_whack_proof.sql`. Keep its reward disabled until policy is approved.
 - Perform and record a backup restore rehearsal before any production change. After approved SQL, verify the deployed RPCs with two controlled accounts and guest mode, including account switch during an in-flight request, lost responses, replay after a terminal receipt and a duplicate award on the same UTC day. Validate XP against ledger rows.
 - Whack now checks the current round and non-anonymous owner on both sides of a successful RPC. A restart cancels client receipt handling and disables retries for the abandoned round. A retry on the current round reuses the original request.
 
@@ -47,9 +47,9 @@ The three artifacts were exercised in network-isolated PostgreSQL 17. The Inbox/
 | --- | --- | --- |
 | 1 | `supabase/migrations/20261209010000_inbox_proof.sql` | `1b3878613e392220d1fab84f1c0d2b852ff919a2312749c41f41ba27cb757c3a` |
 | 2 | `supabase/migrations/20261209020000_cake_proof.sql` | `cdbd41387cbdf1fe47365ade20c6fdda22a30295e5e851448ff1f2d057d59a95` |
-| 3 | `docs/retro-game-hub/whack-proof-sql-review.sql` | `d40557f38f036fca74f7ab493bfb31bc6a75da49ae6f9ed9331df157331ca3ed` |
+| 3 | `supabase/migrations/20261210165412_whack_proof.sql` | `a067375c41dee2a4a021f1bc8dd2b29d6fea148273b72e5cbf93e693662b9426` |
 
-The third file is review SQL. Promote it byte for byte into a versioned migration and record the resulting exact head and migration filenames before requesting execution. Latest draft expectations are Inbox daily award capped at 10, Cake daily award capped at 12, and Whack daily award based on its configured cap with at least five verified hits in a 20-second run. Confirm the actual production rows, including missing or disabled registrations, before defining any activation plan. A separate policy approval is required for reward enablement.
+The Whack migration was promoted from its reviewed artifact with only the file header changed. Verify target migration history and record the exact approval head before execution. Latest draft expectations are Inbox daily award capped at 10, Cake daily award capped at 12, and Whack daily award based on its configured cap with at least five verified hits in a 20-second run. Confirm the actual production rows, including missing or disabled registrations, before defining any activation plan. A separate policy approval is required for reward enablement.
 
 ### Read-only production verification queries for the approved operator
 

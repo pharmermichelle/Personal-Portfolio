@@ -1,4 +1,4 @@
--- REVIEW-ONLY: not a migration; requires isolated PostgreSQL execution and explicit deployment approval.
+-- Versioned Whack proof migration. Apply only after separate database release approval.
 -- Designed for Supabase auth, game_xp_rules, xp_ledger. Does not enable rewards.
 CREATE SCHEMA whack_proof_private;
 REVOKE ALL ON SCHEMA whack_proof_private FROM PUBLIC, anon, authenticated;

@@ -3,7 +3,7 @@ Updated 2026-12-08. This document is planning only: **no production SQL or front
 
 ## What is complete
 - Whack-a-Bug frontend proof integration ported onto current gameplay in draft PR #117, preserving keyboard controls, save integration, result panel and guest fallback.
-- SQL implementation staged at `docs/retro-game-hub/whack-proof-sql-review.sql` (not in deployable migrations), contract at `docs/retro-game-hub/whack-proof-backend-contract.md`, isolated SQL security assertions at `tests/supabase/whack-proof-contract.sql`.
+- SQL implementation staged at `supabase/migrations/20261210165412_whack_proof.sql` (versioned for separate approval), contract at `docs/retro-game-hub/whack-proof-backend-contract.md`, isolated SQL security assertions at `tests/supabase/whack-proof-contract.sql`.
 - GitHub static review, arcade regression and performance checks passed on earlier heads; recheck newest head before approval.
 - Read-only production audit confirmed `retro_whack_proof` absent and Whack reward rule disabled (zero XP).
 - Cards/RPS draft PR #114 has three green workflows, but hosted proof backend is not deployed.

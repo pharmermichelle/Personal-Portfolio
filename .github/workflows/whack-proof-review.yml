@@ -2,7 +2,7 @@ name: Whack proof static review
 on:
   pull_request:
     paths:
-      - 'docs/retro-game-hub/whack-proof-sql-review.sql'
+      - 'supabase/migrations/20261210165412_whack_proof.sql'
       - 'tests/supabase/whack-proof-review.test.js'
       - 'tests/whack-proof-session.test.cjs'
       - 'minigame/whackgame.js'
@@ -46,5 +46,5 @@ jobs:
       - name: Create disposable schema and execute SQL
         run: |
           psql -v ON_ERROR_STOP=1 -f tests/supabase/whack-proof-local-fixture.sql
-          psql -v ON_ERROR_STOP=1 -f docs/retro-game-hub/whack-proof-sql-review.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261210165412_whack_proof.sql
           psql -v ON_ERROR_STOP=1 -f tests/supabase/whack-proof-local-behavior.sql
