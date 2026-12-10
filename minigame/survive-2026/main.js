@@ -661,8 +661,12 @@
   function resize() {
     const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
     const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.floor(rect.width * dpr);
-    canvas.height = Math.floor(rect.height * dpr);
+    const width = Math.floor(rect.width * dpr);
+    const height = Math.floor(rect.height * dpr);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     state.width = rect.width;
     state.height = rect.height;
@@ -710,25 +714,25 @@
     return parts.join(" · ");
   }
 
+  function updateText(element, value) {
+    if (element.textContent !== value) element.textContent = value;
+  }
+
   function updateHud() {
     const p = state.player;
-    ui.scoreValue.textContent = Math.floor(state.score).toLocaleString();
-    ui.timeValue.textContent = `${state.elapsed.toFixed(1)}s`;
+    updateText(ui.scoreValue, Math.floor(state.score).toLocaleString());
+    updateText(ui.timeValue, `${state.elapsed.toFixed(1)}s`);
 
-    if (isMobileWidth()) {
-      ui.heartsValue.textContent = `❤️ ${p.hearts}/${config.maxHearts}${p.shields > 0 ? `  🛡 ${p.shields}` : ""}`;
-    } else {
-      ui.heartsValue.textContent =
-        "❤️".repeat(p.hearts) +
+    const hearts = isMobileWidth()
+      ? `❤️ ${p.hearts}/${config.maxHearts}${p.shields > 0 ? `  🛡 ${p.shields}` : ""}`
+      : "❤️".repeat(p.hearts) +
         "🖤".repeat(Math.max(0, config.maxHearts - p.hearts)) +
         (p.shields > 0 ? `  🛡${p.shields}` : "");
-    }
+    updateText(ui.heartsValue, hearts);
 
     const effectSummary = buildEffectSummary();
     const baseText = `Chaos Level ${state.difficultyLevel} · ${getDifficultyLabel(state.difficultyLevel)}`;
-    ui.difficultyText.textContent = effectSummary
-      ? `${baseText} · ${effectSummary}`
-      : baseText;
+    updateText(ui.difficultyText, effectSummary ? `${baseText} · ${effectSummary}` : baseText);
   }
 
   function getWardrobeDisplay(lane, tier) {
@@ -1928,6 +1932,7 @@
     });
 
     window.addEventListener("resize", resize);
+    new ResizeObserver(resize).observe(canvas);
 
     requestAnimationFrame(frame);
   }
