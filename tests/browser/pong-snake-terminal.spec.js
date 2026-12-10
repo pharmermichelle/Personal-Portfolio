@@ -165,3 +165,24 @@ test('Neon Pong registers the CPU terminal point and persists the loss', async (
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('retro:neon-pong:stats:v1'))))
     .toMatchObject({ matches: 1, wins: 0 });
 });
+
+test('Grass Snake swipes upward to collect a bug off its starting row', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Requires a touch profile.');
+  // The first bug spawns two cells above the starting head.
+  await page.addInitScript(() => { Math.random = () => 0.439; });
+  await page.goto('/minigame/grass-snake/index.html');
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await page.locator('#start').tap();
+  await expect(page.locator('#overlay')).toBeHidden();
+  const board = page.locator('#board');
+  await board.scrollIntoViewIfNeeded();
+  const bounds = await board.boundingBox();
+  const x = Math.round(bounds.x + bounds.width / 2);
+  const y = Math.round(bounds.y + bounds.height / 2);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - 65 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.clock.runFor(520);
+  await expect(page.locator('#bugs')).toHaveText('1');
+});
