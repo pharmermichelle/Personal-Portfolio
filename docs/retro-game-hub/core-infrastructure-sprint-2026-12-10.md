@@ -69,3 +69,7 @@ PR #148 `f3151f49a6a6f59efffd56db2f42641552f7b476` adds a private single-host SQ
 | Analytics, ads and performance | Analytics and ad boundary regressions pass with mocks. Consent and live delivery need owner verification. GH-159 tracks shared layout shift without changing budgets. |
 
 Jira GH-157 and GH-158 remain In Review. GH-154, GH-155 and GH-156 remain In Progress. Session 2 work remains on its separate branches. Release, production SQL and public scoring were kept behind their approval gates.
+
+## Afternoon exact-head refresh
+
+See [afternoon reconciliation](./codex-evening-reconciliation-2026-12-10.md). Latest #146 732df397fcb8feda39e17e85cbb01aff9c62885f (7/7), #147 7892a034e4ccb491e15b627ec7eecc0311196a90 (7/7, base matches #146), #148 446261fa139728d4c3e66d4ff8e9b514670ac867 (2/2). #153 e1bb3aeeb2dd39cf052505a4641f6aea7beb16f2 (3/3), pinned Simon CLS 0.064 vs 0.322; broaden tests. #152 ac85cb24dd75ad089a58fabbba154d374ea8d5d7 (1/1), local referral prototype only, no live UI or reward. All earlier production, owner and SQL gates remain. #126 frozen 5/5; physical acceptance not evidenced. No automatic publication.
