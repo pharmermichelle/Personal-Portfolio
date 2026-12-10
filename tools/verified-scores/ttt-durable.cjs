@@ -3,6 +3,7 @@
 const { closeSync, constants, fstatSync, openSync, statSync } = require("node:fs");
 const { dirname, resolve } = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
+const { encode, decode } = require("./ttt-state-codec.cjs");
 const { createAttemptStore, makeState } = require("./ttt-attempt.cjs");
 
 // A private, single-host pilot. The caller supplies a server-side session verifier.
@@ -68,18 +69,6 @@ function openDurableAttempts(filename, { authenticate, attemptOptions } = {}) {
     status(request, id) { return perform(request, "status", [id]); },
     close() { db.close(); },
   });
-}
-
-function encode({ attempts, starts, usedNonces, latestTime }) {
-  return JSON.stringify({ attempts: [...attempts], starts: [...starts], usedNonces: [...usedNonces], latestTime });
-}
-
-function decode(payload) {
-  const { attempts, starts, usedNonces, latestTime } = JSON.parse(payload);
-  if (![attempts, starts, usedNonces].every(Array.isArray) || !Number.isSafeInteger(latestTime)) {
-    throw new Error("Invalid stored attempt state");
-  }
-  return { attempts: new Map(attempts), starts: new Map(starts), usedNonces: new Set(usedNonces), latestTime };
 }
 
 module.exports = { openDurableAttempts };

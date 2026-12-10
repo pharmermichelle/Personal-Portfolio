@@ -5,6 +5,8 @@ on:
       - 'tools/verified-scores/**'
       - 'tests/ttt-verified-replay.test.cjs'
       - 'tests/ttt-durable.test.cjs'
+      - 'tests/ttt-hosted.test.cjs'
+      - 'tests/supabase/ttt-hosted-storage.sql'
       - '.github/workflows/ttt-verified-replay.yml'
   workflow_dispatch:
 permissions:
@@ -18,4 +20,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/ttt-verified-replay.test.cjs tests/ttt-durable.test.cjs
+      - run: node --test tests/ttt-verified-replay.test.cjs tests/ttt-durable.test.cjs tests/ttt-hosted.test.cjs
+  hosted-storage-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker run --rm --network none -e POSTGRES_HOST_AUTH_METHOD=trust -d --name ttt-store \
+            -v "$PWD:/source:ro" postgres:17
+          trap 'docker stop ttt-store' EXIT
+          for attempt in {1..30}; do
+            if docker exec ttt-store pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec ttt-store psql -h 127.0.0.1 -U postgres -X -f /source/tests/supabase/ttt-hosted-storage.sql
