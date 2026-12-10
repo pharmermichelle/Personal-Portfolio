@@ -73,3 +73,7 @@ Evidence refreshed 2026-12-10 11:36 UTC. Main `fcb3cdde6785182481947c51b3705126d
 | [#150](https://github.com/pharmermichelle/Personal-Portfolio/pull/150) | Yes | `e5b158841649d3e9cccb21ce25ed7ab2899e4745` | `fcb3cdde6785182481947c51b3705126d4b5dd26` | 0 / 1 | clean | No exact-head workflow returned |
 
 PR #149 will acquire a new head when this audit is committed. The row captures its pre-update documentation head. GitHub returned HTTP 403 for the classic branch-protection settings, and the repository rules endpoint returned an empty list for main. The inventory lists observed workflows. Repository and project release gates apply.
+
+## Afternoon inventory refresh
+
+The [afternoon reconciliation](./codex-evening-reconciliation-2026-12-10.md) records all 42 open PRs with exact heads/base branches and dispositions as checked, and exact-head 40/40 runs for 11 priority candidates. Earlier workflow statuses and counts are historical. No merge or deployment made in this audit.
