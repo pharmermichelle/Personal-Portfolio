@@ -31,7 +31,7 @@ begin
  end if;
  select * into r from retro_proof_private.cake_runs where run_id=p_run for update;
  if not found or r.user_id<>u then raise exception 'Run unavailable' using errcode='28000'; end if;
- if r.play_day<>d then return jsonb_build_object('status','day_changed'); end if;
+ if r.play_day<>d and not (r.finished and p_step=r.step and r.last_action is not distinct from p_action and r.last_target is not distinct from p_target) then return jsonb_build_object('status','day_changed'); end if;
  if p_step=0 and p_action='start' then return jsonb_build_object('status','ready'); end if;
  -- Exact retries must replay the original receipt, including a terminal XP award.
  if p_step=r.step and r.last_action=p_action and r.last_target is not distinct from p_target then return r.last_receipt; end if;

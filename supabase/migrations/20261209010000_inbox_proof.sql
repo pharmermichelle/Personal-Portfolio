@@ -31,7 +31,7 @@ begin
  end if;
  select * into r from retro_proof_private.inbox_runs where run_id=p_run for update;
  if not found or r.user_id<>u then raise exception 'Run unavailable' using errcode='28000'; end if;
- if r.play_day<>d then return jsonb_build_object('status','day_changed'); end if;
+ if r.play_day<>d and not (r.finished and p_turn=r.turn and r.actions[p_turn] is not distinct from p_action) then return jsonb_build_object('status','day_changed'); end if;
  if p_turn=0 then return jsonb_build_object('status','ready','item',r.items[1]); end if;
  if p_action is null or p_action not in ('approve','delete','moderate') then raise exception 'Invalid action' using errcode='22023'; end if;
  if p_turn<=r.turn then

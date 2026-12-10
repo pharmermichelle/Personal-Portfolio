@@ -41,12 +41,12 @@ The combined proof/history branch carries the previously reviewed SQL unchanged.
 
 ## Core integration sprint approval packet
 
-The three artifacts were exercised in network-isolated PostgreSQL 17. The Inbox/Cake fixture and Whack fixture were dumped independently with `pg_dump -Fc` and restored into fresh databases. Restored ledger and reward-rule fingerprints and RPC execution ACLs matched the original fixtures. Whack's rewarded terminal receipt survived duplicate finish and a simulated UTC rollover with exactly one ledger entry. This rehearsal establishes local restore mechanics. Hosted backup identity, cluster roles and restore capabilities need production-owner evidence.
+The three artifacts were exercised in network-isolated PostgreSQL 17. The Inbox/Cake fixture and Whack fixture were dumped independently with `pg_dump -Fc` and restored into fresh databases. Restored ledger and reward-rule fingerprints and RPC execution ACLs matched the original fixtures. All three rewarded terminal receipts survived exact retries after simulated UTC rollover without extra ledger writes. Previous-day starts and unfinished progression remain closed. This rehearsal establishes local restore mechanics. Hosted backup identity, cluster roles and restore capabilities need production-owner evidence.
 
 | Order | Reviewed artifact | SHA-256 |
 | --- | --- | --- |
-| 1 | `supabase/migrations/20261209010000_inbox_proof.sql` | `2736e964bc4eb6cbc787283113cbbc1a1b3361b0c5d3cb3459f50658f57b8827` |
-| 2 | `supabase/migrations/20261209020000_cake_proof.sql` | `09716635adf6986c8bce9db25cdc59c8b051bb7f25c7609d674b1d20f311e767` |
+| 1 | `supabase/migrations/20261209010000_inbox_proof.sql` | `1b3878613e392220d1fab84f1c0d2b852ff919a2312749c41f41ba27cb757c3a` |
+| 2 | `supabase/migrations/20261209020000_cake_proof.sql` | `cdbd41387cbdf1fe47365ade20c6fdda22a30295e5e851448ff1f2d057d59a95` |
 | 3 | `docs/retro-game-hub/whack-proof-sql-review.sql` | `d40557f38f036fca74f7ab493bfb31bc6a75da49ae6f9ed9331df157331ca3ed` |
 
 The third file is review SQL. Promote it byte for byte into a versioned migration and record the resulting exact head and migration filenames before requesting execution. Latest draft expectations are Inbox daily award capped at 10, Cake daily award capped at 12, and Whack daily award based on its configured cap with at least five verified hits in a 20-second run. Confirm the actual production rows, including missing or disabled registrations, before defining any activation plan. A separate policy approval is required for reward enablement.

@@ -79,8 +79,10 @@ begin
  end loop;
  if receipt->>'status'<>'complete' or (receipt->>'awarded_xp')::int<>10 then raise exception 'Inbox completion failed: %',receipt; end if;
  if (select count(*) from public.xp_ledger where user_id=current_setting('test.user_id')::uuid and game_id='inbox-hero')<>1 then raise exception 'Inbox award ledger incorrect'; end if;
+ update retro_proof_private.inbox_runs set play_day=play_day-1 where run_id=rid;
+ if public.retro_inbox_proof(rid,0,null)->>'status' is distinct from 'day_changed' then raise exception 'Inbox stale start reopened'; end if;
  receipt:=public.retro_inbox_proof(rid,10,act);
- if (receipt->>'status')<>'complete' then raise exception 'Inbox replay not idempotent'; end if;
+ if (receipt->>'status')<>'complete' or (receipt->>'awarded_xp')::int<>10 then raise exception 'Inbox rollover replay not idempotent'; end if;
 end $$;
 -- A second completed run on the same UTC day cannot mint another award.
 do $$
@@ -107,6 +109,9 @@ begin
   if receipt->>'status' not in ('played','complete') then raise exception 'Cake purchase failed at %: %',target,receipt; end if;
  end loop;
  if receipt->>'status'<>'complete' or (receipt->>'awarded_xp')::int<>12 then raise exception 'Cake completion XP failed: %',receipt; end if;
+ update retro_proof_private.cake_runs set play_day=play_day-1 where run_id=rid;
+ if public.retro_cake_proof(rid,9,'buy',9) is distinct from receipt then raise exception 'Cake rollover replay changed receipt'; end if;
+ if public.retro_cake_proof(rid,0,'start',0)->>'status' is distinct from 'day_changed' then raise exception 'Cake stale start reopened'; end if;
  if (select count(*) from public.xp_ledger where game_id='lemon-pound-cake' and user_id=current_setting('test.user_id')::uuid)<>1 then raise exception 'Cake ledger incorrect'; end if;
 end $$;
 select 'extended proof award and daily dedup tests passed' as result;
