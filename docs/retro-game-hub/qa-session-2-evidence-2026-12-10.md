@@ -61,3 +61,36 @@ The same Chromium 156 binary and 8-second runtime probe ran at 360×800 with 6×
 | Mid | 66.6 ms | 50.0 ms | 34 ms | 23 → 4 |
 
 These are single-run comparisons. The checker also flagged candidate low-profile heap growth during gameplay, with heap falling from 3.59 MB to 1.18 MB after returning to the hub. The thresholds are unchanged. [Raw runtime measurements](./qa-survive-runtime-comparison-2026-12-10.json)
+
+## Optimization and feature QA continuation
+
+The prior #150 head `dce57abd7a12b27d5f5bd62286d098fb2aa0836a` passed analytics and all four performance jobs. Its hosted browser job failed when a single simulated time jump ended before mobile Neon Pong reached seven points. The updated regression freezes the clock and advances in bounded steps to a visible terminal overlay. It accepts the actual winner on the full playthrough and tests both seventh-point boundaries separately.
+
+| Game | Locally verified | Remaining gate |
+| --- | --- | --- |
+| Survive 2026 | Desktop and touch hazard loss, result summary, fresh replay, timer reset and device record reload. At `9fa0bdb0e72023d71636c0d538c625590b9364c0` the opaque canvas reduces narrow-screen raster work by using logical resolution, reuses the gradient and skyline, and schedules frames only while running. Gameplay logic and artwork files stayed out of the change. | Physical-device frame pacing and legibility, keyboard movement and focus. |
+| Neon Pong | Full match, rally, rematch and device stats on both profiles. Seeded seventh-point win and loss use the real scoring loop. The winning fixture sent one completion with the expected attempt and 7–5 score and displayed the mocked receipt. | Natural player-win coverage across both profiles, physical drag, and live reward/account-best verification. |
+| Grass Snake | Tail collision, replay and device record; keyboard/touch button steering and a scored emulated swipe. A separate signed-in fixture sent one checkpoint at 10 seconds and displayed returned XP. | Physical swipe, live milestones and server-side duplicate prevention. |
+| Coastline Cruiser | `083ddbe97289ff2c424ca05de5ff21094dafdb47` resets lane and runtime state on replay and preserves the finished score if replay precedes the initials prompt. Six local checks and the exact-head hosted browser workflow passed. | Physical steering, extended play and Session 1 history integration. |
+| Hockey Gear Rush | First-play tutorial steps and initial focus, equipment pickup, room clear and Room 2 unlock after reload. | Later rooms, physical rotation and crowded touch targets, signed-in XP/duplicate prevention. |
+| Revive Nature | `94d2b9e8c4ef4c55001d5715c4361170a83a426b` handles blocked device storage. First purchase now starts the game, the tour dismisses, watering works, and manual save reports failure accurately. Normal save/reload also passed. | Full biome restoration and physical touch. |
+
+The combined Chromium run passed 23 checks with three viewport-specific skips. Desktop was 1280×800 and touch was 390×844 except for the existing 320 px narrow tutorial coverage. Browser tests used local services with external ads blocked. Production release and live account verification remain owner-gated.
+
+### Survive repeat performance
+
+| Profile | Two post-change p95 samples | Budget |
+| --- | ---: | ---: |
+| Low, 360×800 at 6× CPU throttle | 33.3 / 33.3 ms | 50 ms |
+| Mid, 390×844 at 4× CPU throttle | 16.8 / 16.7 ms | 34 ms |
+| Desktop, 1280×800 at 1× CPU scale | 16.7 ms | Desktop diagnostic |
+
+Chromium 156 retained the existing mobile viewport, device and throttle settings. The low-profile checker no longer flagged in-run heap growth on either repeat. The low samples used 3.14–3.38 MB during play and fell to about 1.14 MB after navigation and forced collection; those values exercise short sessions. The narrow canvas trades high-density raster sharpness for less frame work. [Raw Survive samples](./qa-runtime-optimization-2026-12-10.json)
+
+A separate 30-second low-profile diagnostic forced GC before start, after gameplay and after returning to the hub. It measured 0.92 MB, 2.05 MB and 1.19 MB respectively, with 33.3 ms p95. This establishes the short-run retained heap at those points. Longer in-game runs are still needed to characterize steady-state retention.
+
+Both Coastline profiles also passed the unchanged budget checker on the exact #151 follow-up, each at 16.8 ms p95. The raw samples are in the same measurement file.
+
+### Owner and integration handoff
+
+Use the [phone checklist](./physical-phone-qa.md) for physical-device evidence. Compare both draft heads with Session 1's history branch at integration time, especially Survive and Coastline where game scripts overlap. Game art and related visual review remain with the OpenArt session.
