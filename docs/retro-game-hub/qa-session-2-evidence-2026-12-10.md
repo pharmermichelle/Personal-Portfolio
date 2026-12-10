@@ -40,3 +40,24 @@ Both profiles completed the scripted first action for Revive Nature, Survive 202
 - **Low:** confirm OpenArt provenance, assess gameplay artwork and sound cues title by title, and confirm the disposition of the unused Survive thumbnail path. [GH-156](https://michellew-team.atlassian.net/browse/GH-156)
 
 [Draft #150](https://github.com/pharmermichelle/Personal-Portfolio/pull/150) contains the Survive and Cake fixes, plus catalog and game-specific QA. [Draft #151](https://github.com/pharmermichelle/Personal-Portfolio/pull/151) isolates Coastline so its game-script overlap with #146 can be reviewed independently.
+
+## Terminal gameplay follow-up
+
+Chromium desktop at 1280×800 and Pixel 7 touch emulation at 390×844 used the local browser fixtures. Randomness and per-test clocks make the game events reproducible. Tests start, steer and replay through visible controls.
+
+| Game | Reproduction and result | Change and open verification |
+| --- | --- | --- |
+| Survive 2026 | Start and steer onto a seeded path of bills. Three collisions show the summary and hit count. Replay resets the timer. Before the fix the canvas backing height differed from CSS height by 251 device pixels on desktop and 760 on touch. | `eb8866156e7975baa77f47b951f7f7b02e1540d5` observes layout-driven canvas size changes and skips redundant HUD text writes. Frame pacing remains above both local budgets. Physical touch remains pending. [GH-102](https://michellew-team.atlassian.net/browse/GH-102) |
+| Neon Pong | Move the blue paddle with mouse or drag, return a seeded serve, finish at seven points, rematch at 0–0 and reload to verify the saved rally and match count. | `ef59cddc008dc4a46267d996d665c9e8d51f2276` adds coverage. A player win, physical-device drag and live account/XP behavior remain pending. [GH-94](https://michellew-team.atlassian.net/browse/GH-94) |
+| Grass Snake | Eat two seeded bugs, make three turns with arrow keys or touch buttons, reach tail collision, replay with zero bugs and reload to verify device best time. | `ef59cddc008dc4a46267d996d665c9e8d51f2276` adds coverage. Physical touch swipes and live XP milestones remain pending. [GH-95](https://michellew-team.atlassian.net/browse/GH-95) |
+
+### Survive render-loop comparison
+
+The same Chromium 156 binary and 8-second runtime probe ran at 360×800 with 6× CPU throttling and 180 ms network latency, and at 390×844 with 4× CPU throttling and 100 ms network latency. Both use 2× device scale. The mid-profile CDP CPU samples identified `updateHud` as the largest named game function before the change (117 self samples of 6,977, versus 90 of 6,890 afterward). The game replaced score, time, hearts and difficulty text on every update even when the displayed values matched. The updated render loop compares the displayed values before writing.
+
+| Profile | Baseline p95 | Candidate p95 | Budget | Long tasks before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Low | 83.4 ms | 66.7 ms | 50 ms | 115 → 20 |
+| Mid | 66.6 ms | 50.0 ms | 34 ms | 23 → 4 |
+
+These are single-run comparisons. The checker also flagged candidate low-profile heap growth during gameplay, with heap falling from 3.59 MB to 1.18 MB after returning to the hub. The thresholds are unchanged. [Raw runtime measurements](./qa-survive-runtime-comparison-2026-12-10.json)
