@@ -683,8 +683,6 @@ function submitScore() {
     localStorage.setItem(highScoresKey, JSON.stringify(highScores));
   } catch (_) { /* Keep the in-memory leaderboard when storage is unavailable. */ }
   updateScoreDropdown();
-
-  initialsInput.value = "";
 }
 function updateScoreDropdown() {
   const list = document.getElementById("highScoresList");
