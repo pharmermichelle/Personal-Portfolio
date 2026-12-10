@@ -1,16 +1,4 @@
 const canvas = document.getElementById("gameCanvas");
-// Resize canvas based on screen size
-function resizeCanvas() {
-  const screenWidth = window.innerWidth;
-  const scale = screenWidth / 800;
-  canvas.width = 800;
-  canvas.height = 400;
-  canvas.style.transform = `scale(${scale})`;
-  canvas.style.transformOrigin = "top left";
-  document.body.style.height = `${400 * scale + 100}px`; // extra space for buttons
-}
-resizeCanvas();
-window.addEventListener("resize", resizeCanvas);
 const ctx = canvas.getContext("2d");
 
 const lanes = [100, 350, 625];
@@ -726,8 +714,8 @@ document.addEventListener("keydown", (e) => {
 canvas.addEventListener("click", (e) => {
   if (!resetBtn.visible) return;
   const rect = canvas.getBoundingClientRect();
-  const mx = (e.clientX - rect.left) * canvas.width / rect.width;
-  const my = (e.clientY - rect.top) * canvas.height / rect.height;
+  const mx = (e.clientX - rect.left - canvas.clientLeft) * canvas.width / canvas.clientWidth;
+  const my = (e.clientY - rect.top - canvas.clientTop) * canvas.height / canvas.clientHeight;
 
   if (
     mx >= resetBtn.x &&
