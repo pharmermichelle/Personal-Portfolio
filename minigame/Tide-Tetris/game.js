@@ -60,6 +60,7 @@ let lastTime = 0;
 
 let level = 1;
 let linesCleared = 0;
+let sectorStartLines = 0;
 let score = 0;
 let gameOver = false;
 
@@ -68,7 +69,7 @@ const GRID_CHECKPOINT_KEY = "retro-fallen-grid-checkpoint-v1";
 function readGridCheckpoint(){
   try{
     const c=JSON.parse(localStorage.getItem(GRID_CHECKPOINT_KEY)||"null");
-    if(!c||c.version!==1||!Number.isInteger(c.level)||c.level<2||c.level>LEVEL_COUNT||!Number.isSafeInteger(c.lines)||c.lines<(c.level-1)*3||c.lines>LEVEL_COUNT*3+20||!Number.isSafeInteger(c.score)||c.score<0||c.score>1000000||typeof c.complete!=="boolean"||(c.complete&&(c.level!==LEVEL_COUNT||c.lines<LEVEL_COUNT*3)))return null;
+    if(!c||c.version!==1||!Number.isInteger(c.level)||c.level<2||c.level>LEVEL_COUNT||!Number.isSafeInteger(c.lines)||c.lines<(c.level-1)*3||c.lines>LEVEL_COUNT*6||!Number.isSafeInteger(c.score)||c.score<0||c.score>1000000||typeof c.complete!=="boolean"||(c.complete&&(c.level!==LEVEL_COUNT||c.lines<LEVEL_COUNT*3)))return null;
     return c;
   }catch{return null;}
 }
@@ -407,6 +408,7 @@ function updateHud() {
 }
 
 function startLevel(levelIndex) {
+  sectorStartLines = linesCleared;
   debris = [];
   setStatus("SECTOR " + levelIndex + " // RESTORE THE GRID");
   board = generateHalfFilledBoard(levelIndex);
@@ -461,7 +463,7 @@ function drop() {
       return;
     }
 
-    if (linesCleared >= level * 3) {
+    if (linesCleared - sectorStartLines >= 3) {
       window.RetroLevelXP?.complete(level);
       saveGridCheckpoint(level>=LEVEL_COUNT);
       if(level>=LEVEL_COUNT){
@@ -545,6 +547,7 @@ function update(time = performance.now()) {
 }
 
 document.addEventListener("keydown", e => {
+  if (e.code === "Space" && e.target instanceof HTMLElement && e.target.closest("button, summary, a")) return;
   if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(e.code)) e.preventDefault();
   if (e.code === "KeyP" || e.code === "Escape") { setPaused(!paused); return; }
   if (gameOver || paused) return;
@@ -600,6 +603,9 @@ function bindControl(button, action, options = {}) {
     }
   });
 
+  button.addEventListener("click", event => {
+    if (event.detail === 0) runIfPlaying(action);
+  });
   button.addEventListener("pointerup", stop);
   button.addEventListener("pointercancel", stop);
   button.addEventListener("lostpointercapture", stop);
