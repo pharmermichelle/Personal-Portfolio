@@ -1,0 +1,270 @@
+{
+  "artSource": "ff8ffeda55396cb1ec8719161c9aef83296912c8",
+  "base": "19fb52fa1125d816edf5ffcd6c4dd71622e22e3b",
+  "samples": {
+    "low": {
+      "profile": "low",
+      "seconds": 8,
+      "browser": "156.0.8078.79",
+      "instrumented": false,
+      "settled": false,
+      "games": [
+        {
+          "game": "Survive 2026",
+          "route": "/minigame/survive-2026/index.html",
+          "desktopOnly": false,
+          "firstActionCompletedMs": 2625.2000000029802,
+          "durationMs": 8466.40000000596,
+          "rafFps": 41.8123405461295,
+          "p95FrameMs": 50,
+          "intervalsOver33Ms": 39,
+          "longTaskCount": 8,
+          "longTaskMs": 750,
+          "inputSamples": 1,
+          "p95InputToCallbackMs": 63.799999998509975,
+          "layoutShift": 0.000013946940104166666,
+          "canvasCount": 1,
+          "before": {
+            "heap": 2047924,
+            "scriptMs": 389.749,
+            "documents": 4,
+            "nodes": 543,
+            "jsEventListeners": 38
+          },
+          "after": {
+            "heap": 3563552,
+            "scriptMs": 1657.8500000000001,
+            "documents": 4,
+            "nodes": 722,
+            "jsEventListeners": 51
+          },
+          "gameplayRequests": [
+            {
+              "asset": "/arcade-app/favicon-mascot-v3.ico",
+              "type": "Other",
+              "bytes": 9099
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/fries.webp",
+              "type": "Image",
+              "bytes": 1587
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/soda.webp",
+              "type": "Image",
+              "bytes": 1929
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/sunlight.webp",
+              "type": "Image",
+              "bytes": 1967
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/burger.webp",
+              "type": "Image",
+              "bytes": 2177
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/pants.webp",
+              "type": "Image",
+              "bytes": 1335
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/robot.webp",
+              "type": "Image",
+              "bytes": 1957
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/carrot.webp",
+              "type": "Image",
+              "bytes": 2863
+            }
+          ],
+          "afterReturn": {
+            "heap": 1145888,
+            "scriptMs": 29.047,
+            "documents": 1,
+            "nodes": 1242,
+            "jsEventListeners": 47
+          }
+        }
+      ]
+    },
+    "mid": {
+      "profile": "mid",
+      "seconds": 8,
+      "browser": "156.0.8078.79",
+      "instrumented": false,
+      "settled": false,
+      "games": [
+        {
+          "game": "Survive 2026",
+          "route": "/minigame/survive-2026/index.html",
+          "desktopOnly": false,
+          "firstActionCompletedMs": 1017.8999999985099,
+          "durationMs": 8192.60000000149,
+          "rafFps": 57.368845055283366,
+          "p95FrameMs": 16.799999999999272,
+          "intervalsOver33Ms": 5,
+          "longTaskCount": 4,
+          "longTaskMs": 318,
+          "inputSamples": 1,
+          "p95InputToCallbackMs": 19.5,
+          "layoutShift": 0,
+          "canvasCount": 1,
+          "before": {
+            "heap": 1567304,
+            "scriptMs": 93.611,
+            "documents": 4,
+            "nodes": 543,
+            "jsEventListeners": 38
+          },
+          "after": {
+            "heap": 2733816,
+            "scriptMs": 845.865,
+            "documents": 4,
+            "nodes": 732,
+            "jsEventListeners": 51
+          },
+          "gameplayRequests": [
+            {
+              "asset": "/arcade-app/favicon-mascot-v3.ico",
+              "type": "Other",
+              "bytes": 9099
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/apple.webp",
+              "type": "Image",
+              "bytes": 2969
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/podcast.webp",
+              "type": "Image",
+              "bytes": 3363
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/broccoli.webp",
+              "type": "Image",
+              "bytes": 3387
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/water.webp",
+              "type": "Image",
+              "bytes": 1955
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/grapes.webp",
+              "type": "Image",
+              "bytes": 2705
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/fries.webp",
+              "type": "Image",
+              "bytes": 1587
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/savings.webp",
+              "type": "Image",
+              "bytes": 2747
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/bill.webp",
+              "type": "Image",
+              "bytes": 1511
+            }
+          ],
+          "afterReturn": {
+            "heap": 1146988,
+            "scriptMs": 37.299,
+            "documents": 1,
+            "nodes": 1242,
+            "jsEventListeners": 47
+          }
+        }
+      ]
+    },
+    "low-repeat": {
+      "profile": "low",
+      "seconds": 8,
+      "browser": "156.0.8078.79",
+      "instrumented": false,
+      "settled": false,
+      "games": [
+        {
+          "game": "Survive 2026",
+          "route": "/minigame/survive-2026/index.html",
+          "desktopOnly": false,
+          "firstActionCompletedMs": 3399.1999999955297,
+          "durationMs": 8870.29999999702,
+          "rafFps": 27.05658207727818,
+          "p95FrameMs": 83.30000000000018,
+          "intervalsOver33Ms": 92,
+          "longTaskCount": 45,
+          "longTaskMs": 3048,
+          "inputSamples": 1,
+          "p95InputToCallbackMs": 25.599999998509702,
+          "layoutShift": 0,
+          "canvasCount": 1,
+          "before": {
+            "heap": 1815352,
+            "scriptMs": 484.76000000000005,
+            "documents": 4,
+            "nodes": 543,
+            "jsEventListeners": 38
+          },
+          "after": {
+            "heap": 3118248,
+            "scriptMs": 2400.163,
+            "documents": 4,
+            "nodes": 685,
+            "jsEventListeners": 51
+          },
+          "gameplayRequests": [
+            {
+              "asset": "/arcade-app/favicon-mascot-v3.ico",
+              "type": "Other",
+              "bytes": 9099
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/book.webp",
+              "type": "Image",
+              "bytes": 2187
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/broccoli.webp",
+              "type": "Image",
+              "bytes": 3387
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/robot.webp",
+              "type": "Image",
+              "bytes": 1957
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/hat.webp",
+              "type": "Image",
+              "bytes": 2909
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/friendship.webp",
+              "type": "Image",
+              "bytes": 2775
+            },
+            {
+              "asset": "/minigame/survive-2026/assets/art-v9/icons/doomscroll.webp",
+              "type": "Image",
+              "bytes": 2057
+            }
+          ],
+          "afterReturn": {
+            "heap": 1145260,
+            "scriptMs": 147.103,
+            "documents": 1,
+            "nodes": 1242,
+            "jsEventListeners": 47
+          }
+        }
+      ]
+    }
+  }
+}

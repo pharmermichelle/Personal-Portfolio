@@ -55,8 +55,7 @@ function showFatalDataError() {
 
 function bindStaticEvents() {
   $("#save-button").addEventListener("click", () => {
-    saveGame();
-    toast("GAME SAVED!");
+    toast(saveGame() ? "GAME SAVED!" : "Storage unavailable. Progress could not be saved.");
   });
 
   $("#reset-button").addEventListener("click", confirmReset);
@@ -197,7 +196,10 @@ function showGame() {
   renderEverything();
   requestAnimationFrame(respawnPlayer);
   // Existing players also get the new walkthrough once, without losing their save.
-  if (!localStorage.getItem(TUTORIAL_KEY)) openTutorial(0);
+  let seenTutorial = false;
+  try { seenTutorial = localStorage.getItem(TUTORIAL_KEY) === "seen"; }
+  catch { /* The tour is still available without device storage. */ }
+  if (!seenTutorial) openTutorial(0);
 }
 
 function ensureCurrentBiome() {
@@ -932,8 +934,14 @@ function confirmReset() {
   `);
 
   $("#confirm-reset").addEventListener("click", () => {
-    localStorage.removeItem(SAVE_KEY);
-    localStorage.removeItem(TUTORIAL_KEY);
+    try {
+      localStorage.removeItem(TUTORIAL_KEY);
+      localStorage.removeItem(SAVE_KEY);
+    } catch {
+      hideModal();
+      toast("Storage unavailable. The saved game could not be reset.");
+      return;
+    }
     location.reload();
   });
 
@@ -968,7 +976,8 @@ const TUTORIAL_STEPS = [
 ];
 
 function finishTutorial() {
-  localStorage.setItem(TUTORIAL_KEY, "seen");
+  try { localStorage.setItem(TUTORIAL_KEY, "seen"); }
+  catch { /* Closing the tour does not depend on storage. */ }
   hideModal();
 }
 
@@ -1009,9 +1018,14 @@ function hideModal() {
 }
 
 function saveGame() {
-  if (!state) return;
+  if (!state) return false;
   state.lastPlayed = Date.now();
-  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function loadGame() {

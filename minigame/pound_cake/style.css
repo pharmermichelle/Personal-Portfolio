@@ -1062,6 +1062,10 @@ h1 {
   padding: 16px;
 }
 
+body:has(.win-modal:not(.hidden)) .start-modal {
+  visibility: hidden;
+}
+
 .start-modal-backdrop {
   position: absolute;
   inset: 0;
