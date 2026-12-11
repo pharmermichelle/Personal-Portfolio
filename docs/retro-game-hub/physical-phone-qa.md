@@ -13,3 +13,11 @@ Use the approved candidate URL for the draft being reviewed. Record the candidat
 For authorized account testing, record the XP total and leaderboard or best value before completing a run. Check the receipt after completion, then refresh and verify the same completion appears once. Use a second approved device to verify cloud restore where the game supports it. Record the observed values, game mode, and time. Keep account credentials out of the evidence.
 
 Mark each check **pass**, **fail**, or **blocked** in the linked game ticket. Game art feedback can go to the separate OpenArt session with the game, scene, and screenshot. Candidate approval and release status are tracked separately.
+
+## Additional candidate checks
+
+| Game | Phone check | Expected result |
+| --- | --- | --- |
+| Community Garden | Use a candidate checkpoint near the final goal. Complete the last upgrade, refresh, cancel restart once, then confirm it. | Completion stays visible after reload. Cancel preserves the garden. Confirm starts nine empty plots at zero points. |
+| Revive Nature | Restore the final plot in a candidate biome, reload and harvest a replanted crop. | The first finale awards its bonus. The later harvest earns its normal sale value. |
+| Wizard's Mana Forge | Summon the tenth golem from a ready candidate checkpoint and tap Play Again. | Victory appears. Confirmed replay starts a new forge with zero mana and golems. |

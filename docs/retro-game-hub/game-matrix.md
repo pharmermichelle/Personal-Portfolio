@@ -66,3 +66,12 @@ Playwright exercises Memory Match completion, replay and device bests, 2048 keyb
 Minesweeper now has a browser regression for first-click safety, flag mode and restart. Word Scramble covers keyboard submission, feedback, completing all five rounds and replay.
 
 Higher or Lower checks a ten-guess run, best score and replay. Tic-Tac-Toe exercises winning and restarting a five-board series. Five Dice Challenge covers held dice, one award per category, round completion and restart.
+
+## December 11 gameplay continuation
+
+- Community Garden completes all tracked goals from a new device save, reloads the result and supports confirmed restart.
+- Hockey Gear Rush completes the guide and all 15 rooms with final-room replay and persisted stars and bests. The authenticated first-clear receipt still needs an isolated environment.
+- Revive Nature harvests all 100 ripe plots in a seeded-maturity fixture, grants the four biome finales once and restores progress. Natural care and purchase paths across the whole region are pending.
+- Wizard's Mana Forge earns ten golems from zero, shows victory, restores it and starts over.
+
+See the [executive handoff](./codex-handoff-2026-12-11.md) for exact release evidence and the counts used for the current QA review.
