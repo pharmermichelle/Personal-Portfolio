@@ -44,3 +44,22 @@ test("storage failures and invalid persisted timestamps fail safely", () => {
   const corrupt = createAttribution({getItem: () => JSON.stringify({ token, savedAt: 200 }), removeItem() {}}, () => 100);
   assert.equal(corrupt.read(), null);
 });
+
+test("private referral profile defaults off and exposes only an aggregate and the owner's invite", async () => {
+  const { loadPrivateReferralProfile } = require("../tools/referrals/private-profile.cjs");
+  let calls = 0;
+  const client = { async rpc(name, ...args) {
+    assert.equal(name,"arcade_referral_private_count");
+    assert.deepEqual(args,[]);
+    calls++;
+    return { data:"3" };
+  } };
+  assert.equal(await loadPrivateReferralProfile({ client }),null);
+  assert.equal(calls,0);
+  const view = await loadPrivateReferralProfile({ enabled:true,client,origin:"https://example.test",issuedToken:token });
+  assert.equal(view.attributionCount,3);
+  assert.equal(view.inviteLink,inviteUrl("https://example.test",token));
+  assert.equal(Object.hasOwn(view,"accounts"),false);
+  assert.equal(calls,1);
+  await assert.rejects(loadPrivateReferralProfile({ enabled:true,client:{ rpc:async()=>({data:null}) } }), /Invalid referral total/);
+});
