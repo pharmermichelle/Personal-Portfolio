@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "accounts": [
+    {
+      "id": "demo-check",
+      "name": "Example checking",
+      "kind": "checking",
+      "opening": 240000,
+      "openDate": "2026-12-01",
+      "apr": null,
+      "minimum": 0,
+      "payDay": 1,
+      "promo": ""
+    },
+    {
+      "id": "demo-save",
+      "name": "Example savings",
+      "kind": "savings",
+      "opening": 180000,
+      "openDate": "2026-12-01",
+      "apr": null,
+      "minimum": 0,
+      "payDay": 1,
+      "promo": ""
+    },
+    {
+      "id": "demo-card",
+      "name": "Example credit card",
+      "kind": "credit",
+      "opening": 135000,
+      "openDate": "2026-12-01",
+      "apr": 19.99,
+      "minimum": 5000,
+      "payDay": 15,
+      "promo": ""
+    },
+    {
+      "id": "demo-promo",
+      "name": "Example promotional card",
+      "kind": "credit",
+      "opening": 85000,
+      "openDate": "2026-12-01",
+      "apr": 22.49,
+      "minimum": 3000,
+      "payDay": 21,
+      "promo": "2027-08-15"
+    },
+    {
+      "id": "demo-loan",
+      "name": "Example installment loan",
+      "kind": "loan",
+      "opening": 420000,
+      "openDate": "2026-12-01",
+      "apr": 7.5,
+      "minimum": 14500,
+      "payDay": 7,
+      "promo": ""
+    }
+  ],
+  "transactions": [
+    {
+      "id": "fiction-1",
+      "date": "2026-12-02",
+      "merchant": "Example employer",
+      "category": "Salary",
+      "account": "demo-check",
+      "type": "income",
+      "amount": 155000,
+      "to": "",
+      "location": "",
+      "note": "Fictional example"
+    },
+    {
+      "id": "fiction-2",
+      "date": "2026-12-03",
+      "merchant": "Example market",
+      "category": "Groceries",
+      "account": "demo-check",
+      "type": "expense",
+      "amount": 8950,
+      "to": "",
+      "location": "",
+      "note": "Fictional example"
+    },
+    {
+      "id": "fiction-3",
+      "date": "2026-12-04",
+      "merchant": "Example fuel station",
+      "category": "Gas & fuel",
+      "account": "demo-check",
+      "type": "expense",
+      "amount": 4200,
+      "to": "",
+      "location": "",
+      "note": "Fictional example"
+    },
+    {
+      "id": "fiction-4",
+      "date": "2026-12-05",
+      "merchant": "Example internet",
+      "category": "Phone & internet",
+      "account": "demo-check",
+      "type": "expense",
+      "amount": 6500,
+      "to": "",
+      "location": "",
+      "note": "Fictional example"
+    },
+    {
+      "id": "fiction-5",
+      "date": "2026-12-06",
+      "merchant": "Example rent",
+      "category": "Housing",
+      "account": "demo-check",
+      "type": "expense",
+      "amount": 95000,
+      "to": "",
+      "location": "",
+      "note": "Fictional example"
+    },
+    {
+      "id": "fiction-6",
+      "date": "2026-12-07",
+      "merchant": "Example savings contribution",
+      "category": "Transfer",
+      "account": "demo-check",
+      "type": "transfer",
+      "amount": 15000,
+      "to": "demo-save",
+      "location": "",
+      "note": "Fictional example"
+    },
+    {
+      "id": "fiction-7",
+      "date": "2026-12-08",
+      "merchant": "Example card payment",
+      "category": "Debt payment",
+      "account": "demo-check",
+      "type": "transfer",
+      "amount": 5000,
+      "to": "demo-card",
+      "location": "",
+      "note": "Fictional example"
+    },
+    {
+      "id": "fiction-8",
+      "date": "2026-12-09",
+      "merchant": "Example bookshop",
+      "category": "Shopping",
+      "account": "demo-card",
+      "type": "expense",
+      "amount": 3400,
+      "to": "",
+      "location": "",
+      "note": "Fictional example"
+    },
+    {
+      "id": "fiction-9",
+      "date": "2026-12-10",
+      "merchant": "Example freelance work",
+      "category": "Side income",
+      "account": "demo-check",
+      "type": "income",
+      "amount": 12500,
+      "to": "",
+      "location": "",
+      "note": "Fictional example"
+    }
+  ],
+  "categories": [
+    "Salary",
+    "Side income",
+    "Groceries",
+    "Gas & fuel",
+    "Phone & internet",
+    "Housing",
+    "Transfer",
+    "Debt payment",
+    "Shopping"
+  ],
+  "bills": [
+    {
+      "id": "fiction-rent",
+      "name": "Example rent",
+      "account": "demo-check",
+      "amount": 95000,
+      "day": 5
+    },
+    {
+      "id": "fiction-net",
+      "name": "Example internet",
+      "account": "demo-check",
+      "amount": 6500,
+      "day": 12
+    }
+  ],
+  "budgets": {
+    "Housing": 95000,
+    "Phone & internet": 6500,
+    "Groceries": 30000,
+    "Gas & fuel": 12000,
+    "Shopping": 10000
+  },
+  "settings": {
+    "demo": true,
+    "payoffProjection": {
+      "income": "3100",
+      "living": "1600",
+      "buffer": "200",
+      "reserve": "1000",
+      "mode": "actual",
+      "hypothetical": "200"
+    }
+  }
+}

@@ -47,7 +47,7 @@
   const skills = ["healthcare","operations","live-events","development","community","gaming","customer-support","leadership","compliance","data-ai","retail-hospitality","marketing-monetization"];
   const filters = ["mobile","desktop","word","memory","reflex","dice","classics","cards","board","sports","chance","puzzle","arcade","sim","pop-culture","text","clicker"];
   const projects = ["patient-care-journey", "community-operations-console", "safety-incident-management",
-    "puck-in-play", "captains-book", "rambling"];
+    "puck-in-play", "captains-book", "rambling", "clearledger"];
   const placements = ["featured", "catalog", "other"];
   const destinations = { "/": "home", "/index.html": "home", "/resume.html": "resume",
     "/projects.html": "projects", "/hobbies.html": "hobbies", "/contact.html": "contact" };
