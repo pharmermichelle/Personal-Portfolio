@@ -1,6 +1,6 @@
 # Arcade catalog and game feature matrix
 
-Source audit of `f804a0a6`. The hub's `GAMES` array advertises 34 titles, including 14 modes of the shared Retro Classics page. All catalog routes exist in the checkout. Device support below records the hub's declared support. Gameplay, live rewards, cloud sync, and device behavior require runtime tests. “—” means a dedicated integration was not identified in this pass. All catalog entries use the shared player header.
+Source audit updated 2026-12-09 against the current `main` hub catalog. The `GAMES` array advertises **33 titles**: 14 modes of the shared Retro Classics page and 19 standalone games. Choose Your Adventure is now a Projects listing, not a Game Hub entry. All catalog routes exist in the checkout. Device support below records the hub's declared support. Gameplay, live rewards, cloud sync, and device behavior require runtime tests. “—” means a dedicated integration was not identified in this pass. All catalog entries use the shared player header.
 
 ## Retro Classics
 
@@ -42,12 +42,11 @@ Cloud indicates a game-specific `RetroSaveService` adapter in the normal entry p
 | Acorn Ascent | `acorn-ascent/index.html` | Desktop, mobile | Verified branch clears and completion cosmetic | Device progress and cloud, free and optional rewarded hints |
 | Bugged Out! | `bugged-out/index.html` | Desktop | — | — |
 | Coastline Cruiser | `coastline-cruiser/cruiser.html` | Desktop, mobile | — | Device high scores |
-| Lemon Pound Cake Double Take | `pound_cake/index.html` | Desktop, mobile | — | — |
+| Lemon Pound Cake Double Take | `pound_cake/index.html` | Desktop, mobile | Draft PR #120 adds XP; not yet production-verified | Draft restart regression; save behavior requires live verification |
 | Wizard's Mana Forge | `clickgame.html` | Desktop, mobile | — | — |
 | Whack-a-Bug | `whackgame.html` | Desktop, mobile | — | Guest high score and optional account save. Existing local score can be imported with confirmation. |
-| Choose Your Adventure | `game.html` | Desktop, mobile | — | Discovered endings on device |
 | Ferret Life (WIP) | `ferret-life/index.html` | Desktop | — | Catalog labels this a work in progress |
-| Inbox Hero | `inbox-hero.html` | Desktop, mobile | — | — |
+| Inbox Hero | `inbox-hero.html` | Desktop, mobile | Draft PR #119 adds XP; not yet production-verified | Account and device save behavior requires live verification |
 | Community Garden | `community-garden.html` | Desktop, mobile | — | — |
 
 The catalog excludes other checked-in projects. `arcade-floor.html` is a hub destination with the shared player header and a separate `arcade-lobby` activity ID. The literal HTML fallback “17 games” is stale. The rendering code replaces it with the actual count.
@@ -56,7 +55,7 @@ Survive 2026 retains a thumbnail path in catalog metadata that has no matching t
 
 ## Automated entry coverage
 
-The catalog smoke suite opens all 34 entries in desktop Chromium and a Pixel 7 emulation. It checks each page and its shared arcade navigation, plus the selected mode on Classics routes. See [testing procedures](testing.md). Per-game mechanics and backend contracts require their own tests.
+The catalog smoke suite is intended to open all 33 entries in desktop Chromium and a Pixel 7 emulation. It checks each page and its shared arcade navigation, plus the selected mode on Classics routes. See [testing procedures](testing.md). Per-game mechanics and backend contracts require their own tests.
 
 
 ## Functional browser coverage
@@ -66,3 +65,35 @@ Playwright exercises Memory Match completion, replay and device bests, 2048 keyb
 Minesweeper now has a browser regression for first-click safety, flag mode and restart. Word Scramble covers keyboard submission, feedback, completing all five rounds and replay.
 
 Higher or Lower checks a ten-guess run, best score and replay. Tic-Tac-Toe exercises winning and restarting a five-board series. Five Dice Challenge covers held dice, one award per category, round completion and restart.
+
+## Score history and verification status (2026-12-09)
+
+The cumulative device-history candidate is based on #145 at `fdebdc33ce619b8e06f1cf3586912b737240067e`. All 33 active game IDs are implemented in this draft, not published. Earlier individual CI results are not a substitute for this candidate's exact-head regression and performance checks. Device history is browser-local, not an account score or a server-verified competitive result. Historical undated bests stay separate. Account history reads only the signed-in owner's verified game_scores rows; it does not synthesize missing rows.
+
+| Standalone game | Draft | Device record metric |
+| --- | --- | --- |
+| Coastline Cruiser | #130 | Terminal score, highest first |
+| Survive 2026 | #130 | Terminal score, highest first |
+| Grass Snake | #131 | Completed survival seconds, highest first |
+| Neon Pong | #131 | Completed match best rally, highest first |
+| Bugged Out! | #132 | Terminal garden-defense points, highest first |
+| Fallen Grid | #133 | Terminal campaign points, highest first |
+| Brick Blitz | #133 | Individual successful level-clear points, highest first |
+| Rink Putt | #134 | Fewest strokes per hole |
+| Hockey Gear Rush | #135 | Fastest unassisted Rush time per room |
+| Acorn Ascent | #136 | Fewest successful placements per hint-free branch |
+| Cut the Cheese | #137 | Fewest shots per cleared level (1–200), tools allowed |
+| Claws vs. Paws | #138 | Fastest victorious campaign/practice battle per level, bonus excluded |
+| Wizard's Mana Forge | #139 | Fewest total mana collected at tenth golem purchase |
+| Revive Nature | #140 corrected | New restoration milestones per biome (5/10/15/20/25) |
+| Community Garden | #141 | Positive-action growth milestones (10/25/50/75/100) |
+| Ferret Life (WIP) | #142 | Banked items at Living Room to Dining Room unlock only |
+| Whack-a-Bug | #143 | Final points after a completed 20-second round |
+| Inbox Hero | #144 | Final score at last-life transition |
+| Lemon Pound Cake | #145 | Fewest uninterested passers at first 100% display victory |
+
+All 14 Classics modes have bounded, dated device-best history via #122, including separate Simon and Cornhole terminal hooks. Shared profile and leaderboard navigation and private account score readout are integrated via #129. Stage and milestone history supports both ascending and descending metrics.
+
+**Release boundaries:** #117 (Whack), #119 (Inbox), #120 (Cake) remain separate verified-XP candidates; their overlapping game code must be reconciled without changing proof contracts. No production SQL or XP activation is included in this history candidate. Global Best is not implemented as a verified competitive score; do not substitute XP or local scores. The separate hub features #126 and design-only #128 are not included here.
+
+**Verification:** exact-head CI, full real-play completion and reload evidence per game, mobile/desktop behavior, account identity isolation, and public deployment verification remain required. Seeded, simulated, and hook-level tests are not equivalent to real gameplay. Per-game artwork, sound, tutorial, live XP ledger and cross-device restore remain unverified unless individually evidenced.

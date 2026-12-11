@@ -238,8 +238,11 @@
       <div id="game-over"></div>
       <p id="inbox-save-status" role="status" aria-live="polite">Checking device progress…</p>
       <button id="inbox-new-run" type="button" style="min-height:44px">Start new run</button>
+      <p><a href="../retro-player-profile.html?game=inbox-hero#device-score-history" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline">Device sorting records</a></p>
     </div>
 
+    <script src="../retro-standalone-score-games.js?v=15"></script>
+    <script src="../retro-device-score-history.js?v=4"></script>
     <script>
       const messages = [
         // Positive / Approve
@@ -355,6 +358,8 @@
         messageBox.textContent = "Waiting for next message...";
 
         if (lives === 0) {
+          const historyId=window.RetroStandaloneHistory?.newRun();
+          if(historyId)window.RetroDeviceScoreHistory?.record("inbox-hero",score,historyId);
           clearInterval(intervalId);
           gameOverBox.textContent = "💀 Game Over! Start a new run to play again.";
         }

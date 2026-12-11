@@ -5,6 +5,12 @@ const $=id=>document.getElementById(id);
 const metric=$("leaderboard-metric"),game=$("leaderboard-game"),rows=$("rank-rows");
 const checkbox=$("leaderboard-optin");
 let client=null,userId=null,available=[],request=0,connecting=false,subscribed=false;
+const allowedMetrics=new Set(["xp","playtime","level","snake_survival"]);
+const initialQuery=new URLSearchParams(window.location.search);
+const requestedMetric=initialQuery.get("metric");
+const requestedGame=initialQuery.get("game");
+let initialSelectionPending=true;
+if(allowedMetrics.has(requestedMetric))metric.value=requestedMetric;
 const format=(value,type)=>{
  const n=Number(value)||0;
  if(type==="xp")return n.toLocaleString()+" XP";
@@ -15,7 +21,8 @@ const format=(value,type)=>{
 };
 const status=(id,text)=>{$(id).textContent=text;};
 function configureGames(){
- const type=metric.value,prior=game.value;
+ const type=metric.value,prior=initialSelectionPending&&requestedGame!==null?requestedGame:game.value;
+ initialSelectionPending=false;
  let options=[];
  if(type==="level")options=available.filter(row=>row.reward_type==="level");
  else if(type==="snake_survival")options=[{game_id:"grass-snake",display_name:"Grass Snake"}];
@@ -34,6 +41,7 @@ function configureGames(){
    if(first)game.value=first.game_id;
  }
  game.disabled=type==="snake_survival";
+ // Only game IDs returned by the existing catalog (or the fixed Snake option) are accepted.
  if(type==="snake_survival")game.value="grass-snake";
 }
 function proof(type){
@@ -115,12 +123,21 @@ async function connect(){
   if(error)throw error;
   available=(data||[]).sort((a,b)=>String(a.display_name||a.game_id).localeCompare(String(b.display_name||b.game_id)));
   configureGames();
+  syncSelectionUrl();
   await Promise.all([syncAccount(),refresh()]);
  }catch(e){status("rank-status","Unable to load rankings: "+(e.message||"Please retry."));}
  finally{connecting=false;}
 }
-metric.addEventListener("change",()=>{configureGames();void refresh();});
-game.addEventListener("change",()=>{void refresh();});
+function syncSelectionUrl(){
+ const url=new URL(window.location.href);
+ if(metric.value==="xp")url.searchParams.delete("metric");
+ else url.searchParams.set("metric",metric.value);
+ if(game.value)url.searchParams.set("game",game.value);
+ else url.searchParams.delete("game");
+ try{window.history.replaceState(window.history.state,"",url);}catch{}
+}
+metric.addEventListener("change",()=>{configureGames();syncSelectionUrl();void refresh();});
+game.addEventListener("change",()=>{syncSelectionUrl();void refresh();});
 checkbox.addEventListener("change",async()=>{
  if(!client||!userId){checkbox.checked=false;return;}
  const account=userId,allowed=checkbox.checked;

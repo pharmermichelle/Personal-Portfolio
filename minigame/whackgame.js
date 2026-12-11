@@ -7,6 +7,7 @@ const startBtn = document.getElementById("start-btn");
 const resetBtn = document.getElementById("reset-btn");
 
 let score = 0;
+let historyRunId=null;
 let timeLeft = 20;
 let lastHole;
 let gameTimer;
@@ -139,6 +140,7 @@ replayBtn.addEventListener("click", () => {
 });
 
 function startGame() {
+  historyRunId=window.RetroStandaloneHistory?.newRun();
   score = 0;
   timeLeft = 20;
   scoreEl.textContent = score;
@@ -152,6 +154,7 @@ function startGame() {
     timeEl.textContent = timeLeft;
     if (timeLeft <= 0) {
       clearInterval(gameTimer);
+      if(historyRunId){window.RetroDeviceScoreHistory?.record("whack-a-bug",score,historyRunId);historyRunId=null;}
       recordHighScore();
       showRoundResult();
     }
@@ -161,6 +164,7 @@ function startGame() {
 }
 
 function resetGame() {
+  historyRunId=null;
   resultPanel.hidden = true;
   clearInterval(gameTimer);
   clearTimeout(bugTimer);

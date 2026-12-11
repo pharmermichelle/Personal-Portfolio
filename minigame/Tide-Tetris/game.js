@@ -62,6 +62,8 @@ let level = 1;
 let linesCleared = 0;
 let score = 0;
 let gameOver = false;
+let historyRunId = null;
+function recordTerminalScore(){if(historyRunId){window.RetroDeviceScoreHistory?.record("fallen-grid",score,historyRunId);historyRunId=null;}}
 
 let animationFrameId = null;
 const GRID_CHECKPOINT_KEY = "retro-fallen-grid-checkpoint-v1";
@@ -422,6 +424,7 @@ function startLevel(levelIndex) {
 }
 
 function resetGame() {
+  historyRunId=gridCheckpoint?.complete?null:window.RetroStandaloneHistory?.newRun();
   level = gridCheckpoint?.level ?? 1;
   linesCleared = gridCheckpoint?.lines ?? 0;
   score = gridCheckpoint?.score ?? 0;
@@ -445,6 +448,7 @@ function resetGame() {
 
 function endGame() {
   gameOver = true;
+  recordTerminalScore();
   setStatus("CRITICAL FAILURE // RESTART TO RECONNECT");
 }
 
@@ -466,6 +470,7 @@ function drop() {
       saveGridCheckpoint(level>=LEVEL_COUNT);
       if(level>=LEVEL_COUNT){
         gameOver=true;
+        recordTerminalScore();
         setStatus("SYSTEM RESTORED // ALL 30 SECTORS CLEARED");
         return;
       }
