@@ -29,9 +29,9 @@ The database smoke test runs the actual catalog-level reward function and ledger
 
 | Measure | Reconciled count | New scope |
 | --- | ---: | --- |
-| Complete gameplay loops | 22/33 | Add Whack-a-Bug, Revive Nature and previously verified terminal/reset evidence for Simon Says, Reaction Time, Four in a Row and Rock Paper Scissors. Rink Putt and Fallen Grid have separate seeded campaign evidence. |
-| Local persistence | At least 17/33 | Add Whack-a-Bug and 2048 with earned bests after reload. |
-| Complete guided tutorials | At least 1/33 | Gear Rush retains its guided-flow pass. Rink Putt, Fallen Grid and Whack-a-Bug add complete reopenable help checks. |
+| Complete gameplay loops | 23/33 | Add Backyard Cornhole, Whack-a-Bug, Revive Nature and previously verified terminal/reset evidence for Simon Says, Reaction Time, Four in a Row and Rock Paper Scissors. Rink Putt and Fallen Grid have separate seeded campaign evidence. |
+| Local persistence | At least 19/33 | Add Backyard Cornhole, Brick Blitz, Whack-a-Bug and 2048 with earned local records after reload. |
+| Complete guided tutorials | At least 2/33 | Gear Rush and Backyard Cornhole have complete verified guided flows. Rink Putt, Fallen Grid and Whack-a-Bug add complete reopenable help checks. |
 | Short per-title performance budget passes | At least 7/33 | Add Whack-a-Bug on low and mid. Four in a Row passed an initial pair but warned on the settled repeat, so it is excluded. |
 | Physical-device acceptance | 0/33 | Owner runs remain pending. See the phone checklist. |
 | Live XP | 0/33 | Exact hosted receipt and ledger readback remain pending. |
@@ -47,3 +47,11 @@ The 2048 follow-up passed four desktop and emulated-touch tests. Boards seeded o
 A follow-up Revive Nature run restored Pasture, Lakeside and Desert from a fresh desktop save through quick care, harvest and real World Map purchases. Scripted button activations accelerated repeated care and never wrote the save directly. After Desert, the balance was $3,784 against a $4,500 Mountain purchase. The next run used 18 extra cactus-fruit harvests in each profile to afford Mountain while retaining cash for supplies. Desktop and emulated touch each restored all 100 plots, reached the region finale, reloaded all four restored biomes and reset to biome selection. The run used scripted repeated care button activation and regular purchase and reset controls. A confirmed reset now clears the in-memory save before the unload handler runs. During the first run, quick-harvesting within the farmer's movement delay replaced the finale dialog. Cancelling the stale callback fixed that path. Four focused browser checks passed on desktop and emulated touch, including the existing 100-plot finale fixture and the new fast-harvest regression.
 
 Two additional settled low-profile Survive pairs measured 16.8/16.7 ms p95 for #154 and 16.8/33.3 ms for the combined history candidate. Empty-cache Rink Putt first action fell below 4 seconds on both profiles when the runner stopped waiting for all assets first. The low layout shift persisted at 0.3435 around Play entry. Retain the performance budget and investigate that transition independently of network loading.
+
+
+## Backyard Cornhole follow-up
+
+The previous #155 head `07be4df5bfdbc14386af7ba50345b967962b8bbe` passed all six hosted checks. New Cornhole local runs use Chromium Desktop Chrome (1280×720) and Pixel 7 emulation (412×839). The fixture drives aim and power through the normal controls with a deterministic clock and CPU throws. It wins all five matches, follows the lower route after a first loss, verifies elimination after a second loss, reloads either outcome, and resets to a new guest tournament while retaining device best. All four tutorial screens are reachable. The tutorial now explains keyboard controls and returns focus when dismissed. The signed-in summary test uses synthetic responses. Physical timing, authenticated persistence and live rewards remain pending. [GH-63](https://michellew-team.atlassian.net/browse/GH-63)
+
+
+Brick Blitz coverage uses a test-only fixture to place the ball at the last collision of each level. Real physics and scoring trigger the twelve clears. Desktop and emulated touch also verify three-life defeat, replay and the restored device unlock and accumulated score. The desktop regression reproduces stale movement by holding Right, dispatching blur before keyup, and resuming. Pause now clears both held keys and any retained pointer position. Unseeded campaign play, physical input acceptance, live XP and authenticated restore remain open. [GH-93](https://michellew-team.atlassian.net/browse/GH-93)
