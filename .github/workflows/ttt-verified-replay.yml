@@ -7,6 +7,7 @@ on:
       - 'tests/ttt-durable.test.cjs'
       - 'tests/ttt-hosted.test.cjs'
       - 'tests/ttt-http-postgres.test.cjs'
+      - 'tests/classics-verified-rounds.test.cjs'
       - 'tests/supabase/ttt-hosted-storage.sql'
       - '.github/workflows/ttt-verified-replay.yml'
   workflow_dispatch:
@@ -21,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/ttt-verified-replay.test.cjs tests/ttt-durable.test.cjs tests/ttt-hosted.test.cjs
+      - run: node --test tests/ttt-verified-replay.test.cjs tests/ttt-durable.test.cjs tests/ttt-hosted.test.cjs tests/classics-verified-rounds.test.cjs
   hosted-storage-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 5
