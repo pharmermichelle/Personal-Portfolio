@@ -24,18 +24,18 @@ Mark each check **pass**, **fail**, or **blocked** in the linked game ticket. Ga
 
 ## Acceptance by draft
 
-The [#155 Android preview](https://ab35f9f45bdc8191b2b0b68f5e041de0--3000--preview.chatgpt.site/) is pinned to gameplay commit `851e72c8781d9581c73a3dca73c7542e180f06f8`. It requires the workspace sign-in and uses synthetic accounts. The preview is available while the workspace is running. Owner-specific preview URLs for #150, #151 and #154 are pending. Open each draft for candidate review until its preview is assigned.
+The [Coastline #151 Android preview](https://ab35f9f45bdc8191b2b0b68f5e041de0--3000--preview.chatgpt.site/minigame/coastline-cruiser/cruiser.html) serves frozen Arcade v1.0.9 commit `55c8fbb5c6a99e5103c73bd1ad5baecb838db61f`. It requires workspace sign-in, uses synthetic services, and is available while the workspace is running. The earlier #155 preview has been replaced. Preview slots for the other drafts are pending.
 
 | Draft and candidate | Android check | Expected | Time | Jira |
 | --- | --- | --- | --- | --- |
 | [#150](https://github.com/pharmermichelle/Personal-Portfolio/pull/150) · `19fb52fa1125d816edf5ffcd6c4dd71622e22e3b` | Survive 2026. Scroll and close How to Play, start, drag around the field, lose, replay. Then play Neon Pong and Grass Snake using the drag and swipe checks above. | Tutorial stays reachable, Survive timer resets, drag and swipe stay in the playfield, device records survive reload. | 10–15 min | [GH-102](https://michellew-team.atlassian.net/browse/GH-102), [GH-94](https://michellew-team.atlassian.net/browse/GH-94), [GH-95](https://michellew-team.atlassian.net/browse/GH-95) |
-| [#151](https://github.com/pharmermichelle/Personal-Portfolio/pull/151) · `083ddbe97289ff2c424ca05de5ff21094dafdb47` | Coastline Cruiser. Steer, collide after scoring, enter initials, replay immediately, then reload. | Full road fits, replay centers at zero, prior score and initials remain. | 3 min | [GH-105](https://michellew-team.atlassian.net/browse/GH-105) |
+| [#151](https://github.com/pharmermichelle/Personal-Portfolio/pull/151) · `55c8fbb5c6a99e5103c73bd1ad5baecb838db61f` | Coastline Cruiser. Steer, collide after scoring, enter initials, replay immediately, then reload. | Full road fits, replay centers at zero, prior score and initials remain. | 3 min | [GH-105](https://michellew-team.atlassian.net/browse/GH-105) |
 | [#154](https://github.com/pharmermichelle/Personal-Portfolio/pull/154) · `9e07ae4f3ef9da21d8a42c037e8d4f48fa6c2edc` | Survive 2026. Compare pickup and hazard shapes in portrait. Move through a crowded screen until loss and replay twice. | Items are distinguishable, HUD remains legible, and repeat runs feel responsive. | 4 min | [GH-102](https://michellew-team.atlassian.net/browse/GH-102) |
 | [#155](https://github.com/pharmermichelle/Personal-Portfolio/pull/155) · `851e72c8781d9581c73a3dca73c7542e180f06f8` | Rink Putt. Open Help, select Slapshot, drag and release, rotate to landscape, retry a hole as the goal animation plays, reload. | Controls remain reachable, retry stays on the selected hole, and the furthest completed hole persists. | 4 min | [GH-100](https://michellew-team.atlassian.net/browse/GH-100) |
 | #155 · same gameplay commit | Fallen Grid. Open Help, rotate, drop and clear rows; deliberately top out, then retry. Whack-a-Bug. Tap a vacant well before a bug spawns, score, finish, replay and reload. | Grid retries the unlocked sector. Vacant wells score zero, a bug scores once, replay starts at zero, and the best survives reload. | 5 min | [GH-98](https://michellew-team.atlassian.net/browse/GH-98), [GH-108](https://michellew-team.atlassian.net/browse/GH-108) |
 
 
-For the updated #155 candidate, add these checks when its exact-head preview is assigned. The pinned preview above serves the earlier gameplay candidate.
+For the updated #155 candidate, add these checks when its exact-head preview is assigned. Use the URL assigned to the exact #155 acceptance head.
 
 | Game | Phone check | Expected result | Time | Jira |
 | --- | --- | --- | --- | --- |
