@@ -5,9 +5,16 @@ const { dirname, resolve } = require("node:path");
 const { DatabaseSync } = require("node:sqlite");
 const { encode, decode } = require("./ttt-state-codec.cjs");
 const { createAttemptStore, makeState } = require("./ttt-attempt.cjs");
+const { makeClassicState, createClassicStore, encodeClassic, decodeClassic } = require("./classics-attempt.cjs");
+
+const tttEngine = { table: "ttt_state", decode, encode, makeState, store: createAttemptStore };
+const classicsEngine = {
+  table: "classics_state", decode: decodeClassic, encode: encodeClassic,
+  makeState: makeClassicState, store: createClassicStore
+};
 
 // A private, single-host pilot. The caller supplies a server-side session verifier.
-function openDurableAttempts(filename, { authenticate, attemptOptions } = {}) {
+function openStore(filename, { authenticate, attemptOptions } = {}, engine) {
   if (typeof authenticate !== "function") throw new TypeError("A server session verifier is required");
   const path = resolve(filename);
   if (statSync(dirname(path)).mode & 0o077) {
@@ -28,15 +35,15 @@ function openDurableAttempts(filename, { authenticate, attemptOptions } = {}) {
       PRAGMA busy_timeout = 5000;
       PRAGMA journal_mode = WAL;
       PRAGMA synchronous = FULL;
-      CREATE TABLE IF NOT EXISTS ttt_state (
+      CREATE TABLE IF NOT EXISTS ${engine.table} (
         singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
         format INTEGER NOT NULL CHECK (format = 1),
         payload TEXT NOT NULL
       ) STRICT;
     `);
-    load = db.prepare("SELECT payload FROM ttt_state WHERE singleton = 1 AND format = 1");
+    load = db.prepare(`SELECT payload FROM ${engine.table} WHERE singleton = 1 AND format = 1`);
     save = db.prepare(`
-      INSERT INTO ttt_state VALUES (1, 1, ?)
+      INSERT INTO ${engine.table} VALUES (1, 1, ?)
       ON CONFLICT (singleton) DO UPDATE SET payload = excluded.payload
     `);
   } catch (error) {
@@ -52,9 +59,9 @@ function openDurableAttempts(filename, { authenticate, attemptOptions } = {}) {
     db.exec("BEGIN IMMEDIATE");
     try {
       const row = load.get();
-      const state = row ? decode(row.payload) : makeState();
-      const receipt = createAttemptStore(attemptOptions, state)[operation](session, ...args);
-      save.run(encode(state));
+      const state = row ? engine.decode(row.payload) : engine.makeState();
+      const receipt = engine.store(attemptOptions, state)[operation](session, ...args);
+      save.run(engine.encode(state));
       db.exec("COMMIT");
       return receipt;
     } catch (error) {
@@ -71,4 +78,12 @@ function openDurableAttempts(filename, { authenticate, attemptOptions } = {}) {
   });
 }
 
-module.exports = { openDurableAttempts };
+function openDurableAttempts(filename, options) {
+  return openStore(filename, options, tttEngine);
+}
+
+function openDurableClassicAttempts(filename, options) {
+  return openStore(filename, options, classicsEngine);
+}
+
+module.exports = { openDurableAttempts, openDurableClassicAttempts };
