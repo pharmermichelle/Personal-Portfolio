@@ -9,7 +9,7 @@ The route is [minigame/retro-classics/index.html](../../minigame/retro-classics/
 | Game | `?game=` | Completion or score | Account progression |
 | --- | --- | --- | --- |
 | Simon Says | `simon` | Repeat growing sequences and continue after ten | On GH-76 branch: 2 XP at round ten plus 1 per new UTC-day record round through 40. |
-| 2048 | `2048` | Merge tiles | Daily completion |
+| 2048 | `2048` | Fresh-board 2048 win in both Chromium profiles with automated legal moves | Daily completion |
 | Minesweeper | `mines` | Clear safe cells | Daily completion |
 | Word Scramble | `scramble` | Unscramble five words | Daily completion |
 | Hangman | `hangman` | Guess the hidden word | Daily completion |
@@ -21,7 +21,7 @@ The route is [minigame/retro-classics/index.html](../../minigame/retro-classics/
 | Higher or Lower | `cards` | Predict the next card | Daily completion |
 | Rock Paper Scissors | `rps` | Ten computer matches | Daily completion |
 | Tic-Tac-Toe | `ttt` | Five boards against the computer | Daily completion |
-| Backyard Cornhole | `cornhole` | Toss, tournament and replay flows | Existing first-opponent net points and incremental 2/6/10 placement XP. Private daily/lifetime wins and confirmed daily/tournament XP through the Cornhole summary RPC. Guest recovery and tutorial remain available. |
+| Backyard Cornhole | `cornhole` | Desktop and emulated-touch guest championship, elimination, reload and restart. Four-step guide includes keyboard and touch timing. | Existing first-opponent net points and incremental 2/6/10 placement XP. Private daily/lifetime wins and confirmed daily/tournament XP through the Cornhole summary RPC. Guest recovery and tutorial remain available. |
 
 ## Standalone titles
 
@@ -94,6 +94,19 @@ The cumulative device-history candidate is based on #145 at `fdebdc33ce619b8e06f
 
 All 14 Classics modes have bounded, dated device-best history via #122, including separate Simon and Cornhole terminal hooks. Shared profile and leaderboard navigation and private account score readout are integrated via #129. Stage and milestone history supports both ascending and descending metrics.
 
-**Release boundaries:** #117 (Whack), #119 (Inbox), #120 (Cake) remain separate verified-XP candidates; their overlapping game code must be reconciled without changing proof contracts. No production SQL or XP activation is included in this history candidate. Global Best is not implemented as a verified competitive score; do not substitute XP or local scores. The separate hub features #126 and design-only #128 are not included here.
+**Release boundaries:** #147 is the consolidated proof candidate for Whack, Inbox and Cake. No production SQL or XP activation is included in this history candidate. Global Best is not implemented as a verified competitive score; do not substitute XP or local scores. The separate hub features #126 and design-only #128 are not included here.
 
 **Verification:** exact-head CI, full real-play completion and reload evidence per game, mobile/desktop behavior, account identity isolation, and public deployment verification remain required. Seeded, simulated, and hook-level tests are not equivalent to real gameplay. Per-game artwork, sound, tutorial, live XP ledger and cross-device restore remain unverified unless individually evidenced.
+
+## December 11 gameplay continuation
+
+- Community Garden completes all tracked goals from a new device save, reloads the result and supports confirmed restart.
+- Hockey Gear Rush completes the guide and all 15 rooms with final-room replay and persisted stars and bests. The authenticated first-clear receipt still needs an isolated environment.
+- Revive Nature harvests all 100 ripe plots in a seeded-maturity fixture, grants the four biome finales once and restores progress. Natural care and purchase paths across the whole region are pending.
+- Wizard's Mana Forge earns ten golems from zero, shows victory, restores it and starts over.
+
+See the [executive handoff](./codex-handoff-2026-12-11.md) for exact release evidence and the counts used for the current QA review.
+
+## Current campaign evidence
+
+The December tracker covers 33 active routes. The older source-audit count above describes its own snapshot. Rink Putt has a ten-hole completion summary and a persisted best total. Fallen Grid requires three clears per sector and restores campaign completion. Whack-a-Bug has verified guest scoring, replay and local best. The [master QA tracker](./master-game-tracker-2026-12-10.md) records the fixture and account scope.

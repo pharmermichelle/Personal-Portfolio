@@ -382,8 +382,8 @@ function cornPath(s,animate=false){const p=document.createElement("div");p.class
 function cornMapPoint(result){return {x:Math.max(8,Math.min(142,75+30*result.x)),y:Math.max(9,Math.min(171,155-120*result.y))}}
 function cornMinimap(s){const map=document.createElement("div");map.className="corn-minimap";map.setAttribute("role","img");const holes=[0,0];let dots="";for(const r of s.landed){if(r.pts===3){holes[r.who]++;continue}const p=cornMapPoint(r);const fill=r.who?"#79c7ff":"#ffe45a";dots+='<rect x="'+(p.x-4.5)+'" y="'+(p.y-4.5)+'" width="9" height="9" rx="2" fill="'+fill+'" stroke="#10291f" stroke-width="1.4"/>'}map.setAttribute("aria-label","Target board top view. Player bags "+s.bags[0]+", opponent bags "+s.bags[1]+", player holes "+holes[0]+", opponent holes "+holes[1]+". Yellow player, blue opponent.");map.innerHTML='<strong>Target board</strong><svg viewBox="0 0 150 180" aria-hidden="true"><rect x="1" y="1" width="148" height="178" rx="7" fill="#315b42"/><rect x="45" y="35" width="60" height="120" rx="4" fill="#ce9e68" stroke="#ffe1ae" stroke-width="2"/><circle cx="75" cy="61.4" r="7" fill="#15251e" stroke="#f9dca0" stroke-width="1.5"/>'+dots+(holes[0]?'<circle cx="66" cy="61.4" r="4" fill="#ffe45a" stroke="#10291f"/>':'')+(holes[1]?'<circle cx="84" cy="61.4" r="4" fill="#79c7ff" stroke="#10291f"/>':'')+'</svg><div class="corn-map-legend"><span class="you">YOU '+holes[0]+' H</span><span class="cpu">CPU '+holes[1]+' H</span></div>';return map}
 const cornLessons=[
- ["Aim with timing","Tap the moving aim bar when the white marker reaches the gold center. The locked angle determines left or right.","aim"],
- ["Time the power","Then tap the curved power meter in the gold zone to release. You need good aim AND power for a hole.","power"],
+ ["Aim with timing","Click or tap the moving aim bar when the white marker reaches the gold center. With the keyboard, focus the aim bar or Stop Aim and press Enter or Space. The locked angle determines left or right.","aim"],
+ ["Time the power","Then click or tap the curved power meter in the gold zone to release. With the keyboard, focus the power meter or Toss Now and press Enter or Space. You need good aim and power for a hole.","power"],
  ["Four bags each","You and the CPU alternate throws. Hole = 3, board = 1, miss = 0. Check the corner mini-map for landed bags. After eight throws, only the difference in points is added to the higher scorer. Both players switch ends. First to 21 wins.","map"],
  ["Your tournament route","Win five matches against increasingly harder opponents. After each end you see your current route; after a match you move forward on a win, or down to the lower route after your first loss. Lose twice and the tournament ends. Earn 1 XP per point added to your score on the first attempt at each opponent each day. Replaying an opponent already attempted today earns no point XP. Five wins earns up to 10 daily placement XP, four wins up to 6, and three wins up to 2. Only improvements earn more. XP eligibility resets at midnight UTC; wearables and hole counts still track every game.","path"]
 ];
@@ -393,7 +393,14 @@ function renderCornLesson(){const lesson=cornLessons[cornLesson],wrap=document.c
  if(lesson[2]==="power")demo.innerHTML='<svg viewBox="0 0 300 100" role="img" aria-label="Power marker in gold zone"><path d="M20 84 Q150 -54 280 84" fill="none" stroke="#66548f" stroke-width="13" stroke-linecap="round"/><path d="M199 24.8 L218 33.8" fill="none" stroke="#ffdd61" stroke-width="13" stroke-linecap="round"/><circle cx="208" cy="29" r="8" fill="#fff" stroke="#171335" stroke-width="2"/></svg>';
  if(lesson[2]==="map"){const example=cornNew();example.bags=[2,2];example.landed=[{x:.45,y:.35,who:0,pts:1},{x:0,y:.78,who:0,pts:3},{x:-.45,y:.48,who:1,pts:1},{x:1.2,y:.5,who:1,pts:0}];const mini=cornMinimap(example);mini.style.position="relative";mini.style.width="150px";mini.style.margin="auto";demo.append(mini)}
  if(lesson[2]==="path")demo.append(cornPath(cornNew()));wrap.append(demo);
- const buttons=document.createElement("div");buttons.className="actions";function close(){cornSeen=true;try{localStorage.setItem("retro-cornhole-tutorial-v1","yes")}catch(_){}cornLesson=-1;renderCornhole()}
+ const buttons=document.createElement("div");buttons.className="actions";function close(){
+  const returnToHelp=cornSeen;
+  cornSeen=true;
+  try{localStorage.setItem("retro-cornhole-tutorial-v1","yes")}catch(_){}
+  cornLesson=-1;
+  renderCornhole();
+  arena.querySelector(returnToHelp ? ".corn-help-btn" : ".toss-action")?.focus({preventScroll:true});
+ }
  if(cornLesson>0)buttons.append(button("Back",()=>{cornLesson--;renderCornhole()}));buttons.append(button(cornLesson===cornLessons.length-1?"Let's play":"Next",()=>{if(cornLesson===cornLessons.length-1)close();else{cornLesson++;renderCornhole()}}));buttons.append(button("Skip",close));wrap.append(buttons);arena.append(wrap)}
 function renderCornhole(){
  cancelAnimationFrame(tossFrame);arena.replaceChildren();document.body.classList.add("cornhole-mode");cornHud();if(!cornAuthInitialized||cornLoading){const msg=document.createElement("p");msg.textContent=cornLoading?"Loading tournament save…":"Connecting to arcade account…";arena.append(msg);if(!cornLoading)arena.append(button("Retry connection",()=>void cornLoadAccount()));return}if(cornLesson>=0){renderCornLesson();return}
