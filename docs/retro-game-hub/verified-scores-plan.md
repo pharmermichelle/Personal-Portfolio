@@ -120,3 +120,5 @@ For subsequent pilots, evaluate Heads or Tails and Higher or Lower first because
 ## Next three verifier adapters
 
 The Classics source awards one point per correct independent coin flip, one per correct rank direction from a 52-card deck with ace high, and one per RPS win. Each uses ten turns. Ties consume a turn without a point. The new server-side round adapters preserve that scoring, deal privately without replacement for cards, and return an unchanged last receipt on an exact retry. They accept no client scores or entropy. This is a reducer contract for a future owner-bound database transaction, with no public endpoint or scoreboard wiring. Apply the current TTT auth, expiry, revision and concurrency contracts before integrating these modes.
+
+The isolated score view contract defaults Global Best off. It prepares a Device Best profile link and a future consent-reviewed verified projection with at most ten entries and explicit score/time ordering. The existing XP leaderboard has no Global Best mode. Add the verified leaderboard destination only after the independent public read service and disclosure gates are satisfied.

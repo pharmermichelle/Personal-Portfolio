@@ -45,3 +45,19 @@ test("rock-paper-scissors ranks wins only, rejects illegal inputs and never adva
   const loss = advance(tie.state, 3, "scissors", () => 0);
   assert.equal(loss.receipt.score, 1);
 });
+
+test("Global Best view stays disabled by default and projects only the selected game's public fields", () => {
+  const { buildScoreView } = require("../tools/verified-scores/score-view.cjs");
+  const game = "heads-or-tails";
+  const rows = [
+    { game, score: 7, verifiedAt: "2026-12-11T01:00:00Z", displayName:"Second", privateOwner:"private" },
+    { game, score: 7, verifiedAt: "2026-12-11T00:00:00Z", displayName:"First", privateOwner:"private" },
+    { game:"tic-tac-toe", score:10, verifiedAt: "2026-12-11T00:00:00Z", displayName:"Other mode" },
+  ];
+  assert.equal(buildScoreView({game,deviceBest:8,verifiedRows:rows}).verified,null);
+  const view=buildScoreView({enabled:true,game,deviceBest:8,verifiedRows:rows});
+  assert.equal(view.device.href,"retro-player-profile.html?game=heads-or-tails#device-score-history");
+  assert.equal(view.device.score,8);
+  assert.deepEqual(view.verified.entries.map(v=>v.displayName),["First","Second"]);
+  assert.equal(Object.hasOwn(view.verified.best,"privateOwner"),false);
+});
