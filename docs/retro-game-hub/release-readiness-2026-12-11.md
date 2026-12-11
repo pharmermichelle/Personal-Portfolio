@@ -73,13 +73,13 @@ The [closure packet](./closure-approval-2026-12-11.md) confirms 25 candidates fo
 | PR | Exact head | Base | GitHub / dry merge | Exact-head hosted workflows | Disposition |
 | --- | --- | --- | --- | --- | --- |
 | [#158](https://github.com/pharmermichelle/Personal-Portfolio/pull/158) | `baee30fd21fda4cd0232165604e382e72c84db6a` | `main` | UNSTABLE / clean | 1 in_progress, 2 success | Session 2 active or stacked |
-| [#155](https://github.com/pharmermichelle/Personal-Portfolio/pull/155) | `1a29afb00c6eff1747b46145a4cb8fabec9e740b` | `qa/gameplay-audit-20261210` | UNSTABLE / clean | 2 in_progress, 1 success | Session 2 active or stacked |
+| [#155](https://github.com/pharmermichelle/Personal-Portfolio/pull/155) | `8ce8eb896fbaa6f34aa4847423d9401686f4b764` | `qa/gameplay-audit-20261210` | UNSTABLE / clean | 1 in_progress, 1 queued, 1 success | Session 2 active or stacked |
 | [#154](https://github.com/pharmermichelle/Personal-Portfolio/pull/154) | `9e07ae4f3ef9da21d8a42c037e8d4f48fa6c2edc` | `qa/gameplay-audit-20261210` | CLEAN / clean | 3 success | Session 2 active or stacked |
 | [#153](https://github.com/pharmermichelle/Personal-Portfolio/pull/153) | `e1bb3aeeb2dd39cf052505a4641f6aea7beb16f2` | `main` | CLEAN / clean | 3 success | Physical acceptance pending |
 | [#152](https://github.com/pharmermichelle/Personal-Portfolio/pull/152) | `d4c82986a8623a437a69a1d696d88dba684f46b3` | `main` | CLEAN / clean | 2 success | Integration or isolated verification |
 | [#151](https://github.com/pharmermichelle/Personal-Portfolio/pull/151) | `ad454c939b6cf46d8196c598f82294fd06f49ab5` | `main` | UNSTABLE / clean | 1 in_progress, 1 success | Session 2 active or stacked |
 | [#150](https://github.com/pharmermichelle/Personal-Portfolio/pull/150) | `19fb52fa1125d816edf5ffcd6c4dd71622e22e3b` | `main` | CLEAN / clean | 3 success | Session 2 active or stacked |
-| [#149](https://github.com/pharmermichelle/Personal-Portfolio/pull/149) | `22bdc48b507b6e62291ffdc9e1aa10a3e7d490e0` | `main` | CLEAN / clean | None returned | Documentation review |
+| [#149](https://github.com/pharmermichelle/Personal-Portfolio/pull/149) | `9c6406f40105dc0101c2c132ecc9334c63427c06` | `main` | CLEAN / clean | None returned | Documentation review |
 | [#148](https://github.com/pharmermichelle/Personal-Portfolio/pull/148) | `2efc51f8a02f088c1e0865d24f7244634c708b46` | `main` | CLEAN / clean | 2 success | Integration or isolated verification |
 | [#147](https://github.com/pharmermichelle/Personal-Portfolio/pull/147) | `619c554f65e80d2750f939363171a224815f1970` | `integration/all-device-history-20261209` | UNSTABLE / clean | 1 in_progress, 6 success | Database and release gates open |
 | [#146](https://github.com/pharmermichelle/Personal-Portfolio/pull/146) | `732df397fcb8feda39e17e85cbb01aff9c62885f` | `main` | CLEAN / clean | 7 success | Integration or isolated verification |

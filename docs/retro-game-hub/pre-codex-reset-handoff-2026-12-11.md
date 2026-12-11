@@ -54,3 +54,5 @@ Local integration smoke passed 32 cases across library, Spotlight and the Classi
 Fresh read-only Supabase metadata returned 28 migration records, no proof package versions and RLS on both prerequisite tables. Confirm the live unique ledger key and grants from the owner’s schema evidence. The disposable catalog assertions do not establish the live permissions.
 
 Session 2 advanced #155 to `1a29afb00c6eff1747b46145a4cb8fabec9e740b` and opened #158 at `baee30fd21fda4cd0232165604e382e72c84db6a` during verification. The updated #155 also overlaps Grass Snake on direct #147 comparison. #158 conflicts in the shared Classics HTML and must retain the history and header reservation changes when coordinated. No Session 2 head was edited. An independent rerun of the synthetic two-account browser fixture passed on both profiles, including a delayed response from the old account.
+
+At the final dependency refresh, #155 advanced again to `8ce8eb896fbaa6f34aa4847423d9401686f4b764` with Acorn Ascent gameplay evidence. The seven direct overlaps with #147 remained. The current inventory records the hosted runs at snapshot; subsequent Session 2 heads need their own comparison.
