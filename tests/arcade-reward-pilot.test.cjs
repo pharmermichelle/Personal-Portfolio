@@ -62,3 +62,21 @@ test("private pilot grants one achievement and one seasonal item to their owner"
   assert.deepEqual([...ownedBy(account)], ["badge-three", "winter-pin"]);
   assert.equal(ownedBy("b").size, 0);
 });
+
+test("private playtime estimate separates idle, pause, hidden and interrupted time", () => {
+  const { summarizeObservedPlaytime } = require("../tools/arcade-rewards/playtime-observation.cjs");
+  const observations = [
+    { at: 0, mode: "active" }, { at: 40, mode: "paused" }, { at: 50, mode: "hidden" },
+    { at: 60, mode: "idle" }, { at: 80, mode: "active" }, { at: 150, mode: "interrupted" }
+  ];
+  const options = { idleAfterMs: 30, maxSampleGapMs: 60 };
+  const summary = summarizeObservedPlaytime(observations, options);
+  assert.deepEqual(summary.totals, { active: 30, paused: 10, hidden: 10, idle: 30, interrupted: 70 });
+  assert.equal(summary.terminal, "interrupted");
+  assert.equal(summary.rewardEligible, false);
+  const complete = summarizeObservedPlaytime([
+    { at: 10, mode: "active" }, { at: 30, mode: "completed" }, { at: 50, mode: "active" }
+  ], options);
+  assert.equal(complete.totals.active, 20);
+  assert.equal(complete.terminal, "completed");
+});
