@@ -1,0 +1,30 @@
+name: Inbox and Cake PostgreSQL proof smoke
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/20261209010000_inbox_proof.sql'
+      - 'supabase/migrations/20261209020000_cake_proof.sql'
+      - 'supabase/migrations/20261210165412_whack_proof.sql'
+      - 'tests/inbox-cake-postgres-smoke.sql'
+      - 'tests/supabase/xp-package-local.sql'
+      - 'tests/supabase/whack-proof-local-behavior.sql'
+      - '.github/workflows/inbox-cake-postgres.yml'
+  workflow_dispatch:
+jobs:
+  proof-postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start disposable PostgreSQL 17
+        run: |
+          docker run -d --name proof-postgres -e POSTGRES_PASSWORD=proof -e POSTGRES_DB=proof postgres:17
+          for i in $(seq 1 40); do
+            if docker exec proof-postgres pg_isready -U postgres -d proof; then break; fi
+            sleep 1
+          done
+          docker exec proof-postgres pg_isready -U postgres -d proof
+      - name: Apply migrations and test against PostgreSQL
+        run: |
+          docker cp . proof-postgres:/work
+          docker exec -w /work -e PGPASSWORD=proof proof-postgres psql -X -v ON_ERROR_STOP=1 -U postgres -d proof -f tests/supabase/xp-package-local.sql

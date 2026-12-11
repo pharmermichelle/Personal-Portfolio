@@ -1,0 +1,21 @@
+name: Lemon Pound Cake restart regression
+on:
+  pull_request:
+    paths:
+      - 'minigame/pound_cake/main.js'
+      - 'tests/pound-cake-restart.test.cjs'
+      - '.github/workflows/pound-cake-restart.yml'
+  push:
+    paths:
+      - 'minigame/pound_cake/main.js'
+      - 'tests/pound-cake-restart.test.cjs'
+      - '.github/workflows/pound-cake-restart.yml'
+jobs:
+  restart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/pound-cake-restart.test.cjs

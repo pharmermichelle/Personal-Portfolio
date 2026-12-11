@@ -292,7 +292,11 @@ test('Lemon Pound Cake records the final upgrade victory, not restored wins',asy
   expect(records[0].score).toBe(42);
   await page.reload();
   await expect(page.locator('#finalUninterested')).toHaveText('42');
+  await expect(page.locator('#startGameBtn')).toBeHidden();
   expect(await page.evaluate(()=>RetroStageHistory.read('lemon-pound-cake',1))).toEqual(records);
+  await page.locator('#restartBtn').click();
+  await expect(page.locator('#winModal')).toBeHidden();
+  await expect(page.locator('#startGameBtn')).toBeVisible();
   await page.goto('/retro-player-profile.html?game=lemon-pound-cake#device-score-history');
   await expect(page.locator('#device-history-game')).toHaveValue('lemon-pound-cake');
   await expect(page.locator('#device-history-stage-field')).toBeHidden();
