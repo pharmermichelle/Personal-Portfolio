@@ -24,3 +24,5 @@ December 11 evidence. This matrix distinguishes repository implementation, obser
 The consolidation proof adds SQLite ownership and durable retries for the three Classics adapters, a fake referral action controller, and separate server-receipt and client-observation reward paths. [Exact branch and test evidence](./december-11-infrastructure-release-sprint.md#december-11-consolidation).
 
 [December 11 continuation proof, restore and integration results](./pre-codex-reset-handoff-2026-12-11.md#continuation-after-reset).
+
+[Release and ticket completion evidence](./pre-codex-reset-handoff-2026-12-11.md#release-and-ticket-completion).
