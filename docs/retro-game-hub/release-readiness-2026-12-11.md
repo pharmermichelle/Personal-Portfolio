@@ -66,6 +66,8 @@ Review groups #124–125, #121–123/#127/#129–145, #128, and #117/#119/#120 f
 
 The [closure packet](./closure-approval-2026-12-11.md) confirms 25 candidates for authorized retirement and retains #117 and #120 for coverage comparison. All 45 PRs remain open.
 
+[Latest release decisions and Jira closures](./pre-codex-reset-handoff-2026-12-11.md#release-and-ticket-completion). The closure packet now covers 27 predecessors.
+
 ## Continuation inventory
 
 45 open PRs on this GitHub snapshot. Main was `52a9958a944610b31e329d15cbb1ba5e548c10b8`. The original 45-PR table and 39-PR reset count are historical. GitHub workflow rows include reruns and manual dispatches.

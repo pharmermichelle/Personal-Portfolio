@@ -59,7 +59,7 @@ At the final dependency refresh, #155 advanced again to `8ce8eb896fbaa6f34aa4847
 
 ## Release and ticket completion
 
-The board has 45 open PRs. The two historical XP comparisons are complete. The [closure packet](./closure-approval-2026-12-11.md) now covers 27 unchanged predecessor heads and retains every branch. Approval would leave 18 open. GH-120 is Done. Six checks on the current Pages build `52a9958a944610b31e329d15cbb1ba5e548c10b8` verified two Classics modes and a standalone share route on desktop and emulated mobile.
+The board has 45 open PRs. The two historical XP comparisons are complete. The [closure packet](./closure-approval-2026-12-11.md) now covers 27 unchanged predecessor heads and retains every branch. Approval would leave 18 open. GH-120 is Done. Six checks on the current Pages build `52a9958a944610b31e329d15cbb1ba5e548c10b8` verified two Classics modes and a standalone share route on desktop and emulated mobile. GH-32 is also Done. The same live build passed Hub, Profile and Projects navigation, the selected-game share link and the static Venmo destination on both profiles.
 
 #147 has seven successful distinct workflows at `619c554f65e80d2750f939363171a224815f1970`, including all four performance jobs. The schema package remains gated on a verified production recovery point, target grants and the live unique ledger key. Approve schema, reward activation and publication separately.
 
