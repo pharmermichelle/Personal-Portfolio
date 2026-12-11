@@ -29,3 +29,18 @@ test("uses inclusive UTC start, exclusive end, and retains completed history aft
   assert.equal(evaluateMilestone(event,"account-a",rows.slice(2),event.endsAt).complete,false);
   assert.throws(()=>evaluateMilestone({...event,target:0},"account-a",[],event.startsAt),TypeError);
 });
+
+test("a distinct-games achievement counts each qualifying title once", () => {
+  const definition = {
+    eventId: "permanent", achievementId: "three-games", metric: "complete",
+    startsAt: 0, endsAt: 100, target: 3, distinctGames: true
+  };
+  const receipt = (id, game, account = "a") => ({ id, game, account, metric: "complete", at: 5 });
+  const receipts = [
+    receipt("one", "chess"), receipt("one", "simon"), receipt("two", "chess"),
+    receipt("three", "memory"), receipt("four", "simon", "b")
+  ];
+  assert.equal(evaluateMilestone(definition, "a", receipts, 10).progress, 2);
+  receipts.push(receipt("five", "simon"));
+  assert.equal(evaluateMilestone(definition, "a", receipts, 10).complete, true);
+});
