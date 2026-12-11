@@ -44,3 +44,43 @@ test('Coastline keeps the finished score if replay starts before the initials pr
   await page.clock.runFor(120);
   await expect(page.locator('#highScoresList')).toHaveText('QA - 42');
 });
+
+test('Coastline earns a point through normal traffic, then crashes and replays', async ({ page, isMobile }) => {
+  await page.clock.install();
+  // All hazards use the center lane. The game still creates and advances them.
+  await page.addInitScript(() => { Math.random = () => 0.5; });
+  await page.goto('/minigame/coastline-cruiser/cruiser.html');
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 600));
+  await expect.poll(() => page.evaluate(() => loadedImages >= totalImages)).toBe(true);
+
+  const steer = async direction => {
+    if (isMobile) await page.locator(`#${direction.toLowerCase()}Btn`).tap();
+    else await page.keyboard.press(`Arrow${direction}`);
+  };
+  await steer('Left');
+  for (let tick = 0; tick < 25 && !(await page.evaluate(() => score)); tick++) {
+    await page.clock.runFor(400);
+  }
+  const earnedScore = await page.evaluate(() => score);
+  expect(earnedScore).toBeGreaterThan(0);
+  page.once('dialog', dialog => dialog.accept('RUN'));
+  await steer('Right');
+  for (let tick = 0; tick < 25 && !(await page.evaluate(() => gameOver)); tick++) {
+    await page.clock.runFor(400);
+  }
+  expect(await page.evaluate(() => gameOver)).toBe(true);
+  await page.clock.runFor(400);
+  await expect(page.locator('#highScoresList')).toContainText('RUN - ');
+  const saved = await page.locator('#highScoresList').textContent();
+  if (isMobile) {
+    const canvas = page.locator('#gameCanvas');
+    const replay = await canvas.evaluate(element => ({
+      x: element.clientLeft + (resetBtn.x + resetBtn.width / 2) * element.clientWidth / element.width,
+      y: element.clientTop + (resetBtn.y + resetBtn.height / 2) * element.clientHeight / element.height,
+    }));
+    await canvas.tap({ position: replay });
+  } else await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => ({ gameOver, score }))).toEqual({ gameOver: false, score: 0 });
+  await page.reload();
+  await expect(page.locator('#highScoresList')).toHaveText(saved);
+});
