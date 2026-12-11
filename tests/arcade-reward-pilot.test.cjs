@@ -80,3 +80,35 @@ test("private playtime estimate separates idle, pause, hidden and interrupted ti
   assert.equal(complete.totals.active, 20);
   assert.equal(complete.terminal, "completed");
 });
+
+test("an isolated durable badge survives reopening and remains account-owned", async t => {
+  const { mkdtempSync, rmSync } = require("node:fs");
+  const { join } = require("node:path");
+  const { tmpdir } = require("node:os");
+  const { openProgressStore } = require("../tools/arcade-rewards/private-progress-store.cjs");
+  const directory = mkdtempSync(join(tmpdir(), "arcade-badge-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const path = join(directory, "progress.db");
+  const definitions = [{ eventId: "arcade", achievementId: "three-games", title: "Arcade sampler",
+    metric: "complete", distinctGames: true, startsAt: 0, endsAt: 100, target: 3, item: "badge-three" }];
+  const options = { enabled: true, definitions, now: () => 20 };
+  const owner = { account: "owner" };
+  const store = openProgressStore(path);
+  try {
+    const pilot = createRewardPilot({ ...options, repository: store });
+    for (const game of ["memory", "simon", "cornhole"]) {
+      const receipt = { account: owner.account, id: game, game, metric: "complete", at: 15 };
+      assert.equal(store.recordTrustedReceipt(receipt), true);
+      assert.equal(store.recordTrustedReceipt(receipt), false);
+    }
+    assert.deepEqual(await pilot.redeem(owner, "three-games"), { status: "earned", item: "badge-three" });
+  } finally { store.close(); }
+  const restored = openProgressStore(path);
+  try {
+    const pilot = createRewardPilot({ ...options, repository: restored });
+    assert.equal((await pilot.profile(owner))[0].earned, true);
+    assert.equal((await pilot.profile({ account: "other" }))[0].earned, false);
+    assert.equal((await pilot.redeem({ account: "other" }, "three-games")).status, "ineligible");
+    assert.deepEqual(await pilot.redeem(owner, "three-games"), { status: "earned", item: "badge-three" });
+  } finally { restored.close(); }
+});
