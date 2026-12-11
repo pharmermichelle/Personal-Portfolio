@@ -1,5 +1,7 @@
 # Arcade catalog and game feature matrix
 
+> [December 11 release sprint](./december-11-infrastructure-release-sprint.md) contains current release sequencing and preview details. See the [release-readiness inventory](./release-readiness-2026-12-11.md) and [title verification grid](./score-save-verification-2026-12-11.md).
+
 > [Evening infrastructure verification](./evening-infrastructure-sprint-2026-12-11.md) and the [platform completion matrix](./platform-completion-matrix-2026-12-11.md) record the latest shared work and release gates.
 
 > See the [midday infrastructure sprint](./midday-infrastructure-sprint-2026-12-10.md) for the latest development heads, approval gates and phone checklist.

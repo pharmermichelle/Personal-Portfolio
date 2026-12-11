@@ -1,5 +1,7 @@
 # Retro Game Hub platform completion matrix
 
+> [December 11 release sprint](./december-11-infrastructure-release-sprint.md) contains current release sequencing and preview details. See the [release-readiness inventory](./release-readiness-2026-12-11.md) and [title verification grid](./score-save-verification-2026-12-11.md).
+
 December 11 evidence. This matrix distinguishes repository implementation, observed production state, and acceptance. See the [evening infrastructure handoff](./evening-infrastructure-sprint-2026-12-11.md) and [master game tracker](./master-game-tracker-2026-12-09.md) for release gates and title-specific coverage.
 
 | Feature | Implementation | Production status | Database dependencies | Automated verification | Physical verification | Security verification | Jira / PR | Blocker and next action |
