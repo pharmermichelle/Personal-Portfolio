@@ -15,7 +15,7 @@
 | PR | Exact head | Base | GitHub merge status | Observed CI | Primary disposition | Next decision |
 | --- | --- | --- | --- | --- | --- | --- |
 | [#156](https://github.com/pharmermichelle/Personal-Portfolio/pull/156) | `f749c16cb382a0d6023c166279f92fc28e656eef` | `main` | CLEAN | 2 success | Active development | ClearLedger portfolio work outside this arcade sprint. |
-| [#155](https://github.com/pharmermichelle/Personal-Portfolio/pull/155) | `07be4df5bfdbc14386af7ba50345b967962b8bbe` | `qa/gameplay-audit-20261210` | UNSTABLE | 2 in_progress, 1 success | Merge conflict or dependency | Session 2 catalog/progression stack targets #150. Resolve any failed workflows before combining. |
+| [#155](https://github.com/pharmermichelle/Personal-Portfolio/pull/155) | `bbce5a7dd099a5db05b23616a5947e50badda5cc` | `qa/gameplay-audit-20261210` | CLEAN | 3 success | Merge conflict or dependency | Session 2 catalog and progression stack targets #150. Latest head conflicts with five paths on the integration branch. |
 | [#154](https://github.com/pharmermichelle/Personal-Portfolio/pull/154) | `9e07ae4f3ef9da21d8a42c037e8d4f48fa6c2edc` | `qa/gameplay-audit-20261210` | CLEAN | 3 success | Merge conflict or dependency | Session 2 Survive item/art stack targets #150. |
 | [#153](https://github.com/pharmermichelle/Personal-Portfolio/pull/153) | `e1bb3aeeb2dd39cf052505a4641f6aea7beb16f2` | `main` | CLEAN | 3 success | Physical verification outstanding | Independent Classics header release. Phone acceptance remains. |
 | [#152](https://github.com/pharmermichelle/Personal-Portfolio/pull/152) | `d4c82986a8623a437a69a1d696d88dba684f46b3` | `main` | CLEAN | 2 success | Active development | Private referral policy and view contract. Hosted review and reward policy pending. |
