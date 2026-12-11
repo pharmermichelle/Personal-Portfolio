@@ -4,37 +4,73 @@ import { TILE_SIZE, TILE } from "./maps.js";
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const goal = { apple: 10, yarn: 5, coin: 5 };
-const nextBtn = document.getElementById("moveToNextLevelBtn");
 const goalDiv = document.getElementById("levelGoal");
+let roomStartStash = { apple: 0, yarn: 0, coin: 0 };
+let chapterComplete = false;
 
+function roomCollected(item) {
+  return Math.max(0, globalStash[item] - roomStartStash[item]);
+}
+function roomGoalMet() {
+  return Object.keys(goal).every(item => roomCollected(item) >= goal[item]);
+}
 function updateLevelSummary() {
-  if (!goalDiv || !nextBtn) return;
-
-  goalDiv.innerHTML = `
-    Collect 10 🍎, 5 🧶, and 5 🪙<br/>
-    <strong>Now:</strong>
-    🍎 ${globalStash.apple}/${goal.apple} ·
-    🧶 ${globalStash.yarn}/${goal.yarn} ·
-    🪙 ${globalStash.coin}/${goal.coin}<br/>
-    <button id="moveToNextLevelBtn" ${
-      globalStash.apple >= goal.apple &&
-      globalStash.yarn >= goal.yarn &&
-      globalStash.coin >= goal.coin
-        ? ""
-        : "disabled"
-    }>Move to Next Room</button>
-  `;
-
-  // Re-bind the button after innerHTML update
-  const btn = goalDiv.querySelector("#moveToNextLevelBtn");
-  if (btn)
-    btn.addEventListener("click", () => {
-      if (currentLevelIndex < LEVELS.length - 1) {
-        gotoLevel(currentLevelIndex + 1);
-        saveFerretProgress();
-        showActionMessage("➡️ Moved to next room!");
-      }
+  if (!goalDiv) return;
+  const finalRoom = currentLevelIndex === LEVELS.length - 1;
+  if (chapterComplete) {
+    goalDiv.innerHTML = `
+      <strong>🏆 Chapter 1 complete!</strong><br/>
+      You explored the Living Room and Dining Room.<br/>
+      <strong>Banked:</strong> 🍎 ${globalStash.apple} · 🧶 ${globalStash.yarn} · 🪙 ${globalStash.coin}<br/>
+      <button type="button" id="ferretReplay">Replay Chapter</button>
+      <button type="button" id="ferretExplore">Continue Exploring</button>
+      <p>Kitchen is planned for a future chapter.</p>`;
+    goalDiv.querySelector("#ferretReplay").addEventListener("click", replayChapter);
+    goalDiv.querySelector("#ferretExplore").addEventListener("click", () => {
+      closeUpgradePanel();
+      showActionMessage("🐾 Keep exploring! Your completed chapter is saved.");
     });
+    return;
+  }
+  goalDiv.innerHTML = `
+    <strong>${LEVELS[currentLevelIndex].name}</strong><br/>
+    Collect and deposit in this room: 🍎 ${goal.apple}, 🧶 ${goal.yarn}, 🪙 ${goal.coin}<br/>
+    <strong>This room:</strong> 🍎 ${roomCollected("apple")}/${goal.apple} ·
+    🧶 ${roomCollected("yarn")}/${goal.yarn} ·
+    🪙 ${roomCollected("coin")}/${goal.coin}<br/>
+    <button type="button" id="ferretAdvance" ${roomGoalMet() ? "" : "disabled"}>
+      ${finalRoom ? "Finish Chapter 1" : "Move to Dining Room"}
+    </button>`;
+  goalDiv.querySelector("#ferretAdvance").addEventListener("click", () => {
+    if (!roomGoalMet() || chapterComplete) return;
+    if (finalRoom) {
+      chapterComplete = true;
+      saveFerretProgress();
+      updateLevelSummary();
+      openUpgradePanel();
+      showActionMessage("🏆 Chapter 1 complete!");
+    } else {
+      roomStartStash = { ...globalStash };
+      gotoLevel(currentLevelIndex + 1);
+      saveFerretProgress();
+      showActionMessage("➡️ Dining Room unlocked!");
+    }
+  });
+}
+function replayChapter() {
+  chapterComplete = false;
+  roomStartStash = { apple: 0, yarn: 0, coin: 0 };
+  for (const item of Object.keys(globalStash)) globalStash[item] = 0;
+  upgradeState.speed = 0;
+  upgradeState.capacity = 1;
+  player.speed = 1;
+  player.capacity = 1;
+  player.inventory = [];
+  gotoLevel(0);
+  saveFerretProgress();
+  renderUpgradeOptions();
+  updateInventoryDisplay();
+  showActionMessage("🐾 New chapter started!");
 }
 
 let levelName;
@@ -178,7 +214,7 @@ const upgradeState = {
 
 const FERRET_SAVE_KEY="retro-ferret-life-checkpoint-v1";
 function saveFerretProgress(){
-  try{localStorage.setItem(FERRET_SAVE_KEY,JSON.stringify({version:1,room:currentLevelIndex,stash:{...globalStash},speed:upgradeState.speed,capacity:upgradeState.capacity}));}catch{}
+  try{localStorage.setItem(FERRET_SAVE_KEY,JSON.stringify({version:1,room:currentLevelIndex,stash:{...globalStash},speed:upgradeState.speed,capacity:upgradeState.capacity,roomStartStash:{...roomStartStash},chapterComplete}));}catch{}
 }
 function restoreFerretProgress(){
   try{
@@ -188,6 +224,8 @@ function restoreFerretProgress(){
     for(const k of ["apple","yarn","coin"])globalStash[k]=c.stash[k];
     upgradeState.speed=c.speed;upgradeState.capacity=c.capacity;
     player.speed=1+c.speed*.5;player.capacity=c.capacity;
+    roomStartStash = c.roomStartStash && ["apple","yarn","coin"].every(k=>bounded(c.roomStartStash[k]) && c.roomStartStash[k]<=c.stash[k]) ? {...c.roomStartStash} : {...globalStash};
+    chapterComplete = c.chapterComplete === true && c.room === LEVELS.length - 1;
     currentLevelIndex=c.room;currentRoom=LEVELS[c.room].room;
     collectibles=[];rebuildSolids();
   }catch{}
