@@ -2,6 +2,8 @@
 (function () {
   "use strict";
   if (location.protocol !== "https:" || !["michellew.io", "www.michellew.io"].includes(location.hostname)) return;
+  // ClearLedger financial workspace is intentionally untracked, even if this loader is accidentally included.
+  if (/^\/projects\/clearledger\/app(?:\/|$)/.test(location.pathname)) return;
   if (window.__michellePortfolioAnalytics) return;
   window.__michellePortfolioAnalytics = true;
   // Do not load analytics on OAuth callback or credential-bearing URLs.

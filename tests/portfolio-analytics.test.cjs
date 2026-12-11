@@ -14,6 +14,8 @@ const exempt = {
   "minigame/_template/index.html": "Developer template, not a published game; copy the analytics include when creating a public game.",
   "minigame/revive-nature/Index.html": "Empty legacy duplicate (case differs).",
   "privacy-policies-apps/rambling-privacy.html": "Privacy-policy page, deliberately untracked.",
+  "projects/clearledger/app/index.html": "Local finance workspace; no analytics or external scripts permitted.",
+  "projects/clearledger/app/import-guide.html": "Financial import documentation, deliberately untracked.",
   "projects/captains-book/index.html": "Private offline viewer with explicit no-analytics contract and restrictive CSP.",
   "sharktoothify/index.html": "Separate proprietary application; do not change without permission."
 };
@@ -77,4 +79,31 @@ test('a tag failure cannot escape into the gameplay or account caller', () => {
   h.window.gtag = () => { throw new Error('Tag unavailable'); };
   assert.doesNotThrow(() => h.window.portfolioAnalytics('login', { method: 'email' }));
   assert.doesNotThrow(() => h.window.portfolioAnalytics('game_complete', { game_id: 'heads-or-tails' }));
+});
+
+
+test('ClearLedger tracks the public project only and rejects financial payloads', () => {
+  const h = harness('https://michellew.io/projects/clearledger/'); h.run();
+  assert.equal(h.loaded.length,1);
+  h.window.portfolioAnalytics('project_open',{project_id:'clearledger',placement:'catalog',balance:12345,merchant:'example'});
+  const event=h.window.dataLayer.at(-1);
+  assert.equal(event[1],'project_open');
+  assert.equal(event[2].project_id,'clearledger');
+  assert.equal(event[2].balance,undefined);
+  assert.equal(event[2].merchant,undefined);
+  for (const page of ['app/','app/index.html','app/import-guide.html']) {
+    const workspace=harness('https://michellew.io/projects/clearledger/'+page);workspace.run();assert.equal(workspace.loaded.length,0,page);
+  }
+  const html=fs.readFileSync(path.join(root,'projects/clearledger/app/index.html'),'utf8');
+  assert.doesNotMatch(html,/portfolio-analytics|googletagmanager/);
+  assert.match(html,/script-src 'self'/);
+  assert.match(html,/connect-src 'self'/);
+  const app=fs.readFileSync(path.join(root,'projects/clearledger/app/app.js'),'utf8');
+  assert.doesNotMatch(app,/googletagmanager|portfolioAnalytics|clearledger\.private-test/);
+  assert.match(app,/clearledger\.public\.v1/);
+  new vm.Script(app);
+  const sample=JSON.parse(fs.readFileSync(path.join(root,'projects/clearledger/app/sample.json'),'utf8'));
+  assert.equal(sample.settings.demo,true);
+  assert.ok(sample.accounts.every(a=>a.id.startsWith('demo-')));
+  assert.ok(sample.transactions.every(t=>t.id.startsWith('fiction-')));
 });
