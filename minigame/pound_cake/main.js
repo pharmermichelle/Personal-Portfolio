@@ -356,6 +356,7 @@ function restartGame() {
   updateUI();
   hideWinModal();
   if (gameStarted) void startCakeRound();
+  else startModal.style.display = "";
 }
 
 function tryBuy(id, category, newLevel) {
@@ -781,7 +782,10 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
 
 restoreProgress();
 updateUI();
-if (gameWon) showWinModal();
+if (gameWon) {
+  startModal.style.display = "none";
+  showWinModal();
+}
 // wait for start
 startGameBtn.addEventListener("click", () => {
   startModal.style.display = "none";

@@ -32,3 +32,61 @@ begin
     raise exception 'Whack migration or gameplay changed earlier proof ledger rows';
   end if;
 end $$;
+
+-- Exercise effective privileges after the entire ordered package is installed.
+do $$
+declare
+  rpc regprocedure;
+  private_table regclass;
+  client_role name;
+begin
+  foreach rpc in array array[
+    'public.retro_inbox_proof(uuid,integer,text)'::regprocedure,
+    'public.retro_cake_proof(uuid,integer,text,integer)'::regprocedure,
+    'public.retro_whack_proof(uuid,text,text)'::regprocedure
+  ] loop
+    if not has_function_privilege('authenticated', rpc, 'EXECUTE')
+       or has_function_privilege('anon', rpc, 'EXECUTE') then
+      raise exception 'Unexpected client RPC grants on %', rpc;
+    end if;
+  end loop;
+
+  foreach private_table in array array[
+    'retro_proof_private.inbox_runs'::regclass,
+    'retro_proof_private.cake_runs'::regclass,
+    'whack_proof_private.runs'::regclass,
+    'whack_proof_private.hits'::regclass
+  ] loop
+    foreach client_role in array array['anon'::name, 'authenticated'::name] loop
+      if has_table_privilege(client_role, private_table, 'SELECT,INSERT,UPDATE,DELETE')
+         or has_any_column_privilege(client_role, private_table, 'SELECT,INSERT,UPDATE') then
+        raise exception 'Unexpected direct access to % by %', private_table, client_role;
+      end if;
+    end loop;
+  end loop;
+
+  if exists (
+    select 1 from pg_class
+    where oid in ('whack_proof_private.runs'::regclass, 'whack_proof_private.hits'::regclass)
+      and not relrowsecurity
+  ) then
+    raise exception 'Whack proof table RLS disabled';
+  end if;
+
+  if not exists (
+    select 1
+    from pg_index i
+    where i.indrelid = 'public.xp_ledger'::regclass
+      and i.indisunique and i.indisvalid and i.indimmediate
+      and i.indpred is null and i.indnkeyatts = 3
+      and array(
+        select a.attname::text
+        from unnest(i.indkey) with ordinality as key(attnum, position)
+        join pg_attribute a on a.attrelid = i.indrelid and a.attnum = key.attnum
+        where key.position <= i.indnkeyatts
+        order by a.attname::text
+      ) = array['source_key', 'source_ref', 'user_id']
+  ) then
+    raise exception 'Missing immediate unique XP ledger grant index';
+  end if;
+end $$;
