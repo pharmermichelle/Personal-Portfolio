@@ -68,3 +68,36 @@ begin
     raise exception 'Issuer quota failed';
   end if;
 end $$;
+
+reset role;
+set role authenticated;
+do $$
+begin
+  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',true);
+  if not public.arcade_referral_withdraw() then raise exception 'Withdrawal failed'; end if;
+  if public.arcade_referral_accept(repeat('a',64),true) then raise exception 'Withdrawn claim was reused'; end if;
+  perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+  if public.arcade_referral_private_count() <> 0 then raise exception 'Withdrawn link was counted'; end if;
+end $$;
+reset role;
+delete from auth.users where id='00000000-0000-0000-0000-000000000005';
+do $$
+begin
+  if exists(select 1 from arcade_referral_private.attributions) then raise exception 'Deleted account left claim'; end if;
+  if (select rewards_enabled or reward_amount<>0 from arcade_referral_private.policy) then
+    raise exception 'Reward defaults are not off';
+  end if;
+end $$;
+-- Disposable ledger design check only. No reward writer is installed by the review SQL.
+create temporary table fixture_ledger (
+  user_id uuid, source_key text, source_ref text, amount integer,
+  unique(user_id, source_key, source_ref)
+);
+insert into fixture_ledger values ('00000000-0000-0000-0000-000000000001','arcade_referral','fixture-qualified-account',1)
+  on conflict do nothing;
+insert into fixture_ledger values ('00000000-0000-0000-0000-000000000001','arcade_referral','fixture-qualified-account',1)
+  on conflict do nothing;
+do $$
+begin
+  if (select count(*) from fixture_ledger) <> 1 then raise exception 'Duplicate fake reward'; end if;
+end $$;
