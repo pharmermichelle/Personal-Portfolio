@@ -75,3 +75,7 @@ Higher or Lower checks a ten-guess run, best score and replay. Tic-Tac-Toe exerc
 - Wizard's Mana Forge earns ten golems from zero, shows victory, restores it and starts over.
 
 See the [executive handoff](./codex-handoff-2026-12-11.md) for exact release evidence and the counts used for the current QA review.
+
+## Current campaign evidence
+
+The December tracker covers 33 active routes. The older source-audit count above describes its own snapshot. Rink Putt has a ten-hole completion summary and a persisted best total. Fallen Grid requires three clears per sector and restores campaign completion. Whack-a-Bug has verified guest scoring, replay and local best. The [master QA tracker](./master-game-tracker-2026-12-10.md) records the fixture and account scope.

@@ -20,3 +20,24 @@ The continuation adds Garden's goal completion and confirmed replay, replay-safe
 1. Verify the latest stacked drafts' hosted checks, then run integrated Survive art and Coastline steering on an approved phone candidate.
 2. Give Session 1 the pinned history conflict and Coastline replay checks from the release note. Test live reward, account sync and leaderboard receipts only with isolated credentials.
 3. Continue with Rink Putt's remaining holes and Fallen Grid's remaining sectors, then add natural Revive biome purchases and care coverage.
+
+## Continuation evidence
+
+The gameplay changes are pinned at `851e72c8781d9581c73a3dca73c7542e180f06f8` in [#155](https://github.com/pharmermichelle/Personal-Portfolio/pull/155). All six hosted jobs passed on that gameplay commit. Fourteen focused local browser checks passed using Desktop Chrome (1280×720) and Pixel 7 emulation (412×839), with additional viewport overrides in the Rink rotation test. Rink Putt's test exercises the real goal detector for all ten seeded entries, then verifies the best total and retry timing. Fallen Grid's test uses the real hard-drop control on 30 seeded boards and checks retry, persistence, replay and the mocked client award sequence. Whack-a-Bug's full timed round exercises real start, tapping, completion, replay and reload against controlled spawn randomness.
+
+The database smoke test runs the actual catalog-level reward function and ledger migrations in disposable PostgreSQL 17. Rink Putt's final hole awarded 14 XP, Fallen Grid's final sector 18 XP, and Gear Rush's final room 15 XP. Each rejected an attempt from the wrong account and reuse of a redeemed attempt. A fresh repeat returned zero XP. Hosted auth and edge issuance remain outside this evidence.
+
+| Measure | Reconciled count | New scope |
+| --- | ---: | --- |
+| Complete gameplay loops | 21/33 | Add Whack-a-Bug and previously verified terminal/reset evidence for Simon Says, Reaction Time, Four in a Row and Rock Paper Scissors. Rink Putt and Fallen Grid have separate seeded campaign evidence. |
+| Local persistence | At least 16/33 | Add Whack-a-Bug's earned best after reload. |
+| Complete guided tutorials | At least 1/33 | Gear Rush retains its guided-flow pass. Rink Putt, Fallen Grid and Whack-a-Bug add complete reopenable help checks. |
+| Short per-title performance budget passes | At least 7/33 | Add Whack-a-Bug on low and mid. Four in a Row passed an initial pair but warned on the settled repeat, so it is excluded. |
+| Physical-device acceptance | 0/33 | Owner runs remain pending. See the phone checklist. |
+| Live XP | 0/33 | Exact hosted receipt and ledger readback remain pending. |
+| Account persistence | 0/33 | Isolated authenticated account sync and restore remain pending. |
+| Full production readiness | 0/33 | Owner acceptance, applicable live integrations and approved deployment verification remain pending. |
+
+Use the [Android checklist](./physical-phone-qa.md) and [release readiness](./release-readiness-2026-12-11.md) for dependency and acceptance details. The next gameplay work is to close unseeded Rink Putt and Fallen Grid, exercise natural Revive Nature biome purchases and care, then work through the remaining open titles in the tracker.
+
+[The eight-route performance sample](./qa-campaign-performance-2026-12-11.json) used Chromium 156.0.8078.79, eight-second settled samples and the existing suite budgets. Rink Putt now records a real touch entry into Play mode. Its first-action diagnostic warned on both profiles, and its low sample warned on layout shift. Fallen Grid's mid heap-growth diagnostic needs a repeat and allocation profile. Five classic modes show low layout shifts and need layout attribution before changing their shared shell.

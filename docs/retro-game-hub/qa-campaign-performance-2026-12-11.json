@@ -1,0 +1,166 @@
+{
+  "browser": "156.0.8078.79",
+  "seconds": 8,
+  "settled": true,
+  "viewports": {
+    "low": "360×800",
+    "mid": "390×844"
+  },
+  "gameplayCommit": "851e72c8781d9581c73a3dca73c7542e180f06f8",
+  "sweep": {
+    "bothProfiles": 1,
+    "routes": 8,
+    "games": [
+      {
+        "route": "/minigame/retro-classics/index.html?game=simon",
+        "name": "Simon Says",
+        "low": {
+          "status": "warning",
+          "p95FrameMs": 16.799999999999272,
+          "warnings": [
+            "Simon Says: gameplay layout shift exceeded 0.1"
+          ]
+        },
+        "mid": {
+          "status": "pass",
+          "p95FrameMs": 16.700000000000728,
+          "warnings": []
+        }
+      },
+      {
+        "route": "/minigame/retro-classics/index.html?game=reaction",
+        "name": "Reaction Time",
+        "low": {
+          "status": "warning",
+          "p95FrameMs": 16.700000000000728,
+          "warnings": [
+            "Reaction Time: gameplay layout shift exceeded 0.1"
+          ]
+        },
+        "mid": {
+          "status": "pass",
+          "p95FrameMs": 16.700000000000728,
+          "warnings": []
+        }
+      },
+      {
+        "route": "/minigame/retro-classics/index.html?game=four",
+        "name": "Four in a Row",
+        "low": {
+          "status": "warning",
+          "p95FrameMs": 16.799999999999272,
+          "warnings": [
+            "Four in a Row: gameplay layout shift exceeded 0.1"
+          ]
+        },
+        "mid": {
+          "status": "pass",
+          "p95FrameMs": 16.799999999999272,
+          "warnings": []
+        }
+      },
+      {
+        "route": "/minigame/retro-classics/index.html?game=rps",
+        "name": "Rock Paper Scissors",
+        "low": {
+          "status": "warning",
+          "p95FrameMs": 16.799999999999272,
+          "warnings": [
+            "Rock Paper Scissors: gameplay layout shift exceeded 0.1"
+          ]
+        },
+        "mid": {
+          "status": "pass",
+          "p95FrameMs": 16.799999999999272,
+          "warnings": []
+        }
+      },
+      {
+        "route": "/minigame/retro-classics/index.html?game=cornhole",
+        "name": "Backyard Cornhole",
+        "low": {
+          "status": "warning",
+          "p95FrameMs": 16.800000000000182,
+          "warnings": [
+            "Backyard Cornhole: gameplay layout shift exceeded 0.1"
+          ]
+        },
+        "mid": {
+          "status": "pass",
+          "p95FrameMs": 16.700000000000728,
+          "warnings": []
+        }
+      },
+      {
+        "route": "/minigame/Tide-Tetris/index.html",
+        "name": "Fallen Grid",
+        "low": {
+          "status": "pass",
+          "p95FrameMs": 16.799999999999272,
+          "warnings": []
+        },
+        "mid": {
+          "status": "warning",
+          "p95FrameMs": 16.700000000000728,
+          "warnings": [
+            "Fallen Grid: observed JS heap growth exceeds its diagnostic threshold"
+          ]
+        }
+      },
+      {
+        "route": "/minigame/hockey_shooter/index.html",
+        "name": "Rink Putt",
+        "low": {
+          "status": "warning",
+          "p95FrameMs": 50,
+          "warnings": [
+            "Rink Putt: first gameplay action exceeded 4000 ms",
+            "Rink Putt: gameplay layout shift exceeded 0.1"
+          ]
+        },
+        "mid": {
+          "status": "warning",
+          "p95FrameMs": 33.30000000000109,
+          "warnings": [
+            "Rink Putt: first gameplay action exceeded 4000 ms"
+          ]
+        }
+      },
+      {
+        "route": "/minigame/whackgame.html",
+        "name": "Whack‑a‑Bug",
+        "low": {
+          "status": "pass",
+          "p95FrameMs": 16.799999999999727,
+          "warnings": []
+        },
+        "mid": {
+          "status": "pass",
+          "p95FrameMs": 16.799999999999272,
+          "warnings": []
+        }
+      }
+    ]
+  },
+  "combined": {
+    "commit": "dbf451e435af0b40e8ce7ad9cafd915c57bddd3f",
+    "bothProfiles": 1,
+    "routes": 1,
+    "games": [
+      {
+        "route": "/minigame/survive-2026/index.html",
+        "name": "Survive 2026",
+        "low": {
+          "status": "pass",
+          "p95FrameMs": 33.29999999999927,
+          "warnings": []
+        },
+        "mid": {
+          "status": "pass",
+          "p95FrameMs": 33.399999999999636,
+          "warnings": []
+        }
+      }
+    ]
+  }
+}
