@@ -98,7 +98,7 @@ test('Revive Nature grants each biome finale once and restores all four complete
   await expect(page.getByRole('heading', { name: /REVIVED!/ })).toHaveCount(0);
 });
 
-test('Revive Nature quick harvesting keeps the biome finale open after farmer movement', async ({ page }) => {
+test('Revive Nature quick harvesting keeps the finale open and confirmed reset clears the save', async ({ page }) => {
   await page.clock.install();
   await page.goto('/minigame/Revive-nature/revive-index.html');
   await page.getByRole('button', { name: 'Buy & Start' }).first().click();
@@ -122,4 +122,12 @@ test('Revive Nature quick harvesting keeps the biome finale open after farmer mo
   await expect(page.getByRole('heading', { name: /REVIVED!/ })).toBeVisible();
   await page.locator('#completion-world').click();
   await expect(page.getByRole('heading', { name: 'WORLD MAP' })).toBeVisible();
+  await page.locator('#close-modal').click();
+  await page.locator('#reset-button').click();
+  await page.locator('#close-modal').click();
+  await expect(page.locator('#world-button')).toBeVisible();
+  await page.locator('#reset-button').click();
+  await page.locator('#confirm-reset').click();
+  await expect(page.getByRole('button', { name: 'Buy & Start' }).first()).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('reviveNatureSave_v2'))).toBeNull();
 });

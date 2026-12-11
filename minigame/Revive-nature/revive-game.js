@@ -949,6 +949,7 @@ function confirmReset() {
       toast("Storage unavailable. The saved game could not be reset.");
       return;
     }
+    state = null; // The beforeunload save must skip a confirmed reset.
     location.reload();
   });
 
