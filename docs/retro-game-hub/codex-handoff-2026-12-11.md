@@ -30,7 +30,7 @@ The database smoke test runs the actual catalog-level reward function and ledger
 | Measure | Reconciled count | New scope |
 | --- | ---: | --- |
 | Complete gameplay loops | 21/33 | Add Whack-a-Bug and previously verified terminal/reset evidence for Simon Says, Reaction Time, Four in a Row and Rock Paper Scissors. Rink Putt and Fallen Grid have separate seeded campaign evidence. |
-| Local persistence | At least 16/33 | Add Whack-a-Bug's earned best after reload. |
+| Local persistence | At least 17/33 | Add Whack-a-Bug and 2048 with earned bests after reload. |
 | Complete guided tutorials | At least 1/33 | Gear Rush retains its guided-flow pass. Rink Putt, Fallen Grid and Whack-a-Bug add complete reopenable help checks. |
 | Short per-title performance budget passes | At least 7/33 | Add Whack-a-Bug on low and mid. Four in a Row passed an initial pair but warned on the settled repeat, so it is excluded. |
 | Physical-device acceptance | 0/33 | Owner runs remain pending. See the phone checklist. |
@@ -41,3 +41,5 @@ The database smoke test runs the actual catalog-level reward function and ledger
 Use the [Android checklist](./physical-phone-qa.md) and [release readiness](./release-readiness-2026-12-11.md) for dependency and acceptance details. The next gameplay work is to close unseeded Rink Putt and Fallen Grid, exercise natural Revive Nature biome purchases and care, then work through the remaining open titles in the tracker.
 
 [The eight-route performance sample](./qa-campaign-performance-2026-12-11.json) used Chromium 156.0.8078.79, eight-second settled samples and the existing suite budgets. Rink Putt now records a real touch entry into Play mode. Its first-action diagnostic warned on both profiles, and its low sample warned on layout shift. Fallen Grid's mid heap-growth diagnostic needs a repeat and allocation profile. Five classic modes show low layout shifts and need layout attribution before changing their shared shell.
+
+The 2048 follow-up passed four desktop and emulated-touch tests. Boards seeded one move before the result verify a 2048 merge, no-move loss, disabled terminal controls, reset and local best after reload. The full fresh-board victory remains open and the seeded win is outside the complete-loop count.
