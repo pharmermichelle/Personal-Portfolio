@@ -24,11 +24,11 @@ test('Rink Putt completes ten seeded goal entries, restores strokes and cancels 
     if (hole < 10) await expect(status).toContainText(`Hole ${hole} completed in ${hole} strokes`);
     if (hole === 1) {
       await page.locator('#rink-reset').click();
-      await page.clock.runFor(1700);
+      await page.clock.fastForward(1700);
       await expect(level).toHaveText('01 / 10');
       await page.locator('#rink-next').click();
       await page.clock.runFor(40);
-    } else await page.clock.runFor(1700);
+    } else await page.clock.fastForward(1700);
   }
   await expect(status).toContainText('Device best total: 55 strokes');
   await expect(level).toHaveText('01 / 10');
