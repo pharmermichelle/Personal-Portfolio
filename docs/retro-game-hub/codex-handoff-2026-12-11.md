@@ -32,7 +32,7 @@ The database smoke test runs the actual catalog-level reward function and ledger
 | Complete gameplay loops | 23/33 | Add Backyard Cornhole, Whack-a-Bug, Revive Nature and previously verified terminal/reset evidence for Simon Says, Reaction Time, Four in a Row and Rock Paper Scissors. Rink Putt and Fallen Grid have separate seeded campaign evidence. |
 | Local persistence | At least 19/33 | Add Backyard Cornhole, Brick Blitz, Whack-a-Bug and 2048 with earned local records after reload. |
 | Complete guided tutorials | At least 2/33 | Gear Rush and Backyard Cornhole have complete verified guided flows. Rink Putt, Fallen Grid and Whack-a-Bug add complete reopenable help checks. |
-| Short per-title performance budget passes | At least 7/33 | Add Whack-a-Bug on low and mid. Four in a Row passed an initial pair but warned on the settled repeat, so it is excluded. |
+| Short per-title performance budget passes | At least 8/33 | Add Whack-a-Bug and Brick Blitz on low and mid. Four in a Row passed an initial pair but warned on the settled repeat, so it is excluded. |
 | Physical-device acceptance | 0/33 | Owner runs remain pending. See the phone checklist. |
 | Live XP | 0/33 | Exact hosted receipt and ledger readback remain pending. |
 | Account persistence | 0/33 | Isolated authenticated account sync and restore remain pending. |
@@ -55,3 +55,6 @@ The previous #155 head `07be4df5bfdbc14386af7ba50345b967962b8bbe` passed all six
 
 
 Brick Blitz coverage uses a test-only fixture to place the ball at the last collision of each level. Real physics and scoring trigger the twelve clears. Desktop and emulated touch also verify three-life defeat, replay and the restored device unlock and accumulated score. The desktop regression reproduces stale movement by holding Right, dispatching blur before keyup, and resuming. Pause now clears both held keys and any retained pointer position. Unseeded campaign play, physical input acceptance, live XP and authenticated restore remain open. [GH-93](https://michellew-team.atlassian.net/browse/GH-93)
+
+
+In the [settled performance samples](./qa-cornhole-brick-performance-2026-12-11.json), Brick Blitz passed both profiles at 16.8 ms low and 16.7 ms mid p95. Cornhole measured 16.8 ms p95 on both profiles. Its low layout shift was 0.701, above the existing 0.1 threshold. Combining the separate #153 header draft in a local comparison tree measured 0.208 in one low sample, so the layout check remains open. The port-3000 owner preview for the new cases could not be verified. The local listener returned an empty response and a second process could not bind the port.
