@@ -97,3 +97,29 @@ test('Revive Nature grants each biome finale once and restores all four complete
   await expect.poll(async () => (await checkpoint()).money - beforeReplant.money).toBe(sale);
   await expect(page.getByRole('heading', { name: /REVIVED!/ })).toHaveCount(0);
 });
+
+test('Revive Nature quick harvesting keeps the biome finale open after farmer movement', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/minigame/Revive-nature/revive-index.html');
+  await page.getByRole('button', { name: 'Buy & Start' }).first().click();
+  await page.locator('#tutorial-skip').click();
+
+  // Exercise the quick-harvest action inside the farmer's movement delay.
+  await page.evaluate(() => {
+    const biome = state.biomes[state.currentBiome];
+    for (const tile of biome.tiles.slice(0, 24)) {
+      tile.restored = true;
+      tile.plant = null;
+    }
+    biome.restoredCount = 24;
+    biome.rewardMilestones = 4;
+    Object.assign(biome.tiles[24].plant, { mature: true, health: 10 });
+    renderEverything();
+    document.querySelector('[data-tile-index="24"]').click();
+    document.querySelector('[data-quick="harvest"]').click();
+  });
+  await page.clock.runFor(400);
+  await expect(page.getByRole('heading', { name: /REVIVED!/ })).toBeVisible();
+  await page.locator('#completion-world').click();
+  await expect(page.getByRole('heading', { name: 'WORLD MAP' })).toBeVisible();
+});
