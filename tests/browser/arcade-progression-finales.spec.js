@@ -1,14 +1,24 @@
 const { test, expect } = require('./fixtures');
 
 test('Community Garden restores a completed objective and can start a new garden', async ({ page }) => {
-  const key = 'retro-community-garden-checkpoint-v1';
   await page.goto('/minigame/community-garden.html');
-  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({
-    version: 1, resources: 50, communityHealth: 100, growthScore: 99, gridSize: 3,
-    tiles: ['🚗', '🚗', '🏢', '🏢', '🏞️', '🏛️', '🏛️', '⬜', '⬜'],
-  })), key);
+  async function earnPoints(clicks) {
+    // Use the normal action handler for each choice while skipping repeated pointer gestures.
+    await page.locator('#button-grid .good-button').first().evaluate((button, count) => {
+      for (let click = 0; click < count; click++) button.click();
+    }, clicks);
+  }
+  await earnPoints(100);
   await page.reload();
-  await page.getByRole('button', { name: 'Approve Message', exact: true }).click();
+  await expect(page.locator('#resource-display')).toContainText('Points: 500');
+  await earnPoints(134);
+  await page.evaluate(() => {
+    for (const [index, steps] of [6, 6, 7, 7, 8, 9, 9].entries()) {
+      for (let step = 0; step < steps; step++) {
+        document.querySelector(`#map-grid [data-index="${index}"]`).click();
+      }
+    }
+  });
   await page.getByRole('button', { name: 'Plot 7: City Hall' }).click();
   const completion = page.locator('#garden-goal-status');
   await expect(completion).toHaveText(/Garden complete/);
