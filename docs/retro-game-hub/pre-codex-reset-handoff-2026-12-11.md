@@ -38,3 +38,19 @@ The December 10 executive handoff and game tracker include historical snapshots 
 
 ## Owner actions
 Provide physical-device accessibility acceptance; choose and verify a recoverable production backup/restore strategy; authorize any exact production SQL package separately; approve specific release SHAs only after gates clear.
+
+## Continuation after reset
+
+GitHub initially returned 44 open PRs before Session 2 opened #158, bringing the count to 45 at main `52a9958a944610b31e329d15cbb1ba5e548c10b8`. The 25 closure proposals remain evidence-backed with unchanged predecessor heads. Keep #117 and #120 open while historical coverage is reconciled. Current main added ClearLedger changes. Dry comparisons found the priority candidates compatible with main. Direct #147/#155 comparison still overlaps the catalog matrix, Revive, Fallen Grid, Gear Rush and Survive. The prior isolated Classics/Survive branch compares cleanly with the updated #147. Session 2 branches were untouched. See the [refreshed inventory](./release-readiness-2026-12-11.md#continuation-inventory).
+
+#147 moved to `619c554f65e80d2750f939363171a224815f1970`. The Cake restored-win dialog previously exposed Start controls. The fix suppresses them until Play Again and preserves the restored device score without adding another record. Cake passed two real-clock, deterministic-randomness browser playthroughs from a fresh guest game through victory, reload and replay. Inbox passed two guest completion/restore/replay cases with a controlled clock. Two focused Cake checkpoint regression cases and 34 Node proof cases passed. The four extended gameplay checks used the Session 2 specs as isolated fixtures. No physical or live Auth verification is implied.
+
+Disposable PostgreSQL 17 validated the complete ordered package, authenticated-only public RPC execution, private table isolation, Whack RLS and the immediate unique ledger index. A disposable restore matched the ledger and RPC ACL fingerprints. Exact SQL files and checksums are unchanged. #119 remains `67c79bc4cb6d31528781111abb56a2e4c3112ac1` with 3/3 hosted workflows and 7 focused local checks. #120 remains `eddbd48ec54e4c1166374ae079fa718d2be58e13` with 4/4 hosted workflows and 2 focused local checks. The exact #120 PostgreSQL proof fixture also passed in isolation. The consolidated #147 remains the path to release.
+
+Production still needs a named recoverable backup, live schema and grants verification, separate schema authorization, separate reward-rule authorization and exact-head publication approval. The rollback proposal preserves the ledger and proof records. Any approved database reversal or restore must be assessed for unrelated writes. [Backup and rollback packet](./december-11-infrastructure-release-sprint.md#production-xp-schema-only-approval-and-no-upgrade-backup)
+
+Local integration smoke passed 32 cases across library, Spotlight and the Classics header. #146 passed 59 local account, score, checkpoint and catalog tests. #148 passed 31 verifier tests. #126 and #153 remain frozen for owner phone acceptance.
+
+Fresh read-only Supabase metadata returned 28 migration records, no proof package versions and RLS on both prerequisite tables. Confirm the live unique ledger key and grants from the owner’s schema evidence. The disposable catalog assertions do not establish the live permissions.
+
+Session 2 advanced #155 to `1a29afb00c6eff1747b46145a4cb8fabec9e740b` and opened #158 at `baee30fd21fda4cd0232165604e382e72c84db6a` during verification. The updated #155 also overlaps Grass Snake on direct #147 comparison. #158 conflicts in the shared Classics HTML and must retain the history and header reservation changes when coordinated. No Session 2 head was edited. An independent rerun of the synthetic two-account browser fixture passed on both profiles, including a delayed response from the old account.

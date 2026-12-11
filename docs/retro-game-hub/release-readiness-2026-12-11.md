@@ -65,3 +65,55 @@ Review groups #124–125, #121–123/#127/#129–145, #128, and #117/#119/#120 f
 [December 11 consolidation and verification](./december-11-infrastructure-release-sprint.md#december-11-consolidation) · [Mobile owner acceptance](./owner-acceptance-2026-12-11.md).
 
 The [closure packet](./closure-approval-2026-12-11.md) confirms 25 candidates for authorized retirement and retains #117 and #120 for coverage comparison. All 45 PRs remain open.
+
+## Continuation inventory
+
+45 open PRs on this GitHub snapshot. Main was `52a9958a944610b31e329d15cbb1ba5e548c10b8`. The original 45-PR table and 39-PR reset count are historical. GitHub workflow rows include reruns and manual dispatches.
+
+| PR | Exact head | Base | GitHub / dry merge | Exact-head hosted workflows | Disposition |
+| --- | --- | --- | --- | --- | --- |
+| [#158](https://github.com/pharmermichelle/Personal-Portfolio/pull/158) | `baee30fd21fda4cd0232165604e382e72c84db6a` | `main` | UNSTABLE / clean | 1 in_progress, 2 success | Session 2 active or stacked |
+| [#155](https://github.com/pharmermichelle/Personal-Portfolio/pull/155) | `1a29afb00c6eff1747b46145a4cb8fabec9e740b` | `qa/gameplay-audit-20261210` | UNSTABLE / clean | 2 in_progress, 1 success | Session 2 active or stacked |
+| [#154](https://github.com/pharmermichelle/Personal-Portfolio/pull/154) | `9e07ae4f3ef9da21d8a42c037e8d4f48fa6c2edc` | `qa/gameplay-audit-20261210` | CLEAN / clean | 3 success | Session 2 active or stacked |
+| [#153](https://github.com/pharmermichelle/Personal-Portfolio/pull/153) | `e1bb3aeeb2dd39cf052505a4641f6aea7beb16f2` | `main` | CLEAN / clean | 3 success | Physical acceptance pending |
+| [#152](https://github.com/pharmermichelle/Personal-Portfolio/pull/152) | `d4c82986a8623a437a69a1d696d88dba684f46b3` | `main` | CLEAN / clean | 2 success | Integration or isolated verification |
+| [#151](https://github.com/pharmermichelle/Personal-Portfolio/pull/151) | `ad454c939b6cf46d8196c598f82294fd06f49ab5` | `main` | UNSTABLE / clean | 1 in_progress, 1 success | Session 2 active or stacked |
+| [#150](https://github.com/pharmermichelle/Personal-Portfolio/pull/150) | `19fb52fa1125d816edf5ffcd6c4dd71622e22e3b` | `main` | CLEAN / clean | 3 success | Session 2 active or stacked |
+| [#149](https://github.com/pharmermichelle/Personal-Portfolio/pull/149) | `22bdc48b507b6e62291ffdc9e1aa10a3e7d490e0` | `main` | CLEAN / clean | None returned | Documentation review |
+| [#148](https://github.com/pharmermichelle/Personal-Portfolio/pull/148) | `2efc51f8a02f088c1e0865d24f7244634c708b46` | `main` | CLEAN / clean | 2 success | Integration or isolated verification |
+| [#147](https://github.com/pharmermichelle/Personal-Portfolio/pull/147) | `619c554f65e80d2750f939363171a224815f1970` | `integration/all-device-history-20261209` | UNSTABLE / clean | 1 in_progress, 6 success | Database and release gates open |
+| [#146](https://github.com/pharmermichelle/Personal-Portfolio/pull/146) | `732df397fcb8feda39e17e85cbb01aff9c62885f` | `main` | CLEAN / clean | 7 success | Integration or isolated verification |
+| [#145](https://github.com/pharmermichelle/Personal-Portfolio/pull/145) | `fdebdc33ce619b8e06f1cf3586912b737240067e` | `feature/inbox-device-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#144](https://github.com/pharmermichelle/Personal-Portfolio/pull/144) | `c9bd6246bc508456b812235be6e8964d8b2cdd8e` | `feature/whack-device-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#143](https://github.com/pharmermichelle/Personal-Portfolio/pull/143) | `ea80a45f17978b0b6c83fc1b4e91325c6a6a4566` | `feature/ferret-room-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#142](https://github.com/pharmermichelle/Personal-Portfolio/pull/142) | `937ff0034d340d007e6ac49a5e9986af68245568` | `feature/garden-growth-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#141](https://github.com/pharmermichelle/Personal-Portfolio/pull/141) | `66418292ba6b6c011f3d6265f017822e04edab35` | `feature/revive-restoration-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#140](https://github.com/pharmermichelle/Personal-Portfolio/pull/140) | `1bf71f4da3062700004dca4ad14e389be00785d1` | `feature/wizard-forge-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#139](https://github.com/pharmermichelle/Personal-Portfolio/pull/139) | `c3213160aeccce72b34f4d5f06685e7337c51f39` | `feature/claws-stage-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#138](https://github.com/pharmermichelle/Personal-Portfolio/pull/138) | `112a0aee8337b1812d04edcefe013a934ce44886` | `feature/cheese-stage-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#137](https://github.com/pharmermichelle/Personal-Portfolio/pull/137) | `dd31d99ad24702eb4cd7558accc6a630b97ac681` | `feature/acorn-stage-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#136](https://github.com/pharmermichelle/Personal-Portfolio/pull/136) | `d20a8c781cceeb64959e7369d89ca9d1af08ecd4` | `feature/gear-rush-stage-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#135](https://github.com/pharmermichelle/Personal-Portfolio/pull/135) | `e8bdb81eb9273355f7d11bcba3e4186a2a55b35a` | `feature/rink-stage-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#134](https://github.com/pharmermichelle/Personal-Portfolio/pull/134) | `e25fef58d76ea66ff87e2393c7e3cb30b93d6dd9` | `feature/grid-brick-device-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#133](https://github.com/pharmermichelle/Personal-Portfolio/pull/133) | `fbe68460f306efc5e36e45992a8ffa6d746344e9` | `feature/bugged-out-device-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#132](https://github.com/pharmermichelle/Personal-Portfolio/pull/132) | `fc13be95d086e21f5b0068e6396790d6ede19a56` | `feature/snake-pong-device-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#131](https://github.com/pharmermichelle/Personal-Portfolio/pull/131) | `0f96303fddf51806d2b291313392f0b99a0c6dc9` | `feature/standalone-device-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#130](https://github.com/pharmermichelle/Personal-Portfolio/pull/130) | `c09979a31e2295a0b7778f3aec3cefae3ca84ae2` | `integration/profile-leaderboard-history-20261209` | CLEAN / clean | 5 success | Closure proposal. Keep source branch. |
+| [#129](https://github.com/pharmermichelle/Personal-Portfolio/pull/129) | `eaa6c972cd15a6df17394a120587ba092bbe02c1` | `main` | CLEAN / clean | 6 success | Closure proposal. Keep source branch. |
+| [#128](https://github.com/pharmermichelle/Personal-Portfolio/pull/128) | `64c56f135aa37020c4e0efff2dcb49d1194c11b3` | `main` | CLEAN / clean | None returned | Closure proposal. Keep source branch. |
+| [#127](https://github.com/pharmermichelle/Personal-Portfolio/pull/127) | `e989b8345b99f265172feb82d9c0ea6f109f7311` | `main` | CLEAN / clean | 2 success | Closure proposal. Keep source branch. |
+| [#126](https://github.com/pharmermichelle/Personal-Portfolio/pull/126) | `6d5c83d1ce12a5f0375ded7cdff310196d1d0264` | `main` | CLEAN / clean | 5 success | Physical acceptance pending |
+| [#125](https://github.com/pharmermichelle/Personal-Portfolio/pull/125) | `e7ac64c4301d4294e3725d428adde72e644a3559` | `main` | CLEAN / clean | 4 success | Closure proposal. Keep source branch. |
+| [#124](https://github.com/pharmermichelle/Personal-Portfolio/pull/124) | `94004d263fb49a94f6b5b2d8ebf2d2205ed66a92` | `main` | CLEAN / clean | 4 success | Closure proposal. Keep source branch. |
+| [#123](https://github.com/pharmermichelle/Personal-Portfolio/pull/123) | `4b02e9f200aaff6b63d73ed210fac3bcf37c4365` | `main` | CLEAN / clean | 4 success | Closure proposal. Keep source branch. |
+| [#122](https://github.com/pharmermichelle/Personal-Portfolio/pull/122) | `c1499ad49286ced653d70620ec30820697fdb9b2` | `main` | CLEAN / clean | 4 success | Closure proposal. Keep source branch. |
+| [#121](https://github.com/pharmermichelle/Personal-Portfolio/pull/121) | `64a17d091deb0bc07c5de4515555f6701d818adb` | `main` | CLEAN / clean | 4 success | Closure proposal. Keep source branch. |
+| [#120](https://github.com/pharmermichelle/Personal-Portfolio/pull/120) | `eddbd48ec54e4c1166374ae079fa718d2be58e13` | `main` | CLEAN / clean | 4 success | Review historical coverage before closure |
+| [#119](https://github.com/pharmermichelle/Personal-Portfolio/pull/119) | `67c79bc4cb6d31528781111abb56a2e4c3112ac1` | `main` | CLEAN / clean | 3 success | Closure proposal. Keep source branch. |
+| [#117](https://github.com/pharmermichelle/Personal-Portfolio/pull/117) | `ac1b60c4b1bc824d1c4ea6d43f16b17e635fc2d3` | `main` | CLEAN / clean | 3 success | Review historical coverage before closure |
+| [#114](https://github.com/pharmermichelle/Personal-Portfolio/pull/114) | `3d54e966e8e58e8e4e910069ff3fa844b112506c` | `main` | CLEAN / clean | 3 success | Database and release gates open |
+| [#85](https://github.com/pharmermichelle/Personal-Portfolio/pull/85) | `eacb7bb7b01cb1d9433e651fee79fede49422917` | `main` | DIRTY / conflict | 3 success | Older candidate blocked. Preserve unique work. |
+| [#55](https://github.com/pharmermichelle/Personal-Portfolio/pull/55) | `c133c0750a131b04cac48542558880da5aab8782` | `main` | DIRTY / conflict | 3 success | Older candidate blocked. Preserve unique work. |
+| [#43](https://github.com/pharmermichelle/Personal-Portfolio/pull/43) | `bc925cfc09a8856d6a4d768012e4f06b60c949f3` | `main` | DIRTY / conflict | 1 success | Older candidate blocked. Preserve unique work. |
+| [#42](https://github.com/pharmermichelle/Personal-Portfolio/pull/42) | `c6229cbe72a39ef1b6a56a707994eda1da470eab` | `main` | DIRTY / conflict | 3 success | Older candidate blocked. Preserve unique work. |
+| [#39](https://github.com/pharmermichelle/Personal-Portfolio/pull/39) | `de864e844f32adccea463e082a8112d0413bfefd` | `main` | DIRTY / conflict | 2 success | Older candidate blocked. Preserve unique work. |

@@ -41,3 +41,5 @@ Jira GH-157 and GH-158 are in owner review. GH-154, GH-155 and GH-156 remain in 
 The [December 10 afternoon reconciliation and eight-hour queue](./codex-evening-reconciliation-2026-12-10.md) supersedes earlier exact-head and open-PR counts. GitHub returned 42 open PRs; 40/40 exact-head workflows passed on 11 priority candidates. #146/#147/#148 have newer heads, #151–153 now present. Survive V9 isolated artwork/wardrobe owner-approved; actual integration and gameplay/performance acceptance pending. Main remains fcb3cdde. No production publication. Use the newer reconciliation for release order and scope; retain the older tables as historical evidence.
 
 [December 11 consolidation and verification](./december-11-infrastructure-release-sprint.md#december-11-consolidation) · [Mobile owner acceptance](./owner-acceptance-2026-12-11.md).
+
+[December 11 reset continuation and exact release evidence](./pre-codex-reset-handoff-2026-12-11.md#continuation-after-reset).

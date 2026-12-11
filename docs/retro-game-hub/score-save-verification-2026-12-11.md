@@ -39,3 +39,7 @@ Target head `732df397fcb8feda39e17e85cbb01aff9c62885f`. All 33 routes opened in 
 | `community-garden` | Ten approvals milestone | — | Growth persisted | — | Growth fixture | — | — |
 
 Shared SQL account isolation and save ownership do not prove game-specific hosted restore. The physical queue prioritizes two-device behavior for the six shared adapters and the separate Cornhole account path. Pure reducer, ordering and bounded transition cases can be repeatably automated. Real mobile gesture, accessibility and provider/cross-device behavior require physical or real hosted acceptance. See the [consolidated checklist](./december-11-infrastructure-release-sprint.md#owner-acceptance).
+
+## XP integration continuation
+
+At #147 `619c554f65e80d2750f939363171a224815f1970`, Cake completed a fresh real-clock guest run with deterministic randomness in desktop and emulated mobile Chromium. Victory survived reload, Start stayed hidden until Play Again, and the focused fixture confirmed the restored win did not record a duplicate. Inbox guest restore, terminal game over and replay passed on both emulated profiles. These are separate from #146 evidence and do not establish physical input, hosted Auth or production XP. See the [reset continuation](./pre-codex-reset-handoff-2026-12-11.md#continuation-after-reset).
