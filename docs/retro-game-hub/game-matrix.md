@@ -99,7 +99,7 @@ Final pre-cutoff exact-head CI: #146 `dcbc5099` 7/7 success; #147 `1ee70830` 6/6
 
 ## December 9 evening interim checkpoint (not midnight cutoff)
 
-The historical 34-game audit above is retained for traceability; the current catalog is **33 titles (14 Classics and 19 standalone)**. Choose Your Adventure is Projects-only. 
+The historical 34-game audit above is retained for traceability; the current catalog is **33 titles (14 Classics and 19 standalone)**. Choose Your Adventure is Projects-only.
 | Candidate | Exact head | Base / evidence as last observed |
 |---|---|---|
 | [#146](https://github.com/pharmermichelle/Personal-Portfolio/pull/146) | `e60347372990e6261364f9f7e6bf76cf7ffb4cd0` | main; latest account-score history workflow [48406797234](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406797234) success, 6 other workflows queued/running when checked; previous catalog test [48406386266](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/48406386266) passed at be863b4. |
@@ -122,3 +122,5 @@ Jira GH-154/155/156/157/158 updated. No merges, publication, production SQL, mig
 ## December 10 reconciliation pointer
 
 Historical source matrix retained. For current 33-title QA, consult [Session 2 tracker](https://github.com/pharmermichelle/Personal-Portfolio/blob/19fb52fa1125d816edf5ffcd6c4dd71622e22e3b/docs/retro-game-hub/master-game-tracker-2026-12-10.md), [afternoon release and art reconciliation](./codex-evening-reconciliation-2026-12-10.md) and [art tracker](https://github.com/pharmermichelle/Personal-Portfolio/blob/art/asset-sprint-20261210-v9/docs/retro-game-hub/art-sprint-2026-12-10/master-artwork-tracker.md). Do not promote candidate implementation or mocked receipts to production evidence. The current catalog remains 33 titles; Choose Your Adventure excluded from catalog, portfolio disposition pending separate verification.
+
+[December 11 consolidation and verification](./december-11-infrastructure-release-sprint.md#december-11-consolidation) · [Mobile owner acceptance](./owner-acceptance-2026-12-11.md).

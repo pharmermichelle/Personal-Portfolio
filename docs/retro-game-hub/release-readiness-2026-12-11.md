@@ -61,3 +61,5 @@
 | [#39](https://github.com/pharmermichelle/Personal-Portfolio/pull/39) | `de864e844f32adccea463e082a8112d0413bfefd` | `main` | DIRTY | 2 success | Merge conflict or dependency | Older audio branch conflicts with current main and overlaps the shipped soundtrack foundation. |
 
 Review groups #124–125, #121–123/#127/#129–145, #128, and #117/#119/#120 for unique changes before proposing an authorized retirement. Leave Session 2 stacks and the unrelated portfolio PR in their existing ownership lanes.
+
+[December 11 consolidation and verification](./december-11-infrastructure-release-sprint.md#december-11-consolidation) · [Mobile owner acceptance](./owner-acceptance-2026-12-11.md).
