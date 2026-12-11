@@ -1,5 +1,7 @@
 # Arcade catalog and game feature matrix
 
+> See the [midday infrastructure sprint](./midday-infrastructure-sprint-2026-12-10.md) for the latest development heads, approval gates and phone checklist.
+
 > See the [core infrastructure sprint](./core-infrastructure-sprint-2026-12-10.md) for owner acceptance, newer candidate heads and account/XP verification.
 
 > December 10 evidence is in the [33-game tracker](./master-game-tracker-2026-12-09.md) and [executive handoff](./codex-handoff-2026-12-10.md). The public hub contains 33 active titles. The historical source audit below includes Choose Your Adventure, now listed under Projects.

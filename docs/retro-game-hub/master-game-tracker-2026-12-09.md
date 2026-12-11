@@ -1,5 +1,7 @@
 # Retro Game Hub — 33-game evidence tracker
 
+> See the [midday infrastructure sprint](./midday-infrastructure-sprint-2026-12-10.md) for the latest development heads, approval gates and phone checklist.
+
 > See the [core infrastructure sprint](./core-infrastructure-sprint-2026-12-10.md) for owner acceptance, newer candidate heads and account/XP verification.
 
 Updated December 10, 2026. The hub HTML served by michellew.io matched the public catalog in main at `fcb3cdde6785182481947c51b3705126d4b5dd26` byte for byte. This establishes the catalog and served Hub version v1.0.8. Every title still needs direct evidence for live rewards, accessibility, cross-device restore and physical-device performance.
@@ -11,7 +13,7 @@ XP, saves, onboarding and audio fields describe repository source or scoped test
 | Game ID | #146 device metric | XP rule in source or draft | Local save / cloud evidence | Onboarding | Sound / mute evidence | Art evidence | Browser evidence and gaps |
 |---|---|---|---|---|---|---|---|
 | `simon-says` | Rounds survived ↑ | Round 10 plus daily improvement | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Round failure and restart |
-| `2048` | Merge points ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Keyboard/touch move and reset |
+| `2048` | Merge points ↑ | Daily completion | Manual, account-scoped local checkpoint. Hosted restore not implemented | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Desktop keyboard and emulated touch. Checkpoint/resume, one terminal record, replay and reload passed on #146 |
 | `minesweeper` | Board clear score ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | First reveal, flag and reset. Scripted win/loss |
 | `word-scramble` | Correct words ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Five words and replay |
 | `hangman` | Correct words ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Five puzzles and replay |
@@ -24,14 +26,14 @@ XP, saves, onboarding and audio fields describe repository source or scoped test
 | `rock-paper-scissors` | Round wins ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Ten rounds and replay |
 | `tic-tac-toe` | Board wins ↑ | Daily completion | Device best. Resume and cloud unknown | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Five boards and replay |
 | `backyard-cornhole` | Tournament score ↑ | Net points and 2/6/10 placement tiers | Guest recovery and account summary | Shared rules summary | Shared effects controls in source. Per-mode playback unknown | OpenArt unknown | Tournament suites exist |
-| `brick-blitz` | Level-clear points ↑ | First clears | Device progress / cloud adapter | Unknown | Unknown | Unknown | Title-specific completion, accessibility and performance pending |
+| `brick-blitz` | Level-clear points ↑ | First clears | Device progress / cloud adapter | Unknown | Unknown | Unknown | Mock account restore on reload and explicit device-save sync. Full terminal play pending |
 | `neon-pong` | Best completed rally ↑ | Per-match tiers | Device stats / cloud adapter | Controls and XP guide | Effects toggle state verified | Unknown | Guest terminal match, rally reload and rematch on desktop / 390px Chromium |
-| `grass-snake` | Completed survival seconds ↑ | Records and time milestones | Device records and account-run code | Swipe and keyboard instructions | Shared effects toggle in source | Unknown | Title-specific completion, accessibility and performance pending |
+| `grass-snake` | Completed survival seconds ↑ | Records and time milestones | Device records and account-run code | Swipe and keyboard instructions | Shared effects toggle in source | Unknown | Deterministic bugs, real self-collision, survival record, replay and reload passed in desktop/mobile Chromium |
 | `claws-vs-paws` | Battle seconds per level ↓ | Coins and unlocks | Device progress / cloud adapter | Replayable tutorial | Game audio code | Manifest artwork | Simulated battle result and visible tutorial steps |
 | `cut-the-cheese` | Shots per level ↓ | Guarded clears and cosmetics | Progress and inventory / cloud adapter | First-level tutorial | Unknown | Manifest artwork | Seeded level table displays shot ordering and assistance |
-| `fallen-grid` | Terminal campaign points ↑ | First clears | Cloud adapter | Unknown | Unknown | Unknown | Injected sector and terminal transitions, checkpoint retry |
+| `fallen-grid` | Terminal campaign points ↑ | First clears | Local checkpoint. Cloud restore not established | Unknown | Unknown | Unknown | Injected sector and terminal transitions, checkpoint retry |
 | `revive-nature` | Plots restored per biome ↑ | Unknown | Local ecosystem state | First-play tour | Unknown | Unknown | Simulated plot milestones and reload |
-| `rink-putt` | Strokes per hole ↓ | First clears | Cloud adapter and checkpoint | Unknown | Tracked puck sounds | Manifest artwork | Seeded hole ordering, checkpoint restore and next-hole state |
+| `rink-putt` | Strokes per hole ↓ | First clears | Local checkpoint. Cloud restore not established | Unknown | Tracked puck sounds | Manifest artwork | Seeded hole ordering, checkpoint restore and next-hole state |
 | `hockey-gear-rush` | Unassisted Rush seconds per room ↓ | Room clears and wearables | Device progress | First-play and replay tutorial | Unknown | Manifest artwork | Seeded room history and tenths-of-a-second display |
 | `survive-2026` | Terminal score ↑ | Unknown | Device record. Resume unknown | Tutorial panel | Unknown | Catalog thumbnail missing in source audit | Title-specific completion, accessibility and performance pending |
 | `acorn-ascent` | Hint-free placements per branch ↓ | Verified branch clears and cosmetic | Device progress / cloud adapter | Hints | Unknown | Manifest artwork | Title-specific completion, accessibility and performance pending |
