@@ -87,7 +87,7 @@ test("standalone hooks are bound to completed runs and use canonical profile lin
  const survive=fs.readFileSync(path.join(__dirname,"../minigame/survive-2026/main.js"),"utf8");
  assert.match(cruiser,/if \(gameOver\) \{\s*if\(historyRunId\)window\.RetroDeviceScoreHistory\?\.record\("coastline-cruiser",score,historyRunId\)/);
  assert.match(survive,/function endGame\(\) \{\s*saveRecord\(\);\s*if\(historyRunId\)window\.RetroDeviceScoreHistory\?\.record\("survive-2026"/);
- assert.match(survive,/function startGame\(\) \{\s*resetGame\(\);\s*historyRunId/);
+ assert.match(survive,/function startGame\(\) \{\s*if \(state\.running\) return;\s*resetGame\(\);\s*historyRunId/);
  assert.match(survive,/retro-player-profile\.html\?game=survive-2026#device-score-history/);
 });
 
