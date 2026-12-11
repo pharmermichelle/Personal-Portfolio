@@ -20,3 +20,5 @@ December 11 evidence. This matrix distinguishes repository implementation, obser
 | Seasonal events | Thanksgiving UTC participation and rewards in source | Historical event; current availability unverified | event presence, reward eligibility and inventory | Existing rule and profile paths | Timezone and expired-event display | Verify one claim per eligible account in staging | GH-119 / no new PR | Rehearse before, at and after a UTC cutoff with synthetic accounts |
 
 [December 11 consolidation and verification](./december-11-infrastructure-release-sprint.md#december-11-consolidation) · [Mobile owner acceptance](./owner-acceptance-2026-12-11.md).
+
+The consolidation proof adds SQLite ownership and durable retries for the three Classics adapters, a fake referral action controller, and separate server-receipt and client-observation reward paths. [Exact branch and test evidence](./december-11-infrastructure-release-sprint.md#december-11-consolidation).
