@@ -18,3 +18,42 @@ async function loadPrivateReferralProfile({ enabled = false, client, origin, iss
 }
 
 module.exports = { loadPrivateReferralProfile };
+
+// A private view controller for a session-bound, aggregate-only referral service.
+function createReferralPanel({ enabled = false, activeAccount, service, origin, clipboard }) {
+  let current = null;
+
+  async function load() {
+    current = null;
+    const owner = enabled === true && activeAccount();
+    if (!owner) return null;
+    const aggregate = await service.read();
+    if (activeAccount() !== owner) return null;
+    const { qualified, pending, earnedRewards, eligibility } = aggregate;
+    if (![qualified, pending, earnedRewards].every(value => Number.isSafeInteger(value) && value >= 0) ||
+        typeof eligibility !== "string" || !eligibility.trim()) throw new Error("Invalid referral summary");
+    const view = { qualified, pending, earnedRewards, eligibility, inviteLink: null };
+    current = { owner, view };
+    return { ...view };
+  }
+
+  async function generate() {
+    const panel = current;
+    if (!panel || activeAccount() !== panel.owner) return null;
+    const issued = await service.issue();
+    if (current !== panel || activeAccount() !== panel.owner) return null;
+    panel.view.inviteLink = inviteUrl(origin, issued.token);
+    return { ...panel.view };
+  }
+
+  async function copy() {
+    const panel = current;
+    if (!panel || activeAccount() !== panel.owner || !panel.view.inviteLink) return false;
+    await clipboard.writeText(panel.view.inviteLink);
+    return current === panel && activeAccount() === panel.owner;
+  }
+
+  return { load, generate, copy };
+}
+
+module.exports.createReferralPanel = createReferralPanel;

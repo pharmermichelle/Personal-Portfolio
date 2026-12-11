@@ -63,3 +63,38 @@ test("private referral profile defaults off and exposes only an aggregate and th
   assert.equal(calls,1);
   await assert.rejects(loadPrivateReferralProfile({ enabled:true,client:{ rpc:async()=>({data:null}) } }), /Invalid referral total/);
 });
+
+test("disabled private referral panel can load fake aggregate, generate and copy an owner link", async () => {
+  const { createReferralPanel } = require("../tools/referrals/private-profile.cjs");
+  let active = "owner";
+  let copied = "";
+  let finishIssue;
+  const options = {
+    activeAccount: () => active,
+    origin: "https://example.test",
+    service: {
+      read: async () => ({ qualified: 2, pending: 1, earnedRewards: 0,
+        eligibility: "Confirmed new accounts. No XP in this pilot.", accounts: ["unused"] }),
+      issue: () => new Promise(resolve => { finishIssue = resolve; })
+    },
+    clipboard: { writeText: async text => { copied = text; } }
+  };
+  const disabled = createReferralPanel(options);
+  assert.equal(await disabled.load(), null);
+  assert.equal(await disabled.generate(), null);
+  const panel = createReferralPanel({ ...options, enabled: true });
+  assert.deepEqual(await panel.load(), {
+    qualified: 2, pending: 1, earnedRewards: 0,
+    eligibility: "Confirmed new accounts. No XP in this pilot.", inviteLink: null
+  });
+  const invite = panel.generate();
+  finishIssue({ token });
+  assert.equal((await invite).inviteLink, inviteUrl(options.origin, token));
+  assert.equal(await panel.copy(), true);
+  assert.equal(copied, inviteUrl(options.origin, token));
+  const inFlight = panel.generate();
+  active = "other";
+  finishIssue({ token: other });
+  assert.equal(await inFlight, null);
+  assert.equal(await panel.copy(), false);
+});
