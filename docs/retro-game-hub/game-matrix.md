@@ -9,7 +9,7 @@ The route is [minigame/retro-classics/index.html](../../minigame/retro-classics/
 | Game | `?game=` | Completion or score | Account progression |
 | --- | --- | --- | --- |
 | Simon Says | `simon` | Repeat growing sequences and continue after ten | On GH-76 branch: 2 XP at round ten plus 1 per new UTC-day record round through 40. |
-| 2048 | `2048` | Merge tiles | Daily completion |
+| 2048 | `2048` | Fresh-board 2048 win in both Chromium profiles with automated legal moves | Daily completion |
 | Minesweeper | `mines` | Clear safe cells | Daily completion |
 | Word Scramble | `scramble` | Unscramble five words | Daily completion |
 | Hangman | `hangman` | Guess the hidden word | Daily completion |
