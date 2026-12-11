@@ -5,11 +5,11 @@
 | Disposition | Count |
 | --- | ---: |
 | Ready for owner approval | 1 |
-| Automated verification outstanding | 1 |
+| Automated verification outstanding | 0 |
 | Physical verification outstanding | 5 |
 | Database approval outstanding | 2 |
 | Merge conflict or dependency | 7 |
-| Active development | 2 |
+| Active development | 3 |
 | Superseded or potentially redundant | 27 |
 
 | PR | Exact head | Base | GitHub merge status | Observed CI | Primary disposition | Next decision |
@@ -21,8 +21,8 @@
 | [#152](https://github.com/pharmermichelle/Personal-Portfolio/pull/152) | `0fa48b2626f5a060e8531f5909dc3ff2c9fec1c9` | `main` | CLEAN | 2 success | Active development | Private referral policy and view contract. Hosted review and reward policy pending. |
 | [#151](https://github.com/pharmermichelle/Personal-Portfolio/pull/151) | `083ddbe97289ff2c424ca05de5ff21094dafdb47` | `main` | CLEAN | 2 success | Physical verification outstanding | Session 2 Coastline steering and focused replay. Reconcile with #146. |
 | [#150](https://github.com/pharmermichelle/Personal-Portfolio/pull/150) | `19fb52fa1125d816edf5ffcd6c4dd71622e22e3b` | `main` | CLEAN | 3 success | Physical verification outstanding | Session 2 gameplay and catalog QA. Reconcile overlapping game changes. |
-| [#149](https://github.com/pharmermichelle/Personal-Portfolio/pull/149) | `09ee02ef04c36eba43f5df2d01863ffe0d3bda6b` | `main` | CLEAN | No exact-head workflow returned | Ready for owner approval | Documentation only. Its row records the evidence snapshot before the new documentation commit. |
-| [#148](https://github.com/pharmermichelle/Personal-Portfolio/pull/148) | `5e96916e84effc0f55bcec065a844ade6bd8e655` | `main` | UNSTABLE | 1 in_progress, 1 success | Automated verification outstanding | Private verifier and new reducers. Actual hosted Auth and public projection remain gated. |
+| [#149](https://github.com/pharmermichelle/Personal-Portfolio/pull/149) | `225c8f4b16f30bc136f72e140f4b5512a95a448d` | `main` | CLEAN | No exact-head workflow returned | Ready for owner approval | Documentation only. Its row records the evidence snapshot before the new documentation commit. |
+| [#148](https://github.com/pharmermichelle/Personal-Portfolio/pull/148) | `5e96916e84effc0f55bcec065a844ade6bd8e655` | `main` | CLEAN | 2 success | Active development | Private verifier and new reducers. Actual hosted Auth and public projection remain gated. |
 | [#147](https://github.com/pharmermichelle/Personal-Portfolio/pull/147) | `7892a034e4ccb491e15b627ec7eecc0311196a90` | `integration/all-device-history-20261209` | CLEAN | 7 success | Database approval outstanding | Verified restore point, schema approval, then separate activation and live comparison. |
 | [#146](https://github.com/pharmermichelle/Personal-Portfolio/pull/146) | `732df397fcb8feda39e17e85cbb01aff9c62885f` | `main` | CLEAN | 7 success | Physical verification outstanding | Isolated cloud fixture and title-specific gaps. Base for #147. |
 | [#145](https://github.com/pharmermichelle/Personal-Portfolio/pull/145) | `fdebdc33ce619b8e06f1cf3586912b737240067e` | `feature/inbox-device-history-20261209` | CLEAN | 5 success | Superseded or potentially redundant | History or inventory predecessor to #146. Check unique changes before retiring. |
