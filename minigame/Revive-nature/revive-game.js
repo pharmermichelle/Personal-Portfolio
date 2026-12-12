@@ -12,6 +12,7 @@ let BIOMES = {};
 let PLANTS = {};
 let state = null;
 let selectedTileIndex = null;
+let playerMoveTimer = null;
 let toastTimer = null;
 let dragState = null;
 
@@ -71,6 +72,7 @@ function bindStaticEvents() {
   $("#quick-actions").addEventListener("click", event => {
     const action = event.target.closest("[data-quick]")?.dataset.quick;
     if (!action || selectedTileIndex === null) return;
+    cancelPlayerMove();
     if (action === "water" || action === "fertilizer") quickCare(action);
     if (action === "harvest") harvestPlant(selectedTileIndex);
     if (action === "plant") openEmptyPlotModal(selectedTileIndex);
@@ -298,6 +300,7 @@ function setupPlayerDragging() {
 
   player.addEventListener("pointerdown", event => {
     if (!state) return;
+    cancelPlayerMove();
 
     player.setPointerCapture(event.pointerId);
     const playerRect = player.getBoundingClientRect();
@@ -368,7 +371,15 @@ function detectDropTarget() {
   }
 }
 
+function cancelPlayerMove() {
+  if (playerMoveTimer === null) return;
+  clearTimeout(playerMoveTimer);
+  playerMoveTimer = null;
+  $("#player").style.transition = "";
+}
+
 function movePlayerToElement(element, callback) {
+  cancelPlayerMove();
   const stage = $("#world-stage");
   const player = $("#player");
   const stageRect = stage.getBoundingClientRect();
@@ -381,7 +392,8 @@ function movePlayerToElement(element, callback) {
   player.style.left = `${clamp(x, 0, stage.clientWidth - player.offsetWidth)}px`;
   player.style.top = `${clamp(y, 0, stage.clientHeight - player.offsetHeight)}px`;
 
-  setTimeout(() => {
+  playerMoveTimer = setTimeout(() => {
+    playerMoveTimer = null;
     player.style.transition = "";
     callback?.();
   }, 190);
@@ -549,10 +561,12 @@ function harvestPlant(index) {
   state.money += saleValue;
   state.totalHarvests++;
   let milestoneBonus = 0;
+  let completedBiome = false;
 
   if (!tile.restored) {
     tile.restored = true;
     biomeState.restoredCount += 1;
+    completedBiome = biomeState.restoredCount === 25;
     if (biomeState.restoredCount % 5 === 0) {
       const idx = biomeState.restoredCount / 5 - 1;
       if (biomeState.rewardMilestones < idx + 1) {
@@ -566,13 +580,11 @@ function harvestPlant(index) {
   tile.plant = null;
   tile.hydroDays = 0;
 
+  if (completedBiome) state.money += 500;
   saveGame();
   renderEverything();
 
-  if (biomeState.restoredCount === 25) {
-    state.money += 500;
-    saveGame();
-    renderEverything();
+  if (completedBiome) {
     openCompletionModal();
     return;
   }
@@ -937,6 +949,7 @@ function confirmReset() {
       toast("Storage unavailable. The saved game could not be reset.");
       return;
     }
+    state = null; // The beforeunload save must skip a confirmed reset.
     location.reload();
   });
 

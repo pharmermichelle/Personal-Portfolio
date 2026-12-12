@@ -55,6 +55,8 @@ test('Grass Snake eats bugs, collides with its tail, and keeps its device record
   await page.addInitScript(() => { Math.random = () => 0.52; });
   await page.goto('/minigame/grass-snake/index.html');
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await expect(page.locator('#overlay-copy')).toContainText('Swipe or tap an arrow');
+  await expect(page.locator('#overlay-copy')).toContainText('Edges wrap around');
   const start = page.locator('#start');
   if (isMobile) await start.tap();
   else await start.click();

@@ -881,7 +881,7 @@ html:fullscreen,html:-webkit-full-screen{overflow:auto}
 #panelMap .trail-summary p{font-size:14px;line-height:1.24;margin:4px 0}
 #panelMap .trail-summary .btn{min-height:41px}
 #panelMap .trail-jump-nav{
- flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ flex:0 0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr));
  gap:6px;margin:0;
 }
 #panelMap .trail-jump-nav button{
@@ -2217,6 +2217,7 @@ function renderCampaignMap(){
  const jumpNav=document.createElement('nav');jumpNav.className='trail-jump-nav';
  jumpNav.setAttribute('aria-label','Jump to locations on the trail');
  jumpNav.innerHTML='<button type="button" data-jump="current">🎯 Current</button>'+
+  (save.level>1?'<button type="button" data-replay-previous aria-label="Preview previous level for replay">↻ Replay</button>':'')+
   '<button type="button" data-jump="shop">🏪 Shop</button>'+
   '<button type="button" data-jump="missed">🎁 Missions'+(missingMilestones.length?'<span class="trail-mission-notice" aria-hidden="true">'+(missingMilestones.length>9?'9+':missingMilestones.length)+'</span>':'')+'</button>';
  const missedButton=jumpNav.querySelector('[data-jump="missed"]');
@@ -2327,6 +2328,10 @@ function renderCampaignMap(){
   shop.tabIndex=shopY>=-65&&shopY<h+65?0:-1;
   for(const b of jumpButtons)b.setAttribute('aria-pressed',String(b.dataset.jump===kind));
  }
+ jumpNav.querySelector('[data-replay-previous]')?.addEventListener('click',()=>{
+  focusTrailLevel(save.level-1,'replay');
+  showLevelPreview(save.level-1);
+ });
  jumpNav.querySelector('[data-jump="current"]').addEventListener('click',()=>focusTrailLevel(save.level));
  jumpNav.querySelector('[data-jump="shop"]').addEventListener('click',()=>focusTrailLevel(shopPoint.level,'shop'));
  missedButton.addEventListener('click',()=>{
