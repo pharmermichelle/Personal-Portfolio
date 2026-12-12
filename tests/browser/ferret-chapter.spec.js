@@ -131,3 +131,75 @@ test('Ferret migrates Dining Room progress per treasure without discarding equip
     roomDeposits: [{ apple: 10, yarn: 5, coin: 5 }, { apple: 0, yarn: 5, coin: 2 }],
   });
 });
+
+test('Ferret touch navigation avoids furniture and keeps the board clear', async ({ page, isMobile, context }) => {
+  test.skip(!isMobile, 'Touch profile');
+  await page.clock.install();
+  await page.route('**/minigame/ferret-life/main.js*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: await response.text() + `
+      window.stepFerret = frames => {
+        while (frames-- > 0) {
+          update();
+          if (willCollide(player.x, player.y, player.w, player.h)) throw Error("Collision");
+        }
+        return [player.x + 24, player.y + 24];
+      };` });
+  });
+  await page.goto(routePath);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 200));
+  const step = frames => page.evaluate(n => window.stepFerret(n), frames);
+  const canvas = page.locator('#gameCanvas');
+  const cdp = await context.newCDPSession(page);
+  const touch = (type, ...touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await canvas.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    const box = await canvas.boundingBox();
+    const point = (x, y) => ({ x: box.x + x * box.width / 768, y: box.y + y * box.height / 512 });
+    const tap = async (x, y) => {
+      await touch('touchStart', point(x, y));
+      await touch('touchEnd');
+    };
+    if (width === 320) {
+      await tap(280, 152);
+      await step(150);
+      await expect(page.locator('#actionFeed')).toContainText('Picked up');
+      await expect(page.locator('#inventoryDisplay')).toContainText('1 / 1');
+      await tap(410, 410);
+      await step(10);
+      await tap(416, 152); // opposite side of the loveseat
+      const [x, y] = await step(500);
+      expect(Math.abs(x - 416)).toBeLessThanOrEqual(3);
+      expect(Math.abs(y - 152)).toBeLessThanOrEqual(3);
+      expect(await step(20)).toEqual([x, y]);
+      await tap(150, 152);
+      await touch('touchStart', point(x, y));
+      await touch('touchMove', point(x, 40));
+      expect((await step(20))[1]).toBeLessThan(y);
+      await touch('touchEnd');
+      const stopped = await step(0);
+      expect(await step(30)).toEqual(stopped);
+      await tap(416, 40);
+      await page.keyboard.down('ArrowLeft');
+      expect((await step(10))[0]).toBeLessThan(stopped[0]);
+      await page.keyboard.up('ArrowLeft');
+      await tap(416, 40);
+      const arrow = page.locator('[data-move="ArrowRight"]');
+      await arrow.scrollIntoViewIfNeeded();
+      const rect = await arrow.boundingBox();
+      await touch('touchStart', { x: rect.x + 24, y: rect.y + 24 });
+      const before = await step(0);
+      expect((await step(10))[0]).toBeGreaterThan(before[0]);
+      await touch('touchEnd');
+      const released = await step(0);
+      expect(await step(10)).toEqual(released);
+    }
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+    const status = await page.locator('#ferretStatus').boundingBox();
+    const board = await canvas.boundingBox();
+    expect(status.y >= board.y + board.height || status.x >= board.x + board.width).toBeTruthy();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
