@@ -76,3 +76,25 @@ The six #155 conflicts are resolved on `integration/classics-history-layout-2026
 #151 passed its final performance workflow and all six hosted jobs at `55c8fbb5c6a99e5103c73bd1ad5baecb838db61f`. Android acceptance and exact-head approval remain. If #126 publishes first, #151 needs the next unused version badge and reapproval. #158 source performance remains red. The isolated predecessor at `c0a011e2ef8643835b3d1472c1854038ae78275b` passed focused low-profile transfer and CLS for Simon, 2048 and Cornhole. Its full combined catalog gate remains separate.
 
 For #147, record a named production recovery point or a verified encrypted logical backup and disposable restore. Use the recovered schema to confirm the live immediate unique key on `(user_id, source_key, source_ref)` and complete RPC/table grants and RLS. Approve installation of the existing migration package separately from reward activation and frontend release. [Production checklist](./december-11-infrastructure-release-sprint.md#production-xp-schema-only-approval-and-no-upgrade-backup)
+
+## Final release preparation
+
+#126, #153 and #151 retain their accepted hosted evidence and have no new owner authorization. Release #126 then #153 after separate physical results and exact-head approvals. Coastline passed all six hosted jobs at `55c8fbb5c6a99e5103c73bd1ad5baecb838db61f`. A phone preview serves the exact game HTML, JavaScript and CSS with external services blocked. Canvas and touch controls passed at 320 pixels in emulation. If v1.1.0 goes first, Coastline needs the next unused badge and new approval. [Coastline phone preview](https://a54892509af88191a5dc8515f3032d78--3000--preview.chatgpt.site/coastline-qa/minigame/coastline-cruiser/cruiser.html)
+
+The combined startup catalog run reproduced five standalone CLS failures and cleared the original #158 Classics startup failure on the integrated theme path. At `8edde4cee1d393e85c203ec06fe27c370a44582a`, header space is reserved only on the five affected routes. Claws applies its existing mobile scaling earlier. All affected low and mid startup samples passed the unchanged budgets after the fix. Six focused gameplay and history checks passed. Physical and hosted Auth evidence remain separate. Supabase still lists no development branch. The private badge pilot now persists earned ownership and duplicate receipt protection in SQLite at `01ea403c8ed7bbe29d242b89f02013ff95ada022`. Six reward tests passed. Production rewards remain disabled.
+
+GH-84 closed after live desktop and emulated-mobile Word Scramble checks. The open PR count is now 18 after Session 2 opened #159. No redundant PR was reopened.
+
+| Open PRs | Next action |
+| --- | --- |
+| #126, #151, #153 | Physical acceptance, version check and exact-head approval |
+| #146 | Combined performance and authorized hosted Auth test accounts |
+| #147 | Owner recovery evidence, unique ledger key, grants and schema authorization |
+| #148 | Hosted Auth proof before verified leaderboard integration |
+| #152 | Decide eligibility and limits before mounting the disabled referral profile |
+| #150, #154, #155, #159 | Scope parent QA, Survive art and progression separately. #159 needs its browser fix and Ferret save/history reconciliation with Session 2 |
+| #158 | Carry forward the verified isolated theme resolution and get hosted performance on the eventual release head |
+| #114, #85 | Compare remaining proof scope after #147 and retain earlier source work |
+| #55, #42 | Decide Memory Match persistence and Snake scoring contracts with Session 2 |
+| #43 | Keep Rink stroke proof separate from ordinary save/history |
+| #39 | Compare unique audio changes against the live soundtrack implementation and finish physical audio acceptance |
