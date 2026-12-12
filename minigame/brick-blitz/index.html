@@ -61,6 +61,7 @@ button{font:900 16px system-ui,sans-serif;min-height:44px;cursor:pointer;touch-a
 "use strict";
 const c=document.getElementById("field"),g=c.getContext("2d"),$=id=>document.getElementById(id),W=700,H=500,PY=455,PR=57,BALL=8,MAX=12,PADDLE_TOP=PY-11,PADDLE_HEIGHT=16,PADDLE_GRACE=2;
 const localKey="retro:brick-blitz:progress:v1";
+let touchEnded=false;
 let progress={unlocked:1,score:0};
 try{const data=JSON.parse(localStorage.getItem(localKey)||"null");if(data&&Number.isInteger(data.unlocked)&&Number.isFinite(data.score))progress={unlocked:Math.max(1,Math.min(MAX,data.unlocked)),score:Math.max(0,data.score)};}catch(_){}
 let level=progress.unlocked,state="idle",lives=3,score=0,bricks=[],ball={x:350,y:PY-24,vx:0,vy:0},paddleX=350,keyL=false,keyR=false,pressL=false,pressR=false,touchX=null,last=performance.now(),stepCache=0,serveDelay=0,levelRun=0;
@@ -128,7 +129,7 @@ function setupBricks(){
    bricks.push({x:left+col*(wide+gap),y:65+r*31,w:wide,h:23,hp,maxHp:hp,color:colors[(r+level-1)%colors.length]});
  }
 }
-function resetBall(){paddleX=350;ball={x:paddleX,y:PY-26,vx:0,vy:0};serveDelay=0;}
+function resetBall(){if(touchEnded){touchX=null;touchEnded=false;}paddleX=350;ball={x:paddleX,y:PY-26,vx:0,vy:0};serveDelay=0;}
 function serve(){const speed=Math.min(420,270+level*10),theta=(-.35+Math.random()*.7);ball.vx=speed*Math.sin(theta);if(Math.abs(ball.vx)<70)ball.vx=Math.sign(theta||1)*70;ball.vy=-Math.sqrt(speed*speed-ball.vx*ball.vx);serveDelay=.6;}
 function prepare(){lives=3;score=0;setupBricks();resetBall();updateHUD();}
 function start(){
@@ -137,7 +138,7 @@ function start(){
  state="running";levelRun++;prepare();serve();hideOverlay();$("pause").disabled=false;$("pause").textContent="Ⅱ PAUSE";last=performance.now();say("Level "+level+" underway — clear every brick!");
  window.RetroLevelXP?.begin(level);
 }
-function pause(){if(state!=="running")return;state="paused";$("pause").textContent="▶ RESUME";overlay("PAUSED","Your ball is frozen until you resume.","▶ RESUME");}
+function pause(){if(state!=="running")return;if(touchEnded){touchX=null;touchEnded=false;}state="paused";$("pause").textContent="▶ RESUME";overlay("PAUSED","Your ball is frozen until you resume.","▶ RESUME");}
 function resume(){if(state!=="paused")return;state="running";last=performance.now();hideOverlay();$("pause").textContent="Ⅱ PAUSE";}
 function loseBall(){
  lives--;chime(175);updateHUD();
@@ -190,6 +191,7 @@ function sim(dt){
  const oldPaddleX=paddleX;
  if(touchX!==null)paddleX=touchX;
  else paddleX+=(((keyR||pressR)?1:0)-((keyL||pressL)?1:0))*520*dt;
+ if(touchEnded){touchX=null;touchEnded=false;}
  paddleX=clamp(paddleX,PR+13,W-PR-13);
  if(serveDelay>0){serveDelay-=dt;return;}
  const prevX=ball.x,prevY=ball.y;
@@ -233,9 +235,16 @@ function draw(){
 }
 function frame(now){let dt=clamp((now-last)/1000,0,.05);last=now;if(state==="running"){stepCache+=dt;while(stepCache>=1/120&&state==="running"){sim(1/120);stepCache-=1/120;}}else stepCache=0;draw();requestAnimationFrame(frame);}
 const ptr=e=>{const b=c.getBoundingClientRect();return clamp(((e.clientX-b.left)/b.width)*W,PR+13,W-PR-13);};
-c.addEventListener("pointerdown",e=>{if(state==="running"){touchX=ptr(e);try{c.setPointerCapture(e.pointerId);}catch(_){}}});
+c.addEventListener("pointerdown",e=>{if(state==="running"){touchEnded=false;touchX=ptr(e);try{c.setPointerCapture(e.pointerId);}catch(_){}}});
 c.addEventListener("pointermove",e=>{if(state==="running"&&(e.pointerType==="mouse"||e.buttons||e.pointerType==="touch"))touchX=ptr(e);});
-c.addEventListener("pointerup",e=>{if(e.pointerType!=="mouse")touchX=null;});
+c.addEventListener("pointerup",e=>{
+ if(e.pointerType==="mouse"||!c.hasPointerCapture(e.pointerId))return;
+ if(state!=="running"){touchX=null;return;}
+ // Let physics consume the release point, even when the entire swipe
+ // happened between frames. The next step uses normal steering again.
+ touchX=ptr(e);
+ touchEnded=true;
+});
 c.addEventListener("pointercancel",()=>touchX=null);
 c.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")touchX=null;});
 // Large, press-and-hold controls for touchscreens; a short tap also nudges the paddle.
