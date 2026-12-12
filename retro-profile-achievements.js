@@ -69,6 +69,7 @@
     void refresh({ game: choices.value });
   });
   wearButton.addEventListener("click", () => void refresh({ wear: !wearable.equipped }));
-  section.hidden = false;
+  form.hidden = false;
+  wearButton.parentElement.hidden = false;
   void refresh();
 })();

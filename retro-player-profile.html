@@ -206,9 +206,28 @@
    <div id="cheese-earned-badge" hidden style="margin-top:12px;padding:12px 14px;border:2px solid #ffdf55;border-radius:12px;background:#50381b;color:#fff4c1;font-size:18px;font-weight:800">🧀 Big Cheese — Cut the Cheese Level Master</div>
    <p id="rewards-status" role="status" aria-live="polite">Sign in to view your rewards</p></div>
       </div>
-      <section class="profile-achievements" data-profile-achievements hidden aria-labelledby="arcade-achievement-heading">
+      <section class="profile-achievements" data-profile-achievements aria-labelledby="arcade-achievement-heading">
         <h2 id="arcade-achievement-heading">Arcade achievements</h2>
-        <div class="achievement-cards" data-achievement-cards></div>
+        <div class="achievement-cards" data-achievement-cards>
+          <article class="achievement-card" data-earned="false">
+            <span class="achievement-crest" aria-hidden="true">▶</span>
+            <h3>First Game</h3>
+            <p>Finish a qualifying game.</p>
+            <strong>Locked · Coming soon</strong>
+          </article>
+          <article class="achievement-card" data-earned="false">
+            <span class="achievement-crest" aria-hidden="true">✦★✦</span>
+            <h3>Arcade Sampler</h3>
+            <p>Finish three different qualifying games.</p>
+            <strong>Locked · Coming soon</strong>
+          </article>
+          <article class="achievement-card" data-earned="false">
+            <span class="achievement-crest" aria-hidden="true">✦</span>
+            <h3>Arcade Explorer</h3>
+            <p>Finish ten different qualifying games.</p>
+            <strong>Locked · Coming soon</strong>
+          </article>
+        </div>
         <template>
           <article class="achievement-card">
             <span class="achievement-crest" data-crest aria-hidden="true"></span>
@@ -219,13 +238,13 @@
             <span data-progress></span>
           </article>
         </template>
-        <form>
+        <form hidden>
           <p>Preview with a demo player. Simulate a finished game to see how badges unlock.</p>
           <label for="achievement-preview-game">Demo game</label>
           <select id="achievement-preview-game"></select>
           <button class="button secondary" disabled>Simulate completion</button>
         </form>
-        <div class="achievement-wardrobe">
+        <div class="achievement-wardrobe" hidden>
           <h3>Demo wardrobe</h3>
           <p data-wearable-status></p>
           <button type="button" class="button secondary" data-wearable-action disabled>Wear demo cap</button>
