@@ -231,93 +231,101 @@ function updateLevel() {
 }
 
 // --- SPAWN / UPDATE DECOR ---
-function spawnBackgroundDecor() {
-  if (Math.random() < 0.02) {
-    beachDecor.push({
-      img: randomFrom(images.backgroundBeach),
-      x: lanes[0] + Math.random() * 30, // beach
-      y: -50,
-      speed: 1,
-      driftX: -0.9,
-    });
+// The car changes one adjacent lane per input. Budget 36 physics frames
+// between inputs so the escape route is usable with separate mobile taps.
+const LANE_CHANGE_FRAMES = 36;
+
+function hazardBounds(hazard, x = hazard.x, y = hazard.y) {
+  if (!hazard.decorSize) return { x, y, width: hazard.width, height: hazard.height };
+  const size = hazard.decorSize * (1 + (y / canvas.height) * 0.5) + 30;
+  return { x: x - 15, y: y - 15, width: size, height: size };
+}
+
+function hasSafeRoute(hazards, startLane = car.lane) {
+  const laneCars = lanes.map(x => ({ x, y: car.y, width: car.width, height: car.height }));
+  const blocked = [];
+  const horizon = Math.max(LANE_CHANGE_FRAMES, ...hazards.map(hazard =>
+    hazard.speed > 0 ? Math.ceil((car.y + car.height + 15 - hazard.y) / hazard.speed) : 0));
+  for (const hazard of hazards) {
+    const bottom = car.y + car.height + (hazard.decorSize ? 15 : 0);
+    for (let frame = 1; frame <= horizon && hazard.y + frame * hazard.speed < bottom; frame++) {
+      const y = hazard.y + frame * hazard.speed;
+      const x = hazard.x + frame * hazard.speed * hazard.driftX;
+      const bounds = hazardBounds(hazard, x, y);
+      if (bounds.y + bounds.height <= car.y) continue;
+      for (const [lane, laneCar] of laneCars.entries()) {
+        if (checkCollision(laneCar, bounds)) blocked[frame] = (blocked[frame] || 0) | (1 << lane);
+      }
+    }
   }
-  if (Math.random() < 0.02) {
-    vendorDecor.push({
-      img: randomFrom(images.backgroundVendor),
-      x: lanes[2] + Math.random() * 30, // vendor
-      y: -50,
-      speed: 1,
-      driftX: 0.9,
+
+  // In each lane keep the earliest next input among surviving routes.
+  // A route with an earlier next input can always wait and follow a later one.
+  let nextInput = lanes.map((_, lane) => lane === startLane ? LANE_CHANGE_FRAMES : Infinity);
+  for (let frame = 1; frame < blocked.length; frame++) {
+    const stayOrMove = lanes.map((_, lane) => {
+      if (blocked[frame] & (1 << lane)) return Infinity;
+      const canMove = (nextInput[lane - 1] ?? Infinity) <= frame ||
+        (nextInput[lane + 1] ?? Infinity) <= frame;
+      return Math.min(nextInput[lane], canMove ? frame + LANE_CHANGE_FRAMES : Infinity);
     });
+    if (stayOrMove.every(frame => frame === Infinity)) return false;
+    nextInput = stayOrMove;
+  }
+  return true;
+}
+
+function canSpawnHazard(candidate) {
+  return hasSafeRoute([...obstacles, ...beachDecor, ...vendorDecor, candidate]);
+}
+
+function spawnBackgroundDecor() {
+  for (const [items, sprites, lane, driftX, decorSize] of [
+    [beachDecor, images.backgroundBeach, 0, -0.9, 40],
+    [vendorDecor, images.backgroundVendor, 2, 0.9, 60],
+  ]) {
+    if (Math.random() >= 0.02) continue;
+    const candidate = {
+      img: randomFrom(sprites), x: lanes[lane] + Math.random() * 30,
+      y: -50, speed: 1, driftX, decorSize,
+    };
+    if (canSpawnHazard(candidate)) items.push(candidate);
   }
 }
+
 function updateBackgroundDecor() {
-  beachDecor.forEach((d) => {
-    d.y += d.speed;
-    d.x += d.driftX * d.speed; // LESS CURVY
-    const scale = 1 + (d.y / canvas.height) * 0.5;
-    const width = 40 * scale;
-    const height = 40 * scale;
-    const padding = 15;
-    if (
-      checkCollision(car, {
-        x: d.x - padding,
-        y: d.y - padding,
-        width: width + padding * 2,
-        height: height + padding * 2,
-      })
-    ) {
-      gameOver = true;
+  for (const items of [beachDecor, vendorDecor]) {
+    for (const decor of items) {
+      decor.y += decor.speed;
+      decor.x += decor.driftX * decor.speed;
+      if (checkCollision(car, hazardBounds(decor))) gameOver = true;
     }
-  });
-
-  vendorDecor.forEach((d) => {
-    d.y += d.speed;
-    d.x += d.driftX * d.speed; // LESS CURVY
-    const scale = 1 + (d.y / canvas.height) * 0.5;
-    const width = 60 * scale;
-    const height = 60 * scale;
-    const padding = 15;
-    if (
-      checkCollision(car, {
-        x: d.x - padding,
-        y: d.y - padding,
-        width: width + padding * 2,
-        height: height + padding * 2,
-      })
-    ) {
-      gameOver = true;
-    }
-  });
-
-  beachDecor = beachDecor.filter((d) => d.y < canvas.height + 100);
-  vendorDecor = vendorDecor.filter((d) => d.y < canvas.height + 100);
+  }
+  beachDecor = beachDecor.filter(d => d.y < canvas.height + 100);
+  vendorDecor = vendorDecor.filter(d => d.y < canvas.height + 100);
 }
 
 // --- SPAWN / UPDATE OBSTACLES ---
 function spawnObstacle() {
-  const lane = Math.floor(Math.random() * spawnLanes.length);
-  const types = level >= 2 ? obstacleTypesLevel2 : obstacleTypesLevel1;
+  const firstLane = Math.floor(Math.random() * spawnLanes.length);
   const type = randomFrom(obstacleTypes);
-
-  let driftX = 0;
-  if (lane === 0) driftX = -0.5;
-  if (lane === 2) driftX = 0.5;
-
-  // Modify speed by level
   const speedMultiplier = level === 3 ? 1.5 : level === 2 ? 1.2 : 1;
-
-  const laneCenter = spawnLanes[lane] + car.width / 2 - type.width / 2;
-
-  obstacles.push({
-    x: laneCenter,
-    y: -type.height,
-    width: type.width,
-    height: type.height,
-    img: type.img,
-    speed: type.speed * speedMultiplier,
-    driftX: driftX,
-  });
+  for (let offset = 0; offset < spawnLanes.length; offset++) {
+    const lane = (firstLane + offset) % spawnLanes.length;
+    const candidate = {
+      x: spawnLanes[lane] + car.width / 2 - type.width / 2,
+      y: -type.height,
+      width: type.width,
+      height: type.height,
+      img: type.img,
+      speed: type.speed * speedMultiplier,
+      driftX: (lane - 1) * 0.5,
+    };
+    if (canSpawnHazard(candidate)) {
+      obstacles.push(candidate);
+      return;
+    }
+  }
 }
 
 function updateObstacles() {
