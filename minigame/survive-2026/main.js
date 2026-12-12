@@ -1,6 +1,6 @@
 (() => {
   const canvas = document.getElementById("gameCanvas");
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
 
   const ui = {
     helpBtn: document.getElementById("helpBtn"),
@@ -551,8 +551,10 @@
   }
 
   function startGame() {
+    if (state.running) return;
     resetGame();
     state.running = true;
+    requestAnimationFrame(frame);
     ui.startOverlay.classList.add("hidden");
     ui.gameOverOverlay.classList.add("hidden");
   }
@@ -658,14 +660,36 @@
       : "No drip. 2026 really won that round.";
   }
 
+  let backgroundGradient;
+  let skyline;
+
   function resize() {
-    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
     const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.floor(rect.width * dpr);
-    canvas.height = Math.floor(rect.height * dpr);
+    // Keep narrow screens at logical resolution to reduce full-frame raster work.
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, rect.width <= 720 ? 1 : 2));
+    const width = Math.floor(rect.width * dpr);
+    const height = Math.floor(rect.height * dpr);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     state.width = rect.width;
     state.height = rect.height;
+    backgroundGradient = ctx.createLinearGradient(0, 0, 0, state.height);
+    backgroundGradient.addColorStop(0, "#25493f");
+    backgroundGradient.addColorStop(0.48, "#123831");
+    backgroundGradient.addColorStop(1, "#0b201e");
+
+    skyline = new Path2D();
+    skyline.moveTo(0, 0);
+    for (let x = 0; x < state.width + 86; x += 86) {
+      skyline.lineTo(x, 42);
+      skyline.lineTo(x + 32, 13);
+      skyline.lineTo(x + 56, 50);
+    }
+    skyline.lineTo(state.width, 0);
+    skyline.closePath();
 
     if (!state.player) {
       state.player = createPlayer();
@@ -676,6 +700,7 @@
         state.height - 30,
       );
     }
+    if (!state.running) draw();
   }
 
   function isMobileWidth() {
@@ -710,25 +735,25 @@
     return parts.join(" · ");
   }
 
+  function updateText(element, value) {
+    if (element.textContent !== value) element.textContent = value;
+  }
+
   function updateHud() {
     const p = state.player;
-    ui.scoreValue.textContent = Math.floor(state.score).toLocaleString();
-    ui.timeValue.textContent = `${state.elapsed.toFixed(1)}s`;
+    updateText(ui.scoreValue, Math.floor(state.score).toLocaleString());
+    updateText(ui.timeValue, `${state.elapsed.toFixed(1)}s`);
 
-    if (isMobileWidth()) {
-      ui.heartsValue.textContent = `❤️ ${p.hearts}/${config.maxHearts}${p.shields > 0 ? `  🛡 ${p.shields}` : ""}`;
-    } else {
-      ui.heartsValue.textContent =
-        "❤️".repeat(p.hearts) +
+    const hearts = isMobileWidth()
+      ? `❤️ ${p.hearts}/${config.maxHearts}${p.shields > 0 ? `  🛡 ${p.shields}` : ""}`
+      : "❤️".repeat(p.hearts) +
         "🖤".repeat(Math.max(0, config.maxHearts - p.hearts)) +
         (p.shields > 0 ? `  🛡${p.shields}` : "");
-    }
+    updateText(ui.heartsValue, hearts);
 
     const effectSummary = buildEffectSummary();
     const baseText = `Chaos Level ${state.difficultyLevel} · ${getDifficultyLabel(state.difficultyLevel)}`;
-    ui.difficultyText.textContent = effectSummary
-      ? `${baseText} · ${effectSummary}`
-      : baseText;
+    updateText(ui.difficultyText, effectSummary ? `${baseText} · ${effectSummary}` : baseText);
   }
 
   function getWardrobeDisplay(lane, tier) {
@@ -1526,13 +1551,7 @@
   }
 
   function drawBackground() {
-    ctx.clearRect(0, 0, state.width, state.height);
-
-    const grad = ctx.createLinearGradient(0, 0, 0, state.height);
-    grad.addColorStop(0, "#25493f");
-    grad.addColorStop(0.48, "#123831");
-    grad.addColorStop(1, "#0b201e");
-    ctx.fillStyle = grad;
+    ctx.fillStyle = backgroundGradient;
     ctx.fillRect(0, 0, state.width, state.height);
 
     const grid = config.backgroundGrid;
@@ -1554,16 +1573,7 @@
 
     // Fixed silhouettes keep the playfield calm while the ground grid moves.
     ctx.fillStyle = "rgba(5, 26, 23, 0.46)";
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    for (let x = 0; x < state.width + 86; x += 86) {
-      ctx.lineTo(x, 42);
-      ctx.lineTo(x + 32, 13);
-      ctx.lineTo(x + 56, 50);
-    }
-    ctx.lineTo(state.width, 0);
-    ctx.closePath();
-    ctx.fill();
+    ctx.fill(skyline);
 
     if (state.player.effects.slowMs > 0) {
       ctx.save();
@@ -1847,7 +1857,7 @@
 
     update(dt);
     draw();
-    requestAnimationFrame(frame);
+    if (state.running) requestAnimationFrame(frame);
   }
 
   function getPointerPos(event) {
@@ -1928,8 +1938,8 @@
     });
 
     window.addEventListener("resize", resize);
-
-    requestAnimationFrame(frame);
+    new ResizeObserver(resize).observe(canvas);
+    draw();
   }
 
   init();
