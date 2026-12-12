@@ -272,8 +272,13 @@ $("main-button").addEventListener("click",advance);
 $("pause").addEventListener("click",()=>state==="running"?pause():resume());
 $("reset").addEventListener("click",()=>{state="idle";levelRun++;$("pause").disabled=true;prepare();overlay("LEVEL "+level+" RESET","Bricks restored and all three lives returned.","▶ START LEVEL "+level);say("Level restarted. Account XP requires a fresh completed level.");});
 
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSteering();if(state==="running")pause();}});
-window.addEventListener("blur",()=>{stopSteering();if(state==="running")pause();});
+function pauseWhenBackgrounded(){
+ keyL=false;keyR=false;touchX=null;
+ stopSteering();
+ if(state==="running")pause();
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseWhenBackgrounded();});
+window.addEventListener("blur",pauseWhenBackgrounded);
 window.addEventListener("retro-level-xp",e=>{
  if(e.detail?.gameId!=="brick-blitz")return;
  if(e.detail.type==="award"){
