@@ -29,7 +29,7 @@ The database smoke test runs the actual catalog-level reward function and ledger
 
 | Measure | Reconciled count | New scope |
 | --- | ---: | --- |
-| Complete gameplay loops | 27/33 | Add 2048, Brick Blitz, Coastline Cruiser, Acorn Ascent, Backyard Cornhole, Whack-a-Bug, Revive Nature and previously verified terminal/reset evidence for Simon Says, Reaction Time, Four in a Row and Rock Paper Scissors. Rink Putt and Fallen Grid have separate seeded campaign evidence. |
+| Complete gameplay loops | 29/33 | Add Claws vs. Paws, Bugged Out, 2048, Brick Blitz, Coastline Cruiser, Acorn Ascent, Backyard Cornhole, Whack-a-Bug, Revive Nature and previously verified terminal/reset evidence for Simon Says, Reaction Time, Four in a Row and Rock Paper Scissors. Rink Putt and Fallen Grid have separate seeded campaign evidence. |
 | Local persistence | At least 20/33 | Add Backyard Cornhole, Brick Blitz, Acorn Ascent, Whack-a-Bug and 2048 with earned local records after reload. |
 | Complete guided tutorials | At least 2/33 | Gear Rush and Backyard Cornhole have complete verified guided flows. Rink Putt, Fallen Grid and Whack-a-Bug add complete reopenable help checks. |
 | Short per-title performance budget passes | At least 8/33 | Add Whack-a-Bug and Brick Blitz on low and mid. Four in a Row passed an initial pair but warned on the settled repeat, so it is excluded. |
@@ -71,3 +71,21 @@ Draft #155 baseline `bbce5a7dd099a5db05b23616a5947e50badda5cc` passed all six ho
 - The [V9 art handoff](https://github.com/pharmermichelle/Personal-Portfolio/blob/ff8ffeda55396cb1ec8719161c9aef83296912c8/docs/retro-game-hub/art-sprint-2026-12-10/CODEX-HANDOFF.md) and #154 at `9e07ae4f3ef9da21d8a42c037e8d4f48fa6c2edc` match byte-for-byte for all 39 Survive item WebPs, 77,088 bytes total. Rig and HUD acceptance and the Garden, Inbox and catalog integration paths remain open. No additional archive was produced.
 
 - Acorn Ascent completed all ten branches on Desktop Chrome and Pixel 7 emulation. The tests read each generated solution, then used normal selection, rotate and canvas placement controls, without placing pieces or clearing stages through a state fixture. Both restored the checkpoint after Branch 5 and the finale after Branch 10, then replayed at Branch 1 with zero acorns. Two checks passed. [GH-103](https://michellew-team.atlassian.net/browse/GH-103)
+
+
+## Coastline release wait
+
+The pinned v1.0.9 candidate `55c8fbb5c6a99e5103c73bd1ad5baecb838db61f` passed all six hosted checks. The Android link in the phone checklist is active while the workspace runs. The independently releasable #150 group follows it. Historical owner observations were reconciled separately from current candidate acceptance.
+
+Bugged Out reached an unseeded defeat in the endless mode, retried the original checkpoint, then defeated the first generated wave with four towers. Desktop and mobile-emulated Chromium using mouse input verified Wave 2 and earned score after reload. This takes the loop count to 28/33. The catalog still declares desktop support for Bugged Out. [GH-104](https://michellew-team.atlassian.net/browse/GH-104)
+
+On Session 1's exact `c0a011e2ef8643835b3d1472c1854038ae78275b` integration head, Cornhole passed the existing short gameplay budget on both profiles. Chromium 156 settled low measured 0.0648 layout shift and 16.8 ms p95, while mid measured 0.0094 and 16.7 ms. Keep this evidence attached to the integration head and retain the shared layout changes with Session 1. [GH-63](https://michellew-team.atlassian.net/browse/GH-63)
+
+
+## Next acceptance candidate and continued audit
+
+Coastline #151 remains frozen at `55c8fbb5c6a99e5103c73bd1ad5baecb838db61f` with six successful hosted checks. The second [sign-in-only owner preview](https://ab35f9f45bdc8191b2b0b68f5e041de0--3000--preview.chatgpt.site/pr-150/retro-game-hub.html) serves #150 at `5398d45b82a4ebc8a48a1edb697ae90c2e5f0fde`, v1.0.10. All three changed games loaded on the Pixel 7 browser profile, and the playable files matched the candidate. The [phone checklist](./physical-phone-qa.md) limits retesting to changed paths. After v1.0.9 ships, reconcile the version line before checking the final #150 publication SHA.
+
+Claws vs. Paws now offers Replay in the trail navigation when a prior level exists. Desktop replay previously depended on a map node that could be clipped behind navigation. Both browser profiles won the first real siege, restored the save, repeated a prior level without new rewards, reached a natural later defeat and retried its level. The test accelerates unmodified combat updates. It does not seed combat, change units, or call win/loss handlers. Two expanded campaign checks passed, and both shared effects checks passed in the previous focused run. This brings the gameplay count to 29 of 33. Later bosses and live account checks remain pending.
+
+Remaining loops are Cut the Cheese, Fallen Grid, Rink Putt and Ferret Life. Standalone promotion options from #155 are in [release readiness](./release-readiness-2026-12-11.md).
