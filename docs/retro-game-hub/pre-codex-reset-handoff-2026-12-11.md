@@ -98,3 +98,5 @@ GH-84 closed after live desktop and emulated-mobile Word Scramble checks. The op
 | #55, #42 | Decide Memory Match persistence and Snake scoring contracts with Session 2 |
 | #43 | Keep Rink stroke proof separate from ordinary save/history |
 | #39 | Compare unique audio changes against the live soundtrack implementation and finish physical audio acceptance |
+
+Final catalog performance sampled all 33 routes on both gameplay profiles. The budget checker exited successfully and reported advisory timing/heap findings. Cut the Cheese already exceeded its low-profile frame target on #146. Tic-Tac-Toe's low-profile input warning did not reproduce in the focused rerun. Startup evidence combines the original full catalog with targeted low/mid reruns on the five changed routes. All retained startup samples meet the existing thresholds. GH-78 is Done after seeded live 2048 mechanics checks on desktop and emulated mobile. No production changes were published.
