@@ -175,7 +175,7 @@ action.onclick = () => {
 };
 
 document.addEventListener('keydown', event => {
-  if (event.target === sound || active || drops === rounds) return;
+  if (event.target.closest('a, #sound, #retro-arcade-header') || active || drops === rounds) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     setAim(aim + (event.key === 'ArrowLeft' ? -12 : 12));

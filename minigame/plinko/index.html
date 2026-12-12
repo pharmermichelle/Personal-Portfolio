@@ -6,12 +6,13 @@
   <title>Plinko · Retro Game Hub</title>
   <link rel="stylesheet" href="game.css">
   <script defer src="/portfolio-analytics.js"></script>
+  <script defer src="../../retro-arcade-header.js" data-game-id="plinko" data-layout="scroll"></script>
   <script defer src="game.js"></script>
 </head>
 <body>
 <main>
   <header>
-    <div><small>RETRO GAME HUB</small><h1>PLINKO</h1></div>
+    <div><a href="../../retro-game-hub.html">← Retro Game Hub</a><h1>PLINKO</h1></div>
     <button id="sound" aria-pressed="false" aria-label="Mute sound">Sound on</button>
   </header>
   <section aria-label="Scoreboard">
@@ -54,5 +55,6 @@
     <p id="help">Tap the board to drop at that spot, or aim with ← → and press Space or Enter. Add up five landings. Zones from left to right are 10, 30, 50, 100, 50, 30 and 10 points.</p>
   </div>
 </main>
+<div data-retro-arcade-header-slot></div>
 </body>
 </html>
