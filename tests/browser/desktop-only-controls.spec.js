@@ -40,7 +40,7 @@ test('Bugged Out maps the first tower spot on a scaled canvas and prevents overl
   await expect(page.locator('#health')).toHaveText('Health: 🍓3/3');
 });
 
-test('Ferret Life moves with keyboard or touch and opens and closes the upgrade panel', async ({ page, context, isMobile }) => {
+test('Ferret Life moves with keyboard or touch and opens and closes the equipment panel', async ({ page, context, isMobile }) => {
   await page.addInitScript(() => {
     const drawImage = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
@@ -68,7 +68,7 @@ test('Ferret Life moves with keyboard or touch and opens and closes the upgrade 
     await page.keyboard.up('ArrowRight');
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const upgrades = page.getByRole('button', { name: /Upgrades/ });
+  const upgrades = page.getByRole('button', { name: /Equipment/ });
   await upgrades.click();
   await expect(upgrades).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('button', { name: 'Move to Dining Room' })).toBeDisabled();
