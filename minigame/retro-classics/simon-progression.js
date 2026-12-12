@@ -25,7 +25,7 @@ function playColorTone(color) {
   });
 }
 
-export function createSimon({ arena, status, xp, round, score, best, randomInt }) {
+export function createSimon({ arena, status, xp, round, score, best, randomInt, onComplete }) {
   const panel = createProgressionPanel(xp,
     "Complete round 10 for 2 XP once per UTC day. Continue for 1 XP per new daily record round through round 40. Replays cannot award the same round again. Your account all-time best carries over.");
   let deviceBest = 0;
@@ -276,6 +276,9 @@ export function createSimon({ arena, status, xp, round, score, best, randomInt }
           (award > 0 ? "+" + award + " XP confirmed. " : "") +
           (lifetimeIncrease ? "New all-time record! " : "") + nextOpportunity();
         if (award > 0) window.dispatchEvent(new Event("retro-arcade-xp-updated"));
+      }
+      if (current.phase === "finished") {
+        try { onComplete?.(current.cleared, current.id); } catch { /* local history is optional */ }
       }
       showScore();
       render();

@@ -35,7 +35,8 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
   
   <!-- Shared Retro Games Hub navigation -->
-  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="acorn-ascent" data-layout="normal" defer></script>
+  <link rel="stylesheet" href="../../retro-arcade-header-reservation.css">
+  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="acorn-ascent" data-layout="normal" defer onerror="document.querySelector('[data-retro-arcade-header-slot]')?.remove()"></script>
   <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
   <style id="retro-compact-ad-sizes">
     ins.adsbygoogle.retro-compact-ad-unit {
@@ -48,6 +49,8 @@
   </style>
 </head>
   <body>
+    <div data-retro-arcade-header-slot hidden aria-hidden="true"></div>
+    <script>document.currentScript.previousElementSibling.hidden=false</script>
     <main class="page-shell">
       <header class="game-header">
         <div class="header-deco" aria-hidden="true">
@@ -66,6 +69,7 @@
         <div class="hud-stat"><span class="stat-label">PIECES PLACED</span><strong id="pieces-count">0 / 3</strong></div>
         <button type="button" class="restart-button" id="restart-button">↺ Restart branch</button>
       </section>
+      <p><a id="acorn-history-link" href="../../retro-player-profile.html?game=acorn-ascent#device-score-history" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline">Device branch placement records</a></p>
       <!-- Save hooks remain available when a conflict requires player action. -->
       <div class="acorn-save-status" hidden role="status" aria-live="polite" data-arcade-gameplay="">
         <span id="save-status">Guest • saved on this device</span>
@@ -156,6 +160,7 @@
     <script src="../../retro-rewarded-ads.js?v=20261118-2"></script>
     <script src="../../retro-save-service.js?v=20261127-auth-transition"></script>
     <script src="../../retro-rewards.js?v=20261118-1"></script>
-    <script src="main.js?v=acorn-progression-1"></script>
+    <script src="../../retro-stage-history.js?v=3"></script>
+    <script src="main.js?v=20261209-stage-history"></script>
   </body>
 </html>

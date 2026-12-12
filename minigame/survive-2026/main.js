@@ -1,6 +1,6 @@
 (() => {
   const canvas = document.getElementById("gameCanvas");
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
 
   const ui = {
     helpBtn: document.getElementById("helpBtn"),
@@ -449,6 +449,7 @@
   // Survive 2026 is a short arcade run: preserve personal records, not volatile hazards.
   const RECORD_KEY = "retro-survive-2026-record-v1";
   let best = { score: 0, seconds: 0 };
+  let historyRunId = null;
   function loadRecord() {
     try {
       const value = JSON.parse(localStorage.getItem(RECORD_KEY) || "null");
@@ -551,8 +552,11 @@
   }
 
   function startGame() {
+    if (state.running) return;
     resetGame();
+    historyRunId = window.RetroStandaloneHistory?.newRun();
     state.running = true;
+    requestAnimationFrame(frame);
     ui.startOverlay.classList.add("hidden");
     ui.gameOverOverlay.classList.add("hidden");
   }
@@ -614,6 +618,7 @@
 
   function endGame() {
     saveRecord();
+    if(historyRunId)window.RetroDeviceScoreHistory?.record("survive-2026",Math.max(0,Math.floor(state.score)),historyRunId);
     state.running = false;
     state.gameOver = true;
     ui.gameOverOverlay.classList.remove("hidden");
@@ -649,7 +654,7 @@
       Support grabs: <strong>${state.stats.supportCollected}</strong><br>
       Bad hits: <strong>${state.stats.badHits}</strong><br>
       Shields used: <strong>${state.stats.shieldsUsed}</strong><br>
-      Device best score: <strong>${best.score}</strong><br>
+      <a href="../../retro-player-profile.html?game=survive-2026#device-score-history" style="color:inherit;text-decoration:underline">Device best score: <strong>${best.score}</strong></a><br>
       Longest survival: <strong>${best.seconds.toFixed(1)}s</strong>
     `;
 
@@ -658,14 +663,36 @@
       : "No drip. 2026 really won that round.";
   }
 
+  let backgroundGradient;
+  let skyline;
+
   function resize() {
-    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
     const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.floor(rect.width * dpr);
-    canvas.height = Math.floor(rect.height * dpr);
+    // Keep narrow screens at logical resolution to reduce full-frame raster work.
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, rect.width <= 720 ? 1 : 2));
+    const width = Math.floor(rect.width * dpr);
+    const height = Math.floor(rect.height * dpr);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     state.width = rect.width;
     state.height = rect.height;
+    backgroundGradient = ctx.createLinearGradient(0, 0, 0, state.height);
+    backgroundGradient.addColorStop(0, "#25493f");
+    backgroundGradient.addColorStop(0.48, "#123831");
+    backgroundGradient.addColorStop(1, "#0b201e");
+
+    skyline = new Path2D();
+    skyline.moveTo(0, 0);
+    for (let x = 0; x < state.width + 86; x += 86) {
+      skyline.lineTo(x, 42);
+      skyline.lineTo(x + 32, 13);
+      skyline.lineTo(x + 56, 50);
+    }
+    skyline.lineTo(state.width, 0);
+    skyline.closePath();
 
     if (!state.player) {
       state.player = createPlayer();
@@ -676,6 +703,7 @@
         state.height - 30,
       );
     }
+    if (!state.running) draw();
   }
 
   function isMobileWidth() {
@@ -710,25 +738,25 @@
     return parts.join(" · ");
   }
 
+  function updateText(element, value) {
+    if (element.textContent !== value) element.textContent = value;
+  }
+
   function updateHud() {
     const p = state.player;
-    ui.scoreValue.textContent = Math.floor(state.score).toLocaleString();
-    ui.timeValue.textContent = `${state.elapsed.toFixed(1)}s`;
+    updateText(ui.scoreValue, Math.floor(state.score).toLocaleString());
+    updateText(ui.timeValue, `${state.elapsed.toFixed(1)}s`);
 
-    if (isMobileWidth()) {
-      ui.heartsValue.textContent = `❤️ ${p.hearts}/${config.maxHearts}${p.shields > 0 ? `  🛡 ${p.shields}` : ""}`;
-    } else {
-      ui.heartsValue.textContent =
-        "❤️".repeat(p.hearts) +
+    const hearts = isMobileWidth()
+      ? `❤️ ${p.hearts}/${config.maxHearts}${p.shields > 0 ? `  🛡 ${p.shields}` : ""}`
+      : "❤️".repeat(p.hearts) +
         "🖤".repeat(Math.max(0, config.maxHearts - p.hearts)) +
         (p.shields > 0 ? `  🛡${p.shields}` : "");
-    }
+    updateText(ui.heartsValue, hearts);
 
     const effectSummary = buildEffectSummary();
     const baseText = `Chaos Level ${state.difficultyLevel} · ${getDifficultyLabel(state.difficultyLevel)}`;
-    ui.difficultyText.textContent = effectSummary
-      ? `${baseText} · ${effectSummary}`
-      : baseText;
+    updateText(ui.difficultyText, effectSummary ? `${baseText} · ${effectSummary}` : baseText);
   }
 
   function getWardrobeDisplay(lane, tier) {
@@ -1526,13 +1554,7 @@
   }
 
   function drawBackground() {
-    ctx.clearRect(0, 0, state.width, state.height);
-
-    const grad = ctx.createLinearGradient(0, 0, 0, state.height);
-    grad.addColorStop(0, "#25493f");
-    grad.addColorStop(0.48, "#123831");
-    grad.addColorStop(1, "#0b201e");
-    ctx.fillStyle = grad;
+    ctx.fillStyle = backgroundGradient;
     ctx.fillRect(0, 0, state.width, state.height);
 
     const grid = config.backgroundGrid;
@@ -1554,16 +1576,7 @@
 
     // Fixed silhouettes keep the playfield calm while the ground grid moves.
     ctx.fillStyle = "rgba(5, 26, 23, 0.46)";
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    for (let x = 0; x < state.width + 86; x += 86) {
-      ctx.lineTo(x, 42);
-      ctx.lineTo(x + 32, 13);
-      ctx.lineTo(x + 56, 50);
-    }
-    ctx.lineTo(state.width, 0);
-    ctx.closePath();
-    ctx.fill();
+    ctx.fill(skyline);
 
     if (state.player.effects.slowMs > 0) {
       ctx.save();
@@ -1694,6 +1707,18 @@
     }
   }
 
+  const itemArt = new Map();
+
+  function getItemArt(type) {
+    if (!itemArt.has(type)) {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = `assets/art-v9/icons/${type}.webp`;
+      itemArt.set(type, image);
+    }
+    return itemArt.get(type);
+  }
+
   function drawEntity(entity) {
     ctx.save();
     ctx.translate(entity.x, entity.y);
@@ -1734,7 +1759,11 @@
       ctx.globalAlpha = 0.45;
     }
 
-    if (entity.data.drawMode === "bill") {
+    const art = getItemArt(entity.data.type);
+    if (art.complete && art.naturalWidth > 0) {
+      const size = entity.size * 1.42;
+      ctx.drawImage(art, -size / 2, -size / 2, size, size);
+    } else if (entity.data.drawMode === "bill") {
       drawBill(entity, false);
     } else if (entity.data.drawMode === "paidBill") {
       drawBill(entity, true);
@@ -1847,7 +1876,7 @@
 
     update(dt);
     draw();
-    requestAnimationFrame(frame);
+    if (state.running) requestAnimationFrame(frame);
   }
 
   function getPointerPos(event) {
@@ -1928,8 +1957,8 @@
     });
 
     window.addEventListener("resize", resize);
-
-    requestAnimationFrame(frame);
+    new ResizeObserver(resize).observe(canvas);
+    draw();
   }
 
   init();

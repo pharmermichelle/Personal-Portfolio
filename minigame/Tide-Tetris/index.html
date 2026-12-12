@@ -70,10 +70,11 @@
       <summary>How to Play</summary>
       <p>Completed sectors are saved on this device. Retry sector restores the last checkpoint. Unfinished boards are not saved.</p>
       <button id="newCampaignBtn" type="button">Start over</button>
-      <p>Move pieces left or right and rotate them to fill entire rows. Completed rows break apart and disappear. Clear 3 rows per level to reach the next corrupted sector.</p>
+      <p>Move pieces left or right and rotate them to fill entire rows. Completed rows break apart and disappear. Clear 3 rows within each sector to unlock the next one. Extra rows still count toward your total score. Restore all 30 sectors to finish the campaign.</p>
       <p><strong>Keyboard:</strong> ← → to move, ↑ to rotate, ↓ to soft drop, Space to hard drop, P to pause. <strong>Mobile:</strong> use the five buttons immediately below the board.</p>
     </details>
 
+    <p><a href="../../retro-player-profile.html?game=fallen-grid#device-score-history" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline">Device score history</a></p>
     <!-- Ad placed AFTER the complete game and controls; never an overlay or sticky obstruction. -->
     <aside class="ad-banner" aria-label="Advertisement" data-arcade-display-ad="">
       <span class="ad-label">Advertisement</span>
@@ -87,7 +88,9 @@
   </section>
   <script src="../../retro-rewards.js?v=20261118-1"></script>
 <script src="../../retro-level-xp.js?v=20261121-levelxp-2" data-game-id="fallen-grid"></script>
-<script src="game.js?v=checkpoint-1"></script>
+<script src="../../retro-standalone-score-games.js?v=4"></script>
+<script src="../../retro-device-score-history.js?v=4"></script>
+<script src="game.js?v=20261211-gameplay-history"></script>
   <script>(window.adsbygoogle = window.adsbygoogle || []).push({});</script>
 </body>
 </html>

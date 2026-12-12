@@ -51,7 +51,8 @@ test('Simon effects work without the global rollout or any audio asset requests'
     localStorage.setItem('retro-arcade-audio-v1', JSON.stringify({
       music: true, effects: true, effectsVolume: 30,
     }));
-    crypto.getRandomValues = array => array.fill(0);
+    window.simonTestColor = 0;
+    crypto.getRandomValues = array => array.fill(window.simonTestColor);
   });
   const assets = [];
   page.on('request', request => {
@@ -61,18 +62,29 @@ test('Simon effects work without the global rollout or any audio asset requests'
   await audioMenu(page).click();
   await expect(page.getByLabel('Effects volume', { exact: true })).toHaveValue('30');
   await expect(page.getByLabel('Music', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Watch sequence' }).click();
-  await expect(page.locator('#status')).toHaveText('Repeat the sequence.');
-  const red = page.getByRole('button', { name: 'Red', exact: true });
-  if (testInfo.project.use.hasTouch) await red.tap();
-  else { await red.focus(); await page.keyboard.press('Enter'); }
-  expect(await page.evaluate(() => window.testAudio.notes)).toEqual([
-    { frequency: 262, type: 'triangle' }, { frequency: 262, type: 'triangle' },
-  ]);
+  const colors = ['Red', 'Blue', 'Green', 'Purple'];
+  const frequencies = [262, 330, 392, 523];
+  for (const [index, color] of colors.entries()) {
+    if (index) await page.getByRole('button', { name: 'New game' }).click();
+    await page.evaluate(value => { window.simonTestColor = value; }, index);
+    await page.getByRole('button', { name: 'Watch sequence' }).click();
+    await expect(page.locator('#status')).toHaveText('Repeat the sequence.');
+    const cue = page.getByRole('button', { name: color, exact: true });
+    if (testInfo.project.use.hasTouch) await cue.tap();
+    else await cue.press('Enter');
+  }
+  expect(await page.evaluate(() => window.testAudio.notes)).toEqual(
+    frequencies.flatMap(frequency => Array.from({ length: 2 }, () => ({ frequency, type: 'triangle' }))),
+  );
   expect(await page.evaluate(() => window.testAudio.sources)).toEqual([]);
+  const volume = page.getByLabel('Effects volume', { exact: true });
+  await volume.press('End');
+  await expect(volume).toHaveValue('100');
+  expect(await page.evaluate(() => window.testAudio.buses[0].gain.value)).toBe(1);
   await page.getByRole('button', { name: 'Mute arcade audio', exact: true }).click();
+  expect(await page.evaluate(() => window.testAudio.buses[0].gain.value)).toBe(0);
   await page.getByRole('button', { name: 'Watch sequence' }).click();
   await expect(page.locator('#status')).toHaveText('Repeat the sequence.');
-  expect(await page.evaluate(() => window.testAudio.notes.length)).toBe(2);
+  expect(await page.evaluate(() => window.testAudio.notes.length)).toBe(8);
   expect(assets).toEqual([]);
 });

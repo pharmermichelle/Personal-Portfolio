@@ -437,6 +437,8 @@ function checkWin() {
 
   if (getDoubleTakeChance() >= 100) {
     gameWon = true;
+    const historyId=window.RetroStageHistory?.newRun();
+    if(historyId)window.RetroStageHistory?.record("lemon-pound-cake",1,uninterestedPassers,historyId);
     statusText.textContent = `Perfect display! 100% reached with ${uninterestedPassers} uninterested passers.`;
     updateUI();
     showWinModal();

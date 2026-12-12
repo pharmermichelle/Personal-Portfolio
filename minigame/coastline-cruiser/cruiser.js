@@ -161,6 +161,7 @@ let powerups = [];
 let spawnTimer = 0;
 let toothTimer = 0;
 let score = 0;
+let historyRunId = window.RetroStandaloneHistory?.newRun();
 let gameOver = false;
 let toothCount = 0;
 let lastUpgradeLevel = 1;
@@ -607,6 +608,7 @@ function paintBoardwalk(art, width, height) {
 // --- MAIN LOOP ---
 function gameLoop(ts) {
   if (gameOver) {
+    if(historyRunId)window.RetroDeviceScoreHistory?.record("coastline-cruiser",score,historyRunId);
     drawGameOver();
     return;
   }
@@ -653,6 +655,7 @@ function gameLoop(ts) {
   requestAnimationFrame(gameLoop);
 }
 function resetGame() {
+  historyRunId = window.RetroStandaloneHistory?.newRun();
   obstacles = [];
   powerups = [];
   beachDecor = [];

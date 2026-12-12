@@ -14,7 +14,8 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
   
   <!-- Shared Retro Games Hub navigation -->
-  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="rink-putt" data-layout="scroll" defer></script>
+  <link rel="stylesheet" href="../../retro-arcade-header-reservation.css">
+  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="rink-putt" data-layout="scroll" defer onerror="document.querySelector('[data-retro-arcade-header-slot]')?.remove()"></script>
 <script defer src="../../retro-arcade-audio.js?v=arcade-theme-1" data-capability="game-effects"></script>
   <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
   <style id="retro-compact-ad-sizes">
@@ -28,6 +29,8 @@
   </style>
 </head>
   <body>
+    <div data-retro-arcade-header-slot hidden aria-hidden="true"></div>
+    <script>document.currentScript.previousElementSibling.hidden=false</script>
     <main class="wrap" data-arcade-gameplay="">
       <header class="rink-intro">
         <div>
@@ -66,16 +69,19 @@
           </aside>
         </div>
       </section>
+      <p id="rink-course-status" role="status"></p>
       <details class="rink-help"><summary>How to play &amp; keyboard controls</summary>
         <p>Pull back from the puck to aim and set power, then release. Bank shots off the boards and get past the goalie. Try to finish each level at or below par.</p>
-        <p>Completed holes and best strokes are saved on this device. Unfinished shots are not saved.</p>
-        <p>Keyboard: 1 Pass, 2 Slapshot, 3 Clear, 4 Wrist Shot, R Retry, N Next level, H Toggle original on-ice scoreboard.</p>
+        <p>Complete all ten holes for a device best total. Next previews another hole without credit. Replay starts at hole one after hole ten; best strokes remain saved.</p>
+        <p>Mouse and touch: use the same drag and release on the ice. Keyboard shortcuts: 1 Pass, 2 Slapshot, 3 Clear, 4 Wrist Shot, R Retry, N Next level, H Toggle original on-ice scoreboard.</p>
       </details>
+      <p><a id="rink-history-link" href="../../retro-player-profile.html?game=rink-putt#device-score-history" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline">Device hole records</a></p>
     </main>
 
     <script src="../../retro-rewards.js?v=20261118-1"></script>
 <script src="../../retro-level-xp.js?v=20261121-levelxp-2" data-game-id="rink-putt"></script>
-<script src="script.js?v=checkpoint-1"></script>
+<script src="../../retro-stage-history.js?v=1"></script>
+<script src="script.js?v=20261211-gameplay-history"></script>
 <script src="mobile-play.js?v=viewport-android-3"></script>
   
     <!-- Responsive ad below gameplay; never overlays game controls. -->

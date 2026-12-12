@@ -1,0 +1,232 @@
+{
+  "baseline": "31b935a1b9efdcee07c2b8791d338b534c7d19f1",
+  "candidate": "eb8866156e7975baa77f47b951f7f7b02e1540d5",
+  "samples": {
+    "before": {
+      "low": {
+        "profile": "low",
+        "seconds": 8,
+        "browser": "156.0.8078.79",
+        "instrumented": false,
+        "settled": false,
+        "games": [
+          {
+            "game": "Survive 2026",
+            "route": "/minigame/survive-2026/index.html",
+            "desktopOnly": false,
+            "firstActionCompletedMs": 2840.400000002235,
+            "durationMs": 9045.599999997765,
+            "rafFps": 14.924383125501167,
+            "p95FrameMs": 83.40000000000009,
+            "intervalsOver33Ms": 134,
+            "longTaskCount": 115,
+            "longTaskMs": 7699,
+            "inputSamples": 1,
+            "p95InputToCallbackMs": 173.99999999776492,
+            "layoutShift": 0,
+            "canvasCount": 1,
+            "before": {
+              "heap": 1562400,
+              "scriptMs": 157.166,
+              "documents": 4,
+              "nodes": 543,
+              "jsEventListeners": 38
+            },
+            "after": {
+              "heap": 3145640,
+              "scriptMs": 720.2669999999999,
+              "documents": 4,
+              "nodes": 1069,
+              "jsEventListeners": 51
+            },
+            "gameplayRequests": [
+              {
+                "asset": "/arcade-app/favicon-mascot-v3.ico",
+                "type": "Other",
+                "bytes": 9099
+              }
+            ],
+            "afterReturn": {
+              "heap": 1135224,
+              "scriptMs": 59.721999999999994,
+              "documents": 1,
+              "nodes": 1242,
+              "jsEventListeners": 47
+            }
+          }
+        ]
+      },
+      "mid": {
+        "profile": "mid",
+        "seconds": 8,
+        "browser": "156.0.8078.79",
+        "instrumented": false,
+        "settled": false,
+        "games": [
+          {
+            "game": "Survive 2026",
+            "route": "/minigame/survive-2026/index.html",
+            "desktopOnly": false,
+            "firstActionCompletedMs": 1902.2999999970198,
+            "durationMs": 8745.29999999702,
+            "rafFps": 22.983774141546718,
+            "p95FrameMs": 66.60000000000036,
+            "intervalsOver33Ms": 126,
+            "longTaskCount": 23,
+            "longTaskMs": 1337,
+            "inputSamples": 1,
+            "p95InputToCallbackMs": 114.5000000007451,
+            "layoutShift": 0,
+            "canvasCount": 1,
+            "before": {
+              "heap": 2044176,
+              "scriptMs": 116.20700000000001,
+              "documents": 4,
+              "nodes": 543,
+              "jsEventListeners": 38
+            },
+            "after": {
+              "heap": 2203764,
+              "scriptMs": 641.5079999999999,
+              "documents": 1,
+              "nodes": 1306,
+              "jsEventListeners": 49
+            },
+            "gameplayRequests": [
+              {
+                "asset": "/arcade-app/favicon-mascot-v3.ico",
+                "type": "Other",
+                "bytes": 9099
+              }
+            ],
+            "afterReturn": {
+              "heap": 1136844,
+              "scriptMs": 34.665,
+              "documents": 1,
+              "nodes": 1242,
+              "jsEventListeners": 47
+            }
+          }
+        ]
+      }
+    },
+    "after": {
+      "low": {
+        "profile": "low",
+        "seconds": 8,
+        "browser": "156.0.8078.79",
+        "instrumented": false,
+        "settled": false,
+        "games": [
+          {
+            "game": "Survive 2026",
+            "route": "/minigame/survive-2026/index.html",
+            "desktopOnly": false,
+            "firstActionCompletedMs": 2464.699999999255,
+            "durationMs": 8697,
+            "rafFps": 24.146257330113833,
+            "p95FrameMs": 66.69999999999891,
+            "intervalsOver33Ms": 98,
+            "longTaskCount": 20,
+            "longTaskMs": 1330,
+            "inputSamples": 1,
+            "p95InputToCallbackMs": 85.9999999985098,
+            "layoutShift": 0,
+            "canvasCount": 1,
+            "before": {
+              "heap": 1566088,
+              "scriptMs": 184.948,
+              "documents": 4,
+              "nodes": 543,
+              "jsEventListeners": 38
+            },
+            "after": {
+              "heap": 3590544,
+              "scriptMs": 995.374,
+              "documents": 4,
+              "nodes": 695,
+              "jsEventListeners": 51
+            },
+            "gameplayRequests": [
+              {
+                "asset": "/arcade-app/favicon-mascot-v3.ico",
+                "type": "Other",
+                "bytes": 9099
+              }
+            ],
+            "afterReturn": {
+              "heap": 1184456,
+              "scriptMs": 41.768,
+              "documents": 1,
+              "nodes": 1242,
+              "jsEventListeners": 47
+            }
+          }
+        ]
+      },
+      "mid": {
+        "profile": "mid",
+        "seconds": 8,
+        "browser": "156.0.8078.79",
+        "instrumented": false,
+        "settled": false,
+        "games": [
+          {
+            "game": "Survive 2026",
+            "route": "/minigame/survive-2026/index.html",
+            "desktopOnly": false,
+            "firstActionCompletedMs": 2088.400000002235,
+            "durationMs": 8619.199999999255,
+            "rafFps": 32.25357341748933,
+            "p95FrameMs": 50,
+            "intervalsOver33Ms": 51,
+            "longTaskCount": 4,
+            "longTaskMs": 272,
+            "inputSamples": 1,
+            "p95InputToCallbackMs": 82.69999999925494,
+            "layoutShift": 0,
+            "canvasCount": 1,
+            "before": {
+              "heap": 2047808,
+              "scriptMs": 192.357,
+              "documents": 4,
+              "nodes": 543,
+              "jsEventListeners": 38
+            },
+            "after": {
+              "heap": 2434136,
+              "scriptMs": 1062.306,
+              "documents": 1,
+              "nodes": 648,
+              "jsEventListeners": 49
+            },
+            "gameplayRequests": [
+              {
+                "asset": "/arcade-app/favicon-mascot-v3.ico",
+                "type": "Other",
+                "bytes": 9099
+              }
+            ],
+            "afterReturn": {
+              "heap": 1137824,
+              "scriptMs": 41.204,
+              "documents": 1,
+              "nodes": 1242,
+              "jsEventListeners": 47
+            }
+          }
+        ]
+      }
+    }
+  },
+  "midCpuProfile": {
+    "before": {
+      "hudSelfSamples": 117,
+      "totalSamples": 6977
+    },
+    "after": {
+      "hudSelfSamples": 90,
+      "totalSamples": 6890
+    }
+  }
+}

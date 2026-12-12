@@ -67,3 +67,32 @@ window.finishAcornTestBranch = () => {
   await expect(record('daily_best')).toHaveText('—');
   await expect(record('lifetime_best')).toHaveText('—');
 });
+
+test('Acorn records successful placements including undone moves and excludes hinted branches', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/minigame/acorn-ascent/');
+  await page.waitForFunction(()=>typeof levelData==='function'&&!acornSaveInitializing);
+  await page.clock.pauseAt(new Date(Date.now()+500));
+  const count=await page.evaluate(()=>{
+    const shapes=levelData().shapes;
+    function place(shape){
+      selection={shape,blocks:shape.solutionBlocks.map(b=>[...b])};
+      if(!placeSelected({row:shape.target.row,col:shape.target.col}))throw Error('Placement rejected');
+    }
+    place(shapes[0]);undoPlacement();
+    shapes.forEach(place);
+    return shapes.length+1;
+  });
+  const rows=await page.evaluate(()=>RetroStageHistory.read('acorn-ascent',1));
+  expect(rows).toHaveLength(1);
+  expect(rows[0].score).toBe(count);
+  await page.clock.runFor(1300);
+  await page.evaluate(()=>{
+    if(!revealHint())throw Error('Hint not revealed');
+    for(const shape of levelData().shapes){
+      selection={shape,blocks:shape.solutionBlocks.map(b=>[...b])};
+      if(!placeSelected({row:shape.target.row,col:shape.target.col}))throw Error('Placement rejected');
+    }
+  });
+  expect(await page.evaluate(()=>RetroStageHistory.read('acorn-ascent',2))).toEqual([]);
+});

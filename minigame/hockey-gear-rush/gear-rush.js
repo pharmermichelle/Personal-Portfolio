@@ -77,6 +77,7 @@
   let chosenMode = "rush";
   let state = "ready"; // ready | running | paused | results
   let elapsed = 0, lastTick = 0, timer = null, total = 0, found = 0, assisted = false;
+  let historyRunId=null;
   let targets = [], collected = new Set(), pieces = [];
   let resultWasLate = false;
 
@@ -118,6 +119,8 @@
     setWelcome();
   }
   function updateScoreboard() {
+    const historyLink=$("gear-history-link");
+    if(historyLink)historyLink.href="../../retro-player-profile.html?game=hockey-gear-rush&stage="+level+"#device-score-history";
     $("level-value").textContent = level + " / " + MAX_LEVEL;
     $("clock-value").textContent = clock(elapsed);
     $("found-value").textContent = found + " / " + total;
@@ -325,6 +328,7 @@
   function begin() {
     if (state === "running") return;
     elapsed = 0; found = 0; assisted = false; resultWasLate = false;
+    historyRunId=window.RetroStageHistory?.newRun();
     fillBoard();
     state = "running";
     hideOverlay();
@@ -372,6 +376,9 @@
     const par = config().parTime;
     resultWasLate = chosenMode === "rush" && elapsed > par;
     const stars = chosenMode === "relaxed" ? 1 : (elapsed <= par * .72 && !assisted ? 3 : elapsed <= par && !assisted ? 2 : 1);
+    const historyTime=window.RetroStageHistory?.rushTime(elapsed,chosenMode,assisted);
+    if(historyRunId&&Number.isSafeInteger(historyTime))window.RetroStageHistory?.record("hockey-gear-rush",level,historyTime,historyRunId);
+    historyRunId=null;
     progress.stars[String(level)] = Math.max(progress.stars[String(level)] || 0, stars);
     const old = progress.bestTimes[String(level)];
     if (!old || elapsed < old) progress.bestTimes[String(level)] = Math.round(elapsed * 10) / 10;

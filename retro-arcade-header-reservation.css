@@ -1,0 +1,16 @@
+[data-retro-arcade-header-slot]:not([hidden]),
+#retro-arcade-header[data-retro-arcade-header-reserved] {
+  min-block-size: 146px;
+}
+@media (max-width: 1050px) {
+  [data-retro-arcade-header-slot]:not([hidden]),
+  #retro-arcade-header[data-retro-arcade-header-reserved] {
+    min-block-size: 275px;
+  }
+}
+@media (max-width: 340px) {
+  [data-retro-arcade-header-slot]:not([hidden]),
+  #retro-arcade-header[data-retro-arcade-header-reserved] {
+    min-block-size: 288px;
+  }
+}

@@ -11,11 +11,25 @@ test('Memory Match completes, persists its device best, and restarts', async ({ 
   await expect(page.locator('#round')).toHaveText('8/8');
   await expect(page.locator('#status')).toContainText('Game complete!');
   await expect(page.locator('#best')).toHaveText('800');
+  const records = await page.evaluate(() => JSON.parse(localStorage.getItem('retro-device-scores-v1:memory-match')));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(800);
+  expect(Number.isFinite(Date.parse(records[0].at))).toBe(true);
   await page.getByRole('button', { name: 'New game' }).click();
   await expect(page.locator('#round')).toHaveText('0/8');
   await expect(page.locator('.memory .matched')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('#best')).toHaveText('800');
+  await page.getByRole('link', { name: 'View device score history for Memory Match' }).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('memory-match');
+  const row = page.locator('#device-history-rows tr');
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText('800');
+  await expect(row).toContainText('Device player');
+  await expect(page.locator('#account-score-game')).toHaveValue('memory-match');
+  await page.locator('#account-score-history summary').click();
+  await expect(page.locator('#account-score-status')).toContainText('Sign in');
+  await expect(page.locator('#account-score-rows tr')).toHaveCount(0);
 });
 
 test('2048 merges tiles with desktop keyboard or mobile touch and retains its best', async ({ page, isMobile, openClassic }) => {
@@ -51,6 +65,9 @@ test('Simon Says increases sequence length and ends on a wrong input', async ({ 
   await page.clock.runFor(2300);
   await page.getByRole('button', { name: 'Blue', exact: true }).click();
   await expect(page.locator('#status')).toContainText('Wrong color');
+  const records = await page.evaluate(() => JSON.parse(localStorage.getItem('retro-device-scores-v1:simon-says')));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(2);
   await page.getByRole('button', { name: 'New game' }).click();
   await expect(page.locator('#score')).toHaveText('0');
 });
@@ -169,4 +186,56 @@ test('Five Dice Challenge holds dice and scores each category once', async ({ pa
   await expect(page.locator('#round')).toHaveText('5/5');
   await page.getByRole('button', { name: 'New game' }).click();
   await expect(roll).toBeEnabled();
+});
+
+test('combined profile keeps local device scores distinct from empty verified account history', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('retro-browser-test-session','signed-in');
+    localStorage.setItem('retro-device-scores-v1:memory-match',JSON.stringify([{id:'local-only',score:800,at:'2026-12-09T12:00:00Z'}]));
+  });
+  await page.goto('/retro-player-profile.html?game=memory-match#device-score-history');
+  await expect(page.locator('#device-history-game')).toHaveValue('memory-match');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-rows tr')).toContainText('800');
+  await expect(page.locator('#account-score-game')).toHaveValue('memory-match');
+  await page.locator('#account-score-history summary').click();
+  await expect(page.locator('#account-score-status')).toContainText('No verified account scores');
+  await expect(page.locator('#account-score-rows tr')).toHaveCount(0);
+});
+
+test('standalone device history shows dated runs separately from legacy records', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('coastlineHighScores', JSON.stringify([{initials:'ABC',score:80}]));
+    localStorage.setItem('retro-survive-2026-record-v1', JSON.stringify({version:1,score:120,seconds:30}));
+    localStorage.setItem('retro-device-scores-v1:coastline-cruiser',JSON.stringify([{id:'cruiser-run',score:50,at:'2026-12-09T12:00:00Z'}]));
+  });
+  await page.goto('/retro-player-profile.html?game=coastline-cruiser#device-score-history');
+  await expect(page.locator('#device-history-game')).toHaveValue('coastline-cruiser');
+  await expect(page.locator('#device-history-legacy')).toContainText('80');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(1);
+  await expect(page.locator('#device-history-rows tr')).toContainText('50');
+  await page.locator('#device-history-game').selectOption('survive-2026');
+  await expect(page.locator('#device-history-legacy')).toContainText('120');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(0);
+});
+
+test('Snake and Pong device records show the correct game and metric', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('retro:grass-snake:device:v1',JSON.stringify({bestSeconds:92,runs:3,bugs:7}));
+    localStorage.setItem('retro:neon-pong:stats:v1',JSON.stringify({wins:1,bestRally:12,matches:2}));
+    localStorage.setItem('retro-device-scores-v1:grass-snake',JSON.stringify([{id:'snake-test',score:87,at:'2026-12-09T12:00:00Z'}]));
+    localStorage.setItem('retro-device-scores-v1:neon-pong',JSON.stringify([{id:'pong-test',score:11,at:'2026-12-09T12:00:00Z'}]));
+  });
+  await page.goto('/minigame/grass-snake/index.html');
+  await page.getByRole('link',{name:'Device survival records'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('grass-snake');
+  await expect(page.locator('#device-history-status')).toContainText('completed survival seconds');
+  await expect(page.locator('#device-history-legacy')).toContainText('92');
+  await expect(page.locator('#device-history-rows tr')).toContainText('87');
+  await page.goto('/minigame/neon-pong/index.html');
+  await page.getByRole('link',{name:'Device rally records'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('neon-pong');
+  await expect(page.locator('#device-history-status')).toContainText('best rally lengths');
+  await expect(page.locator('#device-history-legacy')).toContainText('12');
+  await expect(page.locator('#device-history-rows tr')).toContainText('11');
 });

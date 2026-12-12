@@ -159,14 +159,9 @@ async function interact(page, route, mode, desktopOnly) {
     return page.keyboard.press('ArrowRight');
   }
   if (route.startsWith('hockey_shooter')) {
-    const canvas = page.locator('#game');
-    await canvas.scrollIntoViewIfNeeded({ timeout: 3500 });
-    await page.waitForFunction(() => HUD_HITS.slap, undefined, { timeout: 3500 });
-    const position = await page.evaluate(() => ({
-      x: (HUD_HITS.slap.x + HUD_HITS.slap.w / 2) * canvas.clientWidth / W,
-      y: (HUD_HITS.slap.y + HUD_HITS.slap.h / 2) * canvas.clientHeight / H,
-    }));
-    await canvas.tap({ position, timeout: 2500 });
+    const play = page.locator('#rink-play-mode');
+    await play.tap({ timeout: 3500 });
+    await page.locator('#rink-exit-mode').waitFor({ state: 'visible', timeout: 3500 });
     return;
   }
   const selector = mode ? '#arena ' + (classics[mode] || 'button') + ':enabled' : controls[route] || '[data-retro-perf-action]';
@@ -345,7 +340,7 @@ async function main() {
     const completed = new Set(results.games.map(game => game.route));
     for (const game of games) {
       if (new URL(game.url).origin !== origin) throw new Error('Catalog route escaped loopback');
-      if (filter && !filter.some(value => game.name.toLowerCase().includes(value))) continue;
+      if (filter && !filter.some(value => game.name.toLowerCase().replace(/[‐‑–—]/g, '-').includes(value))) continue;
       if (completed.has(new URL(game.url).pathname + new URL(game.url).search)) continue;
       const result = await measure(browser, game);
       results.games.push(result);

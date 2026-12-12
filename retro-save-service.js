@@ -5,6 +5,7 @@
   const get = key => { try { const v=localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (_) { return null; } };
   const put = (key,value) => { try { localStorage.setItem(key,JSON.stringify(value)); return true; } catch (_) { return false; } };
   const del = key => { try { localStorage.removeItem(key); } catch (_) {} };
+  const sameSave = (left,right) => typeof left?.clientSaveId==="string" && left.clientSaveId.length>0 && left.clientSaveId===right?.clientSaveId;
   const uuid = () => global.crypto && global.crypto.randomUUID ? global.crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36);
   function dialogStyles() {
     if (document.getElementById("retro-save-dialog-style")) return;
@@ -179,6 +180,9 @@
         try {
           const state=this.unwrap(pending.envelope);
           this.current=state;this.pending=pending;
+          if(sameSave(pending.envelope,cloud?.envelope)){
+            this.modeTo("account");this.confirmSave(pending,cloud.revision);return state;
+          }
           if((cloud?cloud.revision:null)!==pending.baseRevision)return await this.resolve(state,cloud,"An unsynced device save differs from the account save.");
           this.modeTo("account");this.setStatus("Device backup • syncing…");void this.flush();return state;
         }catch(_){this.backup("invalid-pending",pending);this.pending=null;}
@@ -256,19 +260,22 @@
           throw result.error;
         }
         if(!result.data)return await this.refreshConflict(pending);
-        this.revision=Number(result.data.revision);
-        put(this.key("cache"),pending.envelope);
-        if(this.pending&&this.pending.envelope.clientSaveId===pending.envelope.clientSaveId){
-          this.pending=null;del(this.key("pending"));this.setStatus("Saved to account");
-        } else if(this.pending){
-          this.pending.baseRevision=this.revision;put(this.key("pending"),this.pending);
-        }
+        this.confirmSave(pending,Number(result.data.revision));
       }catch(_){if(this.isCurrent(epoch))this.setStatus("Saved on device • cloud retry pending");}
       finally{
         if(this.busyEpoch===epoch)this.busyEpoch=null;
         if(this.isCurrent(epoch)&&this.pending&&this.mode==="account"){
           clearTimeout(this.timer);this.timer=setTimeout(()=>{void this.flush();},4000);
         }
+      }
+    }
+    confirmSave(pending,revision) {
+      this.revision=revision;
+      put(this.key("cache"),pending.envelope);
+      if(sameSave(this.pending?.envelope,pending.envelope)){
+        this.pending=null;del(this.key("pending"));this.setStatus("Saved to account");
+      } else if(this.pending){
+        this.pending.baseRevision=revision;put(this.key("pending"),this.pending);
       }
     }
     async refreshConflict(pending) {
@@ -278,7 +285,10 @@
         if(!this.isCurrent(epoch))return;
         if(!cloud)throw Error("No cloud row");
         this.cloud=cloud;this.revision=cloud.revision;
-        await this.resolve(this.unwrap(pending.envelope),cloud,"Another device updated this game. Select which save to keep.");
+        if(sameSave(pending.envelope,cloud.envelope)){
+          this.confirmSave(pending,cloud.revision);return;
+        }
+        await this.resolve(this.unwrap((this.pending||pending).envelope),cloud,"Another device updated this game. Select which save to keep.");
       }catch(_){if(this.isCurrent(epoch)){this.modeTo("conflict");this.setStatus("Save conflict • open Sync Options");}}
     }
     async openSyncOptions() {

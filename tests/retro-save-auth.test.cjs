@@ -17,7 +17,7 @@ function cloudSave(level) {
   };
 }
 
-function harness(getSession) {
+function harness(getSession, values = new Map()) {
   const requests = [];
   const writes = [];
   const timers = new Map();
@@ -25,7 +25,6 @@ function harness(getSession) {
   const status = {};
   let authChange;
   let nextTimer = 0;
-  const values = new Map();
   const window = {
     addEventListener() {},
     retroArcadeSupabaseClient: {
@@ -234,4 +233,54 @@ test('Sync Options preserves a pending conflict if the account save cannot be re
   assert.equal(app.service.mode, 'conflict');
   assert.equal(app.service.pending.envelope.payload.level, 6);
   assert.match(app.status.textContent, /try Sync Options again/);
+});
+
+test('lost save acknowledgment is reconciled on retry without dropping a newer checkpoint', testOptions, async () => {
+  const app = harness(async () => session(account('account-a')));
+  app.service.prompt = async () => assert.fail('A confirmed write must not prompt for a conflict');
+  const initial = app.service.initialize();
+  await drainPromises();
+  app.requests[0].resolve(cloudSave(5));
+  await initial;
+  app.service.save({ level: 6 });
+  const committed = app.service.pending.envelope;
+  const write = app.service.flush();
+  app.writes[0].resolve({ data: null });
+  await drainPromises();
+  app.service.save({ level: 7 });
+  app.requests[1].resolve({ data: { revision: 2, save_data: committed } });
+  await write;
+  assert.equal(app.service.revision, 2);
+  assert.equal(app.service.pending.baseRevision, 2);
+  assert.equal(app.service.pending.envelope.payload.level, 7);
+  const next = app.service.flush();
+  app.writes[1].resolve({ data: { revision: 3 } });
+  await next;
+  assert.equal(app.service.pending, null);
+});
+
+test('reload reconciles an interrupted write and a separate device restores the confirmed save', testOptions, async () => {
+  const values = new Map();
+  const getSession = async () => session(account('account-a'));
+  const first = harness(getSession, values);
+  const initial = first.service.initialize();
+  await drainPromises();
+  first.requests[0].resolve(cloudSave(5));
+  await initial;
+  first.service.save({ level: 6 });
+  const cloud = { data: { revision: 2, save_data: first.service.pending.envelope } };
+  const reloaded = harness(getSession, values);
+  reloaded.service.prompt = async () => assert.fail('An identical committed save must not prompt');
+  const restore = reloaded.service.initialize();
+  await drainPromises();
+  reloaded.requests[0].resolve(cloud);
+  assert.equal((await restore).level, 6);
+  assert.equal(reloaded.service.pending, null);
+  assert.equal(reloaded.writes.length, 0);
+  const secondDevice = harness(getSession);
+  const freshRestore = secondDevice.service.initialize();
+  await drainPromises();
+  secondDevice.requests[0].resolve(cloud);
+  assert.equal((await freshRestore).level, 6);
+  assert.equal(secondDevice.service.revision, 2);
 });

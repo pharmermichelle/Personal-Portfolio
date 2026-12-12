@@ -34,14 +34,19 @@ button{font:900 16px system-ui,sans-serif;min-height:44px;cursor:pointer;touch-a
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="../../retro-save-service.js?v=20261127-auth-transition"></script>
-<script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="brick-blitz" data-layout="scroll" defer></script>
+<link rel="stylesheet" href="../../retro-arcade-header-reservation.css">
+<script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="brick-blitz" data-layout="scroll" defer onerror="document.querySelector('[data-retro-arcade-header-slot]')?.remove()"></script>
 <script defer src="../../retro-arcade-audio.js?v=arcade-theme-1" data-capability="game-effects"></script>
 <script src="../../retro-rewards.js?v=20261122-brick1"></script>
 <script src="../../retro-level-xp.js?v=20261122-brick1" data-game-id="brick-blitz"></script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
   <script defer src="/portfolio-analytics.js"></script>
+<script src="../../retro-standalone-score-games.js?v=4"></script>
+<script src="../../retro-device-score-history.js?v=4"></script>
 </head>
 <body>
+    <div data-retro-arcade-header-slot hidden aria-hidden="true"></div>
+    <script>document.currentScript.previousElementSibling.hidden=false</script>
 <main class="shell">
 <div class="mast"><div><div class="kicker">✦ RETRO ARCADE // 12 LEVELS</div><h1>BRICK BLITZ</h1><p>Keep the ball flying. Break every brick!</p></div><div class="emblem" aria-hidden="true">🧱</div></div>
 <div class="stats" aria-live="off">
@@ -50,7 +55,7 @@ button{font:900 16px system-ui,sans-serif;min-height:44px;cursor:pointer;touch-a
 <div id="overlay" class="overlay"><h2 id="overlay-title">READY TO BLITZ?</h2><p id="overlay-copy">Clear all the bricks! Drag your paddle to bounce the ball. Three lives per level.</p><button type="button" id="main-button" class="primary">▶ START LEVEL 1</button></div></div>
 <div class="steering" role="group" aria-label="Move the paddle" data-arcade-gameplay=""><button id="move-left" type="button" aria-label="Move paddle left, hold to keep moving"><span class="arrow" aria-hidden="true">◀</span> LEFT</button><button id="move-right" type="button" aria-label="Move paddle right, hold to keep moving">RIGHT <span class="arrow" aria-hidden="true">▶</span></button></div>
 <div class="actions" data-arcade-gameplay=""><button id="pause" class="secondary" type="button" disabled>Ⅱ PAUSE</button><button id="sound" class="secondary" type="button" aria-pressed="false" data-retro-effects-toggle>♫ SOUND OFF</button><button id="reset" class="secondary" type="button">↺ RESTART LEVEL</button></div>
-<p class="help">📱 Tap or hold the large LEFT / RIGHT buttons below the board, or drag on the playfield. 🖥️ Mouse or ← → / A D also work. Space pauses.</p>
+<p class="help">📱 Tap or hold the large LEFT / RIGHT buttons below the board, or drag on the playfield. 🖥️ Mouse or ← → / A D also work. Space pauses. <a href="../../retro-player-profile.html?game=brick-blitz#device-score-history" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline">Device level scores</a></p>
 <details class="xp-guide" open><summary>★ HOW TO EARN XP</summary><p>Sign in before starting a level. The <strong>first clear of each level</strong> earns <strong>3 XP on Level 1, increasing by 1 XP per level</strong>, up to 12 XP. Replays don't give duplicate XP. Only successful clears earn XP. Play as a guest to save your level progress on this device.</p></details>
 <div class="status" id="status" role="status" aria-live="polite">Clear Level 1 to unlock Level 2. Sign in to collect arcade XP.</div>
 <div class="cloud-progress" aria-label="Progress backup" data-arcade-gameplay=""><span id="brick-cloud-status" role="status" aria-live="polite">Unlocked levels save on this device.</span><button id="brick-sync-options" type="button" hidden>Sync Options</button></div>
@@ -61,6 +66,7 @@ button{font:900 16px system-ui,sans-serif;min-height:44px;cursor:pointer;touch-a
 "use strict";
 const c=document.getElementById("field"),g=c.getContext("2d"),$=id=>document.getElementById(id),W=700,H=500,PY=455,PR=57,BALL=8,MAX=12,PADDLE_TOP=PY-11,PADDLE_HEIGHT=16,PADDLE_GRACE=2;
 const localKey="retro:brick-blitz:progress:v1";
+let historyRunId=null;
 let progress={unlocked:1,score:0};
 try{const data=JSON.parse(localStorage.getItem(localKey)||"null");if(data&&Number.isInteger(data.unlocked)&&Number.isFinite(data.score))progress={unlocked:Math.max(1,Math.min(MAX,data.unlocked)),score:Math.max(0,data.score)};}catch(_){}
 let level=progress.unlocked,state="idle",lives=3,score=0,bricks=[],ball={x:350,y:PY-24,vx:0,vy:0},paddleX=350,keyL=false,keyR=false,pressL=false,pressR=false,touchX=null,last=performance.now(),stepCache=0,serveDelay=0,levelRun=0;
@@ -134,7 +140,7 @@ function prepare(){lives=3;score=0;setupBricks();resetBall();updateHUD();}
 function start(){
  if(state==="running"||state==="starting"||state==="clearing")return;
  if(state==="paused"){resume();return;}
- state="running";levelRun++;prepare();serve();hideOverlay();$("pause").disabled=false;$("pause").textContent="Ⅱ PAUSE";last=performance.now();say("Level "+level+" underway — clear every brick!");
+ state="running";levelRun++;historyRunId=window.RetroStandaloneHistory?.newRun();prepare();serve();hideOverlay();$("pause").disabled=false;$("pause").textContent="Ⅱ PAUSE";last=performance.now();say("Level "+level+" underway — clear every brick!");
  window.RetroLevelXP?.begin(level);
 }
 function pause(){if(state!=="running")return;state="paused";$("pause").textContent="▶ RESUME";overlay("PAUSED","Your ball is frozen until you resume.","▶ RESUME");}
@@ -145,6 +151,7 @@ function loseBall(){
  resetBall();serve();say("Ball lost. "+lives+" "+(lives===1?"life":"lives")+" left.");
 }
 function clear(){
+ if(historyRunId){window.RetroDeviceScoreHistory?.record("brick-blitz",score,historyRunId);historyRunId=null;}
  state="clearing";$("pause").disabled=true;progress.unlocked=Math.max(progress.unlocked,Math.min(MAX,level+1));progress.score+=score;save();chime(740);
  const cleared=level;
  overlay(cleared===MAX?"ALL BRICKS CLEARED!":"LEVEL "+cleared+" CLEAR!","Score "+score.toLocaleString()+" • "+(cleared===MAX?"You finished all 12 levels!":"Level "+(cleared+1)+" unlocked.")+" Checking XP…",cleared===MAX?"↻ PLAY AGAIN":"▶ NEXT LEVEL");
@@ -272,8 +279,13 @@ $("main-button").addEventListener("click",advance);
 $("pause").addEventListener("click",()=>state==="running"?pause():resume());
 $("reset").addEventListener("click",()=>{state="idle";levelRun++;$("pause").disabled=true;prepare();overlay("LEVEL "+level+" RESET","Bricks restored and all three lives returned.","▶ START LEVEL "+level);say("Level restarted. Account XP requires a fresh completed level.");});
 
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSteering();if(state==="running")pause();}});
-window.addEventListener("blur",()=>{stopSteering();if(state==="running")pause();});
+function pauseWhenBackgrounded(){
+ keyL=false;keyR=false;touchX=null;
+ stopSteering();
+ if(state==="running")pause();
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseWhenBackgrounded();});
+window.addEventListener("blur",pauseWhenBackgrounded);
 window.addEventListener("retro-level-xp",e=>{
  if(e.detail?.gameId!=="brick-blitz")return;
  if(e.detail.type==="award"){

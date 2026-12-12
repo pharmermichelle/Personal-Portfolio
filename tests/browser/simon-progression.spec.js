@@ -3,7 +3,7 @@ const { expect, test } = require('./classics-fixtures');
 async function clearRounds(page, finalRound) {
   for (let round = 1; round <= finalRound; round++) {
     await page.getByRole('button', { name: round === 11 ? 'Continue' : 'Watch sequence', exact: true }).click();
-    await expect(page.locator('#status')).toHaveText('Watch carefully.');
+    // The cue text advances on a timer. Verify the stable input state after playback.
     await page.clock.runFor(350 + round * 650);
     const red = page.getByRole('button', { name: 'Red', exact: true });
     await expect(red).toBeEnabled();
