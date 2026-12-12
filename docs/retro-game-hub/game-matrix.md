@@ -34,9 +34,9 @@ Cloud indicates a game-specific `RetroSaveService` adapter in the normal entry p
 | Grass Snake | `grass-snake/index.html` | Desktop, mobile | Record and time milestones via reward function | Device records, account run handling |
 | Claws vs. Paws | `claws-vs-paws/index.html` | Desktop, mobile | In-game coins and unlocks | Starter victory, reward-free replay and natural loss/retry verified. Device reload verified; live cloud restore pending. |
 | Cut the Cheese | `Cut-the-Cheese/index.html` | Desktop, mobile | Guarded level XP and cosmetic rewards | Level 2 reload and timeout retry verified. Seeded Level 200 finale, reload and replay verified. Continuous campaign open. Device inventory and cloud adapters exist. |
-| Fallen Grid | `Tide-Tetris/index.html` | Desktop, mobile | First clears via `RetroLevelXP` | Fresh ten-hole desktop course finished in 39 strokes via automated shot input and accelerated physics. Device best restored. Touch checks use seeded progression |
+| Fallen Grid | `Tide-Tetris/index.html` | Desktop, mobile | First clears via `RetroLevelXP` | All 30 generated sectors verified by automated input. Device finale and replay verified |
 | Revive Nature | `Revive-nature/revive-index.html` | Desktop, mobile | — | Local ecosystem state, first-play tour |
-| Rink Putt | `hockey_shooter/index.html` | Desktop, mobile | First clears via `RetroLevelXP` | All 30 generated sectors verified by automated input; device finale and replay verified |
+| Rink Putt | `hockey_shooter/index.html` | Desktop, mobile | First clears via `RetroLevelXP` | Fresh ten-hole desktop course completed in 39 strokes via automated shots and accelerated physics. Device best restored. Touch progression uses seeded fixtures |
 | Hockey Gear Rush | `hockey-gear-rush/index.html` | Desktop, mobile | Rush levels 1–15 and wearables | Device progress, four-step first-play and replay tutorial |
 | Survive 2026 | `survive-2026/index.html` | Desktop, mobile | — | In-page tutorial panel |
 | Acorn Ascent | `acorn-ascent/index.html` | Desktop, mobile | Verified branch clears and completion cosmetic | Device progress and cloud, free and optional rewarded hints |
