@@ -231,93 +231,119 @@ function updateLevel() {
 }
 
 // --- SPAWN / UPDATE DECOR ---
-function spawnBackgroundDecor() {
-  if (Math.random() < 0.02) {
-    beachDecor.push({
-      img: randomFrom(images.backgroundBeach),
-      x: lanes[0] + Math.random() * 30, // beach
-      y: -50,
-      speed: 1,
-      driftX: -0.9,
-    });
+// One tap moves one position immediately. Reserve 600 ms to react and
+// between taps, plus a 50 ms window in which either lane must be safe.
+const STEP_MS = 1000 / 60;
+const SLOT = 3;
+const REACTION = 36 / SLOT;
+let lastTick;
+let drivingFrames = 0;
+
+function trafficDifficulty() {
+  const progress = Math.min(1, drivingFrames / (90 * 60) + (level - 1) * 0.12);
+  return { speed: 1 + progress * 0.5, spacing: Math.round(108 - progress * 38) };
+}
+
+function hazardBounds(hazard, x = hazard.x, y = hazard.y) {
+  const scale = 1 + (y / canvas.height) * 0.5;
+  if (!hazard.decorSize) return { x, y, width: hazard.width * scale, height: hazard.height * scale };
+  const size = hazard.decorSize * scale + 30;
+  return { x: x - 15, y: y - 15, width: size, height: size };
+}
+
+function hasSafeRoute(hazards, startLane = car.lane) {
+  const cars = lanes.map(x => ({ x, y: car.y, width: car.width, height: car.height }));
+  const blocked = [];
+  // Project only at spawn time. Accumulate drift exactly as in the live loop.
+  for (const hazard of hazards) {
+    let { x, y, speed, driftX } = hazard;
+    const decor = Boolean(hazard.decorSize);
+    const end = decor ? car.y + car.height + 15 : canvas.height;
+    for (let tick = 0; ; tick++) {
+      y += speed;
+      x += driftX * speed;
+      if (y > end) break;
+      const bounds = hazardBounds(hazard, x, y);
+      if (bounds.y + bounds.height > car.y) {
+        const slot = Math.floor(tick / SLOT);
+        for (let lane = 0; lane < cars.length; lane++) {
+          if (checkCollision(cars[lane], bounds)) blocked[slot] |= 1 << lane;
+        }
+      }
+      if (speed <= 0) break;
+    }
   }
-  if (Math.random() < 0.02) {
-    vendorDecor.push({
-      img: randomFrom(images.backgroundVendor),
-      x: lanes[2] + Math.random() * 30, // vendor
-      y: -50,
-      speed: 1,
-      driftX: 0.9,
-    });
+
+  // Earlier input readiness dominates later arrivals at the same position.
+  let ready = lanes.map((_, lane) => lane === startLane ? REACTION : Infinity);
+  for (let slot = 0; slot < blocked.length; slot++) {
+    const mask = blocked[slot] || 0;
+    const next = ready.map((time, lane) => mask & (1 << lane) ? Infinity : time);
+    for (let lane = 0; lane < lanes.length; lane++) {
+      if (next[lane] > slot) continue;
+      for (const to of [lane - 1, lane + 1]) {
+        if (to >= 0 && to < lanes.length && !(mask & (1 << to))) {
+          next[to] = Math.min(next[to], slot + REACTION + 1);
+        }
+      }
+    }
+    if (next.every(time => time === Infinity)) return false;
+    ready = next;
+  }
+  return true;
+}
+
+function canSpawnHazard(candidate) {
+  return hasSafeRoute([...obstacles, ...beachDecor, ...vendorDecor, candidate]);
+}
+
+function spawnBackgroundDecor() {
+  for (const [items, sprites, lane, driftX, decorSize] of [
+    [beachDecor, images.backgroundBeach, 0, -0.9, 40],
+    [vendorDecor, images.backgroundVendor, 2, 0.9, 60],
+  ]) {
+    if (Math.random() >= 0.02) continue;
+    const candidate = {
+      img: randomFrom(sprites), x: lanes[lane] + Math.random() * 30,
+      y: -50, speed: 1, driftX, decorSize,
+    };
+    if (canSpawnHazard(candidate)) items.push(candidate);
   }
 }
+
 function updateBackgroundDecor() {
-  beachDecor.forEach((d) => {
-    d.y += d.speed;
-    d.x += d.driftX * d.speed; // LESS CURVY
-    const scale = 1 + (d.y / canvas.height) * 0.5;
-    const width = 40 * scale;
-    const height = 40 * scale;
-    const padding = 15;
-    if (
-      checkCollision(car, {
-        x: d.x - padding,
-        y: d.y - padding,
-        width: width + padding * 2,
-        height: height + padding * 2,
-      })
-    ) {
-      gameOver = true;
+  for (const items of [beachDecor, vendorDecor]) {
+    for (const decor of items) {
+      decor.y += decor.speed;
+      decor.x += decor.driftX * decor.speed;
+      if (checkCollision(car, hazardBounds(decor))) gameOver = true;
     }
-  });
-
-  vendorDecor.forEach((d) => {
-    d.y += d.speed;
-    d.x += d.driftX * d.speed; // LESS CURVY
-    const scale = 1 + (d.y / canvas.height) * 0.5;
-    const width = 60 * scale;
-    const height = 60 * scale;
-    const padding = 15;
-    if (
-      checkCollision(car, {
-        x: d.x - padding,
-        y: d.y - padding,
-        width: width + padding * 2,
-        height: height + padding * 2,
-      })
-    ) {
-      gameOver = true;
-    }
-  });
-
-  beachDecor = beachDecor.filter((d) => d.y < canvas.height + 100);
-  vendorDecor = vendorDecor.filter((d) => d.y < canvas.height + 100);
+  }
+  beachDecor = beachDecor.filter(d => d.y < canvas.height + 100);
+  vendorDecor = vendorDecor.filter(d => d.y < canvas.height + 100);
 }
 
 // --- SPAWN / UPDATE OBSTACLES ---
 function spawnObstacle() {
-  const lane = Math.floor(Math.random() * spawnLanes.length);
-  const types = level >= 2 ? obstacleTypesLevel2 : obstacleTypesLevel1;
+  const firstLane = Math.floor(Math.random() * spawnLanes.length);
   const type = randomFrom(obstacleTypes);
-
-  let driftX = 0;
-  if (lane === 0) driftX = -0.5;
-  if (lane === 2) driftX = 0.5;
-
-  // Modify speed by level
-  const speedMultiplier = level === 3 ? 1.5 : level === 2 ? 1.2 : 1;
-
-  const laneCenter = spawnLanes[lane] + car.width / 2 - type.width / 2;
-
-  obstacles.push({
-    x: laneCenter,
-    y: -type.height,
-    width: type.width,
-    height: type.height,
-    img: type.img,
-    speed: type.speed * speedMultiplier,
-    driftX: driftX,
-  });
+  const difficulty = trafficDifficulty();
+  for (let offset = 0; offset < spawnLanes.length; offset++) {
+    const lane = (firstLane + offset) % spawnLanes.length;
+    const candidate = {
+      x: spawnLanes[lane] + car.width / 2 - type.width / 2,
+      y: -type.height,
+      width: type.width,
+      height: type.height,
+      img: type.img,
+      speed: type.speed * difficulty.speed,
+      driftX: (lane - 1) * 0.5,
+    };
+    if (canSpawnHazard(candidate)) {
+      obstacles.push(candidate);
+      return;
+    }
+  }
 }
 
 function updateObstacles() {
@@ -417,8 +443,8 @@ function drawBackgroundDecor() {
 
 function drawObstacles() {
   obstacles.forEach((o) => {
-    const scale = 1 + (o.y / canvas.height) * 0.5;
-    ctx.drawImage(o.img, o.x, o.y, o.width * scale, o.height * scale);
+    const bounds = hazardBounds(o);
+    ctx.drawImage(o.img, o.x, o.y, bounds.width, bounds.height);
   });
 }
 
@@ -610,6 +636,13 @@ function gameLoop(ts) {
     drawGameOver();
     return;
   }
+  // Cap physics at 60 Hz, without catch-up bursts after a suspended tab.
+  if (lastTick !== undefined && ts - lastTick < STEP_MS - 0.01) {
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+  lastTick = lastTick === undefined ? ts : Math.max(ts - STEP_MS + 0.01, lastTick + STEP_MS);
+  drivingFrames++;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawRoad();
   drawBackgroundDecor();
@@ -621,13 +654,13 @@ function gameLoop(ts) {
   drawFloatingTexts();
   updateLevel();
 
-  if (ts - spawnTimer > 1500) {
+  if (drivingFrames - spawnTimer >= trafficDifficulty().spacing) {
     spawnObstacle();
-    spawnTimer = ts;
+    spawnTimer = drivingFrames;
   }
-  if (ts - toothTimer > 4000) {
+  if (drivingFrames - toothTimer >= 240) {
     spawnTooth();
-    toothTimer = ts;
+    toothTimer = drivingFrames;
   }
 
   spawnBackgroundDecor();
@@ -637,7 +670,7 @@ function gameLoop(ts) {
   updateFloatingTexts();
 
   for (const o of obstacles) {
-    if (checkCollision(car, o)) {
+    if (checkCollision(car, hazardBounds(o))) {
       gameOver = true;
       if (!car.promptedInitials) {
         const lowestTopScore =
@@ -658,7 +691,10 @@ function resetGame() {
   beachDecor = [];
   vendorDecor = [];
   floatingTexts = [];
-  spawnTimer = performance.now();
+  lastTick = undefined;
+  drivingFrames = 0;
+  level = 1;
+  spawnTimer = 0;
   toothTimer = spawnTimer;
   lastUpgradeLevel = 1;
   upgradeAnimationTimer = 0;
