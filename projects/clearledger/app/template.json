@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "accounts": [
+    {
+      "id": "checking",
+      "name": "Example checking",
+      "kind": "checking",
+      "opening": 100000,
+      "openDate": "2026-12-01"
+    },
+    {
+      "id": "card",
+      "name": "Example card",
+      "kind": "credit",
+      "opening": 25000,
+      "openDate": "2026-12-01",
+      "apr": 18.5,
+      "minimum": 2500,
+      "payDay": 15
+    }
+  ],
+  "transactions": [
+    {
+      "id": "txn-1",
+      "date": "2026-12-02",
+      "merchant": "Example payroll",
+      "category": "Salary",
+      "account": "checking",
+      "type": "income",
+      "amount": 50000
+    },
+    {
+      "id": "txn-2",
+      "date": "2026-12-03",
+      "merchant": "Card payment",
+      "category": "Debt payment",
+      "account": "checking",
+      "to": "card",
+      "type": "transfer",
+      "amount": 2500
+    }
+  ],
+  "categories": [
+    "Salary",
+    "Debt payment"
+  ],
+  "bills": [],
+  "budgets": {},
+  "settings": {}
+}
