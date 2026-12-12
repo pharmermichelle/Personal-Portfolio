@@ -1694,6 +1694,18 @@
     }
   }
 
+  const itemArt = new Map();
+
+  function getItemArt(type) {
+    if (!itemArt.has(type)) {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = `assets/art-v9/icons/${type}.webp`;
+      itemArt.set(type, image);
+    }
+    return itemArt.get(type);
+  }
+
   function drawEntity(entity) {
     ctx.save();
     ctx.translate(entity.x, entity.y);
@@ -1734,7 +1746,11 @@
       ctx.globalAlpha = 0.45;
     }
 
-    if (entity.data.drawMode === "bill") {
+    const art = getItemArt(entity.data.type);
+    if (art.complete && art.naturalWidth > 0) {
+      const size = entity.size * 1.42;
+      ctx.drawImage(art, -size / 2, -size / 2, size, size);
+    } else if (entity.data.drawMode === "bill") {
       drawBill(entity, false);
     } else if (entity.data.drawMode === "paidBill") {
       drawBill(entity, true);
