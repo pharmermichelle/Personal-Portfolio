@@ -20,3 +20,12 @@ test('Ferret restores banked inventory and ignores corrupt checkpoint',async({pa
  await page.reload();
  await expect(page.locator('#levelGoal')).toContainText('0/10');
 });
+
+test('Ferret keeps legacy Living Room deposits eligible for the chapter goal', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('retro-ferret-life-checkpoint-v1',
+    JSON.stringify({ version:1, room:0, stash:{ apple:10, yarn:5, coin:5 }, speed:1, capacity:3 })));
+  await page.goto('/minigame/ferret-life/index.html');
+  await page.locator('#upgradeHeader').click();
+  await expect(page.getByRole('button', { name:'Move to Dining Room' })).toBeEnabled();
+  await expect(page.locator('#levelGoal')).toContainText('10/10');
+});

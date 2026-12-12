@@ -224,7 +224,10 @@ function restoreFerretProgress(){
     for(const k of ["apple","yarn","coin"])globalStash[k]=c.stash[k];
     upgradeState.speed=c.speed;upgradeState.capacity=c.capacity;
     player.speed=1+c.speed*.5;player.capacity=c.capacity;
-    roomStartStash = c.roomStartStash && ["apple","yarn","coin"].every(k=>bounded(c.roomStartStash[k]) && c.roomStartStash[k]<=c.stash[k]) ? {...c.roomStartStash} : {...globalStash};
+    const start = c.roomStartStash;
+    const hasRoomBaseline = start && ["apple","yarn","coin"].every(k=>bounded(start[k]) && start[k]<=c.stash[k]);
+    // Legacy Living Room saves have no previous room deposits. Later rooms have only cumulative totals.
+    roomStartStash = hasRoomBaseline ? {...start} : c.room === 0 ? {apple:0,yarn:0,coin:0} : {...globalStash};
     chapterComplete = c.chapterComplete === true && c.room === LEVELS.length - 1;
     currentLevelIndex=c.room;currentRoom=LEVELS[c.room].room;
     collectibles=[];rebuildSolids();
