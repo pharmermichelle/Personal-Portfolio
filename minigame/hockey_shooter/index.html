@@ -14,7 +14,8 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
   
   <!-- Shared Retro Games Hub navigation -->
-  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="rink-putt" data-layout="scroll" defer></script>
+  <link rel="stylesheet" href="../../retro-arcade-header-reservation.css">
+  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="rink-putt" data-layout="scroll" defer onerror="document.querySelector('[data-retro-arcade-header-slot]')?.remove()"></script>
 <script defer src="../../retro-arcade-audio.js?v=arcade-theme-1" data-capability="game-effects"></script>
   <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
   <style id="retro-compact-ad-sizes">
@@ -28,6 +29,8 @@
   </style>
 </head>
   <body>
+    <div data-retro-arcade-header-slot hidden aria-hidden="true"></div>
+    <script>document.currentScript.previousElementSibling.hidden=false</script>
     <main class="wrap" data-arcade-gameplay="">
       <header class="rink-intro">
         <div>
