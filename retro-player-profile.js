@@ -519,14 +519,18 @@
       const {data,error}=await client.auth.getSession();
       if(error && !/session missing|auth session missing/i.test(error.message||""))status("Account connection issue: "+error.message,"error");
       user=data?.session?.user||null;
+      const accountHistory=window.RetroAccountScoreHistory?.mount({client,games:GAMES});
+      accountHistory?.setAccount(user);
       updateAuthUI();
       
       let revision=0;
       client.auth.onAuthStateChange((event,session)=>{
         const current=++revision;
+        if(!(event==="INITIAL_SESSION"&&!session?.user&&user)&&session?.user?.id!==user?.id)accountHistory?.setAccount(null);
         setTimeout(()=>{
         if(current!==revision||event==="INITIAL_SESSION"&&!session?.user&&user)return;
         const next=session?.user||null;
+        accountHistory?.setAccount(next);
         if(next?.id===user?.id)return;
         user=next;updateAuthUI();
         if(user){void loadProfile().then(loadRewards);void loadGameStats(user.id);}

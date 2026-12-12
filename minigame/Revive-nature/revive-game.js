@@ -12,6 +12,7 @@ let BIOMES = {};
 let PLANTS = {};
 let state = null;
 let selectedTileIndex = null;
+let playerMoveTimer = null;
 let toastTimer = null;
 let dragState = null;
 
@@ -55,8 +56,7 @@ function showFatalDataError() {
 
 function bindStaticEvents() {
   $("#save-button").addEventListener("click", () => {
-    saveGame();
-    toast("GAME SAVED!");
+    toast(saveGame() ? "GAME SAVED!" : "Storage unavailable. Progress could not be saved.");
   });
 
   $("#reset-button").addEventListener("click", confirmReset);
@@ -72,6 +72,7 @@ function bindStaticEvents() {
   $("#quick-actions").addEventListener("click", event => {
     const action = event.target.closest("[data-quick]")?.dataset.quick;
     if (!action || selectedTileIndex === null) return;
+    cancelPlayerMove();
     if (action === "water" || action === "fertilizer") quickCare(action);
     if (action === "harvest") harvestPlant(selectedTileIndex);
     if (action === "plant") openEmptyPlotModal(selectedTileIndex);
@@ -197,7 +198,10 @@ function showGame() {
   renderEverything();
   requestAnimationFrame(respawnPlayer);
   // Existing players also get the new walkthrough once, without losing their save.
-  if (!localStorage.getItem(TUTORIAL_KEY)) openTutorial(0);
+  let seenTutorial = false;
+  try { seenTutorial = localStorage.getItem(TUTORIAL_KEY) === "seen"; }
+  catch { /* The tour is still available without device storage. */ }
+  if (!seenTutorial) openTutorial(0);
 }
 
 function ensureCurrentBiome() {
@@ -207,6 +211,8 @@ function ensureCurrentBiome() {
 }
 
 function renderEverything() {
+  const historyLink=$("#revive-history-link"),historyStage=["pasture","lakeside","desert","mountain"].indexOf(state?.currentBiome)+1;
+  if(historyLink&&historyStage>0)historyLink.href="../../retro-player-profile.html?game=revive-nature&stage="+historyStage+"#device-score-history";
   const biome = BIOMES[state.currentBiome];
   const biomeState = state.biomes[state.currentBiome];
 
@@ -296,6 +302,7 @@ function setupPlayerDragging() {
 
   player.addEventListener("pointerdown", event => {
     if (!state) return;
+    cancelPlayerMove();
 
     player.setPointerCapture(event.pointerId);
     const playerRect = player.getBoundingClientRect();
@@ -366,7 +373,15 @@ function detectDropTarget() {
   }
 }
 
+function cancelPlayerMove() {
+  if (playerMoveTimer === null) return;
+  clearTimeout(playerMoveTimer);
+  playerMoveTimer = null;
+  $("#player").style.transition = "";
+}
+
 function movePlayerToElement(element, callback) {
+  cancelPlayerMove();
   const stage = $("#world-stage");
   const player = $("#player");
   const stageRect = stage.getBoundingClientRect();
@@ -379,7 +394,8 @@ function movePlayerToElement(element, callback) {
   player.style.left = `${clamp(x, 0, stage.clientWidth - player.offsetWidth)}px`;
   player.style.top = `${clamp(y, 0, stage.clientHeight - player.offsetHeight)}px`;
 
-  setTimeout(() => {
+  playerMoveTimer = setTimeout(() => {
+    playerMoveTimer = null;
     player.style.transition = "";
     callback?.();
   }, 190);
@@ -547,11 +563,16 @@ function harvestPlant(index) {
   state.money += saleValue;
   state.totalHarvests++;
   let milestoneBonus = 0;
+  let completedBiome = false;
 
   if (!tile.restored) {
     tile.restored = true;
     biomeState.restoredCount += 1;
+    completedBiome = biomeState.restoredCount === 25;
     if (biomeState.restoredCount % 5 === 0) {
+      const stage=["pasture","lakeside","desert","mountain"].indexOf(state.currentBiome)+1;
+      const runId=window.RetroStageHistory?.newRun();
+      if(runId&&stage>0)window.RetroStageHistory?.record("revive-nature",stage,biomeState.restoredCount,runId);
       const idx = biomeState.restoredCount / 5 - 1;
       if (biomeState.rewardMilestones < idx + 1) {
         milestoneBonus = RESTORATION_REWARDS[idx];
@@ -564,13 +585,11 @@ function harvestPlant(index) {
   tile.plant = null;
   tile.hydroDays = 0;
 
+  if (completedBiome) state.money += 500;
   saveGame();
   renderEverything();
 
-  if (biomeState.restoredCount === 25) {
-    state.money += 500;
-    saveGame();
-    renderEverything();
+  if (completedBiome) {
     openCompletionModal();
     return;
   }
@@ -927,8 +946,15 @@ function confirmReset() {
   `);
 
   $("#confirm-reset").addEventListener("click", () => {
-    localStorage.removeItem(SAVE_KEY);
-    localStorage.removeItem(TUTORIAL_KEY);
+    try {
+      localStorage.removeItem(TUTORIAL_KEY);
+      localStorage.removeItem(SAVE_KEY);
+    } catch {
+      hideModal();
+      toast("Storage unavailable. The saved game could not be reset.");
+      return;
+    }
+    state = null; // The beforeunload save must skip a confirmed reset.
     location.reload();
   });
 
@@ -963,7 +989,8 @@ const TUTORIAL_STEPS = [
 ];
 
 function finishTutorial() {
-  localStorage.setItem(TUTORIAL_KEY, "seen");
+  try { localStorage.setItem(TUTORIAL_KEY, "seen"); }
+  catch { /* Closing the tour does not depend on storage. */ }
   hideModal();
 }
 
@@ -1004,9 +1031,14 @@ function hideModal() {
 }
 
 function saveGame() {
-  if (!state) return;
+  if (!state) return false;
   state.lastPlayed = Date.now();
-  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function loadGame() {

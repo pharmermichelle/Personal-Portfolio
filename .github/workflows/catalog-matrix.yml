@@ -1,0 +1,22 @@
+name: Catalog matrix consistency
+on:
+  pull_request:
+    paths:
+      - 'retro-game-hub.html'
+      - 'retro-device-score-history.js'
+      - 'retro-standalone-score-games.js'
+      - 'docs/retro-game-hub/game-matrix.md'
+      - 'tests/catalog-matrix.test.cjs'
+      - '.github/workflows/catalog-matrix.yml'
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/catalog-matrix.test.cjs

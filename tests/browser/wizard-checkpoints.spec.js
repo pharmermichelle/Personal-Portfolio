@@ -91,3 +91,33 @@ test('Wizard corrupt checkpoint starts fresh; storage failure does not stop game
   await expect(page.locator('#coin-count')).toHaveText('1');
   await expect(page.locator('#wizard-save-status')).toContainText('Saving unavailable');
 });
+
+test('Wizard earns ten golems from an empty forge and starts over after victory', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.clock.install();
+  await page.goto(path);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  const collect = page.locator('#click-btn');
+  const upgrade = page.locator('#upgrade-btn');
+  for (let click = 0; click < 50; click++) await collect.press('Enter');
+  await expect(page.locator('#coin-count')).toHaveText('50');
+
+  for (let count = 1; count <= 10; count++) {
+    if (count > 1) {
+      const cost = Number((await upgrade.textContent()).match(/Cost: (\d+) mana/)[1]);
+      const coins = Number(await page.locator('#coin-count').textContent());
+      const cps = Number(await page.locator('#cps').textContent());
+      await page.clock.runFor(Math.max(0, Math.ceil((cost - coins) / cps)) * 1000);
+    }
+    await upgrade.press('Enter');
+    await expect(page.locator('#golem-container img')).toHaveCount(count);
+  }
+  const victory = page.getByRole('heading', { name: /Supreme Wizard/ });
+  await expect(victory).toBeVisible();
+  await page.reload();
+  await expect(victory).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Play Again' }).click();
+  await expect(victory).toHaveCount(0);
+  await expect(page.locator('#coin-count')).toHaveText('0');
+});

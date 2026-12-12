@@ -181,6 +181,7 @@
       #merge-guide,#log { box-sizing:border-box; color:#254433; background:#f6efd8; border-color:#c3b796; border-radius:.65rem; font-size:.85rem; }
       #kpi-container { position:static; width:min(94%,900px); margin:0 auto 1rem; }
       #kpi { background:#f6efd8; color:#23402e; }
+      #garden-replay { min-height:44px; }
       @media(prefers-reduced-motion:reduce) { #health-fill,#community-health-fill{transition:none} }
     </style>
   
@@ -205,7 +206,7 @@
     <div id="garden-container" data-arcade-gameplay="">
       <p>
         Build your community by making positive decisions. Each choice you make
-        will impact how your garden grows. Progress saves automatically on this device.
+        will impact how your garden grows. Meet all Community Goals to complete a garden. Progress saves automatically on this device.
       </p>
       <div id="button-grid"></div>
 
@@ -228,8 +229,12 @@
     </div>
     <div id="kpi-container" data-arcade-gameplay="">
       <div id="kpi"></div>
+      <p id="garden-goal-status" role="status"></p>
+      <button id="garden-replay" type="button" hidden>Start a new garden</button>
     </div>
 
+    <p><a href="../retro-player-profile.html?game=community-garden#device-score-history" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline">Device growth achievements</a></p>
+    <script src="../retro-stage-history.js?v=8"></script>
     <script>
       let resources = 0;
       let communityHealth = 0;
@@ -237,8 +242,7 @@
       let growthScore = 0;
       let gridSize = 3;
       const KPIs = [10, 25, 50, 75, 100];
-      let reachedKPIs = new Set();
-      let currentGoals = new Set();
+      const maxGridSize = 128;
       const plantStages = [
         "🌱",
         "🌿",
@@ -280,14 +284,19 @@
       const mergeGuide = document.getElementById("merge-guide");
       let tiles = [];
       const GARDEN_SAVE_KEY="retro-community-garden-checkpoint-v1";
-      function saveGarden(){
-        try{localStorage.setItem(GARDEN_SAVE_KEY,JSON.stringify({version:1,resources,communityHealth,growthScore,gridSize,tiles}));}catch{}
+      function saveGarden() {
+        try {
+          localStorage.setItem(GARDEN_SAVE_KEY, JSON.stringify({version:1, resources, communityHealth, growthScore, gridSize, tiles}));
+          return true;
+        } catch {
+          return false;
+        }
       }
       function restoreGarden(){
         try{
           const c=JSON.parse(localStorage.getItem(GARDEN_SAVE_KEY)||"null");
           const count=n=>Number.isSafeInteger(n)&&n>=0;
-          if(!c||c.version!==1||!count(c.resources)||!count(c.communityHealth)||!count(c.growthScore)||!Number.isInteger(c.gridSize)||c.gridSize<3||c.gridSize>128||!Array.isArray(c.tiles)||c.tiles.length!==c.gridSize*c.gridSize||!c.tiles.every(t=>t==="⬜"||t==="💀"||plantStages.includes(t)))return;
+          if(!c||c.version!==1||!count(c.resources)||!count(c.communityHealth)||!count(c.growthScore)||!Number.isInteger(c.gridSize)||c.gridSize<3||c.gridSize>maxGridSize||!Array.isArray(c.tiles)||c.tiles.length!==c.gridSize*c.gridSize||!c.tiles.every(t=>t==="⬜"||t==="💀"||plantStages.includes(t)))return;
           resources=c.resources;communityHealth=c.communityHealth;growthScore=c.growthScore;gridSize=c.gridSize;tiles=c.tiles.slice();
         }catch{}
       }
@@ -314,6 +323,10 @@
       }
 
       function expandGrid() {
+        if (gridSize >= maxGridSize) {
+          log("Your garden is at its maximum size.");
+          return;
+        }
         if (resources >= 10) {
           resources -= 10;
           gridSize += 1;
@@ -350,6 +363,10 @@
           resources += 5;
           communityHealth += 10;
           growthScore++;
+          if(KPIs.includes(growthScore)){
+            const runId=window.RetroStageHistory?.newRun();
+            if(runId)window.RetroStageHistory?.record("community-garden",1,growthScore,runId);
+          }
           if (index !== -1) {
             tiles[index] = plantStages[0];
           }
@@ -407,15 +424,14 @@
       function updateKPI() {
         const box = document.getElementById("kpi");
         let msg = "<strong>Community Goals (KPIs):</strong><br>";
+        let complete = true;
 
         KPIs.forEach((kpi) => {
           const met = growthScore >= kpi;
           if (met) {
-            reachedKPIs.add(kpi);
-            currentGoals.add(kpi);
             msg += `✅ Maintain ${kpi} growth<br>`;
           } else {
-            currentGoals.delete(kpi);
+            complete = false;
             msg += `⬜ Maintain ${kpi} growth<br>`;
           }
         });
@@ -432,14 +448,17 @@
           const count = tiles.filter((t) => t === req.emoji).length;
           if (count >= req.count) {
             msg += `✅ ${req.label}<br>`;
-            currentGoals.add(req.label);
           } else {
             msg += `⬜ ${req.label}<br>`;
-            currentGoals.delete(req.label);
+            complete = false;
           }
         });
 
         box.innerHTML = msg;
+        const status = document.getElementById("garden-goal-status");
+        const label = complete ? "Garden complete! You met every community goal." : "";
+        if (status.textContent !== label) status.textContent = label;
+        document.getElementById("garden-replay").hidden = !complete;
       }
 
       function updateMergeGuide() {
@@ -454,9 +473,27 @@
 
       function log(message) {
         const logBox = document.getElementById("log");
-        logBox.innerHTML += `<p>${message}</p>`;
+        const entry = document.createElement("p");
+        entry.textContent = message;
+        logBox.append(entry);
         logBox.scrollTop = logBox.scrollHeight;
       }
+
+      document.getElementById("garden-replay").addEventListener("click", () => {
+        if (!window.confirm("Start a new garden and replace your current device progress?")) return;
+        resources = 0;
+        communityHealth = 0;
+        growthScore = 0;
+        gridSize = 3;
+        tiles = [];
+        document.getElementById("log").replaceChildren();
+        createGrid();
+        updateCommunityHealth();
+        updateResourceDisplay();
+        updateKPI();
+        if (!saveGarden()) log("Device storage unavailable. The new garden may not survive a reload.");
+        document.querySelector("#button-grid button").focus();
+      });
 
       restoreGarden();
       createGrid();

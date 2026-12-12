@@ -777,6 +777,8 @@ function movingRect({ x, y, w, h, axis = "x", min, max, speed }) {
 }
 
 let strokes = 0;
+let goalAdvanceTimer = null;
+let historyRunId=null;
 let best = rinkCheckpoint ? rinkCheckpoint.best.map(n=>n===null?undefined:n) : [];
 
 const state = {
@@ -874,7 +876,16 @@ const goalie = {
   },
 };
 
+const goalFX = { t: 0, dur: 1.6, hornPlayed: false, sweep: 0 };
+
 function resetLevel(idx = levelIndex) {
+  clearTimeout(goalAdvanceTimer);
+  goalAdvanceTimer = null;
+  goalFX.t = 0;
+  state.phase = "play";
+  historyRunId=window.RetroStageHistory?.newRun();
+  const historyLink=document.getElementById("rink-history-link");
+  if(historyLink)historyLink.href="../../retro-player-profile.html?game=rink-putt&stage="+(idx+1)+"#device-score-history";
   const L = LEVELS[idx];
   state.puck.x = L.start.x;
   state.puck.y = L.start.y;
@@ -893,13 +904,23 @@ function resetLevel(idx = levelIndex) {
   window.RetroLevelXP?.begin(idx+1);
 }
 resetLevel(levelIndex);
+function showCourseStatus(holeStrokes) {
+  const status = document.getElementById("rink-course-status");
+  if (!status) return;
+  if (LEVELS.every((_, index) => Number.isFinite(best[index]))) {
+    const total = best.reduce((sum, value) => sum + value, 0);
+    status.textContent = `All ${LEVELS.length} holes completed. Device best total: ${total} strokes.`;
+  } else if (holeStrokes !== undefined) {
+    status.textContent = `Hole ${levelIndex + 1} completed in ${holeStrokes} strokes.`;
+  }
+}
+showCourseStatus();
 // Existing goal horn is fetched only when effects are enabled; the active puck-hit sound is synthesized.
 function playPuckHit(kind = "pass") {
   const audio = window.RetroArcadeAudio;
   audio?.tone({frequency:90,duration:.09,level:.12,type:"triangle"});
   audio?.tone({frequency:180,duration:.09,level:.10,type:"square"});
 }
-const goalFX = { t: 0, dur: 1.6, hornPlayed: false, sweep: 0 };
 function startGoalFX() {
   goalFX.t = goalFX.dur;
   goalFX.hornPlayed = false;
@@ -1300,6 +1321,7 @@ function onGoalScored() {
   state.phase = "scored";
   const L = LEVELS[levelIndex];
   const total = strokes;
+  if(historyRunId){window.RetroStageHistory?.record("rink-putt",levelIndex+1,total,historyRunId);historyRunId=null;}
   best[levelIndex] = Math.min(best[levelIndex] ?? Infinity, total);
   saveRinkCheckpoint();
   banner.text = `GOAL! Strokes: ${total}  ${
@@ -1315,10 +1337,8 @@ function onGoalScored() {
   window.RetroLevelXP?.complete(levelIndex+1);
 
   // let the celebration run before advancing
-  setTimeout(() => {
-    nextLevel();
-    state.phase = "play";
-  }, goalFX.dur * 1000);
+  showCourseStatus(total);
+  goalAdvanceTimer = setTimeout(nextLevel, goalFX.dur * 1000);
 }
 
 function update(dt) {

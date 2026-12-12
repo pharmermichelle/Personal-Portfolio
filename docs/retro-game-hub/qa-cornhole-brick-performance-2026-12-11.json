@@ -1,0 +1,57 @@
+{
+  "gameplayCommit": "54dad83fc7f7f06f85a6aed13bda298891f1b56c",
+  "browser": "156.0.8078.79",
+  "seconds": 8,
+  "settled": true,
+  "viewports": {
+    "low": "360×800",
+    "mid": "390×844"
+  },
+  "bothProfiles": 1,
+  "routes": 2,
+  "games": [
+    {
+      "route": "/minigame/retro-classics/index.html?game=cornhole",
+      "name": "Backyard Cornhole",
+      "low": {
+        "status": "warning",
+        "p95FrameMs": 16.799999999999272,
+        "warnings": [
+          "Backyard Cornhole: gameplay layout shift exceeded 0.1"
+        ],
+        "layoutShift": 0.7012684189181858
+      },
+      "mid": {
+        "status": "pass",
+        "p95FrameMs": 16.799999999999727,
+        "warnings": [],
+        "layoutShift": 0.009412206944691616
+      }
+    },
+    {
+      "route": "/minigame/brick-blitz/index.html",
+      "name": "Brick Blitz",
+      "low": {
+        "status": "pass",
+        "p95FrameMs": 16.799999999999272,
+        "warnings": [],
+        "layoutShift": 0
+      },
+      "mid": {
+        "status": "pass",
+        "p95FrameMs": 16.700000000000728,
+        "warnings": [],
+        "layoutShift": 0
+      }
+    }
+  ],
+  "combinedHeaderProbe": {
+    "headerCommit": "e1bb3aeeb2dd39cf052505a4641f6aea7beb16f2",
+    "tree": "e4b4d65324e115dc1b4ce91198b205969e6d0380",
+    "low": {
+      "name": "Backyard Cornhole",
+      "p95FrameMs": 16.799999999999272,
+      "layoutShift": 0.20756204549153648
+    }
+  }
+}

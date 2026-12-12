@@ -1,0 +1,286 @@
+{
+  "revision": "bafce2c8d6bbf1c97e8bb8be72d3044160948cea",
+  "fixtures": "Local Chromium, outbound services mocked or blocked",
+  "low": {
+    "profile": "low",
+    "seconds": 8,
+    "browser": "156.0.8078.79",
+    "instrumented": false,
+    "settled": false,
+    "games": [
+      {
+        "game": "Revive Nature",
+        "route": "/minigame/Revive-nature/revive-index.html",
+        "desktopOnly": false,
+        "firstActionCompletedMs": 1746.2000000000698,
+        "durationMs": 8472.199999999953,
+        "rafFps": 58.19031656476508,
+        "p95FrameMs": 16.800000000000182,
+        "intervalsOver33Ms": 3,
+        "longTaskCount": 2,
+        "longTaskMs": 162,
+        "inputSamples": 1,
+        "p95InputToCallbackMs": 33.199999999953434,
+        "layoutShift": 0,
+        "canvasCount": 0,
+        "before": {
+          "heap": 1465756,
+          "scriptMs": 42.324,
+          "documents": 4,
+          "nodes": 408,
+          "jsEventListeners": 24
+        },
+        "after": {
+          "heap": 2575176,
+          "scriptMs": 132.31799999999998,
+          "documents": 4,
+          "nodes": 888,
+          "jsEventListeners": 81
+        },
+        "gameplayRequests": [
+          {
+            "asset": "/arcade-app/favicon-mascot-v3.ico",
+            "type": "Other",
+            "bytes": 9099
+          }
+        ],
+        "afterReturn": {
+          "heap": 1166508,
+          "scriptMs": 22.183999999999997,
+          "documents": 1,
+          "nodes": 1242,
+          "jsEventListeners": 47
+        }
+      },
+      {
+        "game": "Survive 2026",
+        "route": "/minigame/survive-2026/index.html",
+        "desktopOnly": false,
+        "firstActionCompletedMs": 2722.3000000000466,
+        "durationMs": 8902,
+        "rafFps": 16.73781172770164,
+        "p95FrameMs": 116.69999999999891,
+        "intervalsOver33Ms": 125,
+        "longTaskCount": 76,
+        "longTaskMs": 5245,
+        "inputSamples": 1,
+        "p95InputToCallbackMs": 147.40000000002328,
+        "layoutShift": 0,
+        "canvasCount": 1,
+        "before": {
+          "heap": 1562400,
+          "scriptMs": 143.49300000000002,
+          "documents": 4,
+          "nodes": 543,
+          "jsEventListeners": 38
+        },
+        "after": {
+          "heap": 2758008,
+          "scriptMs": 616.341,
+          "documents": 1,
+          "nodes": 1033,
+          "jsEventListeners": 49
+        },
+        "gameplayRequests": [
+          {
+            "asset": "/arcade-app/favicon-mascot-v3.ico",
+            "type": "Other",
+            "bytes": 9099
+          }
+        ],
+        "afterReturn": {
+          "heap": 1135188,
+          "scriptMs": 41.974,
+          "documents": 1,
+          "nodes": 1242,
+          "jsEventListeners": 47
+        }
+      },
+      {
+        "game": "Community Garden",
+        "route": "/minigame/community-garden.html",
+        "desktopOnly": false,
+        "firstActionCompletedMs": 1231.9000000000233,
+        "durationMs": 8658.300000000047,
+        "rafFps": 58.44103345922378,
+        "p95FrameMs": 16.799999999999727,
+        "intervalsOver33Ms": 3,
+        "longTaskCount": 0,
+        "longTaskMs": 0,
+        "inputSamples": 3,
+        "p95InputToCallbackMs": 32.199999999953434,
+        "layoutShift": 0,
+        "canvasCount": 0,
+        "before": {
+          "heap": 1473044,
+          "scriptMs": 86.73599999999999,
+          "documents": 4,
+          "nodes": 261,
+          "jsEventListeners": 38
+        },
+        "after": {
+          "heap": 2825168,
+          "scriptMs": 268.87899999999996,
+          "documents": 4,
+          "nodes": 427,
+          "jsEventListeners": 84
+        },
+        "gameplayRequests": [
+          {
+            "asset": "/arcade-app/favicon-mascot-v3.ico",
+            "type": "Other",
+            "bytes": 9099
+          }
+        ],
+        "afterReturn": {
+          "heap": 1112828,
+          "scriptMs": 47.919000000000004,
+          "documents": 1,
+          "nodes": 1242,
+          "jsEventListeners": 47
+        }
+      }
+    ]
+  },
+  "mid": {
+    "profile": "mid",
+    "seconds": 8,
+    "browser": "156.0.8078.79",
+    "instrumented": false,
+    "settled": false,
+    "games": [
+      {
+        "game": "Revive Nature",
+        "route": "/minigame/Revive-nature/revive-index.html",
+        "desktopOnly": false,
+        "firstActionCompletedMs": 1302.1999999999534,
+        "durationMs": 8393.900000000023,
+        "rafFps": 58.01832282967377,
+        "p95FrameMs": 16.799999999999955,
+        "intervalsOver33Ms": 2,
+        "longTaskCount": 2,
+        "longTaskMs": 161,
+        "inputSamples": 1,
+        "p95InputToCallbackMs": 30.700000000046657,
+        "layoutShift": 0,
+        "canvasCount": 0,
+        "before": {
+          "heap": 1465756,
+          "scriptMs": 32.764,
+          "documents": 4,
+          "nodes": 408,
+          "jsEventListeners": 24
+        },
+        "after": {
+          "heap": 2539400,
+          "scriptMs": 161.23999999999998,
+          "documents": 4,
+          "nodes": 888,
+          "jsEventListeners": 81
+        },
+        "gameplayRequests": [
+          {
+            "asset": "/arcade-app/favicon-mascot-v3.ico",
+            "type": "Other",
+            "bytes": 9099
+          }
+        ],
+        "afterReturn": {
+          "heap": 1166480,
+          "scriptMs": 31.532999999999998,
+          "documents": 1,
+          "nodes": 1242,
+          "jsEventListeners": 47
+        }
+      },
+      {
+        "game": "Survive 2026",
+        "route": "/minigame/survive-2026/index.html",
+        "desktopOnly": false,
+        "firstActionCompletedMs": 1849.1999999999534,
+        "durationMs": 8751.599999999977,
+        "rafFps": 23.081493669729024,
+        "p95FrameMs": 66.60000000000036,
+        "intervalsOver33Ms": 118,
+        "longTaskCount": 22,
+        "longTaskMs": 1411,
+        "inputSamples": 1,
+        "p95InputToCallbackMs": 110.80000000004657,
+        "layoutShift": 0,
+        "canvasCount": 1,
+        "before": {
+          "heap": 1562544,
+          "scriptMs": 112.789,
+          "documents": 4,
+          "nodes": 543,
+          "jsEventListeners": 38
+        },
+        "after": {
+          "heap": 3011672,
+          "scriptMs": 540.906,
+          "documents": 1,
+          "nodes": 1101,
+          "jsEventListeners": 49
+        },
+        "gameplayRequests": [
+          {
+            "asset": "/arcade-app/favicon-mascot-v3.ico",
+            "type": "Other",
+            "bytes": 9099
+          }
+        ],
+        "afterReturn": {
+          "heap": 1184460,
+          "scriptMs": 44.157000000000004,
+          "documents": 1,
+          "nodes": 1242,
+          "jsEventListeners": 47
+        }
+      },
+      {
+        "game": "Community Garden",
+        "route": "/minigame/community-garden.html",
+        "desktopOnly": false,
+        "firstActionCompletedMs": 760,
+        "durationMs": 8475.699999999953,
+        "rafFps": 59.58209941361808,
+        "p95FrameMs": 16.700000000000728,
+        "intervalsOver33Ms": 1,
+        "longTaskCount": 0,
+        "longTaskMs": 0,
+        "inputSamples": 3,
+        "p95InputToCallbackMs": 31.899999999930515,
+        "layoutShift": 0,
+        "canvasCount": 0,
+        "before": {
+          "heap": 1473304,
+          "scriptMs": 50.997,
+          "documents": 4,
+          "nodes": 261,
+          "jsEventListeners": 38
+        },
+        "after": {
+          "heap": 2842964,
+          "scriptMs": 254.622,
+          "documents": 4,
+          "nodes": 427,
+          "jsEventListeners": 84
+        },
+        "gameplayRequests": [
+          {
+            "asset": "/arcade-app/favicon-mascot-v3.ico",
+            "type": "Other",
+            "bytes": 9099
+          }
+        ],
+        "afterReturn": {
+          "heap": 1112828,
+          "scriptMs": 18.966,
+          "documents": 1,
+          "nodes": 1242,
+          "jsEventListeners": 47
+        }
+      }
+    ]
+  }
+}

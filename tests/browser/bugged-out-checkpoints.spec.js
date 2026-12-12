@@ -87,7 +87,38 @@ test('Bugged Out defeat retries the last stable checkpoint',async({page})=>{
     bugs=[lost];
   });
   await expect(page.locator('#bugged-retry')).toBeVisible();
+  const records=await page.evaluate(()=>JSON.parse(localStorage.getItem('retro-device-scores-v1:bugged-out')));
+  expect(records).toHaveLength(1);
+  expect(records[0].score).toBe(20);
+  expect(Number.isFinite(Date.parse(records[0].at))).toBe(true);
   await page.locator('#bugged-retry').click();
   await expect(page.locator('#startWaveBtn')).toBeVisible();
   expect(await state(page)).toMatchObject({wave:1,strawberries:3,score:0,upgradeTokens:0,levels:[1,0,0,0,0,0,0]});
+});
+
+test('Bugged Out checkpoint is not a finished score and retry creates a distinct terminal result',async({page})=>{
+  await page.goto(route);
+  await seed(page,{wave:3,score:50,upgradeTokens:5,strawberries:2});
+  await page.reload();
+  expect(await page.evaluate(()=>localStorage.getItem('retro-device-scores-v1:bugged-out'))).toBeNull();
+  page.on('dialog',d=>d.dismiss());
+  for(let i=0;i<2;i++){
+    await page.locator('#startWaveBtn').click();
+    await page.evaluate(()=>{
+      strawberries=1;
+      score=70;
+      const lost=new Bug();
+      lost.pathIndex=path.length-1;lost.reachedEnd=true;bugs=[lost];
+    });
+    await expect(page.locator('#bugged-retry')).toBeVisible();
+    if(i===0){await page.locator('#bugged-retry').click();await expect(page.locator('#startWaveBtn')).toBeVisible();}
+  }
+  const records=await page.evaluate(()=>JSON.parse(localStorage.getItem('retro-device-scores-v1:bugged-out')));
+  expect(records).toHaveLength(2);
+  expect(new Set(records.map(r=>r.id)).size).toBe(2);
+  expect(records.map(r=>r.score)).toEqual([70,70]);
+  await page.getByRole('link',{name:'Device score history'}).click();
+  await expect(page.locator('#device-history-game')).toHaveValue('bugged-out');
+  await expect(page.locator('#device-history-rows tr')).toHaveCount(2);
+  await expect(page.locator('#device-history-status')).toContainText('retries can start from a saved wave');
 });

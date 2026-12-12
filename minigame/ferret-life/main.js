@@ -29,7 +29,11 @@ function updateLevelSummary() {
   const btn = goalDiv.querySelector("#moveToNextLevelBtn");
   if (btn)
     btn.addEventListener("click", () => {
-      if (currentLevelIndex < LEVELS.length - 1) {
+      if (currentLevelIndex < LEVELS.length - 1 && globalStash.apple >= goal.apple && globalStash.yarn >= goal.yarn && globalStash.coin >= goal.coin) {
+        if(currentLevelIndex===0){
+          const runId=window.RetroStageHistory?.newRun();
+          if(runId)window.RetroStageHistory?.record("ferret-life",1,globalStash.apple+globalStash.yarn+globalStash.coin,runId);
+        }
         gotoLevel(currentLevelIndex + 1);
         saveFerretProgress();
         showActionMessage("➡️ Moved to next room!");
