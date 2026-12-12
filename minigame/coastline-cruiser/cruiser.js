@@ -231,46 +231,64 @@ function updateLevel() {
 }
 
 // --- SPAWN / UPDATE DECOR ---
-// The car changes one adjacent lane per input. Budget 36 physics frames
-// between inputs so the escape route is usable with separate mobile taps.
-const LANE_CHANGE_FRAMES = 36;
+// One tap moves one position immediately. Reserve 600 ms to react and
+// between taps, plus a 50 ms window in which either lane must be safe.
+const STEP_MS = 1000 / 60;
+const SLOT = 3;
+const REACTION = 36 / SLOT;
+let lastTick;
+let drivingFrames = 0;
+
+function trafficDifficulty() {
+  const progress = Math.min(1, drivingFrames / (90 * 60) + (level - 1) * 0.12);
+  return { speed: 1 + progress * 0.5, spacing: Math.round(108 - progress * 38) };
+}
 
 function hazardBounds(hazard, x = hazard.x, y = hazard.y) {
-  if (!hazard.decorSize) return { x, y, width: hazard.width, height: hazard.height };
-  const size = hazard.decorSize * (1 + (y / canvas.height) * 0.5) + 30;
+  const scale = 1 + (y / canvas.height) * 0.5;
+  if (!hazard.decorSize) return { x, y, width: hazard.width * scale, height: hazard.height * scale };
+  const size = hazard.decorSize * scale + 30;
   return { x: x - 15, y: y - 15, width: size, height: size };
 }
 
 function hasSafeRoute(hazards, startLane = car.lane) {
-  const laneCars = lanes.map(x => ({ x, y: car.y, width: car.width, height: car.height }));
+  const cars = lanes.map(x => ({ x, y: car.y, width: car.width, height: car.height }));
   const blocked = [];
-  const horizon = Math.max(LANE_CHANGE_FRAMES, ...hazards.map(hazard =>
-    hazard.speed > 0 ? Math.ceil((car.y + car.height + 15 - hazard.y) / hazard.speed) : 0));
+  // Project only at spawn time. Accumulate drift exactly as in the live loop.
   for (const hazard of hazards) {
-    const bottom = car.y + car.height + (hazard.decorSize ? 15 : 0);
-    for (let frame = 1; frame <= horizon && hazard.y + frame * hazard.speed < bottom; frame++) {
-      const y = hazard.y + frame * hazard.speed;
-      const x = hazard.x + frame * hazard.speed * hazard.driftX;
+    let { x, y, speed, driftX } = hazard;
+    const decor = Boolean(hazard.decorSize);
+    const end = decor ? car.y + car.height + 15 : canvas.height;
+    for (let tick = 0; ; tick++) {
+      y += speed;
+      x += driftX * speed;
+      if (y > end) break;
       const bounds = hazardBounds(hazard, x, y);
-      if (bounds.y + bounds.height <= car.y) continue;
-      for (const [lane, laneCar] of laneCars.entries()) {
-        if (checkCollision(laneCar, bounds)) blocked[frame] = (blocked[frame] || 0) | (1 << lane);
+      if (bounds.y + bounds.height > car.y) {
+        const slot = Math.floor(tick / SLOT);
+        for (let lane = 0; lane < cars.length; lane++) {
+          if (checkCollision(cars[lane], bounds)) blocked[slot] |= 1 << lane;
+        }
       }
+      if (speed <= 0) break;
     }
   }
 
-  // In each lane keep the earliest next input among surviving routes.
-  // A route with an earlier next input can always wait and follow a later one.
-  let nextInput = lanes.map((_, lane) => lane === startLane ? LANE_CHANGE_FRAMES : Infinity);
-  for (let frame = 1; frame < blocked.length; frame++) {
-    const stayOrMove = lanes.map((_, lane) => {
-      if (blocked[frame] & (1 << lane)) return Infinity;
-      const canMove = (nextInput[lane - 1] ?? Infinity) <= frame ||
-        (nextInput[lane + 1] ?? Infinity) <= frame;
-      return Math.min(nextInput[lane], canMove ? frame + LANE_CHANGE_FRAMES : Infinity);
-    });
-    if (stayOrMove.every(frame => frame === Infinity)) return false;
-    nextInput = stayOrMove;
+  // Earlier input readiness dominates later arrivals at the same position.
+  let ready = lanes.map((_, lane) => lane === startLane ? REACTION : Infinity);
+  for (let slot = 0; slot < blocked.length; slot++) {
+    const mask = blocked[slot] || 0;
+    const next = ready.map((time, lane) => mask & (1 << lane) ? Infinity : time);
+    for (let lane = 0; lane < lanes.length; lane++) {
+      if (next[lane] > slot) continue;
+      for (const to of [lane - 1, lane + 1]) {
+        if (to >= 0 && to < lanes.length && !(mask & (1 << to))) {
+          next[to] = Math.min(next[to], slot + REACTION + 1);
+        }
+      }
+    }
+    if (next.every(time => time === Infinity)) return false;
+    ready = next;
   }
   return true;
 }
@@ -309,7 +327,7 @@ function updateBackgroundDecor() {
 function spawnObstacle() {
   const firstLane = Math.floor(Math.random() * spawnLanes.length);
   const type = randomFrom(obstacleTypes);
-  const speedMultiplier = level === 3 ? 1.5 : level === 2 ? 1.2 : 1;
+  const difficulty = trafficDifficulty();
   for (let offset = 0; offset < spawnLanes.length; offset++) {
     const lane = (firstLane + offset) % spawnLanes.length;
     const candidate = {
@@ -318,7 +336,7 @@ function spawnObstacle() {
       width: type.width,
       height: type.height,
       img: type.img,
-      speed: type.speed * speedMultiplier,
+      speed: type.speed * difficulty.speed,
       driftX: (lane - 1) * 0.5,
     };
     if (canSpawnHazard(candidate)) {
@@ -425,8 +443,8 @@ function drawBackgroundDecor() {
 
 function drawObstacles() {
   obstacles.forEach((o) => {
-    const scale = 1 + (o.y / canvas.height) * 0.5;
-    ctx.drawImage(o.img, o.x, o.y, o.width * scale, o.height * scale);
+    const bounds = hazardBounds(o);
+    ctx.drawImage(o.img, o.x, o.y, bounds.width, bounds.height);
   });
 }
 
@@ -618,6 +636,13 @@ function gameLoop(ts) {
     drawGameOver();
     return;
   }
+  // Cap physics at 60 Hz, without catch-up bursts after a suspended tab.
+  if (lastTick !== undefined && ts - lastTick < STEP_MS - 0.01) {
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+  lastTick = lastTick === undefined ? ts : Math.max(ts - STEP_MS + 0.01, lastTick + STEP_MS);
+  drivingFrames++;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawRoad();
   drawBackgroundDecor();
@@ -629,13 +654,13 @@ function gameLoop(ts) {
   drawFloatingTexts();
   updateLevel();
 
-  if (ts - spawnTimer > 1500) {
+  if (drivingFrames - spawnTimer >= trafficDifficulty().spacing) {
     spawnObstacle();
-    spawnTimer = ts;
+    spawnTimer = drivingFrames;
   }
-  if (ts - toothTimer > 4000) {
+  if (drivingFrames - toothTimer >= 240) {
     spawnTooth();
-    toothTimer = ts;
+    toothTimer = drivingFrames;
   }
 
   spawnBackgroundDecor();
@@ -645,7 +670,7 @@ function gameLoop(ts) {
   updateFloatingTexts();
 
   for (const o of obstacles) {
-    if (checkCollision(car, o)) {
+    if (checkCollision(car, hazardBounds(o))) {
       gameOver = true;
       if (!car.promptedInitials) {
         const lowestTopScore =
@@ -666,7 +691,10 @@ function resetGame() {
   beachDecor = [];
   vendorDecor = [];
   floatingTexts = [];
-  spawnTimer = performance.now();
+  lastTick = undefined;
+  drivingFrames = 0;
+  level = 1;
+  spawnTimer = 0;
   toothTimer = spawnTimer;
   lastUpgradeLevel = 1;
   upgradeAnimationTimer = 0;
