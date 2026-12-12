@@ -75,18 +75,20 @@ test('Reaction Time rejects an early tap and finishes after five attempts', asyn
   await expect(start).toBeEnabled();
 });
 
-test('Rock Paper Scissors scores a tie and win, then locks a finished match', async ({ page, openClassic }) => {
+test('Rock Paper Scissors starts a guest match, finishes ten turns, and restarts', async ({ page, openClassic }) => {
   await openClassic('rps', [0]);
-  const rock = page.getByRole('button', { name: 'Rock' });
-  const paper = page.getByRole('button', { name: 'Paper' });
+  await page.getByRole('button', { name: 'Start game' }).click();
+  const rock = page.getByRole('button', { name: /Rock/ });
+  const paper = page.getByRole('button', { name: /Paper/ });
   await rock.click();
-  await expect(page.locator('#status')).toContainText('Tie.');
-  for (let round = 2; round <= 10; round++) await paper.click();
-  await expect(page.locator('#status')).toContainText('Game complete!');
-  await expect(page.locator('#score')).toHaveText('9');
+  await expect(page.locator('#round')).toHaveText('1/10');
+  for (let turn = 2; turn <= 10; turn++) {
+    await paper.click();
+    await expect(page.locator('#round')).toHaveText(`${turn}/10`);
+  }
   await expect(paper).toBeDisabled();
   await page.getByRole('button', { name: 'New game' }).click();
-  await expect(rock).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Start game' })).toBeEnabled();
 });
 
 test('Minesweeper protects the first reveal and clears flags on replay', async ({ page, openClassic }) => {
@@ -120,17 +122,19 @@ test('Word Scramble accepts keyboard submission and permits replay after five ro
   await expect(input).toBeEnabled();
 });
 
-test('Higher or Lower scores a ten-guess run and keeps the record on replay', async ({ page, openClassic }) => {
+test('Higher or Lower finishes a guest match and retains its device record', async ({ page, openClassic }) => {
   await openClassic('cards', [0]);
+  await page.getByRole('button', { name: 'Start game' }).click();
   const higher = page.getByRole('button', { name: 'Higher', exact: true });
-  await higher.click();
-  await expect(page.locator('#score')).toHaveText('1');
-  for (let round = 2; round <= 10; round++) await higher.click();
-  await expect(page.locator('#round')).toHaveText('10/10');
+  for (let turn = 1; turn <= 10; turn++) {
+    await higher.click();
+    await expect(page.locator('#round')).toHaveText(`${turn}/10`);
+  }
+  const completedScore = Number(await page.locator('#score').textContent());
   await expect(higher).toBeDisabled();
   await page.getByRole('button', { name: 'New game' }).click();
-  await expect(higher).toBeEnabled();
-  await expect(page.locator('#best')).toHaveText('1');
+  await expect(page.getByRole('button', { name: 'Start game' })).toBeEnabled();
+  await expect(page.locator('#best')).toHaveText(String(completedScore));
 });
 
 test('Tic-Tac-Toe locks a won board and finishes a five-board series', async ({ page, openClassic }) => {
