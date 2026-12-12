@@ -256,7 +256,7 @@ test("Revive restoration achievements rank actual five-plot milestones by biome"
  assert.equal(stage.record("revive-nature",5,25,"bad",s,date(1)),false);
  assert.equal(stage.descriptor("revive-nature").names[3],"Forested Mountain");
  const game=fs.readFileSync(path.join(__dirname,"../minigame/Revive-nature/revive-game.js"),"utf8");
- assert.match(game,/if \(!tile.restored\) \{\s*tile.restored = true;\s*biomeState.restoredCount \+= 1;\s*if \(biomeState.restoredCount % 5 === 0\) \{/);
+ assert.match(game,/if \(!tile.restored\) \{\s*tile.restored = true;\s*biomeState.restoredCount \+= 1;\s*completedBiome = biomeState.restoredCount === 25;\s*if \(biomeState.restoredCount % 5 === 0\) \{/);
  assert.match(game,/record\("revive-nature",stage,biomeState.restoredCount,runId\)/);
 });
 

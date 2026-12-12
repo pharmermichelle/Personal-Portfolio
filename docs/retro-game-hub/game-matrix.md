@@ -8,7 +8,7 @@
 
 > See the [core infrastructure sprint](./core-infrastructure-sprint-2026-12-10.md) for owner acceptance, newer candidate heads and account/XP verification.
 
-> December 10 evidence is in the [33-game tracker](./master-game-tracker-2026-12-09.md) and [executive handoff](./codex-handoff-2026-12-10.md). The public hub contains 33 active titles. The historical source audit below includes Choose Your Adventure, now listed under Projects.
+> December 10 evidence is in the [33-game tracker](./master-game-tracker-2026-12-09.md) and [executive handoff](./codex-handoff-2026-12-10.md). The public hub contains **33 titles** (14 modes and 19 standalone games). The historical source audit below includes Choose Your Adventure, now listed under Projects.
 
 Source audit of `f804a0a6`. The hub's `GAMES` array advertises 34 titles, including 14 modes of the shared Retro Classics page. All catalog routes exist in the checkout. Device support below records the hub's declared support. Gameplay, live rewards, cloud sync, and device behavior require runtime tests. “—” means a dedicated integration was not identified in this pass. All catalog entries use the shared player header.
 
