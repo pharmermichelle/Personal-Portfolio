@@ -7,11 +7,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d231d">
-<meta name="description" content="Grass Snake: Bug Hunt — a pixel-art survival Snake game. Eat bugs, grow longer, and beat your best survival time.">
+<meta name="description" content="Grass Snake: Bug Hunt — a pixel-art survival Snake game. Eat bugs, grow longer, and beat your best bug count.">
 <link rel="canonical" href="https://michellew.io/minigame/grass-snake/index.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Grass Snake: Bug Hunt | Retro Game Hub">
-<meta property="og:description" content="Eat bugs and survive longer in this colorful retro Snake game on Michelle's Retro Game Hub.">
+<meta property="og:description" content="Eat bugs and beat your best score in this colorful retro Snake game on Michelle's Retro Game Hub.">
 <meta property="og:url" content="https://michellew.io/minigame/grass-snake/index.html">
 <meta property="og:image" content="https://michellew.io/images/portfolio-icon.png">
 <meta name="twitter:card" content="summary">
@@ -71,9 +71,9 @@ ins.adsbygoogle.retro-compact-ad-unit{display:block;width:100%;max-width:320px;h
 <main class="shell">
  <div class="mast"><div><div class="kicker">✦ RETRO FIELD NOTES // 001</div><h1>GRASS SNAKE <span style="color:#b8fa67">: BUG HUNT</span></h1><p class="sub">Eat bugs • Grow longer • Don't bite your tail</p></div><div class="badge" aria-hidden="true">🐍</div></div>
  <div class="stats" aria-live="off" data-arcade-gameplay="">
+  <div class="stat"><span>Score · bugs</span><strong id="bugs">0</strong></div>
+  <div class="stat"><span>Best bugs · device</span><strong id="best">0</strong></div>
   <div class="stat"><span>Survived</span><strong id="time">0:00</strong></div>
-  <div class="stat"><span>Bugs eaten</span><strong id="bugs">0</strong></div>
-  <div class="stat"><span>Personal best</span><strong id="best">0:00</strong></div>
   <div class="stat xp"><span>Banked XP</span><strong id="xp">—</strong></div>
  </div>
  <div class="board-frame" id="play-field" data-arcade-gameplay="">
@@ -98,7 +98,7 @@ ins.adsbygoogle.retro-compact-ad-unit{display:block;width:100%;max-width:320px;h
   </div>
  </div>
  <p class="note">Swipe the grass, use the arrows, or press WASD. Edges wrap around. Only your own body ends the hunt.</p>
- <div class="reward" id="reward-status" role="status" aria-live="polite">First signed-in run: 1 XP each 10 seconds. Later: survive 60 seconds and beat your account best in new 10-second milestones. XP banks while you play.</div>
+ <div class="reward" id="reward-status" role="status" aria-live="polite">First signed-in run: 1 XP each 10 seconds. Later: survive 60 seconds and beat your account survival time in new 10-second milestones. XP banks while you play.</div>
  <div class="ad-area" data-arcade-display-ad=""><p class="ad-label">Advertisement</p><ins class="adsbygoogle retro-compact-ad-unit" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins></div>
 </main>
 <script>
@@ -108,8 +108,16 @@ const N=24,T=20,canvas=document.getElementById("board"),ctx=canvas.getContext("2
 const el=id=>document.getElementById(id);
 const clock=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 const storeKey="retro:grass-snake:device:v1";
-let saved={bestSeconds:0,runs:0,bugs:0};
-try{const x=JSON.parse(localStorage.getItem(storeKey)||"null");if(x&&Number.isInteger(x.bestSeconds)&&x.bestSeconds>=0&&Number.isInteger(x.runs)&&x.runs>=0)saved=x;}catch(_){}
+const isCount=n=>Number.isSafeInteger(n)&&n>=0;
+let saved={bestSeconds:0,runs:0,bugs:0,bestBugs:0};
+try{
+ const x=JSON.parse(localStorage.getItem(storeKey)||"null");
+ if(x&&isCount(x.bestSeconds)&&isCount(x.runs)){
+  const bugs=isCount(x.bugs)?x.bugs:0;
+  // A legacy total is a single-run score only when exactly one hunt ended.
+  saved={...x,bugs,bestBugs:isCount(x.bestBugs)?x.bestBugs:x.runs===1?bugs:0};
+ }
+}catch(_){}
 let accountBest=null,accountRuns=null,activeAccount=null,attempt=null,runIndex=0,previousBest=0,previousRuns=0;
 let confirmedXp=0,checkpointedSecond=0,checkpointTask=null,claiming=false,checkpointRetryAt=0;
 let snake=[],heading={x:1,y:0},turn=null,food=null,eaten=0,elapsed=0,stepAccum=0,last=performance.now(),state="idle",animTick=0;
@@ -165,7 +173,7 @@ function chime(freq=480){window.RetroArcadeAudio?.tone({frequency:freq,duration:
 function hud(){
  el("time").textContent=clock(Math.floor(elapsed/1000));
  el("bugs").textContent=String(eaten);
- el("best").textContent=clock(Math.max(saved.bestSeconds,accountBest||0));
+ el("best").textContent=String(saved.bestBugs);
  el("xp").textContent=activeAccount?"+"+confirmedXp:"—";
 }
 function status(msg){el("reward-status").textContent=msg;}
@@ -256,7 +264,7 @@ async function sendCheckpoint(run,seconds,final=false){
   confirmedXp+=Math.max(0,Number(result.awarded_xp)||0);
   accountBest=Math.max(accountBest||0,Number(result.best_seconds)||0);
   accountRuns=Math.max(accountRuns||0,Number(result.completed_runs)||0);
-  hud();hudBest();
+  hud();
   if(result.awarded_xp>0){
    status("★ "+confirmedXp+" Snake XP banked! "+(final?"Run finished.":"Keep slithering for more."));
    window.dispatchEvent(new Event("retro-arcade-xp-updated"));
@@ -287,23 +295,23 @@ async function submitRun(run,seconds,bugs,challenge,account){
   await sendCheckpoint(run,seconds,true);
   if(run!==runIndex)return;
   const msg=confirmedXp?"★ "+confirmedXp+" XP banked this run!":"No new account XP on this run.";
-  status(msg+" Account best: "+clock(accountBest||0)+".");
-  el("overlay-copy").textContent="Survived "+clock(seconds)+" • ate "+bugs+" bugs. "+msg;
+  status(msg+" Account survival best for XP: "+clock(accountBest||0)+".");
+  el("overlay-copy").textContent=runSummary(bugs,seconds)+" "+msg;
  }catch(error){
   if(run!==runIndex)return;
   status("Some XP may already be banked ("+confirmedXp+"). Final save failed: "+(error.message||"network issue")+".");
-  el("overlay-copy").textContent="Survived "+clock(seconds)+" • ate "+bugs+" bugs. "+confirmedXp+" XP confirmed; final save not confirmed.";
+  el("overlay-copy").textContent=runSummary(bugs,seconds)+" "+confirmedXp+" XP confirmed; final save not confirmed.";
  }finally{if(run===runIndex)claiming=false;}
 }
-function hudBest(){el("best").textContent=clock(Math.max(saved.bestSeconds,accountBest||0));}
+function runSummary(bugs,seconds){return "Score: "+bugs+(bugs===1?" bug. ":" bugs. ")+"Survived "+clock(seconds)+".";}
 function end(cleared=false){
  if(state!=="running")return;
  state="over";const seconds=Math.floor(elapsed/1000);
- saved.bestSeconds=Math.max(saved.bestSeconds,seconds);saved.runs++;saved.bugs+=eaten;saveDevice();hudBest();
+ saved.bestSeconds=Math.max(saved.bestSeconds,seconds);saved.bestBugs=Math.max(saved.bestBugs,eaten);saved.runs++;saved.bugs+=eaten;saveDevice();hud();
  el("pause").disabled=true;
- setOverlay(cleared?"FIELD MASTERED!":"TAIL TANGLE!", "You survived "+clock(seconds)+" and ate "+eaten+" bugs. "+(activeAccount?"Checking account XP…":"Sign in for official XP."),"↻ HUNT AGAIN",cleared?"🏆":"🐍");
+ setOverlay(cleared?"FIELD MASTERED!":"TAIL TANGLE!", runSummary(eaten,seconds)+" "+(activeAccount?"Checking account XP…":"Sign in for official XP."),"↻ HUNT AGAIN",cleared?"🏆":"🐍");
  if(activeAccount&&attempt)void submitRun(runIndex,seconds,eaten,attempt,activeAccount);
- else{el("xp").textContent="—";status("Device best saved: "+clock(saved.bestSeconds)+". This was a guest run; sign in to earn XP on future runs.");}
+ else{el("xp").textContent="—";status("Device best score: "+saved.bestBugs+(saved.bestBugs===1?" bug. ":" bugs. ")+"This was a guest run; sign in to earn XP on future runs.");}
  chime(210);
 }
 function frame(now){
@@ -340,8 +348,8 @@ async function loadBest(){
  try{const client=clientReady();if(!client)return;const {data}=await client.auth.getSession();const user=data?.session?.user;if(!user)return;
  const r=await client.from("snake_run_records").select("best_seconds,completed_runs").eq("user_id",user.id).maybeSingle();
  if(r.error)return;
- accountBest=Number(r.data?.best_seconds)||0;accountRuns=Number(r.data?.completed_runs)||0;hudBest();
- if(state==="idle")status("Signed-in account ready • first hunt gains XP every 10s; later hunts reward new personal-best milestones after 60s.");
+ accountBest=Number(r.data?.best_seconds)||0;accountRuns=Number(r.data?.completed_runs)||0;
+ if(state==="idle")status("Signed-in account ready • first hunt gains XP every 10s; later hunts reward new survival-time milestones after 60s.");
  }catch(_){}
 }
 window.addEventListener("retro-arcade-auth-ready",()=>{void loadBest();});
