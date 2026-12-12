@@ -1,0 +1,29 @@
+name: Arcade referral contract
+on:
+  pull_request:
+    paths:
+      - 'tools/referrals/**'
+      - 'tests/referral-attribution.test.cjs'
+      - 'tests/supabase/referral-attribution.sql'
+      - '.github/workflows/referral-review.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-attribution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/referral-attribution.test.cjs
+      - run: |
+          docker run --rm -d --network none -e POSTGRES_HOST_AUTH_METHOD=trust --name referral-contract \
+            -v "$PWD:/source:ro" postgres:17
+          trap 'docker stop referral-contract' EXIT
+          for i in {1..30}; do
+            if docker exec referral-contract pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec referral-contract psql -h 127.0.0.1 -U postgres -X -f /source/tests/supabase/referral-attribution.sql
