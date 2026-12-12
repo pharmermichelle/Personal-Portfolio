@@ -2,6 +2,16 @@
 
 Use the approved candidate URL for the draft being reviewed. Record the candidate commit, phone model, OS, browser, portrait or landscape, and a screenshot or short recording if something differs. The desktop and emulated touch runs have separate evidence in the master tracker.
 
+## Next production releases
+
+These previews require workspace sign-in and use synthetic services. Report the Android result separately from publication approval. Earlier evidence and checks for other drafts are below.
+
+| Order and candidate | Android check | Expected result | Time and ticket |
+| --- | --- | --- | --- |
+| 1. #151 · `55c8fbb5c6a99e5103c73bd1ad5baecb838db61f` | [Coastline Cruiser](https://ab35f9f45bdc8191b2b0b68f5e041de0--3000--preview.chatgpt.site/minigame/coastline-cruiser/cruiser.html). Steer, score, crash, save initials, tap Replay and reload. | Road fits the phone. Replay centers the car at zero. The saved score and initials remain after reload. | 3 min · [GH-105](https://michellew-team.atlassian.net/browse/GH-105) |
+| 2. #150 · `5398d45b82a4ebc8a48a1edb697ae90c2e5f0fde` | [Survive 2026](https://ab35f9f45bdc8191b2b0b68f5e041de0--3000--preview.chatgpt.site/pr-150/minigame/survive-2026/index.html). Scroll and close the tutorial in portrait, tap Start and drag. [Revive Nature](https://ab35f9f45bdc8191b2b0b68f5e041de0--3000--preview.chatgpt.site/pr-150/minigame/Revive-nature/revive-index.html). Open the tour and tap through its first steps. | Tutorial controls stay reachable. Survive starts and follows drag input. Revive's tour targets respond to taps. Automated checks already cover Cake victory reload and replay. | 3 min · [GH-102](https://michellew-team.atlassian.net/browse/GH-102), [GH-99](https://michellew-team.atlassian.net/browse/GH-99) |
+| 3. #161 · `47d9a1459485b02e02b4b4f7b41a251376d84760` | [Brick Blitz](https://ab35f9f45bdc8191b2b0b68f5e041de0--3000--preview.chatgpt.site/pr-161/minigame/brick-blitz/index.html). Drag the paddle, switch apps mid-gesture, return and drag again. [Grass Snake](https://ab35f9f45bdc8191b2b0b68f5e041de0--3000--preview.chatgpt.site/pr-161/minigame/grass-snake/index.html). Read the guidance, swipe and cross an edge. | The paddle stops accepting the old drag and resumes on new input. The instructions stay legible, swipes steer, and the snake wraps. | 2 min · [GH-93](https://michellew-team.atlassian.net/browse/GH-93), [GH-95](https://michellew-team.atlassian.net/browse/GH-95) |
+
 | Game | Quick phone check | Expected result |
 | --- | --- | --- |
 | Survive 2026 | In portrait, open and scroll How to Play, close it, then start. Drag to different corners, collide with hazards until the game ends, tap Play Again, and refresh after a finished run. | The card scrolls, the playfield tracks your finger, hits change hearts, results show survival time, replay starts near zero, and the device best remains available. Note visible stutter or delayed movement during a crowded run. |

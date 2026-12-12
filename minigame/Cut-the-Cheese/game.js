@@ -149,10 +149,11 @@
     }catch(_){return {points:0,tier:0,equipped:0};}
   }
   const knifeData=loadKnifeData();
-  let cheeseSaveService=null,cheeseRestoring=false;
+  let cheeseSaveService=null,cheeseRestoring=false,campaignComplete=false;
+  const LAST_LEVEL=200;
   const currentKnife=()=>KNIVES[knifeData.equipped];
   function cheeseSnapshot(){
-    return {level:Math.max(1,Math.min(200,level||1)),
+    return {level:Math.max(1,Math.min(LAST_LEVEL,level||1)),campaignComplete,
       knife:{points:knifeData.points,tier:knifeData.tier,equipped:knifeData.equipped},
       inventory:{knife:inventory.knife,board:inventory.board,parm:inventory.parm}};
   }
@@ -164,12 +165,13 @@
   function applyCheeseProgress(value){
     cheeseRestoring=true;
     try{
-      level=value.level;seconds=0;
+      level=value.level;campaignComplete=value.campaignComplete===true;seconds=0;
       for(const name of ["knife","board","parm"])inventory[name]=value.inventory[name];
       for(const name of ["points","tier","equipped"])knifeData[name]=value.knife[name];
       parms=inventory.parm;
       resetLevelBoard();
-      toolStatus.textContent="Progress restored. Choose Start Level "+level+".";
+      if(campaignComplete)showCampaignFinale();
+      else toolStatus.textContent="Progress restored. Choose Start Level "+level+".";
     }finally{cheeseRestoring=false;}
   }
   window.CutCheeseBridge={
@@ -237,14 +239,19 @@
   }
   const SAVE_KEY = "retro-cut-cheese-inventory-v1";
   const PROGRESS_KEY = "retro-cut-cheese-highest-level-v1";
+  const COMPLETE_KEY = "retro-cut-cheese-complete-v1";
   function loadLevel(){
     try{
       const n=Number(localStorage.getItem(PROGRESS_KEY));
-      return Number.isInteger(n)&&n>=1&&n<=200?n:1;
+      if(n===LAST_LEVEL+1)return LAST_LEVEL;
+      return Number.isInteger(n)&&n>=1&&n<=LAST_LEVEL?n:1;
     }catch(_){return 1;}
   }
   function saveLevel(){
-    if(localMode())try{localStorage.setItem(PROGRESS_KEY,String(level));}catch(_){}
+    if(localMode())try{
+      localStorage.setItem(PROGRESS_KEY,String(level));
+      if(campaignComplete)localStorage.setItem(COMPLETE_KEY,"yes");
+    }catch(_){}
     saveCheeseProgress();
   }
   const POWER_LIMIT = 25;
@@ -416,7 +423,12 @@
 
   function resetGame() {
     level=loadLevel();seconds=0;parms=inventory.parm;
+    try{
+      campaignComplete=level===LAST_LEVEL&&(localStorage.getItem(COMPLETE_KEY)==="yes"||
+        Number(localStorage.getItem(PROGRESS_KEY))===LAST_LEVEL+1);
+    }catch(_){}
     resetLevelBoard();
+    if(campaignComplete)showCampaignFinale();
   }
 
   function cellCenter(row, col) {
@@ -547,12 +559,32 @@
     if(level>=3&&Math.random()<0.4)spawnBombs(1,true);
   }
 
+  function showCampaignFinale(){
+    running=false;
+    projectile=null;
+    fireBtn.disabled=true;
+    startOverlay.classList.remove("visible");
+    gameOverTitle.textContent="Campaign complete!";
+    gameOverStats.textContent="All "+LAST_LEVEL+" levels cleared.";
+    endBonusStatus.textContent="Your knives and tools are saved. You can replay the final level.";
+    extendTimeBtn.hidden=true;
+    restartBtn.textContent="↻ Replay Level "+LAST_LEVEL;
+    gameOverOverlay.classList.add("visible");
+  }
+
   function advanceLevelIfNeeded() {
     if(grid.length)return;
     const finished=level;
     // Notify the authenticated reward gateway about an actual completed board.
     // Cloud save data never authorizes XP; it is a separate once-per-level claim.
     window.CutCheeseBridge.onComplete(finished);
+    if(finished===LAST_LEVEL){
+      campaignComplete=true;
+      saveLevel();
+      showCampaignFinale();
+      chirp(880,.12);
+      return;
+    }
     level++;
     saveLevel();
     const earned=[];
