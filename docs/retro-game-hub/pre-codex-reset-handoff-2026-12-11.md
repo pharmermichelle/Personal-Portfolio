@@ -83,3 +83,37 @@ This section is a fresh snapshot; prior sections retain historical heads/counts.
 - **Portfolio:** Analytics workflow passed for #160 and #159, but this is not a full live-site accessibility, navigation, SEO or mobile audit. Check Projects, Hub, Profile, navigation and GA4 events on the actual Pages build before claiming portfolio-wide acceptance.
 
 **Priority order:** (1) finish exact-head CI and physical/hosted Auth checks for #160, (2) publish/test isolated #159 only at approved exact head after deployment verification, (3) finish remaining five natural gameplay loops and record per-game evidence, (4) finish #151 Android acceptance and #126 TalkBack/Spotlight acceptance, (5) keep #147 SQL/XP release separately gated, (6) reconcile remaining draft PRs and GH-156 evidence without conflating source-code presence with live proof.
+
+
+## December 12 — 11:16 EST cross-chat, Codex and GitHub reconciliation
+
+**Supersedes the 08:45 snapshot above.** The earlier 19-PR/148-ticket/28-loop counts are historical, not current.
+
+- **GitHub:** 18 open PRs. PR #164 (Codex scope/usage hard rules), #151 (Coastline), #153 (Classics header), and #158 (cabinet themes) are now **merged**. Codex's last release report states Arcade **v1.1.3 live** with #126/#153/#158 release work and verification; retain deployed SHA as a separate production evidence field. PR #126 is no longer open.
+- **Jira:** 145 non-Done issues at this snapshot; verify status breakdown before treating all as active. Avoid duplicating historical ticket comments.
+- **Gameplay:** newer Codex QA reports **32/33** natural loops verified. Fallen Grid 30-sector campaign, Ferret Life two-room/finale/replay and Rink Putt desktop 10-hole run passed; Rink Putt physical mobile remains checkpoint-based. **Cut the Cheese continuous natural campaign is the only outstanding full-loop acceptance.** Do not confuse emulated/browser checks with physical phone acceptance.
+- **#160 combined frontend:** head `ef2393b5d1a849de2cedb6ea79b3c417cab0d177`, **7/7 exact-head CI success**. The branch needs review against the now-merged #153/#158/#151, live hosted Auth, physical mobile acceptance, and final publication head verification before release.
+- **#159 Ferret Life:** head `e9a0e2e704fec60d2515cd2babf82a1564353925`, **3/3 exact-head CI success**; latest gameplay QA passed in Codex report, but production publication and physical live acceptance are not confirmed.
+- **#161 Brick Blitz / Grass Snake controls:** head `47d9a1459485b02e02b4b4f7b41a251376d84760`, **3/3 exact-head CI success**; physical touch/focus regression pending.
+- **#163 Survive art independent release:** head `5ceb165a5752d31509dae2e289fd93f7842f33ff`, **5/5 exact-head CI success**; physical art/performance and release gate pending.
+- **#155 progression:** head `ea30c05df72ee73033277ce9860d029a701de4fe`, **3/3 exact-head CI success**. Remaining Cut the Cheese natural-loop QA needs explicit evidence.
+- **#162 achievements:** draft, read-only profile badge/wardrobe demo; production rewards remain disabled. Do not mistake a demo or local state for verified XP.
+- **#147/GH-154:** production schema and reward activation are still separately gated by named recoverable backup/restore, live grants and ledger unique key, real authenticated XP/duplicate QA, separate SQL authorization, rollback, and exact-head release approval. No SQL change in this scan.
+- **Codex budget policy:** merged #164 hard rules; reserve Codex for code changes, debugging and targeted tests. Use regular ChatGPT for Jira, handoffs, trackers, PR/CI review and release planning. Avoid repeated broad audits and paid resources.
+- **Portfolio:** PRs #156/#157 ClearLedger app and ZIP removal were merged. Confirm live Projects placement, single-page use, browser-local persistence disclosure, JSON import/export and mobile layout. Verify home/Projects/Hobbies, Game Hub, profile, analytics and accessibility on physical Android.
+
+### Immediate physical Android checklist
+
+1. Live Hub: favorites star/unstar and reload, Recently Opened order/clear/reload, Daily Spotlight open, portrait/landscape and larger text, TalkBack labels and focus.
+2. Live Coastline Cruiser: steer, score, crash, initials, replay at zero/center, reload score, no horizontal clipping.
+3. Live Ferret Life: collect/deposit each room's goals, transition, chapter finale, reload and replay; distinguish code/QA candidate from deployed live version.
+4. Live Rink Putt: play and complete on phone, rotate, reload checkpoint and replay.
+5. Live Grass Snake: swipe, edge wrapping, eat bugs, collision/replay, device best, XP persistence; check score ranks total bugs eaten.
+6. Live Brick Blitz: focus recovery after dialog, controls and replay.
+7. Live Retro Classics: Simon tones/mute, Memory Match, 2048, Minesweeper, Cornhole; large text, contrast, no overflow.
+8. Live portfolio: home -> Projects -> ClearLedger -> Hub -> Profile; check back navigation, responsive controls, privacy disclosure, JSON file import/export and event behavior.
+9. Cut the Cheese: natural campaign, failure/retry, last level, replay, saved state. This is the last unverified complete loop.
+
+### Documentation cleanup policy
+
+Do **not** delete dated evidence, release gates, QA matrices, SQL recovery packets or old handoffs merely because a newer document supersedes them; those are traceability records. Remove only files verified to be unused/unreferenced and not required for audits, or move them to an archive through a reviewed documentation-only PR. No deletions were performed during this reconciliation.
