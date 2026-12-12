@@ -9,6 +9,6 @@ export const LEVELS = [
   {
     name: "Round 2 – Dining Room",
     room: diningRoom,
-    unlocks: ["Kitchen"],
+    unlocks: [],
   },
 ];
