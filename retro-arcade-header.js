@@ -42,22 +42,24 @@
    host.setAttribute("data-retro-arcade-header-reserved","");
    slot.replaceWith(host);
  }else document.body.prepend(host);
- // Load the same original avatars as the player profile across every game.
- if(!window.RetroHubAvatars){
-   const avatarScript=document.createElement("script");
-   avatarScript.src=url("retro-player-avatar.js?v=20261123-gear15");
-   avatarScript.async=true;
-   avatarScript.onload=()=>{if(player)void refreshPlayer(player);};
-   document.head.appendChild(avatarScript);
+ let appearanceRequested=false;
+ function loadAppearance(){
+   if(appearanceRequested)return;
+   appearanceRequested=true;
+   for(const [global,source] of [
+     ["RetroHubAvatars","retro-player-avatar.js?v=20261123-gear15"],
+     ["RetroGearWearables","retro-gear-wearables.js?v=20261125-cornhole1"]
+   ]){
+     if(window[global])continue;
+     const asset=document.createElement("script");
+     asset.src=url(source);
+     asset.async=true;
+     asset.onload=()=>{if(player)void refreshPlayer(player);};
+     document.head.appendChild(asset);
+   }
  }
- // Gear costumes live in the same authenticated inventory used by the profile.
- if(!window.RetroGearWearables){
-   const gearScript=document.createElement("script");
-   gearScript.src=url("retro-gear-wearables.js?v=20261125-cornhole1");
-   gearScript.async=true;
-   gearScript.onload=()=>{if(player)void refreshPlayer(player);};
-   document.head.appendChild(gearScript);
- }
+ // The reserved Classics header can show its guest state without account art.
+ if(!slot)loadAppearance();
  if(script.dataset.layout==="viewport"){
    document.body.classList.add("retro-arcade-viewport");
    const style=document.createElement("style");
@@ -275,6 +277,7 @@
    if(!user){setAccount(null);return;}
    const alreadyReady=player?.id===user.id && displayedUserId===user.id;
    setAccount(user);
+   loadAppearance();
    if(!alreadyReady)void refreshPlayer(user);
  }
  let authRevision=0;
