@@ -7,6 +7,7 @@ test('profile totals include XP beyond a shorter API page cap', async ({ page })
   });
   await page.goto('/retro-player-profile.html');
   await expect(page.locator('#xp-text')).toHaveText('520 XP total');
+  await expect(page.locator('#level-up-ledger-status')).toHaveText('Current account level: 4 / 5 target.');
   const record = page.getByRole('row').filter({ hasText: 'Heads or Tails' });
   await expect(record.getByRole('cell', { name: /^(XP )?520 XP$/ })).toBeVisible();
 });

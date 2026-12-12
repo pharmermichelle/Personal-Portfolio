@@ -291,6 +291,8 @@
       const levelStart=50*(level-1)*(level-1),levelEnd=50*level*level;
       const earnedThisLevel=Math.max(0,total-levelStart),neededForNext=levelEnd-levelStart;
       byId("player-level").textContent=String(level);
+      const levelUpStatus=byId("level-up-ledger-status");
+      if(levelUpStatus)levelUpStatus.textContent="Current account level: "+level+" / "+levelUpStatus.dataset.target+" target.";
       byId("xp-text").textContent=total+" XP total";
       const progress=byId("xp-current-progress");
       if(progress)progress.textContent=earnedThisLevel+" / "+neededForNext+" XP to next player level · "+acornXP+" Acorn XP · "+cheeseXP+" Cheese XP";
@@ -529,6 +531,8 @@
         const next=session?.user||null;
         if(next?.id===user?.id)return;
         user=next;updateAuthUI();
+        const levelUpStatus=byId("level-up-ledger-status");
+        if(levelUpStatus)levelUpStatus.textContent=user?"Loading your current level…":"Sign in to see your current level.";
         if(user){void loadProfile().then(loadRewards);void loadGameStats(user.id);}
         else{
           equippedShirt=false;shirtOwned=false;equippedHat=false;hatOwned=false;gearOwned=new Set();gearEquipped={};currentPlayerLevel=1;thanksgivingSeconds=0;renderGearWardrobe();renderAvatar();clearGameStats();
