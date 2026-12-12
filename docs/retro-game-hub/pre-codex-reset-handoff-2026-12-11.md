@@ -117,3 +117,40 @@ This section is a fresh snapshot; prior sections retain historical heads/counts.
 ### Documentation cleanup policy
 
 Do **not** delete dated evidence, release gates, QA matrices, SQL recovery packets or old handoffs merely because a newer document supersedes them; those are traceability records. Remove only files verified to be unused/unreferenced and not required for audits, or move them to an archive through a reviewed documentation-only PR. No deletions were performed during this reconciliation.
+
+
+## December 12, 2026 — physical Android acceptance and two-session Codex handoff (latest)
+
+This supersedes earlier phone-testing and Ferret Life assumptions; previous records remain historical. Current open PR count: **18** (GitHub queried this update). No merge or production SQL was performed in this documentation update.
+
+### Physical owner acceptance (real Android on live michellew.io)
+
+- Hub Favorites: owner confirms favorite selection works; Simon Says, Minesweeper and Grass Snake display starred in the appropriate library views. Browser reload persistence of favorites was not explicitly confirmed.
+- Recently Opened: Daily Spotlight's Grass Snake launch recorded in history; Clear recent games **followed by reload** persisted an empty history. PASS.
+- Daily Spotlight: December 12 UTC pick Grass Snake launched correctly, and recent-history integration passed. PASS.
+- Grass Snake ad containers initially displayed gray/broken-content icons, but ads appeared on reload. Transient; do not claim permanently broken or fixed.
+- Coastline Cruiser: physical run, touch steering, scoring, game-over, initials/high-score prompt, replay, and **local high-score persistence after reload** passed. Owner reports repeatedly unavoidable obstacle configurations: FAIL fairness. Source `minigame/coastline-cruiser/cruiser.js` selects random spawn lanes without guaranteed reachable escape. High scores are localStorage `coastlineHighScores` (device/browser only), not account or global; add clear UI label.
+- Ferret Life: physical load/viewport, arrow movement, pickup/deposit, and Living Room -> Dining Room transition passed. On live site, Dining Room's enabled **Move to Next Room** button does nothing: FAIL final-room progression. Root cause: main's handler only advances when another level exists; #159 implements Chapter 1 finale but is **open/unmerged**, not deployed. Additional confirmed bug: items can spawn where ferret cannot collect them. UX requests: touch/drag movement, visible carried/capacity count, explain room transitions preserve stash while equipment trades deduct stash, rename Upgrades to Equipment, cozy lived-in cage with inventory/equipment zones, short contextual tutorials. Finale/reload/replay not yet passed.
+- Important #159 code review risk: room progress uses `globalStash - roomStartStash`, while equipment trade-ins subtract from global stash. Replace with persisted monotonic per-room deposited counters, validate migration of existing local saves, and ensure replay and per-room goal correctness. Fix reachable spawns with collision-aware walkability. Do NOT merge merely because CI is green.
+
+### Remaining Codex allocation (two existing chats, then one new chat after reset)
+
+- **Existing Chat 1 / Infrastructure, Integration & Releases:** Only reconcile #159 merge/deployment readiness after Chat 2's fix, check current exact-head CI, conflicts with main and safe frontend release sequencing (#160 vs merged #151/#153/#158). Preserve separate #147/GH-154 XP production SQL gate: recoverable backup/restore, grants/ledger unique key, real signed-in browser receipts, separate SQL authorization, rollback, explicit exact-head release approval. No production SQL, paid resources or broad audit.
+- **Existing Chat 2 / Gameplay, Art, Accessibility:** First fix #159 Ferret Life per-room monotonic deposited accounting, reachable item spawns, old-save migration, chapter-ending tests and simple capacity/trade-in labeling. Next, if time, Coastline Cruiser reachable obstacle patterns including collidable decorations and mobile timing, with seeded deterministic tests and local-score labeling. Do not edit Chat 1 integration branches. One feature/PR at a time; focused tests only.
+- **After usage reset:** Start one new Codex chat. Read this latest section plus repo's merged Codex usage hard rules, inspect actual current main/PR heads, then select one smallest blocker. ChatGPT handles Jira, documentation, PR summaries, release coordination and user testing evidence. No duplicate audit or multiple parallel Codex sessions.
+
+### Next physical Android checks (owner)
+
+1. Game Hub: reload and confirm Favorites still selected; test multiple recent games order; landscape orientation and Android large text; TalkBack favorite state/focus.
+2. Coastline: score retention is PASS; do not replay for fairness until new obstacle generator is deployed. Optionally verify rotate/resume.
+3. Ferret: stop retesting the current live Dining Room dead button; wait for #159 corrected deployment. Then test chapter completion, persistence, replay and equipment trade-in progress.
+4. Rink Putt: physical swipe/drag, orientation, finish a full round, save/reload, replay.
+5. Cut the Cheese: continuous natural campaign, finish/retry/save/reload, report first blocking level.
+6. Brick Blitz: phone controls, dialog focus return, lose/replay.
+7. Grass Snake: swipe/edge wrap, eat bugs, collision/replay, total bugs score, XP after reload.
+8. Retro Classics: Simon four distinct tones/mute; Memory Match, Cornhole and Minesweeper mobile/keyboard focus; check text scaling.
+9. Portfolio: home -> Projects -> ClearLedger -> Game Hub -> Profile; confirm mobile navigation, ClearLedger device-only data notice, JSON import/export and ad empty-state behavior.
+
+### Future game backlog
+
+Jira GH-162 Solitaire (Klondike), GH-163 FreeCell, GH-164 non-wagering Plinko, GH-165 original SkiFree-style skiing/yeti chase. Future only, not part of current Codex usage window.
