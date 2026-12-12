@@ -75,3 +75,16 @@
  .wardrobe-category-body{padding:10px}
  .wardrobe-category .gear-reward-card strong{font-size:14px}
 }
+
+.profile-achievements { padding: 0 22px 22px }
+.profile-achievements h2 { margin: 0 0 12px }
+.achievement-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px }
+.achievement-card { display: grid; align-content: start; gap: 8px; padding: 16px; border: 2px solid #9f80df; border-radius: 10px; background: #171335 }
+.achievement-card h3, .achievement-card p { margin: 0 }
+.achievement-card progress { width: 100%; accent-color: var(--cyan) }
+.achievement-crest { display: grid; place-items: center; width: 64px; height: 64px; border: 2px solid currentColor; border-radius: 18px 18px 24px 24px; background: #302050; color: #d7c8ee; font-size: 24px }
+.achievement-card[data-earned="true"] { border-color: var(--yellow) }
+.achievement-card[data-earned="true"] .achievement-crest { background: #49345c; color: var(--yellow) }
+.profile-achievements form { margin-top: 16px }
+.profile-achievements select { font: inherit; min-height: 44px; max-width: 100%; margin: 6px; color: #fff; background: #211844; border: 1px solid #9f80df }
+.profile-achievements select:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px }

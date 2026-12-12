@@ -10,6 +10,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
   <script defer src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
   <script defer src="retro-player-profile.js?v=20261127-shared-xp"></script>
+  <script defer src="retro-profile-achievements.js"></script>
   <script defer src="/portfolio-analytics.js"></script>
   <meta name="theme-color" content="#120B2B">
   <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
@@ -205,6 +206,27 @@
    <div id="cheese-earned-badge" hidden style="margin-top:12px;padding:12px 14px;border:2px solid #ffdf55;border-radius:12px;background:#50381b;color:#fff4c1;font-size:18px;font-weight:800">🧀 Big Cheese — Cut the Cheese Level Master</div>
    <p id="rewards-status" role="status" aria-live="polite">Sign in to view your rewards</p></div>
       </div>
+      <section class="profile-achievements" data-profile-achievements hidden aria-labelledby="arcade-achievement-heading">
+        <h2 id="arcade-achievement-heading">Arcade achievements</h2>
+        <div class="achievement-cards" data-achievement-cards></div>
+        <template>
+          <article class="achievement-card">
+            <span class="achievement-crest" data-crest aria-hidden="true"></span>
+            <h3></h3>
+            <p data-description></p>
+            <strong data-state></strong>
+            <progress></progress>
+            <span data-progress></span>
+          </article>
+        </template>
+        <form>
+          <p>Preview with a demo player. Simulate a finished game to see how badges unlock.</p>
+          <label for="achievement-preview-game">Demo game</label>
+          <select id="achievement-preview-game"></select>
+          <button class="button secondary" disabled>Simulate completion</button>
+        </form>
+        <p role="status"></p>
+      </section>
     </section>
 
     <div class="end-banner"><strong>READY, PLAYER YOU?</strong><span>Start a game, find a favorite, and make this arcade your own.</span><a href="retro-game-hub.html" class="button primary">Browse the Games ➜</a></div>
