@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solitaire · Retro Game Hub</title>
+  <link rel="stylesheet" href="game.css">
+  <script defer src="/portfolio-analytics.js"></script>
+  <script defer src="../../retro-arcade-header.js" data-game-id="solitaire" data-layout="scroll"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../../retro-game-hub.html">← Arcade Hub</a>
+    <button id="new">New deal</button>
+  </header>
+  <div class="title">
+    <h1>Solitaire</h1>
+    <span id="stats"></span>
+  </div>
+  <div class="tools">
+    <button id="undo" disabled>Undo</button>
+    <button id="hint">Hint</button>
+    <details>
+      <summary>How to play</summary>
+      <p>Move all 52 cards to the four suit piles, from ace to king. Tap the deck to draw one card. Tap the empty deck to turn the discard pile over again.</p>
+      <p>Select a card or run, then its destination. Build columns downward in alternating colors. Only kings can start empty columns. You can move a suit pile’s top card back to a column.</p>
+      <p>Tab between cards. Use Enter or Space to select and move. Press Escape to cancel a selection. New deal shuffles a fresh deck.</p>
+    </details>
+  </div>
+  <p id="message" role="status"></p>
+  <section id="table" aria-label="Klondike card table"></section>
+  <div id="won" hidden>
+    <h2>All four suits complete!</h2>
+    <button id="again">Play again</button>
+  </div>
+</main>
+<dialog aria-labelledby="question">
+  <h2 id="question">Replace this deal?</h2>
+  <form method="dialog"><button autofocus>Keep playing</button><button value="deal">Deal new cards</button></form>
+</dialog>
+<div data-retro-arcade-header-slot></div>
+</body>
+</html>
