@@ -4,7 +4,7 @@ Use the approved candidate URL for the draft being reviewed. Record the candidat
 
 ## Next production releases
 
-These previews require workspace sign-in and use synthetic services. Report the Android result separately from publication approval. Earlier evidence and checks for other drafts are below.
+These previews require workspace sign-in and use synthetic services. The #151 link serves the frozen game acceptance build. The GitHub draft has since acquired the shared layout candidate and a new version badge. Report the Android result separately from publication approval. Earlier evidence and checks for other drafts are below.
 
 | Order and candidate | Android check | Expected result | Time and ticket |
 | --- | --- | --- | --- |
