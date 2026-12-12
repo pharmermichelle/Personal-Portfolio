@@ -15,7 +15,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ferret Game</title>
-    <link rel="stylesheet" href="style.css?v=20261205-cozy" />
+    <link rel="stylesheet" href="style.css?v=touch-hud-1" />
   
   <!-- Shared Retro Games Hub navigation -->
   <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="ferret-life" data-layout="normal" defer></script>
@@ -31,6 +31,24 @@
   </style>
 </head>
   <body>
+    <main id="gameWrapper" data-arcade-gameplay="">
+      <canvas id="gameCanvas" width="768" height="512" aria-label="Ferret Life room" aria-describedby="movementHelp"></canvas>
+      <section id="roomStatus" aria-label="Room progress">
+        <strong id="levelName"></strong>
+        <div id="roomProgress"></div>
+        <div id="inventoryDisplay"></div>
+        <div id="actionFeed" role="status" aria-atomic="true"></div>
+        <div class="ferret-touch-controls" role="group" aria-label="Movement" data-arcade-gameplay="">
+          <button type="button" data-move="ArrowUp" aria-label="Move up">↑</button>
+          <button type="button" data-move="ArrowLeft" aria-label="Move left">←</button>
+          <button type="button" data-move="ArrowDown" aria-label="Move down">↓</button>
+          <button type="button" data-move="ArrowRight" aria-label="Move right">→</button>
+        </div>
+
+        <div id="movementHelp">Tap to walk · Drag to steer · Arrow keys or WASD</div>
+      </section>
+    </main>
+
     <div id="upgradeTopBar" data-arcade-gameplay="">
       <button type="button" id="upgradeHeader" aria-expanded="false" aria-controls="upgradePanel">🛠️ Equipment</button>
 
@@ -43,34 +61,14 @@
             Collect 10 🍎, 5 🧶, and 5 🪙<br />
             <button id="moveToNextLevelBtn" disabled>Move to Next Room</button>
           </div>
+          <div id="stashSummary"></div>
         </div>
-
         <!-- Column 2: Upgrades (filled by renderUpgradeOptions) -->
         <div class="upgrade-group" id="upgradesGroup"></div>
 
         <!-- Column 3: Powerups (filled by renderUpgradeOptions) -->
         <div class="upgrade-group" id="powerupsGroup"></div>
       </div>
-    </div>
-
-    <!-- 🎮 Game Canvas + Overlays -->
-    <div id="gameWrapper" data-arcade-gameplay="">
-      <div id="gameArea">
-        <div id="gameContainer">
-          <canvas id="gameCanvas" width="720" height="480"></canvas>
-          <div id="levelName">🏠 Round 1 – Living Room</div>
-
-          <div id="actionFeed"></div>
-          <div id="inventoryDisplay" class="panel-inventory"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="ferret-touch-controls" role="group" aria-label="Movement" data-arcade-gameplay="">
-      <button type="button" data-move="ArrowUp" aria-label="Move up">↑</button>
-      <button type="button" data-move="ArrowLeft" aria-label="Move left">←</button>
-      <button type="button" data-move="ArrowDown" aria-label="Move down">↓</button>
-      <button type="button" data-move="ArrowRight" aria-label="Move right">→</button>
     </div>
 
     <section class="ad-section" aria-label="Advertisement" data-arcade-display-ad="">
@@ -90,6 +88,6 @@
       </script>
     </section>
 
-    <script src="main.js?v=room-deposits-1" type="module" defer></script>
+    <script src="main.js?v=touch-hud-1" type="module" defer></script>
   </body>
 </html>
