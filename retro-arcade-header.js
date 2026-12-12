@@ -37,7 +37,11 @@
  '<nav class="links" aria-label="Arcade navigation"><a class="nav-link home-link" id="arcade-link" href="'+arcade+'">← Arcade Hub</a><a class="nav-link projects-link" href="'+projects+'">← Projects</a><a class="nav-link profile-link" href="'+profile+'">★ My Profile</a><button class="share" id="share-button" type="button" aria-expanded="false" aria-controls="retro-share-panel">↗ Share</button><a class="login" id="login-link" href="'+accountURL("login")+'" hidden>Log In</a><button class="logout" id="logout-button" type="button" hidden>Log Out</button><a class="nav-link report-link" id="report-link" target="_blank" rel="noopener" href="'+reportURL.href+'">Report a Bug</a></nav>' +
  '</div>' +
  '<div class="share-panel" id="retro-share-panel" hidden role="dialog" aria-label="Share this game"><strong>Share this game</strong><p>Choose where to share. Nothing is posted unless you choose to.</p><input id="share-link" aria-label="Shareable game link" readonly><div class="share-actions"><a id="share-facebook" target="_blank" rel="noopener noreferrer">Facebook</a><a id="share-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a><a id="share-reddit" target="_blank" rel="noopener noreferrer">Reddit</a><a id="share-x" target="_blank" rel="noopener noreferrer">X</a><button id="share-copy" type="button">Copy link</button><button id="share-close" class="share-close" type="button">Close</button></div><p id="share-feedback" role="status" aria-live="polite"></p></div>';
- document.body.prepend(host);
+ const slot=document.querySelector("[data-retro-arcade-header-slot]");
+ if(slot){
+   host.setAttribute("data-retro-arcade-header-reserved","");
+   slot.replaceWith(host);
+ }else document.body.prepend(host);
  // Load the same original avatars as the player profile across every game.
  if(!window.RetroHubAvatars){
    const avatarScript=document.createElement("script");
