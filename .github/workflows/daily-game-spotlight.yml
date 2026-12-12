@@ -1,0 +1,20 @@
+name: Daily game spotlight regression
+on:
+  pull_request:
+    paths:
+      - 'retro-game-hub.html'
+      - 'retro-daily-spotlight.js'
+      - 'tests/daily-game-spotlight.test.cjs'
+      - '.github/workflows/daily-game-spotlight.yml'
+permissions:
+  contents: read
+jobs:
+  spotlight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/daily-game-spotlight.test.cjs

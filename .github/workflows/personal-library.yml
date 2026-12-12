@@ -1,0 +1,20 @@
+name: Personal game library regression
+on:
+  pull_request:
+    paths:
+      - 'retro-game-hub.html'
+      - 'retro-personal-library.js'
+      - 'tests/personal-library.test.cjs'
+      - '.github/workflows/personal-library.yml'
+permissions:
+  contents: read
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/personal-library.test.cjs
