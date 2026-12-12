@@ -1,16 +1,4 @@
 const canvas = document.getElementById("gameCanvas");
-// Resize canvas based on screen size
-function resizeCanvas() {
-  const screenWidth = window.innerWidth;
-  const scale = screenWidth / 800;
-  canvas.width = 800;
-  canvas.height = 400;
-  canvas.style.transform = `scale(${scale})`;
-  canvas.style.transformOrigin = "top left";
-  document.body.style.height = `${400 * scale + 100}px`; // extra space for buttons
-}
-resizeCanvas();
-window.addEventListener("resize", resizeCanvas);
 const ctx = canvas.getContext("2d");
 
 const lanes = [100, 350, 625];
@@ -655,9 +643,8 @@ function gameLoop(ts) {
         const lowestTopScore =
           highScores.length < 5 ? 0 : highScores[highScores.length - 1].score;
         if (score > lowestTopScore) {
-          setTimeout(() => {
-            submitScore();
-          }, 100);
+          const finalScore = score;
+          setTimeout(() => submitScore(finalScore), 100);
         }
         car.promptedInitials = true;
       }
@@ -670,6 +657,12 @@ function resetGame() {
   powerups = [];
   beachDecor = [];
   vendorDecor = [];
+  floatingTexts = [];
+  spawnTimer = performance.now();
+  toothTimer = spawnTimer;
+  lastUpgradeLevel = 1;
+  upgradeAnimationTimer = 0;
+  car.lane = 1;
   score = 0;
   toothCount = 0;
   gameOver = false;
@@ -679,15 +672,15 @@ function resetGame() {
 }
 
 // --- Leaderboard ---
-function submitScore() {
+function submitScore(finalScore) {
   const initials = prompt(
     "You made the high score! Enter your initials (3 letters):"
   );
   if (!initials) return;
 
   const cleanInitials = initials.trim().toUpperCase().slice(0, 3);
-  if (!/^[A-Z]{1,3}$/.test(cleanInitials) || !Number.isSafeInteger(score) || score < 0) return;
-  highScores.push({ initials: cleanInitials, score });
+  if (!/^[A-Z]{1,3}$/.test(cleanInitials) || !Number.isSafeInteger(finalScore) || finalScore < 0) return;
+  highScores.push({ initials: cleanInitials, score: finalScore });
   highScores.sort((a, b) => b.score - a.score);
   highScores = highScores.slice(0, 5); // Keep only top 5
 
@@ -695,8 +688,6 @@ function submitScore() {
     localStorage.setItem(highScoresKey, JSON.stringify(highScores));
   } catch (_) { /* Keep the in-memory leaderboard when storage is unavailable. */ }
   updateScoreDropdown();
-
-  initialsInput.value = "";
 }
 function updateScoreDropdown() {
   const list = document.getElementById("highScoresList");
@@ -726,8 +717,8 @@ document.addEventListener("keydown", (e) => {
 canvas.addEventListener("click", (e) => {
   if (!resetBtn.visible) return;
   const rect = canvas.getBoundingClientRect();
-  const mx = (e.clientX - rect.left) * canvas.width / rect.width;
-  const my = (e.clientY - rect.top) * canvas.height / rect.height;
+  const mx = (e.clientX - rect.left - canvas.clientLeft) * canvas.width / canvas.clientWidth;
+  const my = (e.clientY - rect.top - canvas.clientTop) * canvas.height / canvas.clientHeight;
 
   if (
     mx >= resetBtn.x &&
