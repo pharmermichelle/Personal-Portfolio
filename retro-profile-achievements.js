@@ -11,7 +11,16 @@
   const submit = form.querySelector("button");
   const status = section.querySelector("[role=status]");
 
-  function render({ achievements, games }) {
+  const wearButton = section.querySelector("[data-wearable-action]");
+  const wearStatus = section.querySelector("[data-wearable-status]");
+  let wearable = null;
+
+  function render({ achievements, games, wearable: item }) {
+    wearable = item;
+    const name = window.RetroGearWearables?.get(item.id)?.title || "Demo cap";
+    wearStatus.textContent = name + (item.equipped ? " · Equipped" :
+      item.owned ? " · Owned" : " · Locked until Arcade Sampler in this preview");
+    wearButton.textContent = item.equipped ? "Remove demo cap" : "Wear demo cap";
     const selected = choices.value;
     choices.replaceChildren(...games.map(game =>
       new Option(game.complete ? game.name + " (completed)" : game.name, game.id)));
@@ -35,28 +44,31 @@
     }));
   }
 
-  async function refresh(game) {
+  async function refresh(action) {
     submit.disabled = true;
+    wearButton.disabled = true;
     try {
-      const response = await fetch(endpoint, game ? {
+      const response = await fetch(endpoint, action ? {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ game })
+        body: JSON.stringify(action)
       } : undefined);
       if (!response.ok) throw new Error("Preview request failed");
       const data = await response.json();
       render(data);
-      status.textContent = game ? data.message : "Achievement progress loaded.";
+      status.textContent = action ? data.message : "Achievement progress loaded.";
     } catch {
       status.textContent = "The preview could not load. Reload to try again.";
     } finally {
       submit.disabled = !choices.options.length;
+      wearButton.disabled = !wearable?.owned;
     }
   }
 
   form.addEventListener("submit", event => {
     event.preventDefault();
-    void refresh(choices.value);
+    void refresh({ game: choices.value });
   });
+  wearButton.addEventListener("click", () => void refresh({ wear: !wearable.equipped }));
   section.hidden = false;
   void refresh();
 })();

@@ -102,11 +102,19 @@ test("an isolated durable badge survives reopening and remains account-owned", a
       assert.equal(store.recordTrustedReceipt(receipt), false);
     }
     assert.deepEqual(await pilot.redeem(owner, "three-games"), { status: "earned", item: "badge-three" });
+    store.transact(owner.account, state => state.grantOnce("demo-cap", "gear-rush-l01"));
+    assert.equal(store.setEquipment("other", "hat", "gear-rush-l01", true), false);
+    assert.equal(store.setEquipment(owner.account, "hat", "gear-rush-l01", true), true);
   } finally { store.close(); }
   const restored = openProgressStore(path);
   try {
     const pilot = createRewardPilot({ ...options, repository: restored });
     assert.equal((await pilot.profile(owner))[0].earned, true);
+    assert.equal(restored.equippedItem(owner.account, "hat"), "gear-rush-l01");
+    assert.equal(restored.equippedItem("other", "hat"), null);
+    assert.equal(restored.setEquipment(owner.account, "hat", "gear-rush-l01", false), true);
+    assert.equal(restored.equippedItem(owner.account, "hat"), null);
+    assert.ok(restored.read(owner.account).owned.has("gear-rush-l01"));
     assert.equal((await pilot.profile({ account: "other" }))[0].earned, false);
     assert.equal((await pilot.redeem({ account: "other" }, "three-games")).status, "ineligible");
     assert.deepEqual(await pilot.redeem(owner, "three-games"), { status: "earned", item: "badge-three" });

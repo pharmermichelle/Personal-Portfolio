@@ -15,12 +15,23 @@ function openProgressStore(databasePath) {
       account TEXT NOT NULL, claim TEXT NOT NULL, item TEXT NOT NULL,
       PRIMARY KEY (account, claim)
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS preview_equipped_cosmetics (
+      account TEXT NOT NULL, slot TEXT NOT NULL, item TEXT NOT NULL,
+      PRIMARY KEY (account, slot)
+    ) STRICT;
   `);
   const addReceipt = db.prepare("INSERT OR IGNORE INTO progress_receipts VALUES (?, ?, ?)");
   const receiptsFor = db.prepare("SELECT payload FROM progress_receipts WHERE account = ?");
   const ownedBy = db.prepare("SELECT DISTINCT item FROM reward_claims WHERE account = ?");
   const find = db.prepare("SELECT item FROM reward_claims WHERE account = ? AND claim = ?");
   const grant = db.prepare("INSERT INTO reward_claims VALUES (?, ?, ?)");
+  const equipment = db.prepare("SELECT item FROM preview_equipped_cosmetics WHERE account = ? AND slot = ?");
+  const equip = db.prepare(`
+    INSERT INTO preview_equipped_cosmetics(account, slot, item)
+    SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM reward_claims WHERE account = ? AND item = ?)
+    ON CONFLICT (account, slot) DO UPDATE SET item = excluded.item
+  `);
+  const remove = db.prepare("DELETE FROM preview_equipped_cosmetics WHERE account = ? AND slot = ? AND item = ?");
   const readReceipts = account => receiptsFor.all(account).map(row => JSON.parse(row.payload));
   const earned = item => ({ status: "earned", item });
 
@@ -56,6 +67,11 @@ function openProgressStore(databasePath) {
         db.exec("ROLLBACK");
         throw error;
       }
+    },
+    equippedItem(account, slot) { return equipment.get(account, slot)?.item || null; },
+    setEquipment(account, slot, item, enabled) {
+      const result = enabled ? equip.run(account, slot, item, account, item) : remove.run(account, slot, item);
+      return result.changes === 1;
     },
     close() { db.close(); }
   };

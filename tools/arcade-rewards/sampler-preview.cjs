@@ -21,6 +21,10 @@ const definitions = [
 ].map(definition => ({ ...definition, item: "badge-" + definition.achievementId, eventId: "arcade",
   metric: "complete", startsAt: 0, endsAt: Number.MAX_SAFE_INTEGER, distinctGames: true }));
 
+// Sample entitlement for the isolated wardrobe. The live cap still uses its existing Rush unlock.
+const demoWearable = { id: "gear-rush-l01", slot: "hat" };
+definitions.push({ ...definitions[1], achievementId: "wardrobe-demo", item: demoWearable.id });
+
 const pilot = createRewardPilot({ enabled: true, repository: store, definitions });
 const send = (res, status, body, cookie) => {
   res.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store",
@@ -44,20 +48,27 @@ createServer(async (req, res) => {
         body += chunk;
         if (body.length > 256) return send(res, 413, {});
       }
-      const { game } = JSON.parse(body);
-      if (!games.has(game)) return send(res, 400, {});
-      const changed = store.recordTrustedReceipt({
-        account: actor.account, id: game, game, metric: "complete", at: Date.now()
-      });
-      for (const definition of definitions) await pilot.redeem(actor, definition.achievementId);
-      message = changed ? games.get(game) + " counted toward your badges." :
-        games.get(game) + " already counted. Try a different game.";
+      const { game, wear } = JSON.parse(body);
+      if (typeof wear === "boolean" && game === undefined) {
+        if (!store.setEquipment(actor.account, demoWearable.slot, demoWearable.id, wear)) return send(res, 409, {});
+        message = wear ? "Demo cap equipped." : "Demo cap removed.";
+      } else {
+        if (!games.has(game)) return send(res, 400, {});
+        const changed = store.recordTrustedReceipt({
+          account: actor.account, id: game, game, metric: "complete", at: Date.now()
+        });
+        for (const definition of definitions) await pilot.redeem(actor, definition.achievementId);
+        message = changed ? games.get(game) + " counted toward your badges." :
+          games.get(game) + " already counted. Try a different game.";
+      }
     }
     const completed = new Set(store.read(actor.account).receipts.map(receipt => receipt.game));
-    const achievements = (await pilot.profile(actor)).map((view, i) => ({
+    const achievements = (await pilot.profile(actor)).slice(0, 3).map((view, i) => ({
       ...view, crest: definitions[i].crest, description: definitions[i].description
     }));
-    return send(res, 200, { achievements, message,
+    const wearable = { id: demoWearable.id, owned: store.read(actor.account).owned.has(demoWearable.id),
+      equipped: store.equippedItem(actor.account, demoWearable.slot) === demoWearable.id };
+    return send(res, 200, { achievements, message, wearable,
       games: [...games].map(([id, name]) => ({ id, name, complete: completed.has(id) })) }, cookie);
   } catch {
     return send(res, 400, {});
