@@ -44,6 +44,9 @@ test('Rink Putt arena scoreboard and touch-sized controls reflect original game 
   await page.goto('/minigame/hockey_shooter/index.html');
   await expect(page.locator('#rink-level')).toHaveText('01 / 10');
   await expect(page.locator('#rink-strokes')).toHaveText('0');
+  for (const id of ['btnPass', 'btnWrist', 'btnSlap', 'btnClear']) {
+    await expect(page.locator('#' + id)).toBeVisible();
+  }
   await page.locator('#btnWrist').click();
   await expect(page.locator('#btnWrist')).toHaveAttribute('aria-pressed','true');
   expect(await page.evaluate(() => state.shotMode)).toBe('wrist');
@@ -97,7 +100,7 @@ test('rotated fallback maps a touch drag to an original pass shot', async ({ pag
   await page.addInitScript(() => {
     Element.prototype.requestFullscreen = () => Promise.reject(new Error('Fullscreen unavailable'));
   });
-  await page.setViewportSize({ width: 390, height: 740 });
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/minigame/hockey_shooter/index.html');
   await page.locator('#rink-play-mode').tap();
   const canvas = page.locator('#game');
@@ -105,22 +108,31 @@ test('rotated fallback maps a touch drag to an original pass shot', async ({ pag
     const box = await canvas.boundingBox();
     return box.height > box.width;
   }).toBe(true);
+  await page.locator('#btnWrist').tap();
+  await page.locator('#btnPass').tap();
+  await expect(page.locator('#btnPass')).toHaveAttribute('aria-pressed', 'true');
+  const before = await page.evaluate(() => [scrollX, scrollY, visualViewport.scale]);
   const point = await canvas.evaluate(el => {
     const box = el.getBoundingClientRect();
     return {
-      x: Math.round(box.right - state.puck.y * box.width / el.height),
+      // Start just beside the rendered puck, inside the larger touch target.
+      x: Math.round(box.right - state.puck.y * box.width / el.height - 14),
       y: Math.round(box.top + state.puck.x * box.height / el.width),
     };
   });
   const cdp = await context.newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
   await expect.poll(() => page.evaluate(() => state.aiming)).toBe(true);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(page.locator('#rink-strokes')).toHaveText('0');
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
   await cdp.send('Input.dispatchTouchEvent', {
     type: 'touchMove',
     touchPoints: [{ x: point.x, y: point.y - 25 }],
   });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(page.locator('#rink-strokes')).toHaveText('1');
+  expect(await page.evaluate(() => [scrollX, scrollY, visualViewport.scale])).toEqual(before);
   await page.locator('#rink-exit-mode').tap();
   await expect(page.locator('#rink-play-mode')).toBeFocused();
   await page.locator('#rink-play-mode').tap();
@@ -147,6 +159,15 @@ test('manual landscape can scroll to Play and fit the available browser viewport
   const rink = await page.locator('#game').boundingBox();
   expect(rink.y).toBeGreaterThanOrEqual(0);
   expect(rink.y + rink.height).toBeLessThanOrEqual(281);
+  expect(rink.width / rink.height).toBeCloseTo(980 / 560, 2);
+  const surface = await page.locator('.rink-surface').boundingBox();
+  expect(rink.width).toBeCloseTo(Math.min(surface.width, surface.height * 980 / 560), 0);
+  const bench = page.locator('.rink-bench');
+  expect(await bench.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+  await page.locator('#btnSlap').tap();
+  await expect(page.locator('#btnSlap')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#btnClear').tap();
+  await expect(page.locator('#btnClear')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#rink-exit-mode').tap();
   await expect(enter).toBeFocused();
   await expect(stage).not.toHaveClass(/is-playing/);
