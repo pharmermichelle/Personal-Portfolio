@@ -146,3 +146,136 @@ test('explicitly import a Whack-a-Bug device score and restore the synced copy',
   await expect(page.locator('#high-score-value')).toHaveText('31');
   await expect(page.locator('#whack-save-status')).toHaveText('Saved to account');
 });
+
+test('favorite games survive reload and can be removed without opening a game', async ({ page }) => {
+  await page.goto(hub);
+  await page.getByRole('button', { name: 'Add Brick Blitz to favorites', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Remove Brick Blitz from favorites', exact: true })).toHaveAttribute('aria-pressed','true');
+  await page.reload();
+  await page.getByRole('button', { name: '★ Favorites', exact: true }).click();
+  await expect(page.locator('#gallery .game-tile')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Play Brick Blitz', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Remove Brick Blitz from favorites', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'No favorite games yet' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+test('recently opened games appear newest first and can be cleared', async ({ page }) => {
+  await page.goto(hub);
+  for (const game of ['Brick Blitz','Heads or Tails']) {
+    const [opened] = await Promise.all([page.waitForEvent('popup'),page.getByRole('link',{name:'Play '+game,exact:true}).click()]);
+    await opened.close();
+  }
+  await page.getByRole('button',{name:'Recently opened',exact:true}).click();
+  await expect(page.locator('#gallery .game-tile h3')).toHaveText(['Heads or Tails','Brick Blitz']);
+  await page.reload();
+  await page.getByRole('button',{name:'Recently opened',exact:true}).click();
+  await expect(page.locator('#gallery .game-tile')).toHaveCount(2);
+  await page.getByRole('button',{name:'Clear recent games',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'No recently opened games yet'})).toBeVisible();
+});
+
+test('daily game spotlight rotates at UTC midnight and selects the correct game', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-09T23:59:00Z'));
+  await page.goto(hub);
+  const panel=page.locator('#daily-spotlight');
+  await expect(panel.getByRole('heading')).toHaveText('Tic-Tac-Toe');
+  await expect(panel.getByRole('link')).toHaveAttribute('href','minigame/retro-classics/index.html?game=ttt');
+  await expect(panel.locator('#daily-spotlight-date')).toContainText('2026-12-09 UTC');
+  await page.clock.setFixedTime(new Date('2026-12-10T00:01:00Z'));
+  await page.reload();
+  await expect(panel.getByRole('heading')).toHaveText('Brick Blitz');
+  await expect(panel.getByRole('link')).toHaveAttribute('href','minigame/brick-blitz/index.html');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('daily spotlight launches the same game route as its catalog tile with a real clock',async ({page})=>{
+  await page.goto(hub);
+  const panel=page.locator('#daily-spotlight');
+  const title=await panel.getByRole('heading').textContent();
+  const href=await panel.getByRole('link').getAttribute('href');
+  expect(href).toBeTruthy();
+  await expect(page.getByRole('link',{name:'Play '+title,exact:true})).toHaveAttribute('href',href);
+  const expected=new URL(href,page.url()).href;
+  const [opened]=await Promise.all([page.waitForEvent('popup'),panel.getByRole('link').click()]);
+  await expect(opened).toHaveURL(expected);
+  await expect(opened.locator('body')).toBeVisible();
+  await opened.close();
+  await page.getByRole('button',{name:'Recently opened',exact:true}).click();
+  await expect(page.locator('#gallery .game-tile h3').first()).toHaveText(title);
+});
+
+
+test('spotlight records the displayed launch when the clock crosses UTC midnight before refresh',async ({page})=>{
+  await page.clock.setFixedTime(new Date('2026-12-09T23:50:00Z'));
+  await page.goto(hub);
+  const panel=page.locator('#daily-spotlight'),link=panel.getByRole('link');
+  await expect(panel.getByRole('heading')).toHaveText('Tic-Tac-Toe');
+  await expect(link).toHaveAttribute('href','minigame/retro-classics/index.html?game=ttt');
+  // Change Date without advancing the scheduled timeout; simulate a delayed refresh.
+  await page.clock.setFixedTime(new Date('2026-12-10T00:00:01Z'));
+  await expect(panel.getByRole('heading')).toHaveText('Tic-Tac-Toe');
+  const expected=new URL(await link.getAttribute('href'),page.url()).href;
+  const [opened]=await Promise.all([page.waitForEvent('popup'),link.click()]);
+  await expect(opened).toHaveURL(expected);
+  await opened.close();
+  const recent=await page.evaluate(()=>JSON.parse(localStorage.getItem('retro-hub-personal-library-v1')).recent);
+  expect(recent[0]).toBe('tic-tac-toe');
+  await page.getByRole('button',{name:'Recently opened',exact:true}).click();
+  await expect(page.locator('#gallery .game-tile h3').first()).toHaveText('Tic-Tac-Toe');
+});
+
+test('library controls preserve keyboard focus and clear history across reloads', async ({ page }, testInfo) => {
+  const widths = testInfo.project.name === 'mobile' ? [320, 390] : [1280];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(hub);
+    const all = page.getByRole('button', { name: 'All games', exact: true });
+    const favorites = page.getByRole('button', { name: '★ Favorites', exact: true });
+    const recent = page.getByRole('button', { name: 'Recently opened', exact: true });
+    const play = page.getByRole('link', { name: 'Play Brick Blitz', exact: true });
+    const add = page.getByRole('button', { name: 'Add Brick Blitz to favorites', exact: true });
+    const remove = page.getByRole('button', { name: 'Remove Brick Blitz from favorites', exact: true });
+    const clear = page.getByRole('button', { name: 'Clear recent games', exact: true });
+
+    await play.focus();
+    await page.keyboard.press('Tab');
+    await expect(add).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(remove).toBeFocused();
+    await expect(remove).toHaveAttribute('aria-pressed', 'true');
+    await expect(remove).toHaveCSS('outline-style', 'solid');
+    expect(await remove.evaluate(button => button.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+
+    await favorites.focus();
+    await page.keyboard.press('Enter');
+    await expect(favorites).toHaveAttribute('aria-pressed', 'true');
+    await remove.focus();
+    await page.keyboard.press('Enter');
+    await expect(favorites).toBeFocused();
+
+    await all.press('Enter');
+    await play.focus();
+    const [opened] = await Promise.all([page.waitForEvent('popup'), page.keyboard.press('Enter')]);
+    await expect(opened).toHaveURL(/\/minigame\/brick-blitz\/index\.html$/);
+    await opened.close();
+    await recent.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(clear).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(recent).toBeFocused();
+    await page.reload();
+    await recent.press('Enter');
+    await expect(page.getByRole('heading', { name: 'No recently opened games yet' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('open spotlight refreshes after midnight without reloading the page', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-09T23:59:30Z') });
+  await page.goto(hub);
+  const panel = page.locator('#daily-spotlight');
+  await expect(panel.getByRole('heading')).toHaveText('Tic-Tac-Toe');
+  await page.clock.fastForward(31_000);
+  await expect(panel.getByRole('heading')).toHaveText('Brick Blitz');
+  await expect(panel.getByRole('link')).toHaveAttribute('href', 'minigame/brick-blitz/index.html');
+});

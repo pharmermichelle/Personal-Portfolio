@@ -174,7 +174,7 @@ const games={coin:["Heads or Tails","Call heads or tails before each of 10 indep
 const game=Object.hasOwn(games,mode)?mode:"coin", [title,rules,max]=games[game];
 const gameIds={coin:"heads-or-tails",cards:"higher-or-lower",rps:"rock-paper-scissors",ttt:"tic-tac-toe",cornhole:"backyard-cornhole",dice:"five-dice-challenge",memory:"memory-match",four:"four-in-a-row",simon:"simon-says","2048":"2048",mines:"minesweeper",scramble:"word-scramble",hangman:"hangman",reaction:"reaction-time"};
 const headerSlot=document.querySelector("[data-retro-arcade-header-slot]");
-const headerScript=document.createElement("script");headerScript.src="../../retro-arcade-header.js?v=20261211-history-layout";headerScript.dataset.gameId=gameIds[game];headerScript.dataset.shareGame=game;headerScript.dataset.layout="scroll";
+const headerScript=document.createElement("script");headerScript.src="../../retro-arcade-header.js?v=20261212-cabinet-layout";headerScript.dataset.gameId=gameIds[game];headerScript.dataset.shareGame=game;headerScript.dataset.layout="scroll";
 headerScript.addEventListener("error",()=>headerSlot.remove(),{once:true});
 headerScript.addEventListener("load",()=>headerSlot.remove(),{once:true});
 if(game==="simon")headerScript.addEventListener("load",()=>{

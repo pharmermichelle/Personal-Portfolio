@@ -28,6 +28,8 @@
     <meta name="twitter:card" content="summary">
     <!-- Google tag (gtag.js) -->
     <script defer src="/portfolio-analytics.js"></script>
+    <script src="retro-personal-library.js?v=1"></script>
+    <script src="retro-daily-spotlight.js?v=1"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="style.css" />
@@ -698,7 +700,10 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
 }
 
 
-/* Icon-first game library: compact, touch-friendly tiles instead of screenshots. */
+/* Personal library: same gallery, no duplicate play links. */
+.library-views{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.library-views button,.game-favorite{font:inherit;min-height:44px;border:1px solid #9a80ca;border-radius:9px;background:#251b46;color:#fff8ff;padding:8px 12px;cursor:pointer}.library-views button[aria-pressed="true"],.game-favorite[aria-pressed="true"]{background:#ffed56;color:#27133b;border-color:#ffed56}.library-views button:focus-visible,.game-favorite:focus-visible{outline:3px solid #4eeaff;outline-offset:2px}.library-note{font-size:14px;color:#e2dcf4;margin:0 0 10px}.card.game-tile{display:flex;flex-direction:column}.game-tile .game-tile-link{flex:1;height:auto}.game-favorite{margin:0 8px 8px;font-size:14px;font-weight:800}.library-views button[hidden]{display:none}
+.daily-spotlight{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 14px;padding:14px;border:2px solid #a690cf;border-radius:14px;background:#251b46;color:#fff8ff}.daily-spotlight[hidden]{display:none}.daily-spotlight-copy{flex:1 1 180px;min-width:0}.daily-spotlight h2{margin:3px 0;font-size:clamp(19px,4vw,25px);overflow-wrap:anywhere}.daily-spotlight p{margin:3px 0;font-size:14px}.daily-spotlight-icon{font-size:34px;line-height:1}.daily-spotlight-kicker{color:#ffed56;font-weight:800;letter-spacing:.06em;font-size:12px}.daily-spotlight .hub-action{min-height:44px;text-align:center}.daily-spotlight .hub-action:focus-visible{outline:3px solid #4eeaff;outline-offset:3px}
+ /* Icon-first game library: compact, touch-friendly tiles instead of screenshots. */
 .grid.compact-game-grid {
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 12px;
@@ -713,7 +718,8 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
   align-items: center;
   gap: 7px;
   width: 100%;
-  height: 100%;
+  height: auto;
+  flex: 1;
   min-height: 213px;
   padding: 13px 10px 11px;
   color: #fff8ff;
@@ -886,7 +892,7 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
     <div class="page">
       <header class="hub-player-header">
         <div class="brand">
-          <div class="crt"><span class="arcade-brand-title">RETRO GAMES HUB</span><span class="arcade-release-version" id="arcade-release-version" aria-label="Arcade version 1.0.8">v1.0.8</span></div>
+          <div class="crt"><span class="arcade-brand-title">RETRO GAMES HUB</span><span class="arcade-release-version" id="arcade-release-version" aria-label="Arcade version 1.1.3">v1.1.3</span></div>
           <nav class="hub-feedback-actions" aria-label="Developer support and feedback">
             <a id="hub-coffee-link" href="https://venmo.com/pharmermichelle" target="_blank" rel="noopener noreferrer" title="Support the independent developer via Venmo (opens in a new tab)"><span class="coffee-icon" aria-hidden="true">☕</span><span>Buy the Dev a Coffee</span></a>
             <a href="retro-arcade-feedback.html?type=bug&amp;game=Game%20Hub">Report a Bug</a>
@@ -934,6 +940,16 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
           <a href="arcade-floor.html" class="hub-action primary">🎮 Enter the Arcade Floor</a>
           <a href="retro-leaderboards.html" class="hub-action secondary">🏆 View Leaderboards</a>
         </div>
+      </section>
+      <section id="daily-spotlight" class="daily-spotlight" aria-labelledby="daily-spotlight-title" hidden>
+        <span class="daily-spotlight-icon" id="daily-spotlight-icon" aria-hidden="true"></span>
+        <div class="daily-spotlight-copy">
+          <span class="daily-spotlight-kicker">✦ GAME OF THE DAY</span>
+          <h2 id="daily-spotlight-title"></h2>
+          <p id="daily-spotlight-description"></p>
+          <p id="daily-spotlight-date"></p>
+        </div>
+        <a id="daily-spotlight-play" class="hub-action primary" target="_blank" rel="noopener noreferrer">Try today's pick ↗</a>
       </section>
       <div class="content">
         <section class="browse-search" aria-labelledby="browse-heading">
@@ -1051,6 +1067,13 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
 
         <!-- Responsive gallery: search and tags filter the same cards. -->
         <main class="right" id="game-results">
+          <div class="library-views" role="group" aria-label="Game library views">
+            <button type="button" data-library-view="all" aria-pressed="true">All games</button>
+            <button type="button" data-library-view="favorites" aria-pressed="false">★ Favorites</button>
+            <button type="button" data-library-view="recent" aria-pressed="false">Recently opened</button>
+            <button type="button" id="clear-recent-games" hidden>Clear recent games</button>
+          </div>
+          <p class="library-note" id="library-note" role="status" aria-live="polite">Favorites and recently opened games are saved in this browser.</p>
           <div id="gallery" class="grid compact-game-grid" aria-label="Browse games"></div>
           <div id="game-empty-state" class="game-empty-state" hidden>
             <span aria-hidden="true">🕹️</span>
@@ -1310,8 +1333,40 @@ function reportSessionStorage(user){
         },
       ];
 
+      // Daily discovery uses a fixed UTC rotation and the existing mobile-ready catalog.
+      let spotlightTimer;
+      function refreshSpotlight(){
+        clearTimeout(spotlightTimer);
+        const panel=document.getElementById("daily-spotlight");
+        const now=Date.now(),pick=window.RetroDailySpotlight?.pick(GAMES,now);
+        if(!pick){panel.hidden=true;return;}
+        if(panel.dataset.day!==pick.date){
+          panel.dataset.day=pick.date;
+          document.getElementById("daily-spotlight-icon").textContent=pick.game.icon;
+          document.getElementById("daily-spotlight-title").textContent=pick.game.title;
+          document.getElementById("daily-spotlight-description").textContent=pick.game.desc;
+          document.getElementById("daily-spotlight-date").textContent="Daily pick • "+pick.date+" UTC • New pick at 00:00 UTC";
+          const link=document.getElementById("daily-spotlight-play");
+          link.href=pick.game.href;
+          link.dataset.gameId=pick.game.id;
+          link.setAttribute("aria-label","Try today's pick: "+pick.game.title);
+        }
+        panel.hidden=false;
+        spotlightTimer=setTimeout(refreshSpotlight,Math.max(1000,pick.nextAt-now+100));
+      }
+      refreshSpotlight();
+      window.addEventListener("pageshow",refreshSpotlight);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshSpotlight();});
+
       // --- Modern library browse: live title search + combinable tag filters. ---
-      const state = { filters: { platform: new Set(), genre: new Set() }, query: "" };
+      const state = { filters: { platform: new Set(), genre: new Set() }, query: "", view:"all" };
+      const library=window.RetroPersonalLibrary?.createLibrary(GAMES.map(g=>g.id));
+      document.getElementById("daily-spotlight-play").addEventListener("click",event=>{
+        // Record the game actually displayed and linked, even if UTC midnight
+        // passes before the scheduled refresh fires in a backgrounded tab.
+        library?.opened(event.currentTarget.dataset.gameId);
+      });
+      const librarySnapshot=()=>library?.snapshot()||{favorites:[],recent:[],persistent:false};
       const $ = (q, el = document) => el.querySelector(q);
       const $$ = (q, el = document) => Array.from(el.querySelectorAll(q));
       const normalizeSearch = text => String(text || "").normalize("NFKD").toLocaleLowerCase().trim();
@@ -1337,7 +1392,14 @@ function reportSessionStorage(user){
       function renderGallery() {
         const wrap = $("#gallery");
         wrap.innerHTML = "";
-        const visibleGames = GAMES.filter(passFilters);
+        const saved=librarySnapshot();
+        const eligible=state.view==="all"?GAMES: (state.view==="favorites"?saved.favorites:saved.recent).map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
+        const visibleGames = eligible.filter(passFilters);
+        $("#library-note").textContent=saved.persistent?"Favorites and recently opened games are saved in this browser.":"Browser storage unavailable. Preferences may not survive reload.";
+        $("#clear-recent-games").hidden=state.view!=="recent"||saved.recent.length===0;
+        $$("[data-library-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.libraryView===state.view)));
+        $("#game-empty-state h3").textContent=state.view==="all"||eligible.length?"No games match those filters":state.view==="favorites"?"No favorite games yet":"No recently opened games yet";
+        $("#game-empty-state p").textContent=state.view==="favorites"&&!eligible.length?"Add a favorite using the star button on any game.":state.view==="recent"&&!eligible.length?"Open a game from the library to see it here.":"Try a different game name, or clear your filters to browse the full arcade.";
         visibleGames.forEach((g) => {
           wrap.insertAdjacentHTML("beforeend", `
             <article class="card game-tile" id="${g.id}">
@@ -1348,6 +1410,7 @@ function reportSessionStorage(user){
                 <p class="game-tile-description">${g.desc}</p>
                 <span class="game-tile-play" aria-hidden="true">PLAY ↗</span>
               </a>
+              <button type="button" class="game-favorite" data-favorite-id="${g.id}" aria-label="${saved.favorites.includes(g.id)?"Remove":"Add"} ${g.title} ${saved.favorites.includes(g.id)?"from":"to"} favorites" aria-pressed="${saved.favorites.includes(g.id)}">${saved.favorites.includes(g.id)?"★ Favorited":"☆ Favorite"}</button>
             </article>
           `);
         });
@@ -1355,6 +1418,25 @@ function reportSessionStorage(user){
       }
 
       function bindFilters() {
+        $$("[data-library-view]").forEach(btn=>btn.addEventListener("click",()=>{
+          state.view=btn.dataset.libraryView;
+          renderGallery();
+        }));
+        $("#clear-recent-games").addEventListener("click",()=>{library?.clearRecent();renderGallery();$('[data-library-view="recent"]').focus();});
+        $("#gallery").addEventListener("click",event=>{
+          const favorite=event.target.closest("[data-favorite-id]");
+          if(favorite){
+            const id=favorite.dataset.favoriteId;
+            library?.toggle(id);renderGallery();
+            const next=$$("[data-favorite-id]").find(b=>b.dataset.favoriteId===id);
+            (next||$('[data-library-view="favorites"]')).focus();
+            return;
+          }
+          const link=event.target.closest(".game-tile-link");
+          if(link)library?.opened(link.closest(".game-tile")?.id);
+        });
+        window.addEventListener("storage",event=>{if(event.key===window.RetroPersonalLibrary?.key||event.key===null){library?.read();renderGallery();}});
+        window.addEventListener("pageshow",event=>{if(event.persisted){library?.read();renderGallery();}});
         const drawer = $("#filter-disclosure");
         const desktop = window.matchMedia("(min-width: 901px)");
         // Filter rail is always visible at desktop width; on phones it is
@@ -1395,6 +1477,7 @@ function reportSessionStorage(user){
           renderGallery();
         });
         $("#reset-game-browse").addEventListener("click",() => {
+          state.view="all";
           clearTags();
           search.value = "";
           state.query = "";
