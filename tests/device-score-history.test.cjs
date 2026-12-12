@@ -270,7 +270,7 @@ test("Garden records only configured growth milestones, highest first",()=>{
  assert.match(game,/record\("community-garden",1,growthScore,runId\)/);
 });
 
-test("Ferret room unlock history records real banked totals, not saved room progress",()=>{
+test("Ferret room unlock history ranks valid records and does not import legacy checkpoints",()=>{
  const stage=require("../retro-stage-history.js"),s=memory();
  assert.equal(stage.record("ferret-life",1,20,"a",s,date(1)),true);
  assert.equal(stage.record("ferret-life",1,24,"b",s,date(2)),true);
@@ -279,9 +279,7 @@ test("Ferret room unlock history records real banked totals, not saved room prog
  assert.equal(stage.record("ferret-life",2,30,"invalid",s,date(1)),false);
  s.setItem("retro-ferret-life-checkpoint-v1",JSON.stringify({version:1,room:1,stash:{apple:10,yarn:5,coin:5},speed:0,capacity:1}));
  assert.equal(stage.legacyBest("ferret-life",1,s),null);
- const game=fs.readFileSync(path.join(__dirname,"../minigame/ferret-life/main.js"),"utf8");
- assert.match(game,/currentLevelIndex < LEVELS.length - 1 && globalStash.apple >= goal.apple && globalStash.yarn >= goal.yarn && globalStash.coin >= goal.coin/);
- assert.match(game,/record\("ferret-life",1,globalStash.apple\+globalStash.yarn\+globalStash.coin,runId\)/);
+
 });
 
 test("Whack device round scores remain separate from old best and account proof",()=>{

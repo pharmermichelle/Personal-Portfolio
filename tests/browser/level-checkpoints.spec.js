@@ -206,17 +206,18 @@ test('Community Garden records new positive-decision goals but not restored grow
   await expect(page.locator('#device-history-status')).toContainText('positive decisions reach growth goals');
 });
 
-test('Ferret room transition records banked items once, not restored progress',async({page})=>{
+test('Ferret records a legacy Living Room unlock once, even after reload',async({page})=>{
   await page.addInitScript(()=>{
     if(sessionStorage.getItem('ferret-history-seeded'))return;
     sessionStorage.setItem('ferret-history-seeded','1');
     localStorage.setItem('retro-ferret-life-checkpoint-v1',JSON.stringify({version:1,room:0,stash:{apple:11,yarn:5,coin:5},speed:0,capacity:1}));
   });
   await page.goto('/minigame/ferret-life/index.html');
-  await expect(page.locator('#moveToNextLevelBtn')).toBeEnabled();
   expect(await page.evaluate(()=>RetroStageHistory.read('ferret-life',1))).toEqual([]);
-  await page.locator('#upgradeHeader').click();
-  await page.locator('#moveToNextLevelBtn').click();
+  await page.getByRole('button', { name: 'Equipment' }).click();
+  const advance = page.getByRole('button', { name: 'Move to Dining Room' });
+  await expect(advance).toBeEnabled();
+  await advance.click();
   const records=await page.evaluate(()=>RetroStageHistory.read('ferret-life',1));
   expect(records).toHaveLength(1);
   expect(records[0].score).toBe(21);
