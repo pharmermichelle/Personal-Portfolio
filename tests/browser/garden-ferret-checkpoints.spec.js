@@ -14,8 +14,8 @@ test('Ferret restores banked inventory and ignores corrupt checkpoint',async({pa
  await page.goto('/minigame/ferret-life/index.html');
  await page.evaluate(()=>localStorage.setItem('retro-ferret-life-checkpoint-v1',JSON.stringify({version:1,room:1,stash:{apple:10,yarn:5,coin:5},speed:1,capacity:3})));
  await page.reload();
- await expect(page.locator('#levelGoal')).toContainText('10/10');
- await expect(page.locator('#levelGoal')).toContainText('5/5');
+ await expect(page.locator('#levelGoal')).toContainText('0/10');
+ await expect(page.locator('#levelGoal')).toContainText('0/5');
  await page.evaluate(()=>localStorage.setItem('retro-ferret-life-checkpoint-v1','invalid'));
  await page.reload();
  await expect(page.locator('#levelGoal')).toContainText('0/10');

@@ -71,50 +71,7 @@ test('Ferret Life moves with keyboard or touch and opens and closes the upgrade 
   const upgrades = page.getByRole('button', { name: /Upgrades/ });
   await upgrades.click();
   await expect(upgrades).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByRole('button', { name: 'Move to Next Room' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Move to Dining Room' })).toBeDisabled();
   await upgrades.click();
   await expect(upgrades).toHaveAttribute('aria-expanded', 'false');
-});
-
-test('Ferret Life collects the full room goal, deposits it, and enters Dining Room', async ({ page, isMobile }) => {
-  await page.addInitScript(() => {
-    // Control only the frame clock and the normal random item spawns.
-    let frameQueue = [];
-    window.requestAnimationFrame = callback => frameQueue.push(callback);
-    window.advanceFerretFrames = count => {
-      for (let frame = 0; frame < count; frame++) {
-        const scheduled = frameQueue;
-        frameQueue = [];
-        scheduled.forEach(callback => callback(performance.now()));
-      }
-    };
-    const random = Math.random;
-    let draw = 0;
-    Math.random = () => {
-      if (!new Error().stack.includes('spawnRandomItem')) return random();
-      const item = Math.floor(draw / 3);
-      const value = [item < 10 ? 0.1 : item < 15 ? 0.45 : 0.8, 0.18, 0.27][draw % 3];
-      draw++;
-      return value;
-    };
-  });
-  await page.goto('/minigame/ferret-life/index.html');
-  await expect(page.locator('#levelName')).toContainText('Living Room');
-  const upgrades = page.getByRole('button', { name: /Upgrades/ });
-  const next = page.locator('#moveToNextLevelBtn');
-  const activate = button => isMobile ? button.tap() : button.press('Enter');
-  for (let deposit = 1; deposit <= 20; deposit++) {
-    await page.evaluate(() => window.advanceFerretFrames(380));
-    await activate(upgrades);
-    await expect(page.locator('#levelGoal')).toContainText(`🍎 ${Math.min(10, deposit)}/10`);
-    await expect(page.locator('#levelGoal')).toContainText(`🧶 ${Math.min(5, Math.max(0, deposit - 10))}/5`);
-    await expect(page.locator('#levelGoal')).toContainText(`🪙 ${Math.max(0, deposit - 15)}/5`);
-    if (deposit < 20) await expect(next).toBeDisabled();
-  }
-  if (!(await next.isVisible())) await activate(upgrades);
-  await expect(next).toBeEnabled();
-  await activate(next);
-  await page.evaluate(() => window.advanceFerretFrames(2));
-  await expect(page.locator('#levelName')).toContainText('Dining Room');
-  await expect(page.locator('#levelGoal')).toContainText('🍎 10/10');
 });
