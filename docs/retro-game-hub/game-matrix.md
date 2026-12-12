@@ -126,3 +126,8 @@ Historical source matrix retained. For current 33-title QA, consult [Session 2 t
 [December 11 consolidation and verification](./december-11-infrastructure-release-sprint.md#december-11-consolidation) · [Mobile owner acceptance](./owner-acceptance-2026-12-11.md).
 
 - **Proof QA, December 11 continuation**. Cake restored-win startup was corrected on the XP integration branch. Cake and Inbox passed isolated guest browser runs. The exact-head and scope record distinguishes these runs from live account evidence. [Continuation evidence](./pre-codex-reset-handoff-2026-12-11.md#continuation-after-reset)
+
+
+## December 12 single-Codex-thread reset addendum
+
+**Current release coordination and exact PR heads:** [single-Codex reset handoff](./single-codex-reset-handoff-2026-12-12.md). This is the superseding operational handoff for the one-thread workflow. Historical inventory, scores and testing evidence above remain retained for traceability; do not treat them as fresh release approval. New draft candidates include Ferret #159, Coastline #166, Plinko #167/#169, Solitaire #171/#173, Rink #168, Grass Snake #170, Brick #172, Tic-Tac-Toe #174 and Cut the Cheese #175. Browser/emulated/seeded tests are distinct from physical Android and real hosted Auth acceptance. No gameplay PR or production SQL was merged or deployed as part of this documentation update.
