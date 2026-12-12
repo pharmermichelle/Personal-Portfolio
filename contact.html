@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="portfolio-contact.css" />
   </head>
   <body>
+    <a class="contact-skip-link" href="#main-content">Skip to main content</a>
     <nav class="site-nav portfolio-nav" aria-label="Main navigation">
       <div class="nav-inner">
         <a href="index.html" class="nav-logo" aria-label="michellew.io home">
@@ -46,72 +47,74 @@
       </div>
     </nav>
 
-    <section class="hero split-hero">
-      <div class="hero-inner">
-        <div class="hero-text">
-          <span class="hero-badge"
-            >CONTACT · COLLABORATION · OPPORTUNITIES</span
-          >
-
-          <h1>Let’s connect about roles, projects, or ideas.</h1>
-
-          <p class="tagline">
-            I’m open to opportunities in healthcare workflows, community
-            support, live ops, event operations, sports environments, web tools,
-            and product-adjacent work.
-          </p>
-
-          <div class="hero-buttons">
-            <a href="#contact-form" class="button button-filled"
-              >Send a Message →</a
+    <main id="main-content" tabindex="-1">
+      <section class="hero split-hero">
+        <div class="hero-inner">
+          <div class="hero-text">
+            <span class="hero-badge"
+              >CONTACT · COLLABORATION · OPPORTUNITIES</span
             >
-            <a href="resume.html" class="button button-outline"
-              >View Resume →</a
-            >
+
+            <h1>Let’s connect about roles, projects, or ideas.</h1>
+
+            <p class="tagline">
+              I’m open to opportunities in healthcare workflows, community
+              support, live ops, event operations, sports environments, web tools,
+              and product-adjacent work.
+            </p>
+
+            <div class="hero-buttons">
+              <a href="#contact-form" class="button button-filled"
+                >Send a Message →</a
+              >
+              <a href="resume.html" class="button button-outline"
+                >View Resume →</a
+              >
+            </div>
+          </div>
+
+          <div class="hero-image">
+            <img src="images/selfie-480.webp" alt="Michelle Waite headshot" width="480" height="481" decoding="async" />
+          </div>
+
+          <div class="hero-tags">
+            <span class="hero-tag">Healthcare Workflows</span>
+            <span class="hero-tag">Live Events</span>
+            <span class="hero-tag">Community Support</span>
+            <span class="hero-tag">Web Tools</span>
           </div>
         </div>
+      </section>
 
-        <div class="hero-image">
-          <img src="images/selfie-480.webp" alt="Michelle Waite headshot" width="480" height="481" decoding="async" />
-        </div>
-
-        <div class="hero-tags">
-          <span class="hero-tag">Healthcare Workflows</span>
-          <span class="hero-tag">Live Events</span>
-          <span class="hero-tag">Community Support</span>
-          <span class="hero-tag">Web Tools</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="contact-form" id="contact-form">
-      <h2>Contact Me</h2>
-      <p>
-        I’m always open to new opportunities and collaborations. Whether you
-        have a project in mind or just want to chat about games, tech, or
-        community, feel free to reach out!
-      </p>
-      <p>
-        Fill out the form below, and I’ll get back to you as soon as possible.
-        You can also email me directly at
-        <a href="mailto:michelle@michellew.io">michelle@michellew.io</a>.
-      </p>
-      <form action="https://formspree.io/f/mrbqkrdq" method="POST">
-        <div class="form-group">
-          <label for="name">Your Name</label>
-          <input type="text" id="name" name="name" required />
-        </div>
-        <div class="form-group">
-          <label for="email">Your Email</label>
-          <input type="email" id="email" name="email" required />
-        </div>
-        <div class="form-group">
-          <label for="message">Your Message</label>
-          <textarea id="message" name="message" rows="4" required></textarea>
-        </div>
-        <button type="submit" class="button">Send Message</button>
-      </form>
-    </section>
+      <section class="contact-form" id="contact-form">
+        <h2>Contact Me</h2>
+        <p>
+          I’m always open to new opportunities and collaborations. Whether you
+          have a project in mind or just want to chat about games, tech, or
+          community, feel free to reach out!
+        </p>
+        <p>
+          Fill out the form below, and I’ll get back to you as soon as possible.
+          You can also email me directly at
+          <a href="mailto:michelle@michellew.io">michelle@michellew.io</a>.
+        </p>
+        <form action="https://formspree.io/f/mrbqkrdq" method="POST">
+          <div class="form-group">
+            <label for="name">Your Name</label>
+            <input type="text" id="name" name="name" required />
+          </div>
+          <div class="form-group">
+            <label for="email">Your Email</label>
+            <input type="email" id="email" name="email" required />
+          </div>
+          <div class="form-group">
+            <label for="message">Your Message</label>
+            <textarea id="message" name="message" rows="4" required></textarea>
+          </div>
+          <button type="submit" class="button">Send Message</button>
+        </form>
+      </section>
+    </main>
 
     <footer>
       <div class="footer-grid">
