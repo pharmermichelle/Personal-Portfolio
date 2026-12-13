@@ -197,3 +197,18 @@ canvas { border-color:#755039; background:#efd4aa; }
 .ferret-touch-controls button { background:#395b50; color:#fff8e5; }
 .ferret-touch-controls button:active { background:#223e35; }
 .ferret-touch-controls button:focus-visible,#upgradeHeader:focus-visible { outline:3px solid #a44b1c; outline-offset:2px; }
+
+#humanAlert:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+  background: #ffe3a7;
+  color: #492914;
+}
+#humanAlert[data-safe="true"] { background: #cbebdc; color: #123e33; }
+#hideNow { min-height: 46px; min-width: 54px; background: #395b50; color: white; font: inherit; font-weight: bold; }
+#hideNow:focus-visible { outline: 3px solid #a44b1c; outline-offset: 2px; }
+#depositLock { padding: 6px; font-weight: bold; }
+#humanAlert:not([hidden]) ~ #movementHint { display: none; }
