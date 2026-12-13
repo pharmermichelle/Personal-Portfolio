@@ -1,4 +1,4 @@
-// main.js
+import { newVisit, nooks, warning, entry, exit, duration, drawNooks, drawVisitor } from "./visitor.js?v=1";
 import { TILE_SIZE, TILE } from "./maps.js?v=house-122";
 
 const canvas = document.getElementById("gameCanvas");
@@ -24,6 +24,10 @@ function chapterNumber() {
 }
 
 function visitRoom(index) {
+  if (alertActive() && player.inventory.length) {
+    lockNotice.textContent = "Finish hiding before taking your backpack to another room. Close Equipment to resume.";
+    return;
+  }
   depositInventory();
   looseByRoom[currentLevelIndex] = collectibles;
   furthestRoom = Math.max(index, furthestRoom);
@@ -460,11 +464,6 @@ function setupControls() {
       button.addEventListener(type, event => touchDirections.delete(event.pointerId));
     }
   }
-  window.addEventListener("blur", () => {
-    stopPointerMovement();
-    touchDirections.clear();
-    for (const key of Object.keys(keys)) delete keys[key];
-  });
 }
 
 // --- Utility ---
@@ -503,7 +502,7 @@ export function showActionMessage(text) {
 }
 
 function gotoLevel(idx) {
-  stopPointerMovement();
+  suspendVisit();
   wasInCage = false;
   currentLevelIndex = idx;
   currentRoom = LEVELS[currentLevelIndex].room;
@@ -525,7 +524,9 @@ function gotoLevel(idx) {
 let upgradePanelOpen = false;
 
 function openUpgradePanel() {
-  stopPointerMovement();
+  suspendVisit();
+  lockNotice.textContent = "Human alert paused. Deposits are locked until the human leaves. Close Equipment to resume.";
+  lockNotice.hidden = !alertActive();
   upgradePanelOpen = true;
   document.getElementById("upgradeHeader").setAttribute("aria-expanded", "true");
   const panel = document.getElementById("upgradePanel");
@@ -536,6 +537,8 @@ function openUpgradePanel() {
 }
 
 function closeUpgradePanel() {
+  suspendVisit();
+  lockNotice.hidden = true;
   upgradePanelOpen = false;
   document.getElementById("upgradeHeader").setAttribute("aria-expanded", "false");
   document.getElementById("upgradePanel").style.display = "none";
@@ -702,6 +705,7 @@ function isInCage(p) {
 }
 
 function depositInventory() {
+  if (alertActive()) return;
   if (player.inventory.length > 0) {
     for (const item of player.inventory) {
       if (globalStash[item] !== undefined) {
@@ -998,15 +1002,147 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawTiles();
   drawDecorations();
+  if (alertActive()) drawNooks(ctx, currentRoom.name, TILE_SIZE);
   drawItemPads();
   drawItems();
+  if (alertActive()) drawVisitor(ctx, visit);
   drawPlayer();
 }
 
-function gameLoop() {
+// Transient only. No timers or encounter data are written to checkpoints.
+let visit = newVisit();
+let lastFrame;
+let grace = 0;
+let escapeRoute;
+let boardVisible = true;
+let blurred = false;
+const alertBar = document.getElementById("humanAlert");
+const lockNotice = document.getElementById("depositLock");
+const alertActive = () => visit.elapsed >= -warning;
+
+function sheltered() {
+  if (isInCage(player)) return true;
+  const col = Math.floor((player.x + player.w / 2) / TILE_SIZE);
+  const row = Math.floor((player.y + player.h / 2) / TILE_SIZE);
+  return nooks[currentRoom.name].some(([x, y]) => x === col && y === row);
+}
+
+function clearMovement() {
+  stopPointerMovement();
+  touchDirections.clear();
+  for (const key of Object.keys(keys)) delete keys[key];
+}
+
+function suspendVisit() {
+  lastFrame = undefined;
+  clearMovement();
+  if (alertActive()) grace = 2000;
+}
+
+function hideNearby() {
+  if (!alertActive() || sheltered() || visit.caught) return;
+  clearMovement();
+  const targets = nooks[currentRoom.name].map(([col, row]) => ({
+    x: col * TILE_SIZE + 8, y: row * TILE_SIZE + 8,
+  }));
+  targets.push({ x: currentRoom.cageRect.x, y: player.y });
+  let shortest = Infinity;
+  for (const target of targets) {
+    const path = pathTo(target);
+    if (!path.length) continue;
+    let distance = 0, from = player;
+    for (const point of path) {
+      distance += Math.hypot(point.x - from.x, point.y - from.y);
+      from = point;
+    }
+    if (distance < shortest) {
+      shortest = distance;
+      route = path;
+    }
+  }
+  // Keep the route identity: a manual input replaces it and ends the assist.
+  if (visit.elapsed < 0) escapeRoute = route;
+}
+
+function updateAlert() {
+  const active = alertActive();
+  if (alertBar.hidden === active) alertBar.hidden = !active;
+  if (!active) lockNotice.hidden = true;
+  if (!active) return;
+  const safe = sheltered();
+  const t = visit.elapsed;
+  const message = visit.caught ? "Busted! Your backpack was emptied!" :
+    t < 0 ? "Footsteps! Human incoming!" : t < entry ? "Human entering!" :
+    t < exit ? "Human watching!" : "Human leaving!";
+  const hint = safe ? "Safely hidden" : t < exit && !visit.caught ? "Reach HIDE or the cage" : "All clear";
+  const timer = grace ? "Resuming…" : t < 0 ? Math.ceil(-t / 1000) + "s" : "";
+  if (alertBar.dataset.safe !== String(safe)) alertBar.dataset.safe = String(safe);
+  for (const [id, text] of [["visitorMessage", message], ["visitTime", timer],
+      ["hideState", hint + " · Deposits locked"]]) {
+    const el = document.getElementById(id);
+    if (el.textContent !== text) el.textContent = text;
+  }
+}
+
+function advanceVisit(ms) {
+  if (grace > 0) {
+    grace = Math.max(0, grace - ms);
+  } else {
+    visit.elapsed += ms;
+  }
+  if (!alertActive()) return;
+  // Movement advances by updates, while the warning uses real time. On slow
+  // devices let an uninterrupted warning-time escape finish before observation.
+  if (visit.elapsed >= entry && escapeRoute === route && route.length) {
+    visit.elapsed = entry - 1;
+  }
+  if (visit.elapsed >= duration) {
+    escapeRoute = undefined;
+    visit = newVisit();
+    visit.elapsed += duration; // Measure intervals from arrival to arrival.
+    if (isInCage(player) && player.inventory.length) depositInventory();
+    updateAlert();
+    return;
+  }
+  if (!grace && visit.elapsed >= entry && visit.elapsed < exit && !visit.caught && !sheltered()) {
+    visit.caught = true;
+    clearMovement();
+    player.inventory = [];
+    updateInventoryDisplay();
+    player.x = currentRoom.cageRect.x + 8;
+    player.y = currentRoom.cageRect.y + 8;
+    wasInCage = true;
+  }
+  updateAlert();
+}
+
+document.getElementById("hideNow").addEventListener("click", hideNearby);
+window.addEventListener("blur", () => { blurred = true; suspendVisit(); });
+window.addEventListener("focus", () => { blurred = false; });
+document.addEventListener("visibilitychange", suspendVisit);
+new IntersectionObserver(([record]) => {
+  boardVisible = record.isIntersecting;
+  if (!boardVisible) suspendVisit();
+}).observe(canvas);
+
+const sharePanel = document.getElementById("retro-arcade-header")?.shadowRoot?.getElementById("retro-share-panel");
+
+function gameLoop(now) {
+  requestAnimationFrame(gameLoop);
+  if (document.hidden || blurred || upgradePanelOpen || !boardVisible || sharePanel?.hidden === false ||
+      document.querySelector('dialog[open], [role="dialog"]:not([hidden]):not([aria-hidden="true"])')) {
+    if (lastFrame !== undefined) suspendVisit();
+    return;
+  }
+  if (now !== undefined && now !== lastFrame) {
+    const ms = lastFrame === undefined ? 0 : now - lastFrame;
+    lastFrame = now;
+    // A suspended frame must not fast-forward through the warning.
+    if (ms > 250) suspendVisit();
+    else advanceVisit(ms);
+  }
   update();
   draw();
-  requestAnimationFrame(gameLoop);
 }
 
 window.addEventListener("DOMContentLoaded", () => {

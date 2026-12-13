@@ -15,7 +15,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ferret Game</title>
-    <link rel="stylesheet" href="style.css?v=mobile-1" />
+    <link rel="stylesheet" href="style.css?v=human-1" />
   
   <!-- Shared Retro Games Hub navigation -->
   <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="ferret-life" data-layout="normal" defer></script>
@@ -35,6 +35,11 @@
       <canvas id="gameCanvas" width="768" height="512" aria-label="Ferret Life board" aria-describedby="movementHint"></canvas>
       <div id="ferretStatus">
         <div id="levelName"></div>
+        <div id="humanAlert" hidden>
+          <div><strong id="visitorMessage" role="status" aria-atomic="true"></strong> <span id="visitTime"></span>
+            <div id="hideState" role="status"></div></div>
+          <button type="button" id="hideNow">Hide</button>
+        </div>
         <div id="inventoryDisplay"></div>
         <div id="progress"></div>
         <div id="stash"></div>
@@ -51,6 +56,7 @@
 
     <div id="upgradeTopBar" data-arcade-gameplay="">
       <button type="button" id="upgradeHeader" aria-expanded="false" aria-controls="upgradePanel">🛠️ Equipment &amp; chapter goals</button>
+      <div id="depositLock" role="status" hidden>Human alert paused. Deposits are locked until the human leaves. Close Equipment to resume.</div>
 
       <div id="upgradePanel">
         <!-- Column 1: Level Completion (static so updateLevelSummary() can target #levelGoal) -->
@@ -89,6 +95,6 @@
       </script>
     </section>
 
-    <script src="main.js?v=house-122" type="module" defer></script>
+    <script src="main.js?v=human-1" type="module" defer></script>
   </body>
 </html>
