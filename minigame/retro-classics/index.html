@@ -293,7 +293,42 @@ function renderRps(){arena.replaceChildren();const labels=["Rock","Paper","Sciss
 const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 function winner(){for(const [a,b,c] of lines)if(board[a]&&board[a]===board[b]&&board[a]===board[c])return board[a];return board.every(Boolean)?"draw":null}
 function conclude(w){done=true;add(Number(w==="X"),w==="draw"?"Draw.":w==="X"?"You win!":"Computer wins.")}
-function renderBoard(){arena.replaceChildren();const grid=document.createElement("div");grid.className="board";board.forEach((v,i)=>{const b=button(v||"·",()=>{if(done||board[i]||round>=max)return;board[i]="X";let w=winner();if(w)conclude(w);else{const empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);board[empty[randomInt(empty.length)]]="O";w=winner();if(w)conclude(w);else say("Your turn.")}renderBoard()},done||!!v||round>=max);b.setAttribute("aria-label","Cell "+(i+1)+": "+(v||"empty"));grid.append(b)});arena.append(grid);if(done&&round<max)actions([["Next board",()=>{board=Array(9).fill("");done=false;say("Your turn.");renderBoard()}]])}
+function renderBoard(){
+  arena.replaceChildren();
+  const grid=document.createElement("div");
+  grid.className="board";
+  board.forEach((v,i)=>{
+    const b=button(v||"·",event=>{
+      if(done||board[i]||round>=max)return;
+      board[i]="X";
+      let w=winner();
+      if(w)conclude(w);
+      else{
+        const empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);
+        board[empty[randomInt(empty.length)]]="O";
+        w=winner();
+        if(w)conclude(w);
+        else say("Your turn.");
+      }
+      renderBoard();
+      // Rebuilding the grid removes the keyboard user's focused button.
+      if(event.detail===0){
+        const next=arena.querySelector(".board button:enabled, .actions button:enabled");
+        (next||$("reset")).focus();
+      }
+    },done||!!v||round>=max);
+    b.setAttribute("aria-label","Cell "+(i+1)+": "+(v||"empty"));
+    grid.append(b);
+  });
+  arena.append(grid);
+  if(done&&round<max)actions([["Next board",event=>{
+    board=Array(9).fill("");
+    done=false;
+    say("Your turn.");
+    renderBoard();
+    if(event.detail===0)arena.querySelector(".board button").focus();
+  }]]);
+}
 let cornPanel, cornRecordClient, cornRecordOwner, cornRecordRevision=0, cornRecordStage="";
 async function refreshCornRecord(){
  const revision=++cornRecordRevision,client=window.retroArcadeSupabaseClient;
