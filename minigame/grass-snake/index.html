@@ -326,9 +326,18 @@ function frame(now){
  paint();
  requestAnimationFrame(frame);
 }
-document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>{
- const d=b.dataset.dir;turnTo(d==="right"?1:d==="left"?-1:0,d==="down"?1:d==="up"?-1:0);
-}));
+document.querySelectorAll("[data-dir]").forEach(button=>{
+ const d=button.dataset.dir;
+ const steer=()=>turnTo(d==="right"?1:d==="left"?-1:0,d==="down"?1:d==="up"?-1:0);
+ // A swipe followed by a tap can produce a touch release without a click.
+ button.addEventListener("pointerup",event=>{
+  if(event.pointerType!=="touch"||!event.isPrimary)return;
+  if(document.elementFromPoint(event.clientX,event.clientY)===button)steer();
+ });
+ button.addEventListener("click",event=>{
+  if(event.pointerType!=="touch")steer();
+ });
+});
 window.addEventListener("keydown",e=>{
  const d={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]}[e.code];
  if(d){if(state==="running")e.preventDefault();turnTo(...d);}else if(e.code==="Space"&&!e.repeat){if(state==="running"||state==="paused"){e.preventDefault();el("pause").click();}}

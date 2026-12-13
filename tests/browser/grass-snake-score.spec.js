@@ -73,6 +73,7 @@ for (const width of [320, 390, 1280]) {
       for (let x = 12; x < 12 + count; x++) {
         await page.evaluate(x => snakeTest.bug(x, 12), x);
         await tick();
+        await expect(page.locator('#bugs')).toHaveText(String(x - 11));
       }
       await page.evaluate(() => snakeTest.bug(0, 0));
       await expect(page.locator('#bugs')).toHaveText(String(count));
@@ -108,6 +109,16 @@ for (const width of [320, 390, 1280]) {
     });
     expect(wrapped).toEqual({ x: 0, y: 12 });
     await expect(page.locator('#bugs')).toHaveText('0');
+    if (isMobile) {
+      // Mix swipe and button input after replay, including a suppressed click.
+      const down = page.locator('[data-dir=down]');
+      await down.evaluate(button => button.addEventListener('click', event => event.stopImmediatePropagation(),
+        { capture: true, once: true }));
+      await down.tap();
+      await tick();
+      expect(await page.evaluate(() => snakeTest.head())).toEqual({ x: 0, y: 13 });
+      await expect(page.locator('#bugs')).toHaveText('0');
+    }
     await page.reload();
     await expect(page.locator('#best')).toHaveText('3');
     expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key)).toMatchObject({
