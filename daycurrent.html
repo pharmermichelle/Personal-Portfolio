@@ -637,6 +637,81 @@ body:has(dialog[open]){overflow:hidden}
 #gallery select{min-height:46px}
 #vista .controls label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #vista #still{margin:0}
+/* Keep the Storms Away */
+#controls12{margin:0 0 14px;gap:7px}
+#controls12 button,#shortcuts button{border-radius:25px;border:1px solid #c7dedc;background:#ffffffed;padding:8px 16px;font-size:.93rem}
+#controls12 #prepare,#controls12 #session{background:#115e62;color:white}
+#controls12 #pending,#controls12 .occupied{background:#fff1c8;border-color:#edcd7e;color:#704215}
+#profiles{overflow-wrap:anywhere}
+#shortcuts:empty{display:none}
+#home-forecast{width:100%;display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:16px;text-align:left;font-weight:400;margin:16px auto;background:white;padding:16px}
+#home-forecast strong{display:block;letter-spacing:-.02em}
+#home-forecast .grow>strong{font-size:1.12rem;color:#165666}
+#forecast-tip{display:block;font-size:.94rem;margin:4px 0}
+.sky-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sky-tile{display:grid;gap:3px;padding:12px 5px;justify-items:center;border-radius:16px;text-align:center;background:linear-gradient(#c9eff9,#f3fbfa);color:#154153;transition:background-color .6s}
+.sky-tile small{font-size:.83rem}
+.sky-tile strong{font-size:.94rem}
+.sky-icon{display:block;position:relative;width:50px;height:32px;margin:2px 0}
+.sky-icon:before,.sky-icon:after{content:"";position:absolute}
+.sky-icon:before{top:0;left:12px;width:24px;height:24px;border-radius:50%;background:#ffcc59;box-shadow:0 0 0 4px #fff7c4ac}
+.sky-icon:after{width:31px;height:12px;bottom:4px;left:17px;background:#fff;box-shadow:0 3px 0 #93b9c8,6px -6px 0 -1px white,-8px -3px 0 -2px white;border-radius:20px}
+.sky-tile[data-level="0"] .sky-icon:after{display:none}
+.sky-tile[data-level="2"] .sky-icon:after{left:11px}
+.sky-tile:is([data-level="3"],[data-level="4"],[data-level="5"],[data-level="6"]){background:#d9e6f1}
+.sky-tile:is([data-level="3"],[data-level="4"],[data-level="5"],[data-level="6"]) .sky-icon:before{background:#87a8c4;box-shadow:10px 1px #87a8c4,-10px 2px #86a8c3;border-radius:12px;height:17px}
+.sky-tile:is([data-level="4"],[data-level="5"],[data-level="6"]) .sky-icon{border-bottom:3px dotted #3382ab}
+#dayboard.single{grid-template-columns:1fr}
+#dayboard.single #today-items{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+#today-actions{gap:5px}
+#task-options{padding:8px 12px;background:#f3faf9;border-radius:14px}
+#studio .line .grow{min-width:0}
+#studio .line small{font-size:.9rem}
+#timer-display{font-size:1.7rem;font-variant-numeric:tabular-nums}
+#session{font-variant-numeric:tabular-nums}
+#studio .receipt{overflow-wrap:anywhere}
+#extras button{min-height:46px}
+body.kid main>:not(svg,header,#controls12,#chores,#feedback,#warning,.footer),body.kid header>:not(.brand),body.kid #controls12>:not(#profiles){display:none!important}
+body.kid #feedback #undo{display:none}
+body.kid #chores{position:relative;padding:24px;border-radius:24px;background:linear-gradient(#c3ecff,#d9f5eb 60%,#faefd2);overflow:hidden}
+#chores:before{content:"";position:absolute;right:22px;top:18px;width:48px;height:48px;background:#ffda77;border-radius:50%;box-shadow:0 0 0 9px #fff5bb99}
+#chores h2{padding-right:60px;font-size:1.55rem}
+#chores>p{margin:10px 0}
+.chore-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.chore{padding:16px;background:#fffefa;border-radius:22px;box-shadow:0 5px 12px #13576314;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;min-width:0}
+.chore .glass{width:90px;height:90px}
+.chore h3{font-size:1.3rem;margin:0;max-width:100%}
+.chore button{font-size:1.12rem;min-height:56px;width:100%;margin-top:auto}
+.chore details{width:100%;text-align:left}
+#scene .cloud{transition:opacity 2s,transform 3s ease-in-out}
+#scene[data-weather=clearing] .cloud,#scene[data-weather=rainbow] .cloud{transform:translateX(-80px);opacity:.3}
+#scene[data-weather=clearing] .second,#scene[data-weather=rainbow] .second{transform:translateX(90px)}
+#scene[data-weather=clearing] .sun{filter:drop-shadow(0 0 16px #fff6ba)}
+#scene[data-weather=rainbow] #district{filter:brightness(1.1)}
+#scene:is([data-weather=heavy],[data-weather=storm]) :is(.cruise,.sprigs){animation-play-state:paused}
+@media(max-width:880px){
+ #home-forecast{grid-template-columns:1fr;gap:10px}
+ #controls12{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #controls12 button{font-size:.85rem;padding:6px 4px}
+ #controls12 #profiles{max-width:100%}
+ .kid #controls12{display:flex}
+}
+@media(max-width:600px){
+ .sky-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sky-tile{padding:9px 4px}
+ #home-forecast{padding:12px}
+ .kid #chores{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#controls12 button{display:inline-flex;justify-content:center;align-items:center;gap:5px}
+#controls12 .icon{height:17px;width:17px}
+@media(max-width:360px){#controls12 button{font-size:.8rem}#controls12 .icon{height:15px;width:15px}}
+.kid #profiles:before{content:'Switch · ';font-weight:400}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#delay{border:0;border-radius:20px;color:inherit;background:#f6fbfb;width:min(94vw,480px);max-height:92dvh;overflow-wrap:anywhere}
+#delay form{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#delay .field input{min-width:0}
+#delay::backdrop{background:#143a4a88}
 </style>
 </head>
 <body>
@@ -654,15 +729,21 @@ body:has(dialog[open]){overflow:hidden}
 <button id="go-tasks">Tasks</button><button id="go-inbox">Inbox</button><button id="go-horizon">Plan</button>
 <button id="more" popovertarget="extras">Explore</button><button id="prefs" aria-expanded="false">Settings</button>
 </nav>
-<div popover id="extras"><button id="immerse">World View</button><button id="routines">Routines</button><button id="balance">Life balance</button><button id="journal">Collection journal</button><button id="go-progress">Progress</button><button id="go-gallery">Collection</button><button id="go-worlds">Worlds</button><button id="go-history">History</button></div>
+<div popover id="extras"><button id="timer-start">Focus timer</button><button id="goals">Personal goals</button><button id="hours">Availability</button><button id="layout">Dashboard</button><button id="immerse">World View</button><button id="routines">Routines</button><button id="balance">Life balance</button><button id="journal">Collection journal</button><button id="go-progress">Progress</button><button id="go-gallery">Collection</button><button id="go-worlds">Worlds</button><button id="go-history">History</button></div>
 <button class="primary" id="new">New task</button></header>
-<p role="alert" id="warning"></p>
+<p role="alert" id="warning"></p><div id="controls12" class="controls" aria-label="Household and planning">
+<button id="profiles">Household</button><button id="prepare">Stay Ahead</button><button id="reminders">Reminders</button>
+<button id="reset-day">Clear the Skies</button><button id="pending" hidden></button><button id="session" hidden></button>
+</div>
+<section id="chores" hidden aria-label="Chore Mode"></section>
+
 <section class="panel" id="welcome"><h2>Make room for a brighter day.</h2>
 <p>Each task fills a bucket as its deadline approaches. Select the circle beside a priority to pour it out.</p>
 <details><summary>How Daycurrent works</summary><p>Flexible repeats refill from completion. Fixed dates stay on schedule. Workload shapes the weather. Each pour earns 10 Flow Points toward worlds and designs. Tasks stay in this browser. Export a backup before clearing it.</p></details>
 <div class="controls"><button id="choose" class="primary">Try a template</button><button id="begin">Start empty</button><button id="skip">Skip</button></div></section>
 <section id="settings"  class="panel" hidden>
 <h2>Settings &amp; data</h2>
+<div class="controls"><button id="dashboard-settings">Dashboard</button><button id="schedule-settings">Availability</button><button id="reminder-settings">Reminders</button><button id="family-settings">Household</button></div>
 <div class="fields"><label>Lighting<select id="light"><option value="auto">Local time</option><option value="day">Always daytime</option><option value="night">Always nighttime</option></select></label>
 <label>Motion<select id="motion"><option value="full">Standard</option><option value="gentle">Gentle</option><option value="off">Reduced motion</option></select></label></div>
 <div class="controls"><label><input type="checkbox" id="plain">Productivity only</label><label><input type="checkbox" id="list">List mode</label>
@@ -804,7 +885,9 @@ body:has(dialog[open]){overflow:hidden}
 </div><section id="today-panel" class="panel" aria-labelledby="today-title">
 <div class="today-heading"><div><p id="date-line"></p><h2 id="today-title">Daily priorities</h2><p id="today-summary"></p></div><div id="today-actions"><button id="rhythm">Daily rhythm</button><button id="today-focus" type="button">Focus</button></div></div>
 <div id="today-items"></div></section>
-</div><section class="stats" aria-label="Progress">
+</div><button class="panel" id="home-forecast"><span class="grow"><strong>Workload forecast</strong><span id="forecast-tip"></span><small>Explore Stay Ahead →</small></span><span id="horizon-weather" class="sky-strip"></span></button>
+<div id="shortcuts" class="controls"></div>
+<section class="stats" aria-label="Progress">
 <div class="stat">
 <span class="muted">Completed</span>
 <strong id="completed">0</strong>
@@ -864,6 +947,11 @@ body:has(dialog[open]){overflow:hidden}
 <label>Local due time (day schedules)<input type="time" required id="clock"></label>
 <label>Day of month<input type="number" required min="1" max="31" id="monthday"></label>
 <fieldset class="wide controls" id="weekdays"></fieldset>
+<details class="wide" id="task-options"><summary>Assignment, early completion &amp; reminders</summary>
+<div class="fields"><label>Assigned to<select id="owner"></select></label>
+<label>Early warning<select id="warning-hours"></select></label></div>
+<div class="controls"><label><input type="checkbox" id="early">Suitable for early suggestions</label>
+<label><input type="checkbox" id="needs-review">Review child submissions</label></div></details>
 <label class="wide">Optional steps · one per line<textarea rows="3" id="checks" maxlength="3000"></textarea></label>
 <label>Category<select id="category">
 </select>
@@ -940,8 +1028,19 @@ body:has(dialog[open]){overflow:hidden}
 <p id="status" role="status"></p>
 <button id="undo" hidden>Undo</button>
 </div>
-<p class="footer"><strong>Daycurrent v1.1.0</strong> · Clearing browser data can erase your tasks. Data stays in this browser on this device. No account, analytics or cloud sync. Weather reflects task load, not your mood or real-world weather. This unlisted page is not access-controlled.</p>
-</main><dialog id="vista" aria-labelledby="vista-name">
+<p class="footer"><strong>Daycurrent v1.2.0</strong> · Clearing browser data can erase your tasks. Data stays in this browser on this device. No account, analytics or cloud sync. Weather reflects task load, not your mood or real-world weather. This unlisted page is not access-controlled.</p>
+</main>
+<dialog id="delay" aria-labelledby="delay-title">
+<form id="delay-form">
+<h2 id="delay-title">Make room in your schedule</h2>
+<p id="delay-current"></p>
+<div class="controls"><button type="button" id="delay-day">One day later</button><button type="button" id="delay-week">One week later</button></div>
+<label class="field">New local deadline<input type="datetime-local" required id="delay-time"></label>
+<p class="muted">Only this deadline moves. Fixed repeats keep their original calendar.</p>
+<p role="alert" class="danger" id="delay-error"></p>
+<div class="controls"><button class="primary" type="submit">Move deadline</button><button id="delay-back" type="button">Cancel</button></div>
+</form></dialog>
+<dialog id="vista" aria-labelledby="vista-name">
 <header><div><h2 id="vista-name"></h2><p id="vista-info" class="muted"></p></div><button id="leave" autofocus>Back to tasks</button></header>
 <div id="frame"></div>
 <div class="controls"><label class="choice"><input type="checkbox" id="still">Pause animation</label>
@@ -969,6 +1068,40 @@ const tier=t=>milestones.filter(min=>t.count>=min).length;
 const symbols=['◆','●','★','▲','♥','✿','☀','♫'];
 const palette={Teal:'#076962',Blue:'#185784',Plum:'#744577',Rust:'#974125',Forest:'#31653c'};
 const finishes=[[0,'Clear glass'],[2,'Sea porcelain'],[12,'Woven reed'],[40,'Brushed silver'],[125,'Nautical enamel'],[300,'Botanical glaze'],[750,'Crystal facets'],[1750,'Celestial gold'],[4000,'Frost lace'],[10000,'Prismatic dawn']];
+// Backward-compatible extension of schema 3. Browser permission is never imported.
+function homeDefaults(){
+ return {version:1,people:[],selected:'',goals:[],timer:null,panels:['world','today','forecast','stats'],
+  reminders:{hours:6,from:1260,to:420,categories:[]},
+  hours:{busy:60,free:120,off:[0,6],from:0,to:0,overrideDay:null,override:60}};
+}
+function validateHousehold(data,registry,check){
+ const home=data.household===undefined?homeDefaults():data.household;
+ const integer=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;
+ const label=(s,max)=>string(s,max)&&s.trim();
+ const distinct=xs=>Array.isArray(xs)&&xs.every(x=>x&&validKey(x.id))&&new Set(xs.map(x=>x.id)).size===xs.length;
+ check(home?.version===1&&distinct(home.people)&&home.people.every(p=>label(p.name,24)&&['Adult','Parent','Child'].includes(p.role)&&known(palette,p.color)&&['','☀','★','✿','◆','♫'].includes(p.avatar)),'household profiles');
+ const ids=new Set(home.people.map(x=>x.id)),owner=id=>id===''||ids.has(id);
+ check(owner(home.selected)&&distinct(home.goals)&&home.goals.every(g=>label(g.name,90)&&owner(g.owner)),'profile selection or goals');
+ const projects=new Set(home.goals.map(g=>g.id));
+ const windows=x=>x&&integer(x.from,1439)&&integer(x.to,1439);
+ const a=home.hours,r=home.reminders;
+ const hours=x=>[0,1,3,6,12,24,48].includes(x);
+ check(windows(a)&&[a.busy,a.free,a.override].every(x=>integer(x,1440))&&(a.overrideDay===null||Number.isInteger(a.overrideDay))&&Array.isArray(a.off)&&a.off.every(x=>integer(x,6)),'availability');
+ check(windows(r)&&hours(r.hours)&&Array.isArray(r.categories)&&r.categories.every(x=>x&&registry.has(x.key)&&hours(x.hours)),'reminder settings');
+ check(Array.isArray(home.panels)&&home.panels.every(k=>['world','today','forecast','stats','family','quick','projects','routine'].includes(k)),'dashboard');
+ const timer=home.timer;
+ check(timer===null||timer&&validKey(timer.id)&&data.tasks.some(t=>t.id===timer.id)&&(timer.end===null?integer(timer.remaining,240*60000):stamp(timer.end))&&(timer.announced===undefined||typeof timer.announced==='boolean'),'focus timer');
+ const assignment=t=>t&&(t.owner===undefined||owner(t.owner))&&(t.review===undefined||typeof t.review==='boolean');
+ const pending=x=>x===undefined||x&&ids.has(x.by)&&stamp(x.at);
+ const alert=x=>x===undefined||x&&string(x.key,120)&&(x.until===undefined||stamp(x.until))&&['notified','dismissed'].every(k=>x[k]===undefined||typeof x[k]==='boolean');
+ for(const t of data.tasks){
+  check(assignment(t)&&(t.goal===undefined||projects.has(t.goal))&&(t.early===undefined||typeof t.early==='boolean')&&(t.warning==null||hours(t.warning))&&alert(t.alert),'task preferences');
+  check(pending(t.pending)&&(!t.pending||t.review&&!t.archived&&t.paused==null&&(!t.owner||t.owner===t.pending.by))&&(t.note===undefined||string(t.note,140)),'chore review');
+ }
+ for(const h of data.history)check((h.contributor===undefined||owner(h.contributor))&&(h.shared===undefined||typeof h.shared==='boolean')&&pending(h.submission)&&(!h.submission||h.submissionOwner===''||h.submissionOwner===h.submission.by)&&alert(h.reminder),'household receipt');
+ for(const b of data.routines||[])check(assignment(b)&&(b.effort===undefined||integer(b.effort,1440)&&b.effort>0),'routine assignment');
+ return home;
+}
 const newData=()=>({custom:[],routines:[],layouts:{},plan:{day:0,ids:[]}});
 const validKey=id=>typeof id==='string'&&/^[\w-]{1,100}$/.test(id);
 function extensions(data,check){
@@ -982,7 +1115,7 @@ function extensions(data,check){
  return {registry,custom,routines,layouts,plan};
 }
 const defaults={effects:45,volume:24,season:'auto',light:'auto',motion:'full',list:false,plain:false,seen:false,hidden:[],sort:'urgency',sound:false,calm:false,theme:'coastal'};
-let state={...newData(),version:3,inbox:[],tasks:[],history:[],settings:{...defaults}}, editing=null, protectedSave=false, worldPreview=null;
+let state={household:homeDefaults(),...newData(),version:3,inbox:[],tasks:[],history:[],settings:{...defaults}}, editing=null, protectedSave=false, worldPreview=null;
 const stamp=v=>Number.isFinite(v)&&Math.abs(v)<3e14;
 const string=(v,max)=>typeof v==='string'&&v.length<=max;
 const known=(map,v)=>typeof v==='string'&&Object.hasOwn(map,v);
@@ -1032,7 +1165,7 @@ function validate(data){
   check(stamp(t.start)&&typeof t.repeat==='boolean'&&typeof t.archived==='boolean'&&(t.paused===undefined||stamp(t.paused)),'task timing');
   check(t.count===(counts.get(t.id)||0)&&(!t.archived||t.count>0)&&string(t.description??'',500)&&(t.effort==null||Number.isInteger(t.effort)&&t.effort>0&&t.effort<=1440)&&(t.style===undefined||t.style==='auto'||known(styles,t.style)),'task details or completion count');
  }
- return {...extra,version:3,inbox,tasks:data.tasks,history:data.history,settings:{...prefs,theme:unlockedWorld(settings.theme,data.history.length)?settings.theme:'coastal'}};
+ return {...extra,household:validateHousehold(data,registry,check),version:3,inbox,tasks:data.tasks,history:data.history,settings:{...prefs,theme:unlockedWorld(settings.theme,data.history.length)?settings.theme:'coastal'}};
 }
 function warning(text){$('warning').textContent=text}
 try{
@@ -1073,14 +1206,14 @@ function light(n){
 }
 function sky(n,weather){
  const last=state.history.at(-1);
- if(state.settings.calm)return 'sunny';
+ if(state.settings.calm||childView())return 'sunny';
  if(last?.cleared&&n>=last.at&&n-last.at<600000&&weather==='sunny')return n-last.at<120000?'clearing':'rainbow';
  return weather;
 }
 function forecast(tasks,n){
  let score=0,due=0;
  for(const t of tasks){
-  if(t.paused!=null)continue;
+  if(t.paused!=null||t.pending)continue;
   const hours=left(t,n)/H;
   if(hours<=0){due++;score+=rank[t.priority]+Math.min(2,-hours/24)}
   else if(fill(t,n)>=.8&&hours<=24)score+=rank[t.priority]*.35;
@@ -1129,17 +1262,21 @@ function completeFromButton(t,event){
  if(event.detail&&state.history.length>before)
   lastCompletionTap={time:event.timeStamp,x:event.clientX,y:event.clientY};
 }
-function complete(t){
- if(locked.has(t)||t.archived||t.paused!=null||!active().includes(t))return;
+function complete(t,approved=false){
+ if(locked.has(t)||t.archived||t.paused!=null||!everyone().includes(t))return;
+ if(approved?(!t.pending||childView()):(!mine(t)||t.pending))return;
+ if(childView()&&t.review){requestReview(t);return}
  const steps=t.steps||[];
  if(steps.some(x=>!x.done)&&!confirm('Finish with unchecked steps? Repeating checklists reset after completion.'))return;
  locked.add(t);
  setTimeout(()=>locked.delete(t),850);
  if(editing===t.id)$('cancel').click();
  const at=Date.now(),old=tier(t);
- const receipt={pin:dayGoals(at).indexOf(t.id),taskId:t.id,name:t.name,at,previous:t.start,duration:t.duration,anchor:t.anchor,rule:t.rule,
+ const receipt={submission:t.pending,submissionOwner:t.owner||'',reminder:t.alert,contributor:t.pending?.by||t.owner||household().selected,
+  shared:!t.owner&&household().people.length>0,pin:dayGoals(at).indexOf(t.id),taskId:t.id,name:t.name,at,previous:t.start,duration:t.duration,anchor:t.anchor,rule:t.rule,
   steps,repeat:t.repeat,effort:t.effort,category:t.category,ordinal:t.count+1,
   cleared:left(t,at)<=0&&!active().some(x=>x!==t&&x.paused==null&&left(x,at)<=0)};
+ delete t.pending;delete t.note;delete t.alert;
  const amount=fill(t,at);
  celebrate(t);
  if(t.repeat){
@@ -1152,7 +1289,7 @@ function complete(t){
  save();render();
  const world=Object.keys(themes).find(key=>worldMilestones[key]===state.history.length);
  const upgrade=tier(t)>old?levels[tier(t)]:null;
- const next=t.repeat?' · Next '+new Date(due(t)).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+ const next=t.repeat&&!childView()?' · Next '+new Date(due(t)).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
  const rewards=['+10 Flow Points',upgrade&&upgrade+' unlocked!',world&&themes[world]+' unlocked!'];
  message(t.name+' completed'+next+(state.settings.plain?'':' · '+rewards.filter(Boolean).join(' · ')));
  if(!state.settings.plain){
@@ -1168,7 +1305,7 @@ function complete(t){
   if(earned.length||tier(t)>old||world)$('status').classList.add('milestone');
  }
  markPour(amount,upgrade||world);playPour(!state.settings.plain&&(upgrade||world||finishes.some(([count])=>count===state.history.length)));
- $('undo').focus({preventScroll:true});
+ if(!childView())$('undo').focus({preventScroll:true});
 }
 function undoTarget(){
  const h=state.history.at(-1);
@@ -1176,13 +1313,16 @@ function undoTarget(){
 }
 function undo(){
  const t=undoTarget();
- if(!t)return;
+ if(!t||childView())return;
+ if(t.pending){message('Review the pending chore first.');return}
  if(t.paused!=null&&!confirm('Undo also restores the previous active schedule and ends this task’s pause. Continue?'))return;
  if(editing===t.id)$('cancel').click();
  locked.delete(t);lastCompletionTap=null;
  const h=state.history.pop();
  if(h.pin>=0&&state.plan.day===localDay(h.at)&&state.plan.ids.length<3&&!state.plan.ids.includes(t.id))state.plan.ids.splice(h.pin,0,t.id);
  t.start=h.previous;
+ t.alert=h.reminder;
+ if(h.submission){t.pending=h.submission;t.owner=h.submissionOwner??t.owner;t.review=true}
  if(h.duration!=null)Object.assign(t,{duration:h.duration,anchor:h.anchor,rule:h.rule,steps:h.steps,repeat:h.repeat});
  delete t.paused;delete t.vacation;
  t.count--;t.archived=false;if(t.equip>tier(t))t.equip=null;
@@ -1212,7 +1352,7 @@ if(!diff)return 'Due now';
 const  a=Math.abs(diff), hrs=Math.ceil(a/H);
 const label=a<H?Math.max(1,Math.ceil(a/60000))+' min':hrs>=24?Math.floor(hrs/24)+'d '+hrs%24+'h':hrs+'h';
 return diff<0?'Overdue · '+label:'Due in '+label}
-function active(){return state.tasks.filter(t=>!t.archived)}
+function active(){return everyone().filter(mine)}
 const mobile=matchMedia('(max-width:700px)');
 let page=0;
 function journey(){
@@ -1223,7 +1363,7 @@ function journey(){
 }
 function updateForecast(n){
  const {due,weather}=forecast(active(),n);
- const calm=state.settings.calm;
+ const calm=state.settings.calm||childView();
  const count=state.history.length;
  if(!unlockedWorld(state.settings.theme,count))state.settings.theme='coastal';
  const displayed=worldPreview??state.settings.theme;
@@ -1298,13 +1438,27 @@ function cycle(t){
  const span=rule?.span??t.duration;
  return (rule?.mode==='fixed'?'Fixed · ':'Every ')+(span%DAY?span/H+'h':span/DAY+'d');
 }
-function postpone(t){
- const value=prompt('New deadline in local time (YYYY-MM-DDTHH:mm)',localTime(Math.max(Date.now(),due(t))+DAY));
- if(value===null)return;
- const time=Date.parse(value);
- if(!stamp(time)||localTime(time)!==value||time<=Math.max(due(t),Date.now()))return alert('Choose a later valid local deadline.');
- if(!t.rule)t.rule=legacyRule(t);
- t.anchor??=due(t);t.duration=time-t.start;save();render();message('Deadline moved. No completion recorded.');
+function postpone(t,after){
+ const dialog=$('delay'),input=$('delay-time');
+ const base=Math.max(Date.now(),due(t));
+ const choose=days=>{input.value=localTime(+localDate(base,days));$('delay-error').textContent=''};
+ choose(1);
+ $('delay-current').textContent=t.name+' · currently due '+new Date(due(t)).toLocaleString();
+ $('delay-day').onclick=()=>choose(1);$('delay-week').onclick=()=>choose(7);
+ $('delay-back').onclick=()=>dialog.close();
+ $('delay-form').onsubmit=event=>{
+  event.preventDefault();
+  const time=Date.parse(input.value);
+  if(!stamp(time)||localTime(time)!==input.value||time<=Math.max(due(t),Date.now())){
+   $('delay-error').textContent='Choose a valid local time later than now and the current deadline.';return;
+  }
+  if(!t.rule)t.rule=legacyRule(t);
+  t.anchor??=due(t);t.duration=time-t.start;
+  delete t.alert;
+  dialog.close();save();render();message('Deadline moved. No completion recorded.');
+  if(after)after();
+ };
+ dialog.showModal();
 }
 function legacyRule(t){
  const span=t?.duration??4*DAY;
@@ -1377,7 +1531,7 @@ function score(t,n){
 }
 function sorted(n){
  const sort=$('sort').value,quick=+$('quick').value,focus=$('focus').checked;
- const tasks=visibleTasks().filter(t=>(!focus&&!quick||t.paused==null&&t.start<=n)&&(!quick||t.effort&&t.effort<=quick));
+ const tasks=visibleTasks().filter(t=>(!focus&&!quick||t.paused==null&&!t.pending&&t.start<=n)&&(!quick||t.effort&&t.effort<=quick));
  tasks.sort((a,b)=>{
   const urgency=score(b,n)-score(a,n),time=left(a,n)-left(b,n);
   return (a.paused!=null)-(b.paused!=null)||
@@ -1387,6 +1541,14 @@ function sorted(n){
 }
 // Static vector paths only. Task text is kept in the adjacent accessible label.
 const glyphs={
+ prepare:'M4 16l6-6 4 4 7-9m-6 0h6v6M4 20h16',
+ reminders:'M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4M12 3V2',
+ profiles:'M12 3l10 8v10H2V11zM9 21v-8h6v8',
+ 'reset-day':'M4 12a8 8 0 1 1 16 0M2 12h7m-3 4h16M3 20h13',
+ goals:'M5 21V4q4-3 8 0t8 0v10q-4 3-8 0t-8 0',
+ 'timer-start':'M5 14a8 8 0 1 1 16 0 8 8 0 1 1-16 0M10 2h6m-3 0v4m0 8 4-4',
+ hours:'M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0m9-5v6l3 2',
+ layout:'M3 4h18v6H3zM3 14h7v7H3zM14 14h7v7h-7z',
  immerse:'M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5M7 14l4-5 3 4 2-2 2 3',
  routines:'M4 11a8 8 0 0 1 14-5l2 3m0-5v5h-5M20 13a8 8 0 0 1-14 5l-2-3m0 5v-5h5',
  balance:'M12 3v17m-5 1h10M3 6h18M6 6l-4 9h8L6 6m12 0-4 9h8l-4-9',
@@ -1516,7 +1678,7 @@ function updateBuckets(n){
   b.dataset.full=pct===100;
   b.dataset.over=t.paused==null&&left(t,n)<0;
   vesselArt(b.firstElementChild,t,pct);
-  b.querySelector('.bucket-label').textContent=t.paused!=null?'Ⅱ '+t.name:['','↓ ','• ','↑ ','! '][rank[t.priority]]+t.name;
+  b.querySelector('.bucket-label').textContent=t.pending?'✓ '+t.name:t.paused!=null?'Ⅱ '+t.name:['','↓ ','• ','↑ ','! '][rank[t.priority]]+t.name;
   b.setAttribute('aria-label',t.name+', '+t.priority+' priority, '+pct+' percent full. '+remaining(t,n)+'. View task');
  });
  existing.forEach(b=>b.remove());
@@ -1635,6 +1797,13 @@ function renderList(n){
   const category=state.custom.find(item=>item.id===t.category);
   if(category)row.style.boxShadow='inset 0 -3px '+palette[category.color];row.style.setProperty('--priority',colors[t.priority]);
   info.append(el('strong','',t.name),el('small'));
+  if(household().people.length)info.append(el('small','',personName(t.owner)+(t.review?' · Review child submissions':'')));
+  if(t.goal)info.append(el('small','',household().goals.find(g=>g.id===t.goal)?.name));
+  if(t.note)info.append(el('p','receipt',t.note));
+  if(t.pending){
+   info.querySelector('small').textContent='Waiting for review';
+   row.append(info,btn('Ready for review',householdPanel));list.append(row);continue;
+  }
   if(t.description)info.append(el('p','',t.description));
   const meter=el('div','meter'),bar=el('span');
   bar.style.background=colors[t.priority];
@@ -1649,10 +1818,11 @@ function renderList(n){
   },'toggle');
   row.append(info);
   if(t.paused==null)row.append(btn('Complete',e=>completeFromButton(t,e),'primary'));
-  if(t.paused==null)row.append(btn('Postpone',()=>postpone(t)));
+  if(t.paused==null)row.append(btn('Postpone',()=>postpone(t)),btn('Timer',()=>focusTimer(t)));
   row.append(toggle,btn('Edit',()=>openEditor(t)),btn('Delete',()=>{
    if(confirm('Delete this task? History and points remain. Undo for this task will be unavailable.')){
     if(editing===t.id)$('cancel').click();
+    if(household().timer?.id===t.id)household().timer=null;
     state.plan.ids=state.plan.ids.filter(id=>id!==t.id);state.tasks=state.tasks.filter(x=>x!==t);save();render();message('Task deleted.');$('new').focus();
    }
   },'danger'));
@@ -1677,7 +1847,7 @@ function renderHorizon(n){
  const stop=+localDate(start,length),days=new Map(),late=[];
  for(let i=0;i<length;i++)days.set(dayKey(localDate(start,i)),[]);
  for(const t of active()){
-  if(t.paused!=null||$('plan-category').value&&$('plan-category').value!==t.category)continue;
+  if(t.pending||t.paused!=null||$('plan-category').value&&$('plan-category').value!==t.category)continue;
   let end=due(t);
   if(end<n)late.push({t,end});
   if(!length)continue;
@@ -1792,7 +1962,7 @@ function dashboard(n){
 function vacation(){
  const host=$('breaks'),away=active().filter(t=>t.vacation);
  host.replaceChildren();
- const options=away.length?away:active().filter(t=>t.repeat&&t.paused==null);
+ const options=away.length?away:active().filter(t=>t.repeat&&!t.pending&&t.paused==null);
  const selected=new Set(away);
  for(const t of options){
   const label=el('label','choice'),box=el('input');box.type='checkbox';box.disabled=box.checked=!!away.length;
@@ -2054,7 +2224,8 @@ function renderWorlds(){
   const pick=btn(selected?'Current world':available?'Visit world':'Unlock at '+worldMilestones[key],()=>{
    if(!unlockedWorld(key,state.history.length))return;
    worldPreview=null;state.settings.theme=key;save();updateForecast(Date.now());renderWorlds();journey();
-   const target=state.settings.list?$('worlds'):$('scene');
+   $('view').hidden=!household().panels.includes('world');
+   const target=state.settings.list||$('view').hidden?$('worlds'):$('scene');
    target.tabIndex=-1;target.focus();target.scrollIntoView({block:'center'});
    message('Welcome to '+name+'.');
   });
@@ -2073,7 +2244,7 @@ function renderWorlds(){
    card.append(progress,el('small','',(progress.max-count)+' completions left'));
   }
   const tryWorld=btn('Preview world',()=>{
-   worldPreview=key;updateForecast(Date.now());$('scene').scrollIntoView({block:'start'});$('exit-preview').focus({preventScroll:true});
+   worldPreview=key;$('view').hidden=false;updateForecast(Date.now());$('scene').scrollIntoView({block:'start'});$('exit-preview').focus({preventScroll:true});
   },'preview-world');
   tryWorld.setAttribute('aria-label','Preview '+name);
   card.append(pick,tryWorld);
@@ -2081,7 +2252,7 @@ function renderWorlds(){
   destination.append(card);decorations(key,destination);grid.append(destination);
  }
 }
-$('exit-preview').onclick=()=>{worldPreview=null;updateForecast(Date.now());$('go-worlds').focus();$('go-worlds').click()};
+$('exit-preview').onclick=()=>{worldPreview=null;updateForecast(Date.now());renderHome(Date.now());$('go-worlds').focus();$('go-worlds').click()};
 const lines=text=>text.split('\n').map(x=>x.trim()).filter(Boolean);
 const templates={
  Household:[['Laundry',4,15,'laundry'],['Dishes',1,10,'cleaning'],['Vacuum',7,20,'cleaning'],['Change bedding',7,15],['Clean bathrooms',7,25,'cleaning'],['Grocery shopping',7,40,'errands'],['Replace air filters',90,10]],
@@ -2158,7 +2329,7 @@ function rhythm(period){
   const b=btn(name,()=>rhythm(i),period===i?'primary':'');
   b.setAttribute('aria-pressed',period===i);tabs.append(b);
  });
- const jobs=active().filter(t=>t.paused==null&&localDay(t.start)<=today).sort((a,b)=>score(b,now)-score(a,now));
+ const jobs=active().filter(t=>!t.pending&&t.paused==null&&localDay(t.start)<=today).sort((a,b)=>score(b,now)-score(a,now));
  const deadlines=jobs.filter(t=>localDay(due(t))<=today);
  const finished=state.history.filter(h=>localDay(h.at)===today);
  const mins=rows=>rows.reduce((s,x)=>s+(x.effort||0),0);
@@ -2198,12 +2369,19 @@ function rhythm(period){
   };
   const label=el(period===2?'strong':'label','choice');if(period!==2)label.append(box);label.append(t.name);
   const info=el('div','grow');info.append(label,el('small','muted',t.priority+' · '+new Date(due(t)).toLocaleString()+(t.effort?' · '+t.effort+' min':'')));
-  row.append(info,btn('Review',()=>review(t)),btn('Postpone',()=>{postpone(t);rhythm(period)}));
+  row.append(info,btn('Review',()=>review(t)),btn('Postpone',()=>postpone(t,()=>rhythm(period))));
   shelf.append(row);
  }
 }
 $('rhythm').onclick=()=>rhythm();
 const seeds=[
+ ['Before work','work',1,'Check the commute|Pack lunch|Review meetings'],
+ ['After work','home',1,'Put away bags|Plan dinner|Prepare for tomorrow'],
+ ['Weekend preparation','home',7,'Check family plans|Write a shopping list|Prepare sports gear'],
+ ['Meal preparation','home',7,'Choose meals|Shop for ingredients|Prepare lunches'],
+ ['Household maintenance','home',30,'Check filters|Review supplies|Inspect appliances'],
+ ['Pet care','home',1,'Feed the pets|Refill water|Tidy pet space'],
+ ['Little helpers','family',1,'Make your bed|Brush your teeth|Pack your school bag|Put away toys|Put clothes in the hamper|Help set the table|Put away dishes|Finish homework|Read a book'],
  ['Morning routine','health',1,'Drink water|Stretch|Plan breakfast'],
  ['Evening routine','personal',1,'Reset the kitchen|Prepare tomorrow’s bag|Read'],
  ['School morning','family',1,'Pack lunches|Check folders|Fill water bottles'],
@@ -2231,9 +2409,9 @@ function routines(){
   card.append(el('h3','',bundle.name),el('p','',bundle.items.join(' · ')),el('small','muted',categories[bundle.category]+' · '+(bundle.days?'Every '+bundle.days+' elapsed days':'One time')+' · '+(last.length?last.filter(t=>t.count).length+' of '+last.length+' completed at least once':'Ready to activate')));
   const actions=el('div','controls');
   const activate=btn(running.length?'Active · '+running.length:'Activate',()=>{
-   if(active().some(t=>t.bundle===bundle.id)||!confirm('Create '+bundle.items.length+' tasks for '+bundle.name+'?'))return;
+   if(everyone().some(t=>t.bundle===bundle.id)||!confirm('Create '+bundle.items.length+' tasks for '+bundle.name+'?'))return;
    bundle.batch=uid();
-   for(const name of bundle.items)state.tasks.push({...make(name,24*(bundle.days||1),'normal',!!bundle.days,bundle.category),bundle:bundle.id,batch:bundle.batch});
+   for(const name of bundle.items)state.tasks.push({...make(name,24*(bundle.days||1),'normal',!!bundle.days,bundle.category),owner:bundle.owner||'',review:!!bundle.review,effort:bundle.effort||10,bundle:bundle.id,batch:bundle.batch});
    save();showAll();render();routines();
   },'primary');
   activate.disabled=!!running.length;
@@ -2242,8 +2420,8 @@ function routines(){
     if(!confirm('Remove this template? Existing tasks will stay scheduled.'))return;
     state.routines=state.routines.filter(x=>x!==bundle);save();routines();
    }));
-  card.append(actions);
-  for(const t of running)card.append(btn(t.name+' · '+t.count+' done',()=>review(t)));
+  card.append(el('small','',personName(bundle.owner)+' · '+bundle.items.length*(bundle.effort||10)+' estimated min'),actions);
+  for(const t of running.filter(mine))card.append(btn(t.name+' · '+t.count+' done',()=>review(t)));
   shelf.append(card);
  }
 }
@@ -2255,12 +2433,13 @@ function editRoutine(bundle){
  items.rows=6;items.value=bundle.items.join('\n');
  days.type='number';days.min=0;days.max=365;days.value=bundle.days;
  const submit=el('button','primary','Save routine');
- form.append(field('Routine name',name),field('Category',category),field('Interval in elapsed days · 0 for one time',days),
+ const owner=members(bundle.owner??household().selected),effort=numberInput(bundle.effort||10,1),needs=tick('Review child submissions',bundle.review);
+ form.append(field('Routine name',name),field('Category',category),field('Interval in elapsed days · 0 for one time',days),...(household().people.length?[field('Assign bundle to',owner),needs]:[]),field('Estimated minutes per task',effort),
  field('One task per line · up to 30',items),el('p','muted','Edits affect future activations. Active tasks keep their schedules and can be edited in Tasks.'),submit,btn('Cancel',routines));
  form.onsubmit=e=>{
   e.preventDefault();const names=lines(items.value);
   if(!name.value.trim()||!names.length||names.length>30||names.some(x=>x.length>100)||new Set(names).size!==names.length)return alert('Enter a name and 1–30 distinct tasks, each up to 100 characters.');
-  const record={name:name.value.trim(),category:category.value,days:+days.value,items:names};
+  const record={owner:owner.value,review:needs.firstChild.checked,effort:+effort.value,name:name.value.trim(),category:category.value,days:+days.value,items:names};
   if(bundle.id)Object.assign(bundle,record);
   else state.routines.push({...record,id:uid()});
   save();routines();
@@ -2332,8 +2511,500 @@ function journal(){
  }
 }
 $('journal').onclick=$('discoveries').onclick=journal;
+// Local planning. A forecast is a projection of occurrences, never a task mutation.
+const household=()=>state.household;
+const selectedPerson=()=>household().people.find(p=>p.id===household().selected);
+const childView=()=>selectedPerson()?.role==='Child';
+const everyone=()=>state.tasks.filter(t=>!t.archived);
+const mine=t=>!household().selected||!t.owner||t.owner===household().selected;
+const availableTasks=()=>active().filter(t=>t.paused==null&&!t.pending);
+const minutes=t=>t.effort||15;
+const localMidnight=(n,offset=0)=>localDate(n,offset).setHours(0,0,0,0);
+const clockMinutes=n=>new Date(n).getHours()*60+new Date(n).getMinutes();
+const inWindow=(now,from,to)=>from<to?now>=from&&now<to:from>to&&(now>=from||now<to);
+function capacity(n){
+ const a=household().hours;
+ if(a.overrideDay===localDay(n))return a.override;
+ return a.off.includes(new Date(n).getDay())?a.free:a.busy;
+}
+function freeNow(n){
+ const a=household().hours,now=clockMinutes(n);
+ if(a.overrideDay===localDay(n))return a.override;
+ if(!a.off.includes(new Date(n).getDay())&&inWindow(now,a.from,a.to))return 0;
+ return Math.min(capacity(n),!a.off.includes(new Date(n).getDay())&&a.from<a.to&&now<a.from?a.from-now:1440-now);
+}
+function outlook(tasks,n,selected=new Set()){
+ const midnight=i=>localMidnight(n,i);
+ const days=Array.from({length:7},(_,i)=>({at:midnight(i),load:0,weight:0,events:[],budget:capacity(midnight(i))}));
+ const soon={at:n,load:0,weight:0,events:[],budget:0};
+ // Sample four hours in quarter-hours so a work block can end inside this window.
+ for(let i=0;i<16;i++)if(freeNow(n+i*H/4)>0)soon.budget+=15;
+ soon.budget=Math.min(soon.budget,capacity(n));
+ const end=Math.max(n+4*H,midnight(7));
+ for(const task of tasks){
+  if(task.paused!=null||task.archived||task.pending)continue;
+  const t={...task};
+  let projected=false;
+  function roll(at){
+   if(!t.repeat)return false;
+   const next=advance(t,at);
+   if(next<=at)return false;
+   t.start=at;t.duration=next-at;t.anchor=next;projected=true;
+   return true;
+  }
+  if(selected.has(t.id)&&!roll(n))continue;
+  while(due(t)<end){
+   const at=due(t),i=Math.max(0,localDay(at)-localDay(n));
+   const event={task,at,projected};
+   const add=day=>{
+    day.events.push(event);day.load+=minutes(t);
+    day.weight+=rank[t.priority]*.57+fill(t,n)*.65+Math.max(0,Math.min(2,(n-at)/DAY));
+   };
+   if(days[i])add(days[i]);
+   if(at<n+4*H)add(soon);
+   if(!roll(Math.max(n,at)))break;
+  }
+ }
+ function rate(day){
+  const pressure=day.weight+Math.max(0,day.events.length-1)*.55+day.load/Math.max(5,day.budget)*2;
+  const level=[0,2,4,6,9,13].filter(limit=>pressure>limit).length;
+  return {...day,level,pressure};
+ }
+ function span(label,range){
+  const peak=range.map(rate).sort((a,b)=>b.pressure-a.pressure)[0];
+  return {label,peak,events:range.flatMap(day=>day.events).sort((a,b)=>a.at-b.at),load:range.reduce((s,d)=>s+d.load,0)};
+ }
+ return [span('Next 4 hours',[soon]),span('Tomorrow',[days[1]]),span('3 days',days.slice(0,3)),span('Week',days)];
+}
+const conditions=['Clear skies','Mostly sunny','Partly cloudy','Overcast','Light rain','Showers','Stormy skies'];
+function weatherTile(window,before){
+ const card=el('span','sky-tile'),level=window.peak.level;
+ card.dataset.level=level;
+ const icon=el('span','sky-icon');icon.setAttribute('aria-hidden','true');
+ const trend=before&&before.load!==window.load?(window.load>before.load?' +':' −')+Math.abs(window.load-before.load)+' min':'';
+ card.append(el('small','',window.label),icon,el('strong','',conditions[level]),el('small','',window.load+' min'+trend));
+ if(before)card.append(el('small','muted','Was '+conditions[before.peak.level]+' · '+before.load+' min'));
+ return card;
+}
+function paintWeather(host,windows,baseline){
+ host.replaceChildren(...windows.map((w,i)=>weatherTile(w,baseline?.[i])));
+}
+function suggestions(tasks,n,mode){
+ const duration=Number(mode),limit=duration||freeNow(n);
+ const weekday=new Date(n).getDay(),sat=localMidnight(n,weekday===0?-1:6-weekday);
+ const crowd=new Map();
+ for(const t of tasks){
+  const day=localDay(due(t));crowd.set(day,(crowd.get(day)||0)+minutes(t));
+ }
+ return tasks.filter(t=>{
+  if(t.archived||t.pending||t.paused!=null||t.start>n)return false;
+  const remaining=left(t,n);
+  if(remaining>0&&(t.early===false||remaining>Math.min(48*H,t.duration*.4)))return false;
+  if(mode==='late'&&remaining>=0)return false;
+  if(mode==='tomorrow'&&localDay(due(t))!==localDay(n)+1)return false;
+  if(mode==='weekend'&&(due(t)<sat||due(t)>=localMidnight(sat,2)))return false;
+  if(duration&&!t.effort)return false;
+  return minutes(t)<=limit;
+ }).map(t=>{
+  const packed=crowd.get(localDay(due(t)))>=capacity(due(t));
+  const why=[remaining(t,n),t.priority+' priority',t.effort?t.effort+' min':'15 min assumed',Math.floor(fill(t,n)*100)+'% full'];
+  if(packed)why.push('Busy deadline day');
+  return {t,why:why.join(' · '),value:score(t,n)+fill(t,n)*3+(packed?4:0)-minutes(t)/60};
+ }).sort((a,b)=>b.value-a.value).slice(0,5);
+}
+function choice(options,value){
+ const select=el('select');
+ for(const [key,name] of options)select.add(new Option(name,key));
+ select.value=value;return select;
+}
+function tick(text,checked){
+ const label=el('label','choice'),box=el('input');box.type='checkbox';box.checked=!!checked;
+ label.append(box,text);return label;
+}
+function ahead(mode='now'){
+ studio('Stay Ahead');
+ const n=Date.now(),tasks=availableTasks(),base=outlook(tasks,n),picked=new Set();
+ const choose=choice([['now','My availability · '+freeNow(n)+' min'],...[5,10,30,60].map(x=>[x,'I have '+x+' minutes']),['tomorrow','Prepare for tomorrow'],['weekend','Prepare for the weekend'],['late','Clear overdue tasks']],mode);
+ choose.onchange=()=>ahead(choose.value);
+ const strip=el('div','sky-strip'),note=el('p','muted'),list=el('div');
+ note.setAttribute('role','status');
+ function preview(){
+  const next=picked.size?outlook(tasks,n,picked):base;
+  paintWeather(strip,next,picked.size?base:null);
+  note.textContent=picked.size?'Preview only · '+picked.size+' selected · '+tasks.filter(t=>picked.has(t.id)).reduce((s,t)=>s+minutes(t),0)+' min now. Future repeats included.':'Select tasks to preview the impact. No tasks or points will change.';
+ }
+ const details=el('details');details.append(el('summary','','What’s behind this forecast?'),el('p','muted','Local workload, not real weather. Each window shows its busiest day. Three days and week include today. Estimates assume 15 min when unknown. Overdue work counts today. Repeats assume completion on time or catching up now.'));
+ for(const w of base){
+  const peak=w.peak;
+  details.append(el('h3','',w.label+' · '+new Date(peak.at).toLocaleDateString(undefined,{weekday:'long'})+' peak'));
+  details.append(el('p','muted',peak.events.length+' deadlines · '+peak.load+' estimated min against '+peak.budget+' available. Priority, fill, lateness and clustered deadlines add pressure.'));
+  for(const {task,at,projected} of peak.events.slice(0,12))details.append(el('p','',task.name+' · '+new Date(at).toLocaleString()+(projected?' · projected':'')));
+  if(peak.events.length>12)details.append(el('p','',peak.events.length-12+' more in Plan'));
+ }
+ const options=suggestions(tasks,n,mode);
+ for(const {t,why} of options){
+  const row=el('div','line'),info=el('div','grow'),label=tick(t.name,false);
+  label.firstChild.onchange=e=>{if(e.target.checked)picked.add(t.id);else picked.delete(t.id);preview()};
+  info.append(label,el('small','muted',why));row.append(info,btn('View task',()=>review(t)));list.append(row);
+ }
+ preview();
+ if(!options.length)list.append(el('p','empty','Nothing fits this window. Try a time budget if you have a moment, or leave the schedule as it is.'));
+ shelf.append(strip,note,field('Choose a window',choose),list,el('p','muted','Early suggestions start at 60% full and within 48 hours. A time budget overrides your usual availability.'),details,btn('Set availability',availability));
+}
+function numberInput(value,min=0,max=1440){
+ const input=el('input');input.type='number';input.min=min;input.max=max;input.required=true;input.value=value;return input;
+}
+function timeField(v){
+ const input=el('input');input.type='time';input.value=String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');input.required=true;return input;
+}
+function availability(){
+ studio('Availability');
+ const a=household().hours,form=el('form'),days=el('div','controls');
+ const busy=numberInput(a.busy),free=numberInput(a.free),from=timeField(a.from),to=timeField(a.to);
+ const override=numberInput(a.override),today=tick('Use a different budget today',a.overrideDay===localDay(Date.now()));
+ weekdays.forEach((name,i)=>days.append(tick(name,a.off.includes(i))));
+ form.append(el('p','muted','This device uses one planning budget for the selected view. Changes never move deadlines.'),field('Work or school days · minutes available',busy),
+ field('Days off · minutes available',free),el('strong','','Days off'),days,
+ field('Work or school starts',from),field('Ends',to),el('p','muted','Equal times disable this block. Days off ignore it.'),
+ today,field('Today only · available minutes instead of the usual block and budget',override),el('button','primary','Save availability'));
+ form.onsubmit=e=>{
+  e.preventDefault();household().hours={busy:+busy.value,free:+free.value,from:from.valueAsNumber/60000,to:to.valueAsNumber/60000,override:+override.value,overrideDay:today.firstChild.checked?localDay(Date.now()):null,off:[...days.querySelectorAll('input')].flatMap((x,i)=>x.checked?[i]:[])};
+  save();renderHome(Date.now());ahead();
+ };shelf.append(form);
+}
+const warningsList=[[0,'Off'],[1,'1 hour'],[3,'3 hours'],[6,'6 hours'],[12,'12 hours'],[24,'1 day'],[48,'2 days']];
+function warningHours(t){
+ const prefs=household().reminders;
+ return t.warning??prefs.categories.find(c=>c.key===t.category)?.hours??prefs.hours;
+}
+function occurrenceKey(t){return [t.start,due(t),t.count].join('/')}
+function alertQueue(n){
+ return availableTasks().filter(t=>{
+  const hours=warningHours(t),alert=t.alert?.key===occurrenceKey(t)?t.alert:null;
+  return hours&&n>=t.start&&left(t,n)<=hours*H&&!alert?.dismissed&&!(alert?.until>n);
+ }).sort((a,b)=>left(a,n)-left(b,n));
+}
+function markReminder(t,changes){
+ t.alert={key:occurrenceKey(t),...changes};save();
+}
+let optedIn=false,notifying=false;
+async function notifyQueue(queue,n){
+ const prefs=household().reminders;
+ if(document.hidden||childView()||notifying||!optedIn||!('Notification' in window)||Notification.permission!=='granted'||inWindow(clockMinutes(n),prefs.from,prefs.to))return;
+ const fresh=queue.filter(t=>t.alert?.key!==occurrenceKey(t)||!t.alert.notified);
+ if(!fresh.length)return;
+ notifying=true;
+ const keys=fresh.map(occurrenceKey),previous=fresh.map(t=>t.alert);
+ try{
+  const title='Daycurrent · '+fresh.length+' upcoming or due',options={body:'Open your reminder center when you have time.',tag:'daycurrent-reminder'};
+  const reg=await navigator.serviceWorker?.getRegistration(location.href);
+  if(document.hidden||!optedIn||childView())return;
+  if(reg?.active&&reg.scope===location.href.split('?')[0].split('#')[0]&&reg.showNotification)await reg.showNotification(title,options);
+  else new Notification(title,options);
+  fresh.forEach((t,i)=>{if(t.alert===previous[i]&&occurrenceKey(t)===keys[i])t.alert={key:keys[i],notified:true}});
+  save();
+ }catch{optedIn=false;message('Browser alerts unavailable. In-app reminders are still here.')}
+ finally{notifying=false}
+}
+function reminderCenter(){
+ studio('Reminder center');
+ const n=Date.now(),queue=alertQueue(n),prefs=household().reminders;
+ shelf.append(el('p','muted','Upcoming and due tasks · '+queue.length+'. Snooze or dismiss for this occurrence only. Quiet hours silence browser alerts.'));
+ if(!queue.length)shelf.append(el('p','receipt','All quiet for now.'));
+ for(const t of queue){
+  const row=el('article','sun-card'),actions=el('div','controls');
+  actions.append(btn('View',()=>review(t)),btn('Snooze 1 hour',()=>{markReminder(t,{until:Date.now()+H});renderHome(Date.now());reminderCenter()}),
+   btn('Dismiss',()=>{markReminder(t,{dismissed:true});renderHome(Date.now());reminderCenter()}));
+  row.append(el('strong','',t.name),el('p','',remaining(t,n)+' · '+Math.floor(fill(t,n)*100)+'% full'),actions);
+  shelf.append(row);
+ }
+ const form=el('form'),from=timeField(prefs.from),to=timeField(prefs.to),hours=choice(warningsList,prefs.hours);
+ const byCategory=el('details');byCategory.append(el('summary','','Category warnings'));
+ const selects=Object.entries(categories).map(([key,name])=>{
+  const select=choice([['','Use default'],...warningsList],prefs.categories.find(c=>c.key===key)?.hours??'');
+  byCategory.append(field(name,select));return {key,select};
+ });
+ const info=el('p','muted','Browser notifications work only while Daycurrent is open and active on this device. Delivery depends on browser support, even when installed. Enabling lasts until reload.');
+ info.setAttribute('role','status');
+ const enable=btn(optedIn?'Turn off browser notifications':'Enable browser notifications',async()=>{
+  if(optedIn){optedIn=false;reminderCenter();return}
+  if(!('Notification' in window)||!Notification.requestPermission){info.textContent='Browser notifications unavailable. In-app reminders still work.';return}
+  try{optedIn=(await Notification.requestPermission())==='granted'}catch{optedIn=false}
+  if(!optedIn){info.textContent='Permission unavailable. In-app reminders still work.';return}
+  reminderCenter();renderHome(Date.now());
+ });
+ form.append(field('Default warning before deadline',hours),byCategory,field('Quiet from',from),field('Quiet until',to),el('button','primary','Save reminders'));
+ form.onsubmit=e=>{
+  e.preventDefault();household().reminders={hours:+hours.value,from:from.valueAsNumber/60000,to:to.valueAsNumber/60000,categories:selects.filter(x=>x.select.value!=='').map(x=>({key:x.key,hours:+x.select.value}))};
+  save();renderHome(Date.now());reminderCenter();
+ };
+ shelf.append(form,info,enable);
+}
+function personName(id){
+ const p=household().people.find(x=>x.id===id);
+ return p?((p.avatar||'')+' '+p.name).trim():'Shared';
+}
+function members(value='',all='Shared'){
+ return choice([['',all],...household().people.map(p=>[p.id,personName(p.id)])],value);
+}
+function switchView(id){
+ if($('studio').open)$('studio').close();
+ if(!$('editor').hidden)$('cancel').click();
+ household().selected=id;page=0;worldPreview=null;showAll();
+ $('plan-category').value='';
+ if(childView()){activeSound=false;stopBed();$('ambience').textContent='Play ambience';$('ambience').setAttribute('aria-pressed','false');$('settings').hidden=true;$('prefs').setAttribute('aria-expanded','false')}
+ save();render();window.scrollTo(0,0);$('profiles').focus({preventScroll:true});
+}
+function reviewQueue(){
+ return everyone().filter(t=>t.pending);
+}
+function householdPanel(){
+ studio('Household');
+ const home=household(),person=selectedPerson();
+ shelf.append(el('p','muted','Nicknames on this browser only. Anyone using this device can switch profiles and review chores. No sign-in, parental lock or sync.'));
+ const picker=members(home.selected,'All household tasks');
+ picker.onchange=()=>switchView(picker.value);
+ shelf.append(field('Switch view · includes shared tasks',picker));
+ if(childView())return;
+ const form=el('form','sun-card'),name=el('input'),role=choice(['Adult','Parent','Child'].map(x=>[x,x]),'Adult');
+ const avatar=choice([['','No avatar'],['☀','☀ Sun'],['★','★ Star'],['✿','✿ Flower'],['◆','◆ Kite'],['♫','♫ Note']],'');
+ const color=choice(Object.keys(palette).map(k=>[k,k]),'Teal');
+ name.required=true;name.maxLength=24;name.autocomplete='off';
+ form.append(field('Nickname only',name),field('Profile type',role),field('Avatar',avatar),field('Color',color),el('button','primary','Create profile'));
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(!name.value.trim()||home.people.some(p=>p.name.toLowerCase()===name.value.trim().toLowerCase()))return alert('Choose a different nickname.');
+  home.people.push({id:uid(),name:name.value.trim(),role:role.value,avatar:avatar.value,color:color.value});
+  save();renderHome(Date.now());householdPanel();
+ };
+ const pending=reviewQueue();
+ shelf.append(el('h3','','Ready for review · '+pending.length));
+ for(const t of pending){
+  const card=el('article','sun-card'),actions=el('div','controls');
+  actions.append(btn('Confirm',()=>{
+   if(!t.pending)return;
+   $('studio').close();complete(t,true);
+  },'primary'),btn('Return with a note',()=>{
+   const note=prompt('What is one helpful next step?','Nearly there! Let’s finish together.');
+   if(note===null||!t.pending)return;
+   t.note=note.trim().slice(0,140)||'Let’s try together.';delete t.pending;save();render();householdPanel();
+  }));
+  card.append(el('strong','',t.name+' · '+personName(t.pending.by)),el('small','muted','Ready since '+new Date(t.pending.at).toLocaleString()),actions);shelf.append(card);
+ }
+ shelf.append(form);
+ if(!home.people.length)return;
+ const chores=el('div','controls');
+ chores.append(btn('Create a chore',()=>{$('studio').close();openEditor()}),btn('Family routines',routines));
+ shelf.append(chores);
+ if(state.settings.plain)return;
+ const receipts=state.history.filter(h=>h.contributor||h.shared),week=localDay(Date.now())-(new Date().getDay()+6)%7;
+ shelf.append(el('h3','','Together'),el('p','',receipts.length+' family completions · One shared world. Each completion counts once.'));
+ for(const [min,label] of [[1,'Helping hands'],[10,'Team effort'],[100,'A hundred together']])if(receipts.length>=min)shelf.append(el('span','badge','✦ '+label));
+ if(home.people.every(p=>receipts.some(r=>r.contributor===p.id&&localDay(r.at)>=week)))shelf.append(el('span','badge','Everyone contributed this week'));
+ if(person)shelf.append(el('p','',receipts.filter(h=>h.contributor===person.id).length*10+' of the shared Flow Points came from your tasks.'));
+}
+function requestReview(t){
+ if(t.pending||t.paused!=null||t.archived)return;
+ t.pending={at:Date.now(),by:household().selected};
+ delete t.note;save();render();message('Nice work! Ready for review.');
+}
+function choreCards(n){
+ const root=$('chores');
+ const opened=new Set([...root.querySelectorAll('details[open]')].map(x=>x.parentElement.dataset.id));
+ root.replaceChildren();
+ if(!childView())return;
+ const name=selectedPerson().name;
+ root.append(el('h2','','Hello, '+name+'!'),el('p','muted','One thing at a time. Tap the button when you’re done.'));
+ const grid=el('div','chore-grid');
+ const rows=active().filter(t=>t.paused==null).sort((a,b)=>Number(!!a.pending)-Number(!!b.pending)||left(a,n)-left(b,n));
+ if(!rows.length)root.append(el('p','sun-card','You have room to play. Check back later!'));
+ for(const t of rows){
+  const card=el('article','chore'),glass=el('span','glass'),pct=Math.floor(fill(t,n)*100);
+  glass.style.setProperty('--rim',colors[t.priority]);vesselArt(glass,t,pct);
+  const hours=Math.ceil(left(t,n)/H);
+  const label=t.pending?'Ready for review':t.start>n?'Starts '+new Date(t.start).toLocaleDateString():
+   hours<=0?'Ready now':hours>24?'In '+Math.ceil(hours/24)+' days':hours===1?'Less than an hour':hours+' hours left';
+  const hint=/pet|dog|cat\b/i.test(t.name)?'🐾':/brush|teeth/i.test(t.name)?'🪥':/book|read/i.test(t.name)?'📖':/school|homework/i.test(t.name)?'🎒':/bed/i.test(t.name)?'🛏':/toy/i.test(t.name)?'🧸':'☆';
+  const action=btn(t.pending?'Waiting for review':t.review?'Ready for review':'I did it!',e=>completeFromButton(t,e),'primary');
+  action.disabled=!!t.pending||t.start>n;
+  action.setAttribute('aria-label',action.textContent+' '+t.name);
+  card.append(glass,el('h3','',hint+' '+t.name),el('p','',label+' · '+pct+'% full'));
+  if(t.note)card.append(el('p','receipt',t.note));
+  card.dataset.id=t.id;
+  if(!t.pending)checklist(t,card);
+  if(opened.has(t.id)&&card.querySelector('details'))card.querySelector('details').open=true;
+  card.append(action);grid.append(card);
+ }
+ root.append(grid);
+}
+function recovery(mode='one'){
+ studio('Clear the Skies');
+ const select=choice([['one','Start with one small task'],['three','Three priorities'],['quick','Under ten minutes'],['wait','What can wait?'],['fresh','Plan a fresh start']],mode);
+ select.onchange=()=>recovery(select.value);
+ const n=Date.now(),tasks=availableTasks().filter(t=>t.start<=n);
+ const overdue=tasks.filter(t=>left(t,n)<=0);
+ shelf.append(el('div','sun-card',overdue.length?'A small step is enough. Choose what fits today.':'A clear horizon. You can plan ahead or take a break.'),field('A place to start',select));
+ const pool=mode==='fresh'||mode==='wait'||!overdue.length?tasks:overdue;
+ let rows=pool.slice().sort((a,b)=>score(b,n)-score(a,n));
+ if(mode==='one')rows=rows.sort((a,b)=>(a.effort||Infinity)-(b.effort||Infinity)).slice(0,1);
+ if(mode==='three')rows=rows.slice(0,3);
+ if(mode==='quick')rows=rows.filter(t=>t.effort&&t.effort<10);
+ if(mode==='wait')rows.reverse();
+ if(mode==='fresh')shelf.append(btn('Choose today’s goals',()=>rhythm(0)),btn('Adjust availability',availability));
+ if(!rows.length)shelf.append(el('p','muted','No matching tasks right now.'));
+ for(const t of rows){
+  const card=el('article','sun-card'),actions=el('div','controls');
+  actions.append(btn('Review',()=>review(t)),btn('Edit priority',()=>{$('studio').close();openEditor(t);$('priority').focus()}),
+   btn('Postpone',()=>postpone(t,()=>recovery(mode))),btn('Complete',e=>{$('studio').close();completeFromButton(t,e)},'primary'));
+  card.append(el('strong','',t.name),el('p','',remaining(t,n)+' · '+t.priority+(t.effort?' · '+t.effort+' min':'')),actions);shelf.append(card);
+ }
+}
+function goalsPanel(){
+ studio('Personal goals');
+ const form=el('form','sun-card'),name=el('input'),steps=el('textarea');
+ name.required=true;name.maxLength=90;steps.rows=3;steps.required=true;
+ form.append(field('Goal name',name),field('Milestones · one per line',steps),el('p','muted','Creates one-time tasks due in a week. Edit each task for its own deadline. Only individual tasks earn points.'),el('button','primary','Create goal'));
+ form.onsubmit=e=>{
+  e.preventDefault();const parts=lines(steps.value);
+  if(!name.value.trim()||!parts.length||parts.length>30||parts.some(x=>x.length>100))return alert('Enter a goal and 1–30 steps of up to 100 characters each.');
+  const project={name:name.value.trim(),id:uid(),owner:household().selected};
+  household().goals.push(project);
+  for(const part of parts)state.tasks.push({...make(part,168,'normal',false,'personal'),owner:project.owner,goal:project.id});
+  save();render();goalsPanel();
+ };
+ shelf.append(form);
+ for(const goal of household().goals.filter(mine)){
+  const tasks=state.tasks.filter(t=>t.goal===goal.id),done=tasks.filter(t=>t.count>0).length;
+  const card=el('article','sun-card'),progress=el('progress');
+  progress.max=tasks.length||1;progress.value=done;progress.setAttribute('aria-label',goal.name);
+  card.append(el('h3','',goal.name),progress,el('p','',done+' / '+tasks.length+' milestones'));
+  for(const t of tasks){
+   if(t.count)card.append(el('span','','✓ '+t.name));
+   else if(mine(t))card.append(btn(t.name,()=>review(t)));
+   else card.append(el('small','',t.name+' · '+personName(t.owner)));
+  }
+  card.append(btn('Remove goal only',()=>{
+   if(!confirm('Remove this grouping? All tasks, history and points stay.'))return;
+   household().goals=household().goals.filter(g=>g!==goal);tasks.forEach(t=>delete t.goal);
+   save();render();goalsPanel();
+  }));
+  shelf.append(card);
+ }
+}
+let clockTick;
+const sessionLeft=(timer,n)=>Math.max(0,timer.end==null?timer.remaining:timer.end-n);
+function tickSession(){
+ clearTimeout(clockTick);
+ const timer=household().timer,b=$('session');
+ b.hidden=!timer||childView();
+ if(b.hidden||document.hidden)return;
+ const left=sessionLeft(timer,Date.now()),seconds=Math.ceil(left/1000);
+ const label=left?(timer.end==null?'Paused · ':'Focus · ')+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'Session finished';
+ b.textContent=label;
+ if($('timer-display')){
+  $('timer-display').textContent=label;
+  if(!left)$('timer-pause').disabled=true;
+ }
+ if(!left&&!timer.announced){
+  timer.announced=true;save();message('Focus session finished. Your task is still yours to complete.');
+ }
+ if(left&&timer.end!=null)clockTick=setTimeout(tickSession,Math.min(1000,left));
+}
+function focusTimer(initial){
+ studio('Focus timer');
+ const home=household(),timer=home.timer;
+ shelf.append(el('p','muted','One timer per device. Finishing a session never marks a task complete.'));
+ if(timer){
+  const t=state.tasks.find(x=>x.id===timer.id);
+  const label=el('h3');label.id='timer-display';label.setAttribute('role','timer');
+  const toggle=btn(timer.end==null?'Resume':'Pause',()=>{
+   const left=sessionLeft(timer,Date.now());if(!left)return;
+   if(timer.end==null){timer.end=Date.now()+left;delete timer.remaining}
+   else{timer.remaining=left;timer.end=null}
+   save();focusTimer();
+  });
+  toggle.id='timer-pause';
+  shelf.append(el('strong','',t?.name||'Focus session'),label,toggle,btn('End session',()=>{home.timer=null;save();tickSession();$('studio').close()}));
+  tickSession();return;
+ }
+ const tasks=availableTasks();
+ if(!tasks.length){shelf.append(el('p','empty','Add or resume a task first.'));return}
+ const select=choice(tasks.map(t=>[t.id,t.name]),initial?.id||tasks[0].id);
+ const duration=numberInput(15,1,240),buttons=el('div','controls');
+ for(const m of [5,10,15,25])buttons.append(btn(m+' min',()=>{duration.value=m}));
+ shelf.append(field('Responsibility',select),buttons,field('Minutes · up to 240',duration),btn('Start session',()=>{
+  if(!duration.reportValidity())return;
+  home.timer={id:select.value,end:Date.now()+duration.valueAsNumber*60000};save();focusTimer();
+ },'primary'));
+}
+const panels={world:'Living world',today:'Daily priorities',forecast:'Workload forecast',stats:'Accomplishments',family:'Family chores',quick:'Quick Wins',projects:'Personal goals',routine:'Routines'};
+const presets={adult:['world','today','forecast','stats'],parent:['today','forecast','family','quick','routine'],family:['world','today','forecast','family','routine','stats'],minimal:['today','quick','projects']};
+function personalize(){
+ studio('Your dashboard');
+ const list=el('div'),buttons=el('div','controls');
+ const paint=keys=>{
+  list.replaceChildren();
+  for(const [key,label] of Object.entries(panels)){
+   const row=tick(label,keys.includes(key));row.firstChild.value=key;list.append(row);
+  }
+ };
+ for(const [key,label] of Object.entries({adult:'Busy adult',parent:'Working parent',family:'Family',minimal:'Compact'}))buttons.append(btn(label,()=>paint(presets[key])));
+ paint(household().panels);
+ shelf.append(buttons,el('p','muted','Choose a starting layout or select modules. A child profile opens Chore Mode. List and productivity settings take precedence.'),list,btn('Save layout',()=>{
+  household().panels=[...list.querySelectorAll(':checked')].map(x=>x.value);
+  save();$('studio').close();renderHome(Date.now());
+ },'primary'));
+}
+function renderHome(n,refreshOnly=false){
+ const home=household(),person=selectedPerson(),child=childView(),show=key=>home.panels.includes(key);
+ document.body.classList.toggle('kid',child);
+ $('profiles').textContent=person?personName(person.id)+' ▾':home.people.length?'Everyone ▾':'Household';
+ $('profiles').style.color=palette[person?.color]||'#12625f';
+ $('chores').hidden=!child;
+ if(child){
+  if(!refreshOnly||!$('chores').contains(document.activeElement))choreCards(n);
+  return;
+ }
+ $('view').hidden=!show('world')&&!worldPreview;
+ $('today-panel').hidden=!show('today');
+ $('dayboard').classList.toggle('single',!show('today')||!show('world')||state.settings.list||state.settings.plain);
+ document.querySelector('.stats').hidden=!show('stats');
+ const queue=alertQueue(n),waiting=reviewQueue().length;
+ $('reminders').textContent='Reminders · '+queue.length;
+ icon('profiles');icon('reminders');
+ $('reminders').classList.toggle('occupied',!!queue.length);
+ $('pending').hidden=!waiting;$('pending').textContent=waiting+' ready for review';
+ $('home-forecast').hidden=!show('forecast');
+ if(show('forecast')){
+  const windows=outlook(active(),n);
+  paintWeather($('horizon-weather'),windows);
+  const first=windows[1].events[0],soon=windows[0].events.length;
+  $('forecast-tip').textContent=soon?soon+' due or coming up in four hours.':first?first.task.name+' is on tomorrow’s horizon.':'Clear skies ahead. You have room to get ahead.';
+ }
+ tickSession();notifyQueue(queue,n);
+ if(refreshOnly)return;
+ const shortcuts=$('shortcuts');shortcuts.replaceChildren();
+ if(show('family'))shortcuts.append(btn('Family · '+everyone().length+' active',householdPanel));
+ if(show('quick'))shortcuts.append(btn('Quick Wins',()=>ahead('10')));
+ if(show('projects'))shortcuts.append(btn('Goals · '+home.goals.filter(mine).length,goalsPanel));
+ if(show('routine'))shortcuts.append(btn('Routines · '+state.routines.length,routines));
+}
+$('profiles').onclick=$('pending').onclick=householdPanel;
+$('reminders').onclick=reminderCenter;
+$('prepare').onclick=()=>ahead();
+$('reset-day').onclick=()=>recovery();
+$('hours').onclick=availability;
+$('layout').onclick=personalize;
+$('goals').onclick=goalsPanel;
+$('session').onclick=$('timer-start').onclick=()=>focusTimer();
+
+$('dashboard-settings').onclick=personalize;
+$('schedule-settings').onclick=availability;
+$('reminder-settings').onclick=reminderCenter;
+$('family-settings').onclick=householdPanel;
+$('home-forecast').onclick=()=>ahead();
 function renderToday(n){
- const actionable=active().filter(t=>t.paused==null&&(t.start<=n||dayGoals(n).includes(t.id)));
+ const actionable=active().filter(t=>!t.pending&&t.paused==null&&(t.start<=n||dayGoals(n).includes(t.id)));
  const dueNow=actionable.filter(t=>left(t,n)<=0).length;
  const today=localDay(n);
  const dueToday=actionable.filter(t=>left(t,n)>0&&localDay(due(t))===today).length;
@@ -2365,7 +3036,7 @@ $('today-focus').onclick=()=>{showAll();$('focus').checked=true;$('sort').value=
 function render(){
  inbox();$('begin').hidden=!!(state.tasks.length||state.history.length||state.inbox.length);
  const n=Date.now();updateForecast(n);updateBuckets(n);renderList(n);renderHorizon(n);renderWorlds();
- updateStreak(n);dashboard(n);vacation();renderToday(n);
+ updateStreak(n);dashboard(n);vacation();renderToday(n);renderHome(n);
  $('completed').textContent=state.history.length;
  $('points').textContent=state.history.length*10;
  $('upgrades').textContent=state.tasks.reduce((s,t)=>s+tier(t),0);
@@ -2391,7 +3062,16 @@ function localTime(ms){
 }
 for(const [value,[label]] of Object.entries(styles))$('style').add(new Option(label,value));
 categoryMenus();
-function openEditor(t){editing=t?.id||null;
+function openEditor(t){
+ if(t?.pending)return householdPanel();
+ editing=t?.id||null;
+ const owner=members(t?t.owner:household().selected);
+ $('owner').replaceChildren(...owner.options);$('owner').value=t?t.owner||'':household().selected;
+ const warnings=choice([['','Use category or default'],...warningsList],'');
+ $('warning-hours').replaceChildren(...warnings.options);$('warning-hours').value=t?.warning??'';
+ $('early').checked=t?.early!==false;
+ $('needs-review').checked=!!t?.review;
+ $('task-options').open=household().people.length>0;
 
 $('invalid').textContent='';
 
@@ -2426,6 +3106,7 @@ $('task-form').onsubmit=e=>{e.preventDefault();
 const name=$('name').value.trim();
 if(!name){$('invalid').textContent='Enter a task name.';return}
 const t=state.tasks.find(x=>x.id===editing);
+if(t?.pending){$('invalid').textContent='Review this submission before editing.';return}
 const unchanged=$('start').value===$('start').defaultValue;
 
 const start=unchanged?(t?.start??Date.now()):new Date($('start').value).getTime();
@@ -2439,7 +3120,9 @@ try{timing=schedule(t,start)}catch(error){$('invalid').textContent=error.message
 const oldSteps=new Map();
 for(const step of t?.steps??[]){if(!oldSteps.has(step.name))oldSteps.set(step.name,[]);oldSteps.get(step.name).push(step.done)}
 const steps=lines($('checks').value).map(name=>({name,done:oldSteps.get(name)?.shift()??false}));
-const data={start,...timing,steps,description:$('description').value,style:$('style').value,effort:Number($('effort').value)||null,name,priority:$('priority').value,repeat:timing.rule.mode!=='once',category:$('category').value};
+const data={start,...timing,steps,owner:$('owner').value,review:$('needs-review').checked,early:$('early').checked,
+ warning:$('warning-hours').value===''?null:+$('warning-hours').value,description:$('description').value,style:$('style').value,effort:Number($('effort').value)||null,name,priority:$('priority').value,repeat:timing.rule.mode!=='once',category:$('category').value};
+if(data.owner&&data.owner!==household().selected)household().selected='';
 if(t)Object.assign(t,data);
 else state.tasks.push({...make(name,1,data.priority,data.repeat,data.category),...data});
 if(captureId)state.inbox=state.inbox.filter(x=>x.id!==captureId);
@@ -2491,7 +3174,7 @@ $('file').onchange=async()=>{
   if(!confirm('Replace all Daycurrent data with '+next.tasks.length+' tasks and '+next.history.length+' completions?'))return;
   const prior=protectedSave;protectedSave=false;
   if(!save(next)){protectedSave=prior;throw Error('Cannot save backup. Current tasks unchanged.')}
-  state=next;categoryMenus();worldPreview=null;preferences();page=0;showAll();$('cancel').click();render();message('Backup restored.');
+  optedIn=false;state=next;categoryMenus();worldPreview=null;preferences();page=0;showAll();$('cancel').click();render();message('Backup restored.');
  }catch(e){$('error').textContent=e instanceof SyntaxError?'Invalid JSON. Choose a Daycurrent export.':e.message}
 };
 function refresh(){
@@ -2499,10 +3182,11 @@ function refresh(){
  const n=Date.now();updateForecast(n);updateBuckets(n);if(!$('horizon-days').contains(document.activeElement))renderHorizon(n);
  if(localDay(n)!==streakDay){updateStreak(n);dashboard(n)}
  if(!$('today-items').contains(document.activeElement))renderToday(n);
+ renderHome(n,true);
  if(!document.activeElement.closest('#tasks')&&!$('tasks').matches(':hover'))renderList(n);
  else for(const t of active()){
   const info=$('task-'+t.id)?.querySelector('.task-info');
-  if(info)updateProgress(info,t,n);
+  if(info&&!t.pending)updateProgress(info,t,n);
  }
 }
 function preferences(){
@@ -2544,7 +3228,7 @@ function resumeClock(){
  document.body.classList.toggle('away',document.hidden);
 }
 resumeClock();
-document.addEventListener('visibilitychange',()=>{resumeClock();refresh()});
+document.addEventListener('visibilitychange',()=>{resumeClock();tickSession();refresh()});
 mobile.onchange=refresh;
 </script></body></html>
 
