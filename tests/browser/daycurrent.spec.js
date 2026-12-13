@@ -367,3 +367,141 @@ test('v1.0 schema migrates with schedules and rewards, and chapter ten is earned
   await page.locator('#undo').click();
   await expect(page.locator('#district')).toHaveAttribute('data-chapter','9');
 });
+
+test('Stay Ahead projects actual repeats and previews without changing the saved day', async ({page}) => {
+  const noon=await page.evaluate(()=>new Date(2026,11,13,12).getTime());
+  await page.clock.setFixedTime(noon);
+  await page.evaluate(() => {
+    const task=make('Practice',48,'high',true,'work',.75);
+    task.effort=5;
+    state.tasks=[task,{...task,id:'later',name:'Leave until due',early:false},
+      {...task,id:'future',name:'Not started',start:Date.now()+DAY},
+      {...task,id:'pause',name:'Paused',paused:Date.now()}];
+    save();render();
+  });
+  const snapshot=()=>page.evaluate(()=>localStorage.getItem('daycurrent.prototype.v1'));
+  const before=await snapshot();
+  await page.locator('#prepare').click();
+  await page.locator('#studio select').selectOption('5');
+  await expect(page.locator('#studio .line')).toHaveCount(1);
+  await expect(page.locator('#studio .sky-tile').nth(1)).toContainText('10 min');
+  await page.locator('#studio input').check();
+  await expect(page.locator('#studio .sky-tile').nth(1)).toContainText('5 min');
+  await expect(page.locator('#studio')).toContainText('Preview only');
+  expect(await snapshot()).toEqual(before);
+  expect(await page.evaluate(()=>{
+    const t=active()[0],n=Date.now();
+    const events=outlook([t],n,new Set([t.id]))[3].events;
+    return [events[0].at===advance(t,n),events.length,events.every(x=>x.projected)];
+  })).toEqual([true,3,true]);
+});
+
+test('reminders require permission action, respect quiet hours and remember snooze and dismissal', async ({page})=>{
+  await page.evaluate(()=>{
+    window.permissionCalls=0;
+    Object.defineProperty(window,'Notification',{configurable:true,value:{
+      permission:'default',requestPermission:async()=>{window.permissionCalls++;return 'denied'}
+    }});
+    state.tasks=[make('Example reminder',4,'normal',true,'home',.75)];
+    save();render();
+  });
+  await page.locator('#reminders').click();
+  expect(await page.evaluate(()=>window.permissionCalls)).toBe(0);
+  await action(page,'Enable browser notifications').click();
+  expect(await page.evaluate(()=>window.permissionCalls)).toBe(1);
+  await expect(page.locator('#studio')).toContainText('Permission unavailable');
+  await action(page,'Snooze 1 hour').click();
+  await expect(page.locator('#studio')).toContainText('All quiet');
+  await revisit(page,1);
+  await page.locator('#reminders').click();
+  await action(page,'Dismiss').click();
+  await page.reload();
+  await expect(page.locator('#reminders')).toContainText('0');
+  await action(page,'Complete Example reminder').click();
+  await expect(page.locator('#reminders')).toContainText('1');
+  expect(await page.evaluate(()=>[inWindow(0,1260,420),inWindow(720,1260,420)])).toEqual([true,false]);
+});
+
+test('shared chores wait for review, return with a note, confirm once and undo to pending', async ({page})=>{
+  await page.locator('#profiles').click();
+  await page.locator('#studio form input').fill('Comet');
+  await page.locator('#studio form select').first().selectOption('Child');
+  await action(page,'Create profile').click();
+  await page.keyboard.press('Escape');
+  await page.locator('#new').click();
+  await page.locator('#name').fill('Pack a bag');
+  await page.locator('#needs-review').check();
+  await action(page,'Save task').click();
+  async function switchTo(label){
+    await page.locator('#profiles').click();
+    await page.locator('#studio select').first().selectOption({label});
+  }
+  await switchTo('Comet');
+  await action(page,'Ready for review Pack a bag').click();
+  await expect(page.locator('#points')).toHaveText('0');
+  await switchTo('All household tasks');
+  await page.locator('#pending').click();
+  page.once('dialog',d=>d.accept('Check the pocket together'));
+  await action(page,'Return with a note').click();
+  await page.keyboard.press('Escape');
+  await switchTo('Comet');
+  await expect(page.locator('#chores')).toContainText('Check the pocket together');
+  await action(page,'Ready for review Pack a bag').click();
+  await switchTo('All household tasks');
+  await page.locator('#pending').click();
+  await action(page,'Confirm').press('Enter');
+  await page.evaluate(()=>complete(state.tasks[0],true));
+  await page.reload();
+  await expect(page.locator('#points')).toHaveText('10');
+  await page.locator('#profiles').click();
+  await expect(page.locator('#studio')).toContainText('Helping hands');
+  await page.keyboard.press('Escape');
+  await page.locator('#undo').click();
+  await expect(page.locator('#pending')).toContainText('1 ready');
+  await expect(page.locator('#points')).toHaveText('0');
+});
+
+test('focus sessions pause across reloads and never finish the task',async ({page})=>{
+  await page.locator('#samples').click();
+  await page.locator('#more').click();
+  await page.locator('#timer-start').click();
+  await action(page,'5 min').click();
+  await action(page,'Start session').click();
+  await action(page,'Pause').click();
+  await revisit(page,2);
+  await expect(page.locator('#session')).toContainText('5:00');
+  await page.locator('#session').click();
+  await action(page,'Resume').click();
+  await revisit(page,3);
+  await expect(page.locator('#session')).toHaveText('Session finished');
+  await expect(page.locator('#completed')).toHaveText('0');
+});
+
+test('availability changes suggestions without moving deadlines, recovery postpones only on submit',async ({page})=>{
+  await page.evaluate(()=>{
+    state.tasks=[{...make('Example errand',24,'high',true,'errands',1.1),effort:5}];
+    save();render();
+  });
+  const deadline=()=>page.evaluate(()=>due(active()[0]));
+  const initial=await deadline();
+  await page.locator('#more').click();
+  await page.locator('#hours').click();
+  await page.getByLabel('Use a different budget today').check();
+  await page.getByLabel('Today only',{exact:false}).fill('0');
+  await action(page,'Save availability').click();
+  await expect(page.locator('#studio')).toContainText('Nothing fits');
+  await page.locator('#studio select').selectOption('5');
+  await expect(page.locator('#studio .line')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  expect(await deadline()).toBe(initial);
+  await page.locator('#reset-day').click();
+  await page.locator('#studio').getByText('Postpone',{exact:true}).click();
+  await page.locator('#delay-back').click();
+  expect(await deadline()).toBe(initial);
+  await page.locator('#studio').getByText('Postpone',{exact:true}).click();
+  await page.locator('#delay-week').click();
+  await action(page,'Move deadline').click();
+  await page.reload();
+  expect(await deadline()).toBeGreaterThan(initial);
+  await expect(page.locator('#points')).toHaveText('0');
+});
