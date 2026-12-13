@@ -75,6 +75,9 @@ for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 740 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('#samples').tap();
+    await page.locator('#go-horizon').tap();
+    await expect(page.locator('.day')).toHaveCount(7);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator('nav button').evaluateAll(buttons => buttons.every(b => {
       const text = document.createRange();
       text.selectNodeContents(b);
@@ -160,4 +163,67 @@ test('reordered checklist retains completed steps across edits and reload', asyn
   await page.reload();
   await page.locator('.task-info summary').click();
   await expect(page.locator('.task-info input').nth(1)).toBeChecked();
+});
+
+test('seven local days group hourly projections and link back to the source task', async ({ page }) => {
+  await page.locator('#new').click();
+  await page.locator('#name').fill('Stretch');
+  await page.locator('#unit').selectOption('1');
+  await page.locator('#interval').fill('6');
+  await action(page, 'Save task').click();
+  await page.locator('#go-horizon').press('Enter');
+  const days = page.locator('.day');
+  await expect(days).toHaveCount(7);
+  await expect(days.first().locator('.plan-item')).toHaveCount(1);
+  await expect(days.first()).toContainText('2 more projected');
+  await expect(days.nth(1)).toContainText('3 more projected');
+  await expect(days.first().locator('.plan-item')).toBeVisible();
+  await days.first().locator('.plan-item').press('Enter');
+  await expect(page.locator('.task')).toBeFocused();
+  await action(page, 'Back to horizon').press('Enter');
+  await expect(page.locator('#horizon-panel')).toBeFocused();
+  await revisit(page, 6);
+  await expect(page.locator('[data-late]')).toHaveCount(0);
+  await expect(days.first()).toContainText('Due now');
+  await revisit(page, 7);
+  await expect(page.locator('[data-late] .plan-item')).toHaveCount(1);
+  await expect(page.locator('[data-today] .plan-item')).toContainText('Projected');
+  await expect(page.locator('[data-today]')).toContainText('1 more projected');
+});
+
+test('locked worlds, daily scenery, saved selection and JSON round trip', async ({ page }) => {
+  const scene = page.locator('#scene');
+  const cards = page.locator('.world-card');
+  await page.locator('#samples').click();
+  await page.evaluate(at => {
+    const key = 'daycurrent.prototype.v1';
+    const data = JSON.parse(localStorage.getItem(key));
+    data.settings.theme = 'stars';
+    data.history = Array.from({length:9}, () => ({taskId:'old',name:'Done',at}));
+    localStorage.setItem(key, JSON.stringify(data));
+  }, start - 86400000);
+  await page.reload();
+  await expect(scene).toHaveAttribute('data-theme', 'coastal');
+  await expect(cards.nth(1).locator('button:not(.preview-world)')).toBeDisabled();
+  await action(page, 'Complete Laundry').click();
+  await cards.nth(1).locator('button:not(.preview-world)').press('Enter');
+  await expect(scene).toHaveAttribute('data-theme', 'garden');
+  await expect(scene.locator('.garden-art .daily > g')).toHaveCSS('opacity','1');
+  expect(await page.evaluate(() => [...document.querySelectorAll('.slot')].every(node =>
+    node.getBoundingClientRect().bottom <= document.querySelector('#scene-note').getBoundingClientRect().top))).toBe(true);
+  await page.reload();
+  await expect(scene).toHaveAttribute('data-theme', 'garden');
+  await page.locator('#prefs').click();
+  const download = page.waitForEvent('download');
+  await page.locator('#export').click();
+  const backup = await (await download).path();
+  await page.locator('#undo').click();
+  await expect(scene).toHaveAttribute('data-theme', 'coastal');
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#file').setInputFiles(backup);
+  await expect(page.locator('#status')).toHaveText('Backup restored.');
+  await page.reload();
+  await expect(scene).toHaveAttribute('data-theme', 'garden');
+  await expect(page.locator('#completed')).toHaveText('10');
+  await expect(cards.nth(2).locator('button:not(.preview-world)')).toBeDisabled();
 });
