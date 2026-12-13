@@ -263,3 +263,107 @@ test('completion drains in the live status area and retains accessible feedback 
   await expect(page.locator('#journey')).toContainText('2/3 sailboats today');
   await expect(page.locator('#motion')).toHaveValue('off');
 });
+
+
+test('daily rhythm pins at most three and restores a goal on undo', async ({page}) => {
+  await page.locator('#samples').click();
+  await page.locator('#rhythm').click();
+  await action(page,'Morning').click();
+  const goals=page.locator('#studio input[type=checkbox]');
+  for(let i=0;i<4;i++)await goals.nth(i).click();
+  await expect(goals.nth(3)).not.toBeChecked();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.locator('.today-item.pinned')).toHaveCount(3);
+  await page.locator('.pinned button').first().press('Enter');
+  await expect(page.locator('.today-item.pinned')).toHaveCount(2);
+  await page.locator('#undo').click();
+  await expect(page.locator('.today-item.pinned')).toHaveCount(3);
+});
+
+test('routine members earn once and a custom category survives reload', async ({page}) => {
+  await page.locator('#more').click();
+  await page.locator('#balance').click();
+  await page.locator('#studio input').fill('Example projects');
+  await action(page,'Add category').click();
+  await page.keyboard.press('Escape');
+  await page.locator('#bundles').click();
+  await action(page,'Create routine').click();
+  await page.locator('#studio form input').first().fill('Example bundle');
+  await page.locator('#studio form select').selectOption({label:'◆ Example projects'});
+  await page.locator('#studio textarea').fill('Test first\nTest second');
+  await action(page,'Save routine').click();
+  page.once('dialog',d=>d.accept());
+  await action(page,'Activate').click();
+  await expect(action(page,'Active · 2')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await action(page,'Complete Test first').click();
+  await page.reload();
+  await expect(page.locator('#points')).toHaveText('10');
+  await page.locator('#filter').selectOption({label:'◆ Example projects'});
+  await expect(page.locator('#tasks .task')).toHaveCount(2);
+  await page.locator('#bundles').click();
+  await expect(page.locator('#studio')).toContainText('1 of 2 completed');
+});
+
+test('world view is read-only for tasks and progression, with saved slots and seasons', async ({page}) => {
+  await page.locator('#samples').click();
+  await action(page,'Complete Laundry').click();
+  const builder=page.locator('.builder').first();
+  await builder.locator('summary').click();
+  await builder.locator('select').nth(1).selectOption('0');
+  const read=()=>page.evaluate(()=>{
+    const {tasks,history}=JSON.parse(localStorage.getItem('daycurrent.prototype.v1'));
+    return {tasks,history};
+  });
+  const before=await read();
+  await page.locator('#look').click();
+  await expect(page.locator('#orbit')).toBeHidden();
+  await page.locator('#season').selectOption('autumn');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.locator('#scene')).toHaveAttribute('data-season','autumn');
+  await expect(page.locator('#decor svg')).toHaveCount(2);
+  expect(await read()).toEqual(before);
+  await builder.locator('summary').click();
+  await builder.getByText('Restore defaults').click();
+  await expect(page.locator('#decor svg')).toHaveCount(1);
+  await page.locator('#undo').click();
+  await expect(page.locator('#decor svg')).toHaveCount(0);
+});
+
+test('v1.0 schema migrates with schedules and rewards, and chapter ten is earned only at 10,000', async ({page}) => {
+  const key='daycurrent.prototype.v1';
+  const data={
+    version:2,inbox:[],
+    tasks:[{id:'example',name:'Example responsibility',category:'home',priority:'high',
+      duration:24*hour,start,repeat:true,count:10,archived:false,equip:1,steps:[{name:'Example step',done:true}],
+      rule:{mode:'fixed',span:24*hour,unit:24,days:[],date:1,clock:540}}],
+    history:Array.from({length:10},(_,i)=>({at:start-i*hour,taskId:'example',name:'Example responsibility'})),
+    settings:{theme:'garden',sound:false,calm:true,seen:true,hidden:['garden0']}
+  };
+  await page.evaluate(({key,data})=>localStorage.setItem(key,JSON.stringify(data)),{key,data});
+  await page.reload();
+  await expect(page.locator('#scene')).toHaveAttribute('data-theme','garden');
+  await expect(page.locator('#points')).toHaveText('100');
+  await expect(page.locator('#tasks')).toContainText('1 / 1');
+  await page.locator('#look').click();
+  await page.locator('#season').selectOption('winter');
+  const migrated=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
+  expect(migrated.version).toBe(3);
+  expect(migrated.tasks).toEqual(data.tasks);
+  expect(migrated.history).toEqual(data.history);
+  expect(migrated.settings).toMatchObject(data.settings);
+  await page.keyboard.press('Escape');
+  await page.evaluate(key=>{
+    const state=JSON.parse(localStorage.getItem(key));
+    while(state.history.length<9999)state.history.push({at:1,taskId:'former',name:'Archived example'});
+    localStorage.setItem(key,JSON.stringify(state));
+  },key);
+  await page.reload();
+  await expect(page.locator('#district')).toHaveAttribute('data-chapter','9');
+  await action(page,'Complete Example responsibility').click();
+  await expect(page.locator('#district')).toHaveAttribute('data-chapter','10');
+  await page.locator('#undo').click();
+  await expect(page.locator('#district')).toHaveAttribute('data-chapter','9');
+});
