@@ -30,6 +30,7 @@ function updateLevelSummary() {
     goalDiv.querySelector("#ferretReplay").addEventListener("click", replayChapter);
     goalDiv.querySelector("#ferretExplore").addEventListener("click", () => {
       closeUpgradePanel();
+      document.getElementById("upgradeHeader").focus();
       showActionMessage("🐾 Keep exploring! Your completed chapter is saved.");
     });
     return;
@@ -74,7 +75,7 @@ function replayChapter() {
   showActionMessage("🐾 New chapter started!");
 }
 
-let levelName;
+
 
 // Import levels
 import { LEVELS } from "./levels.js";
@@ -147,16 +148,11 @@ let wasInCage = false;
 
 function updateInventoryDisplay() {
   const display = document.getElementById("inventoryDisplay");
-  display.innerHTML =
-    `<div class="backpack-title">🎒 Backpack: ${player.inventory.length} / ${player.capacity} carried</div>` +
-    (player.inventory.length
-      ? player.inventory
-          .map(
-            (item) =>
-              `<span class="backpack-icon">${itemTypes[item].label}</span>`
-          )
-          .join("")
-      : "<div class='backpack-empty'>Empty</div>");
+  const items = treasureTypes.map(type => {
+    const count = player.inventory.filter(item => item === type).length;
+    return count ? itemTypes[type].label + count : "";
+  }).join(" ");
+  display.textContent = `🎒 ${player.inventory.length} / ${player.capacity} carried ${items}`;
 }
 
 // Load decor
@@ -272,10 +268,101 @@ const keys = {};
 const touchDirections = new Map();
 const moving = (direction, key) => keys[direction] || keys[key] || [...touchDirections.values()].includes(direction);
 // run once during init
+let gesture;
+let route = [];
+
+function stopPointerMovement() {
+  gesture = null;
+  route = [];
+}
+
+function boardPoint(event) {
+  const box = canvas.getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(canvas.width - player.w,
+      Math.round((event.clientX - box.left) * canvas.width / box.width - player.w / 2))),
+    y: Math.max(0, Math.min(canvas.height - player.h,
+      Math.round((event.clientY - box.top) * canvas.height / box.height - player.h / 2))),
+  };
+}
+
+function clearStep(from, to) {
+  return !willCollide(Math.min(from.x, to.x), Math.min(from.y, to.y),
+    player.w + Math.abs(to.x - from.x), player.h + Math.abs(to.y - from.y));
+}
+
+// Room edges and the 48px hitbox align on a 16px grid. Keep the
+// exact endpoint, using grid waypoints only when the sweep is blocked.
+function pathTo(target) {
+  if (willCollide(target.x, target.y, player.w, player.h)) return [];
+  if (clearStep(player, target)) return [target];
+  const step = TILE_SIZE / 4;
+  const queue = [];
+  const seen = new Set();
+  function visit(x, y, parent) {
+    const key = x + ":" + y;
+    if (seen.has(key) || !clearStep(parent || player, { x, y })) return;
+    seen.add(key);
+    queue.push({ x, y, parent });
+  }
+  const x = Math.round(player.x / step) * step;
+  const y = Math.round(player.y / step) * step;
+  visit(x, y, null);
+  for (const point of queue) {
+    if (clearStep(point, target)) {
+      const path = [target];
+      for (let node = point; node; node = node.parent) path.push(node);
+      return path.reverse();
+    }
+    visit(point.x + step, point.y, point);
+    visit(point.x - step, point.y, point);
+    visit(point.x, point.y + step, point);
+    visit(point.x, point.y - step, point);
+  }
+  return [];
+}
+
+function setupBoardControls() {
+  canvas.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    canvas.setPointerCapture(event.pointerId);
+    stopPointerMovement();
+    touchDirections.clear();
+    for (const key of Object.keys(keys)) delete keys[key];
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (event.pointerId !== gesture?.id) return;
+    if (gesture.drag || Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >= 6) {
+      gesture.drag = boardPoint(event);
+    }
+  });
+  canvas.addEventListener("pointerup", event => {
+    if (event.pointerId !== gesture?.id) return;
+    if (!gesture.drag) route = pathTo(boardPoint(event));
+    gesture = null;
+  });
+  for (const type of ["pointercancel", "lostpointercapture"]) {
+    canvas.addEventListener(type, event => {
+      if (event.pointerId === gesture?.id) stopPointerMovement();
+    });
+  }
+}
+
 function setupControls() {
+  setupBoardControls();
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
 
+    if (e.key === "Escape" && upgradePanelOpen) {
+      closeUpgradePanel();
+      document.getElementById("upgradeHeader").focus();
+    }
+    if (e.key === " " && e.target.closest?.("button")) return;
+    if (/^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|w|a|s|d)$/.test(e.key)) {
+      e.preventDefault();
+      stopPointerMovement();
+    }
     // Open/close with E or U
     if (k === "e" || k === "u") {
       // optional gating by cage:
@@ -311,6 +398,7 @@ function setupControls() {
   for (const button of document.querySelectorAll("[data-move]")) {
     button.addEventListener("pointerdown", event => {
       if (event.button !== 0) return;
+      stopPointerMovement();
       button.setPointerCapture(event.pointerId);
       touchDirections.set(event.pointerId, button.dataset.move);
     });
@@ -319,6 +407,7 @@ function setupControls() {
     }
   }
   window.addEventListener("blur", () => {
+    stopPointerMovement();
     touchDirections.clear();
     for (const key of Object.keys(keys)) delete keys[key];
   });
@@ -351,22 +440,16 @@ function willCollide(nx, ny, w, h) {
   return false;
 }
 
-// --- Action Pop ---
+let messageTimer;
 export function showActionMessage(text) {
-  const message = document.createElement("div");
-  message.className = "action-popup";
-  message.textContent = text;
-
   const feed = document.getElementById("actionFeed");
-  feed.appendChild(message);
-
-  // remove after CSS animation ends (fallback timeout just in case)
-  const cleanup = () => message.remove();
-  message.addEventListener("animationend", cleanup, { once: true });
-  setTimeout(cleanup, 5000);
+  feed.textContent = text;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => { feed.textContent = ""; }, 5000);
 }
 
 function gotoLevel(idx) {
+  stopPointerMovement();
   currentLevelIndex = idx;
   currentRoom = LEVELS[currentLevelIndex].room;
 
@@ -387,10 +470,12 @@ function gotoLevel(idx) {
 let upgradePanelOpen = false;
 
 function openUpgradePanel() {
+  stopPointerMovement();
   upgradePanelOpen = true;
   document.getElementById("upgradeHeader").setAttribute("aria-expanded", "true");
   const panel = document.getElementById("upgradePanel");
   panel.style.display = "grid";
+  document.getElementById("upgradeHeader").scrollIntoView({ block: "start" });
   renderUpgradeOptions();
   drawHUD();
 }
@@ -399,6 +484,7 @@ function closeUpgradePanel() {
   upgradePanelOpen = false;
   document.getElementById("upgradeHeader").setAttribute("aria-expanded", "false");
   document.getElementById("upgradePanel").style.display = "none";
+  document.getElementById("gameWrapper").scrollIntoView({ block: "nearest" });
 }
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -623,6 +709,21 @@ function update() {
   if (moving("ArrowLeft", "a")) vx = -player.speed;
   if (moving("ArrowRight", "d")) vx = player.speed;
 
+  const target = gesture?.drag || route[0];
+  if (target) {
+    const dx = target.x - player.x;
+    const dy = target.y - player.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance <= player.speed) {
+      vx = dx;
+      vy = dy;
+      if (!gesture?.drag) route.shift();
+    } else {
+      vx = dx * player.speed / distance;
+      vy = dy * player.speed / distance;
+    }
+  }
+
   const nx = player.x + vx;
   const ny = player.y + vy;
 
@@ -810,47 +911,14 @@ function drawPlayer() {
 }
 
 function drawHUD() {
-  const cage = currentRoom.cageRect;
-
-  // --- draw the mini-HUD INSIDE the cage ---
-  ctx.save(); // keep canvas state clean
-
-  // anchor inside the cage, centered
-  const lineHeight = 18;
-  const startX = Math.floor(cage.x + cage.w / 2); // center of cage
-  const startY = Math.floor(cage.y + 8); // a bit down from top
-
-  ctx.fillStyle = "#163e34";
-  ctx.font = "16px Segoe UI";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "top";
-
-  const lines = [
-    `🧺 ${player.inventory.length}/${player.capacity}`,
-    `🍎 ${globalStash.apple}`,
-    `🧶 ${globalStash.yarn}`,
-    `🪙 ${globalStash.coin}`,
-    `⚡ ${upgradeState.speed}`,
-  ];
-
-  lines.forEach((line, i) => {
-    ctx.fillText(line, startX, startY + i * lineHeight);
-  });
-
-  // bottom hint INSIDE the cage
-  if (isInCage(player)) {
-    ctx.fillStyle = "#1a544b";
-    ctx.font = "bold 12px Segoe UI";
-    ctx.fillText("Stash · Space to upgrade", startX, cage.y + cage.h - 18);
-  }
-
-  ctx.restore(); // <-- restores textAlign/textBaseline/etc.
-
-  // --- DOM HUD bits (unchanged) ---
-  const levelName = document.getElementById("levelName");
-  if (levelName) {
-    levelName.textContent = LEVELS[currentLevelIndex].name;
-  }
+  const chapter = chapterComplete ? "Chapter 1 complete" : "Chapter 1";
+  document.getElementById("levelName").textContent =
+    chapter + " · " + LEVELS[currentLevelIndex].name;
+  const totals = format => treasureTypes.map(type => itemTypes[type].label + format(type)).join("  ");
+  document.getElementById("progress").textContent =
+    "Deposited " + totals(type => roomCollected(type) + "/" + goal[type]);
+  document.getElementById("stash").textContent =
+    "Stash " + totals(type => globalStash[type]) + " · Speed " + upgradeState.speed;
 }
 
 function draw() {
@@ -860,7 +928,6 @@ function draw() {
   drawItemPads();
   drawItems();
   drawPlayer();
-  drawHUD();
 }
 
 function gameLoop() {
