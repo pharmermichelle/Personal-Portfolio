@@ -68,3 +68,11 @@ Reconcile any new PRs/heads created by the three final pre-reset assignments; th
 - Ferret v1.2.0 production deployment and owner physical Android acceptance **not yet verified**; post-merge push checks initially in progress. Do not claim published until production confirms version.
 - **#177** Plinko + Solitaire combined reconciliation `b018624e730bd7484922b08697f5e5b87e00d077` remains staged, with exact-head 5/5 CI previously verified; release dependencies #167 → #169 and #171 → #177 retarget/reconcile. Do not merge dependent integration out of order.
 - **Only one Codex chat** going forward. Next bounded task: Coastline Cruiser boardwalk scrolling and fixture anchoring, no art or gameplay changes. ChatGPT maintains Jira/docs/CI/release coordination.
+
+
+## Owner Android gameplay review — December 12
+
+- Owner supplied Ferret Life and Coastline Cruiser Android gameplay recordings and reports both games play great. Ferret touch controls and HUD accepted; Coastline gameplay accepted. This is owner feedback, not exhaustive automated verification of every save/replay edge case.
+- Ferret Life content backlog: more levels/rooms/chapters; treasure currently feels slow to populate. Current code `ITEM_SPAWN_INTERVAL = 750` update ticks and `MAX_ITEMS = 10`; investigate measured pacing before changing both. Room visuals need later polish but are not release-blocking.
+- Ferret XP: `minigame/ferret-life/index.html` loads the shared `retro-arcade-header.js` which displays account XP, but `minigame/ferret-life/main.js` has no game-specific XP award/ledger call. Treat Ferret XP earnings as **not implemented/verified**, distinct from displaying global XP. Design milestone-based, deduplicated chapter rewards before implementation; do not award XP per unlimited treasure spawn.
+- Coastline visual follow-up remains boardwalk texture/fixtures synchronized scrolling. Single Codex chat only; do not duplicate current work.
