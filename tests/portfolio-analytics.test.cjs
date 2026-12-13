@@ -6,6 +6,7 @@ const vm = require('node:vm');
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const exempt = {
+  "daycurrent.html": "Unlisted local-first task workspace; intentionally no analytics or external scripts.",
   "arcade-app/offline.html": "Service worker offline fallback, deliberately free of analytics.",
   "apps/public/index.html": "Separate React application; not a root static-site runtime entry.",
   "gaming/client-sites/boomwave/index.html": "Client-site example; separate owner/consent decision.",
@@ -106,4 +107,11 @@ test('ClearLedger tracks the public project only and rejects financial payloads'
   assert.equal(sample.settings.demo,true);
   assert.ok(sample.accounts.every(a=>a.id.startsWith('demo-')));
   assert.ok(sample.transactions.every(t=>t.id.startsWith('fiction-')));
+});
+
+test('Daycurrent remains an untracked local-first workspace', () => {
+  const html=fs.readFileSync(path.join(root,'daycurrent.html'),'utf8');
+  assert.match(html, /<meta name="robots" content="noindex,nofollow,noarchive">/);
+  assert.doesNotMatch(html, /portfolio-analytics|googletagmanager|<script\b[^>]*\bsrc\s*=/i);
+  assert.doesNotMatch(html, /\bfetch\s*\(|\bXMLHttpRequest\b|\bsendBeacon\s*\(/);
 });
