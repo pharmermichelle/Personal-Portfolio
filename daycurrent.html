@@ -159,6 +159,7 @@ nav button{background:transparent;border-color:transparent}
 
 .stat:nth-child(2){background:#fff2c9}
 
+.stat:nth-child(4){background:#eae7fc}
 .stat:nth-child(3){background:#d9f5e9}
 
 .panel{padding:clamp(12px,2vw,24px)}
@@ -188,7 +189,8 @@ input[type=checkbox]{width:22px;height:22px}
 
 .beacon{width:11%;left:4%}
 
-.stats{gap:4px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat strong{font-size:1.2rem}
 
 .stat{min-width:0;padding:8px}
 
@@ -199,12 +201,14 @@ nav button{padding:6px}
 
 .fields{grid-template-columns:1fr}
 
+.bucket{width:25%}
 .bucket-label{font-size:.8rem}
 
 .crafted .vessel{min-width:44px}
 
 }
 
+@media(max-width:420px){nav{display:grid;grid-template-columns:1fr 1fr;width:100%}}
 @media(prefers-reduced-motion:reduce){.spark{display:none}
 }
 
@@ -321,6 +325,11 @@ nav button{padding:6px}
 <span class="muted">Upgrades</span>
 <strong id="upgrades">0</strong>
 </div>
+<div class="stat">
+<span class="muted">Daily streak</span>
+<strong id="streak">0 days</strong>
+<small id="best"></small>
+</div>
 </section>
 <section class="panel" id="editor" hidden>
 <h2 id="editor-title">New task</h2>
@@ -403,6 +412,7 @@ nav button{padding:6px}
 <section class="panel">
 <details>
 <summary>Completion history</summary>
+<p class="muted">Finish any task to count today. Your streak continues through yesterday while you work on today. A break keeps your best streak and upgrades intact.</p>
 <div id="history">
 </div>
 </details>
@@ -433,7 +443,8 @@ const styles={
  cleaning:['Wash tub','✧'],health:['Care kit','+'],personal:['Keepsake box','☆'],errands:['Market tote','◇']
 };
 const levels=['Standard','Polished','Premium','Specialty','Artisan','Signature','Masterpiece'];
-const tier=t=>[5,10,25,50,100,250].filter(min=>t.count>=min).length;
+const milestones=[5,10,25,50,100,250];
+const tier=t=>milestones.filter(min=>t.count>=min).length;
 const defaults={sound:false,calm:false,theme:'coastal'};
 let state={version:1,tasks:[],history:[],settings:{...defaults}}, editing=null, protectedSave=false;
 const stamp=v=>Number.isFinite(v)&&Math.abs(v)<3e14;
@@ -495,11 +506,40 @@ function forecast(tasks,n){
  return {due,weather:score>=10?'storm':score>=5?'rain':score>=2?'cloudy':'sunny'};
 }
 // Points and unlocks derive from receipts and counts, including after undo.
-let locked=false;
+function progressLabel(t){
+ const level=tier(t);
+ if(!t.repeat||level===milestones.length)return levels[level];
+ return levels[level]+' · '+(milestones[level]-t.count)+' more to '+levels[level+1];
+}
+
+// Calendar dates count once, even on 23- or 25-hour days.
+function localDay(ms){
+ const d=new Date(ms);
+ return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY;
+}
+let streakDay;
+function updateStreak(n){
+ streakDay=localDay(n);
+ const days=new Set(state.history.map(h=>localDay(h.at)));
+ let current=0,best=0;
+ for(const day of days){
+  if(days.has(day-1)||day>streakDay)continue;
+  let end=day;
+  while(end<streakDay&&days.has(end+1))end++;
+  const length=end-day+1;
+  best=Math.max(best,length);
+  if(end>=streakDay-1)current=length;
+ }
+ const label=count=>count+(count===1?' day':' days');
+ $('streak').textContent=label(current);
+ $('best').textContent='Best · '+label(best);
+}
+
+const locked=new WeakSet();
 function complete(t){
- if(locked||t.archived||t.paused!=null||!active().includes(t))return;
- locked=true;
- setTimeout(()=>locked=false,850);
+ if(locked.has(t)||t.archived||t.paused!=null||!active().includes(t))return;
+ locked.add(t);
+ setTimeout(()=>locked.delete(t),850);
  if(editing===t.id)$('cancel').click();
  const at=Date.now(),old=tier(t);
  celebrate(t);
@@ -519,6 +559,7 @@ function undo(){
  const t=undoTarget();
  if(!t)return;
  if(editing===t.id)$('cancel').click();
+ locked.delete(t);
  t.start=state.history.pop().previous;
  t.count--;t.archived=false;
  save();render();message('Completion undone.');
@@ -663,7 +704,7 @@ function renderList(n){
   const meter=el('div','meter'),bar=el('span');
   bar.style.background=colors[t.priority];
   meter.append(bar);meter.setAttribute('aria-hidden','true');
-  info.append(meter,el('small','',(t.repeat?'Every '+t.duration/H+'h':'One-time')+(t.effort?' · '+t.effort+' min':'')+' · '+t.count+' completed · '+levels[tier(t)]));
+  info.append(meter,el('small','',(t.repeat?'Every '+(t.duration%DAY?t.duration/H+'h':t.duration/DAY+'d'):'One-time')+(t.effort?' · '+t.effort+' min':'')+' · '+t.count+' completed · '+progressLabel(t)));
   updateProgress(info,t,n);
   const toggle=btn(t.paused==null?'Pause':'Resume',()=>{
    pause(t,Date.now());save();render();($('task-'+t.id)?.querySelector('.toggle')||$('focus')).focus();
@@ -682,6 +723,7 @@ function renderList(n){
 }
 function render(){
  const n=Date.now();updateForecast(n);updateBuckets(n);renderList(n);
+ updateStreak(n);
  $('completed').textContent=state.history.length;
  $('points').textContent=state.history.length*10;
  $('upgrades').textContent=state.tasks.reduce((s,t)=>s+tier(t),0);
@@ -803,6 +845,7 @@ $('file').onchange=async()=>{
 function refresh(){
  if(document.hidden)return;
  const n=Date.now();updateForecast(n);updateBuckets(n);
+ if(localDay(n)!==streakDay)updateStreak(n);
  if(!document.activeElement.closest('#tasks')&&!$('tasks').matches(':hover'))renderList(n);
  else for(const t of active()){
   const info=$('task-'+t.id)?.querySelector('.task-info');

@@ -1,0 +1,100 @@
+const { test, expect } = require('./fixtures');
+
+const start = Date.UTC(2026, 11, 13);
+const hour = 3600000;
+const action = (page, name) => page.getByRole('button', { name, exact: true });
+
+async function revisit(page, hours) {
+  await page.clock.setFixedTime(start + hours * hour);
+  await page.reload();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(start);
+  await page.goto('/daycurrent.html');
+});
+
+test('elapsed hours, 24-hour orbit, repeating resets, upgrades and streaks', async ({ page }) => {
+  await page.locator('#new').click();
+  await page.locator('#name').fill('Water plants');
+  await page.locator('#unit').selectOption('1');
+  await page.locator('#interval').fill('12');
+  await page.locator('#priority').selectOption('high');
+  await action(page, 'Save task').click();
+  const bucket = page.locator('.bucket');
+  const position = () => bucket.evaluate(b => [b.style.left, b.style.top]);
+  const initial = await position();
+  await revisit(page, 6);
+  await expect(bucket).toHaveAccessibleName(/high priority, 50 percent full/);
+  expect(await position()).toEqual(['87%', '50%']);
+  await revisit(page, 24);
+  expect(await position()).toEqual(initial);
+  await expect(bucket).toHaveAccessibleName(/100 percent full. Overdue/);
+  for (let i = 1; i <= 5; i++) {
+    if (i > 1) await revisit(page, i * 24);
+    await action(page, 'Complete Water plants').click();
+    await expect(bucket).toHaveAccessibleName(/, 0 percent full/);
+  }
+  await revisit(page, 144);
+  await expect(bucket).toHaveAttribute('data-tier', '1');
+  await expect(page.locator('#tasks')).toContainText('Polished · 5 more to Premium');
+  await expect(page.locator('#streak')).toHaveText('5 days');
+  await expect(page.locator('#history p')).toHaveCount(5);
+  await revisit(page, 192);
+  await expect(page.locator('#streak')).toHaveText('0 days');
+  await expect(page.locator('#best')).toContainText('5 days');
+  await page.locator('#undo').click();
+  await expect(page.locator('#best')).toContainText('4 days');
+  await expect(bucket).toHaveAttribute('data-tier', '0');
+});
+
+test('one-time days, editing, same-day receipts and deletion', async ({ page }) => {
+  await page.locator('#samples').click();
+  await action(page, 'Edit Laundry').click();
+  await page.locator('#name').fill('Linens');
+  await page.locator('#repeat').selectOption('no');
+  await page.locator('#interval').fill('6');
+  await action(page, 'Save task').click();
+  await expect(page.locator('.bucket').first()).toHaveAccessibleName(/Linens, normal priority, 50 percent/);
+  await action(page, 'Complete Linens').click();
+  await action(page, 'Complete Dishes').click();
+  await page.reload();
+  await expect(page.locator('#streak')).toHaveText('1 day');
+  await expect(page.locator('#tasks')).not.toContainText('Linens');
+  await expect(page.locator('#history')).toContainText('Linens');
+  page.once('dialog', dialog => dialog.accept());
+  await action(page, 'Delete Dishes').click();
+  await page.reload();
+  await expect(page.locator('#tasks')).not.toContainText('Dishes');
+  await expect(page.locator('#history p')).toHaveCount(2);
+});
+
+for (const width of [320, 390]) {
+  test('touch layout and reduced motion at ' + width, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile');
+    await page.setViewportSize({ width, height: 740 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#samples').tap();
+    expect(await page.locator('nav button').evaluateAll(buttons => buttons.every(b => {
+      const text = document.createRange();
+      text.selectNodeContents(b);
+      return b.offsetHeight >= 44 && text.getClientRects().length === 1;
+    }))).toBe(true);
+    await expect(page.locator('.bucket')).toHaveCount(4);
+    expect(await page.locator('.bucket').evaluateAll(nodes => nodes.every(b => {
+      const rect = b.getBoundingClientRect(), orbit = b.parentElement.getBoundingClientRect();
+      return rect.width >= 44 && rect.height >= 44 && rect.left >= orbit.left &&
+        rect.right <= orbit.right && rect.top >= orbit.top && rect.bottom <= orbit.bottom &&
+        getComputedStyle(b.querySelector('.water')).transitionDuration === '0s';
+    }))).toBe(true);
+    await page.locator('.bucket').first().tap();
+    await expect(action(page, 'Complete Laundry')).toBeFocused();
+    await action(page, 'Edit Laundry').tap();
+    await page.locator('#name').fill('A'.repeat(100));
+    const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+    expect(await fits()).toBe(true);
+    await action(page, 'Save task').tap();
+    await expect(page.locator('.bucket').first()).toHaveAccessibleName(/75 percent full/);
+    expect(await fits()).toBe(true);
+  });
+}
