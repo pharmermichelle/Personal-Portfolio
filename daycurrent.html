@@ -529,6 +529,114 @@ nav .occupied{background:#d9f6eb}
 #journey{font-size:.81rem;margin:2px auto}
 #feedback #status.milestone:before{content:none}
 #feedback #status:empty{display:none}
+/* Living World */
+#district{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lit{fill:#79c5d2}.lamp{stroke:#b6e3dc}
+[data-light=night] .lit,[data-light=sunset] .lit{fill:#ffe789}
+[data-light=night] .lamp{stroke:#ffe789}
+.leaves{fill:#55905c}
+[data-season=spring] .leaves{fill:#ef9ea1}
+[data-season=autumn] .leaves{fill:#dc843d}
+[data-season=winter] .leaves{fill:#d0ebeb}
+#seasonal{position:absolute;inset:0;pointer-events:none}
+[data-season=winter] #seasonal{background:radial-gradient(circle,#fff 1.5px,transparent 2px) 0 0/59px 47px,radial-gradient(circle,#fff9 1px,transparent 2px) 0 0/31px 61px,linear-gradient(transparent 70%,#eafcff88);animation:snowfall 16s linear infinite}
+[data-season=autumn] #seasonal{background:linear-gradient(#ffb05036,#ff8e4438)}
+[data-season=summer] #seasonal{background:radial-gradient(ellipse at 90% 10%,#fff99163,transparent 40%)}
+[data-season=spring] #seasonal{background:radial-gradient(ellipse at 0 90%,#ffcfdd69,transparent 40%)}
+@keyframes snowfall{to{background-position:59px 141px,31px 122px,0 0}}
+.bob{animation:bob 4s alternate ease-in-out infinite}
+@keyframes bob{to{transform:translateY(-5px) rotate(3deg)}}
+.cruise{animation:crossing 30s ease-in-out alternate infinite}
+@keyframes crossing{from{transform:translateX(-80px)}to{transform:translateX(120px)}}
+.cascade{animation:flow 2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-100}}
+.twinkle{animation:gleam 4s alternate infinite}
+@keyframes gleam{to{opacity:.45}}
+body .scene.still *,body .scene.still *:before,body .scene.still *:after,.prize *{animation-play-state:paused!important}
+#viewbar{display:flex;justify-content:center;align-items:center;gap:8px}
+#viewbar button{color:#076962;border:0;background:transparent}
+#viewbar .scene-note{margin:0}
+#vista,#studio{border:0;color:inherit;border-radius:26px;background:#f6fbfb;padding:clamp(12px,2vw,26px);width:min(96vw,1350px);max-width:96vw;max-height:94dvh;overflow:auto;overflow-wrap:anywhere}
+dialog::backdrop{background:#0c283bbd}
+body:has(dialog[open]){overflow:hidden}
+#vista #scene{display:block;min-height:0;aspect-ratio:2.35;border-radius:20px}
+#vista :is(#orbit,.forecast,#preview-bar){display:none}
+#vista header,#studio header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:14px}
+#vista .controls{margin-top:12px}
+#vista .slot{width:7%}
+#vista .slot0{bottom:10%;left:19%}
+#vista .slot1{right:11%;bottom:8%}
+#vista .slot2{left:4%;bottom:2%}
+#vista .slot3{right:26%;bottom:3%}
+#vista .sun{width:6%;height:auto;aspect-ratio:1}
+#vista .cloud{scale:.68;transform-origin:left center}
+.plain :is(#look,#viewbar,#ambient-controls,#atmosphere){display:none}
+#world-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));align-items:start}
+.shelf,.slot-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:10px}
+.prize{display:flex;flex-direction:column;align-items:center;border-radius:14px;padding:8px;text-align:center;background:#eff7fa}
+.prize svg{width:64px}
+.slot-controls select{width:100%}
+#extras{max-height:85dvh;overflow:auto}
+@media(max-width:700px){
+ #vista #scene{aspect-ratio:1.7}
+ #vista .cloud{scale:.32}
+ #vista header{gap:6px}
+ #viewbar{flex-wrap:wrap;gap:0}
+ #viewbar .scene-note{display:none}
+ #vista .slot{width:10%}
+}
+#studio{width:min(660px,96vw)}
+#studio header{position:sticky;top:0;z-index:1;background:#f6fbfb;padding:6px 0;border-bottom:1px solid #dae8e7}
+#studio form,#studio-content{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#studio button,.builder button{overflow-wrap:anywhere;white-space:normal}
+.field{display:grid;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea{font:inherit;border:1px solid #8ca7af;border-radius:12px;padding:10px;font-weight:400;width:100%}
+.sun-card{padding:18px;border-radius:18px;background:linear-gradient(115deg,#d9f4eb,#fff2cb);display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.sun-card h3,#studio h3{margin:0}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #d6e6e9;padding:6px 0}
+.line .grow{flex:1 1 200px}
+.line .choice{font-weight:650}
+.choice input{flex:none}
+.receipt{padding:10px;border-radius:10px;background:#e6f5ed}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px}
+.swatches .glass{display:grid;place-content:center;place-items:center;color:#356477;font-size:2rem}
+.swatches .glass svg{width:66px;height:66px}
+#today-actions{display:flex;gap:6px;flex-wrap:wrap}
+#today-actions button{flex:1;font-size:.9rem;padding-inline:8px}
+.plain :is(#journal,#discoveries,#immerse){display:none}
+#ambient-controls input[type=range]{accent-color:#076962}
+#gallery select{width:100%}
+#gallery .field{margin:8px 0}
+#extras button{font-size:1rem}
+#season{max-width:100%}
+#dayboard .pinned{background:#fff9e7}
+#dayboard .pinned .jump:before{display:inline;content:"★ ";color:#8c6010}
+#today-panel .today-heading{display:flex}
+#today-panel #today-actions{width:100%}
+#ambience[aria-pressed=true]{background:#136b67;color:white}
+@media(max-width:700px){#extras{max-height:72dvh}#today-panel{gap:6px}.sun-card{padding:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#viewbar button{font-size:.9rem}
+#vista #district{z-index:0}
+#scene[data-theme=stars]{background:linear-gradient(165deg,#152647,#595998 60%,#b69dcb)}
+#scene[data-theme=stars] .cloud{opacity:0}
+#scene[data-theme=stars] #seasonal{opacity:.4}
+#scene[data-light=night] .lamp,#scene[data-light=night] .lit{filter:drop-shadow(0 0 5px #fee481)}
+#scene[data-light=night]:after{opacity:.68}
+#vista #scene.still .rain{opacity:0}
+#studio .field input,#studio .field textarea{background:white;color:inherit}
+#studio .choice{overflow-wrap:anywhere}
+#journal:before,#routines:before,#balance:before,#immerse:before{display:none}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#look,#rhythm{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.destination{min-width:0;background:#f0f7f7;border-radius:20px}
+.builder{padding:4px 12px 8px}
+.builder summary{font-size:.92rem;justify-content:space-between;color:#08695f}
+.builder summary:after{content:'+'}
+.builder[open] summary:after{content:'−'}
+#gallery select{min-height:46px}
+#vista .controls label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#vista #still{margin:0}
 </style>
 </head>
 <body>
@@ -546,7 +654,7 @@ nav .occupied{background:#d9f6eb}
 <button id="go-tasks">Tasks</button><button id="go-inbox">Inbox</button><button id="go-horizon">Plan</button>
 <button id="more" popovertarget="extras">Explore</button><button id="prefs" aria-expanded="false">Settings</button>
 </nav>
-<div popover id="extras"><button id="go-progress">Progress</button><button id="go-gallery">Collection</button><button id="go-worlds">Worlds</button><button id="go-history">History</button></div>
+<div popover id="extras"><button id="immerse">World View</button><button id="routines">Routines</button><button id="balance">Life balance</button><button id="journal">Collection journal</button><button id="go-progress">Progress</button><button id="go-gallery">Collection</button><button id="go-worlds">Worlds</button><button id="go-history">History</button></div>
 <button class="primary" id="new">New task</button></header>
 <p role="alert" id="warning"></p>
 <section class="panel" id="welcome"><h2>Make room for a brighter day.</h2>
@@ -564,7 +672,10 @@ nav .occupied{background:#d9f6eb}
 <label>
 <input type="checkbox" id="calm">Calm Weather</label>
 <label>
-<input type="checkbox" id="sound">Pour sound</label>
+<input type="checkbox" id="sound">Sound effects</label>
+<label>Effects volume <input type="range" id="effects" min="0" max="100"></label>
+<label id="ambient-controls">Ambience volume <input type="range" id="volume" min="0" max="100"></label>
+<button id="manage-categories">Manage categories</button>
 <button id="export">Export JSON</button>
 <button id="import">Import JSON</button>
 <input hidden id="file" type="file" accept=".json,application/json">
@@ -662,7 +773,7 @@ nav .occupied{background:#d9f6eb}
 <use href="#daily-stars" x="80" y="-31"/>
 <use href="#daily-stars" x="-93" y="-29"/>
 </g></svg>
-<div id="decor" aria-hidden="true"></div><div class="rain" aria-hidden="true">
+<svg id="district" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"></svg><div id="seasonal" aria-hidden="true"></div><div id="decor" aria-hidden="true"></div><div class="rain" aria-hidden="true">
 </div>
 <div id="preview-bar" hidden><span id="preview-label"></span><button id="exit-preview" type="button">Return to my world</button></div>
 <div class="orbit" id="orbit">
@@ -685,13 +796,13 @@ nav .occupied{background:#d9f6eb}
 </div>
 </div>
 </section>
-<p class="scene-note" id="scene-note">One revolution every 24 hours · Select a bucket to find its task</p>
-<p id="journey"></p><div id="pager" hidden>
+<div id="viewbar"><button id="look">World View</button><p class="scene-note" id="scene-note">One revolution every 24 hours · Select a bucket to find its task</p>
+</div><p id="journey"></p><div id="pager" hidden>
 <button id="prev">Previous</button> <span id="page">
 </span> <button id="next">Next</button>
 </div>
 </div><section id="today-panel" class="panel" aria-labelledby="today-title">
-<div class="today-heading"><div><p id="date-line"></p><h2 id="today-title">Daily priorities</h2><p id="today-summary"></p></div><button id="today-focus" type="button">Focus</button></div>
+<div class="today-heading"><div><p id="date-line"></p><h2 id="today-title">Daily priorities</h2><p id="today-summary"></p></div><div id="today-actions"><button id="rhythm">Daily rhythm</button><button id="today-focus" type="button">Focus</button></div></div>
 <div id="today-items"></div></section>
 </div><section class="stats" aria-label="Progress">
 <div class="stat">
@@ -721,7 +832,7 @@ nav .occupied{background:#d9f6eb}
 <section class="panel"><details id="inbox"><summary>Brain Dump</summary>
 <form id="capture"><label>One responsibility per line · no weather impact until scheduled<textarea id="dump" rows="3" required maxlength="5000"></textarea></label><button class="primary">Capture</button></form>
 <div id="captures"></div></details>
-<div class="controls"><label>Templates <select id="templates"></select></label><button id="use">Customize template</button></div></section>
+<div class="controls"><label>Templates <select id="templates"></select></label><button id="use">Customize template</button><button id="bundles">Routines</button></div></section>
 <section class="panel" id="editor"  hidden>
 <h2 id="editor-title">New task</h2>
 <form id="task-form">
@@ -819,7 +930,7 @@ nav .occupied{background:#d9f6eb}
 <details>
 <summary>Collection</summary>
 <p class="muted">Standard · Polished 5 · Premium 10 · Specialty 25 · Artisan 50 · Signature 100 · Masterpiece 250</p>
-<div id="gallery">
+<button id="discoveries">Collection journal</button><div id="gallery">
 </div>
 </details>
 </section>
@@ -829,8 +940,15 @@ nav .occupied{background:#d9f6eb}
 <p id="status" role="status"></p>
 <button id="undo" hidden>Undo</button>
 </div>
-<p class="footer"><strong>Daycurrent v1.0.0</strong> · Clearing browser data can erase your tasks. Data stays in this browser on this device. No account, analytics or cloud sync. Weather reflects task load, not your mood or real-world weather. This unlisted page is not access-controlled.</p>
-</main>
+<p class="footer"><strong>Daycurrent v1.1.0</strong> · Clearing browser data can erase your tasks. Data stays in this browser on this device. No account, analytics or cloud sync. Weather reflects task load, not your mood or real-world weather. This unlisted page is not access-controlled.</p>
+</main><dialog id="vista" aria-labelledby="vista-name">
+<header><div><h2 id="vista-name"></h2><p id="vista-info" class="muted"></p></div><button id="leave" autofocus>Back to tasks</button></header>
+<div id="frame"></div>
+<div class="controls"><label class="choice"><input type="checkbox" id="still">Pause animation</label>
+<label>Season <select id="season"><option value="auto">Auto · Northern Hemisphere</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="autumn">Autumn</option><option value="winter">Winter</option><option value="off">Original</option></select></label>
+<button id="ambience" aria-pressed="false">Play ambience</button><span id="audio-note" role="status"></span></div></dialog>
+<dialog id="studio" aria-labelledby="studio-title"><header><h2 id="studio-title" tabindex="-1"></h2><button id="close-studio">Close</button></header><div id="studio-content"></div></dialog>
+
 <script>
 'use strict';
 const KEY='daycurrent.prototype.v1', H=3600000, DAY=24*H, $=id=>document.getElementById(id), colors={low:'#3d947e',normal:'#397f9d',high:'#b57822',critical:'#b94d48'}, rank={low:1,normal:2,high:3,critical:4};
@@ -848,14 +966,29 @@ const styles={
 const levels=['Standard','Polished','Premium','Specialty','Artisan','Signature','Masterpiece'];
 const milestones=[5,10,25,50,100,250];
 const tier=t=>milestones.filter(min=>t.count>=min).length;
-const defaults={light:'auto',motion:'full',list:false,plain:false,seen:false,hidden:[],sort:'urgency',sound:false,calm:false,theme:'coastal'};
-let state={version:2,inbox:[],tasks:[],history:[],settings:{...defaults}}, editing=null, protectedSave=false, worldPreview=null;
+const symbols=['◆','●','★','▲','♥','✿','☀','♫'];
+const palette={Teal:'#076962',Blue:'#185784',Plum:'#744577',Rust:'#974125',Forest:'#31653c'};
+const finishes=[[0,'Clear glass'],[2,'Sea porcelain'],[12,'Woven reed'],[40,'Brushed silver'],[125,'Nautical enamel'],[300,'Botanical glaze'],[750,'Crystal facets'],[1750,'Celestial gold'],[4000,'Frost lace'],[10000,'Prismatic dawn']];
+const newData=()=>({custom:[],routines:[],layouts:{},plan:{day:0,ids:[]}});
+const validKey=id=>typeof id==='string'&&/^[\w-]{1,100}$/.test(id);
+function extensions(data,check){
+ const extra=data.version===3?data:newData();
+ const {custom,routines,layouts,plan}=extra;
+ check(Array.isArray(custom)&&custom.every(x=>x&&validKey(x.id)&&x.id.startsWith('custom-')&&string(x.name,40)&&x.name.trim()&&symbols.includes(x.symbol)&&known(palette,x.color))&&new Set(custom.map(x=>x.id)).size===custom.length,'custom categories');
+ const registry=new Set([...Object.keys(styles),...custom.map(x=>x.id)]);
+ check(Array.isArray(routines)&&routines.every(x=>x&&validKey(x.id)&&(!x.batch||validKey(x.batch))&&string(x.name,80)&&x.name.trim()&&Number.isInteger(x.days)&&x.days>=0&&x.days<=365&&registry.has(x.category)&&Array.isArray(x.items)&&x.items.length&&x.items.length<=30&&x.items.every(s=>string(s,100)&&s.trim())&&new Set(x.items).size===x.items.length)&&new Set(routines.map(x=>x.id)).size===routines.length,'routines');
+ check(layouts&&typeof layouts==='object'&&!Array.isArray(layouts)&&Object.entries(layouts).every(([key,slots])=>known(themes,key)&&Array.isArray(slots)&&slots.length===4&&slots.every(i=>Number.isInteger(i)&&i>=-1&&i<10)),'world layouts');
+ check(plan&&Number.isInteger(plan.day)&&Array.isArray(plan.ids)&&plan.ids.length<=3&&plan.ids.every(validKey)&&new Set(plan.ids).size===plan.ids.length,'daily plan');
+ return {registry,custom,routines,layouts,plan};
+}
+const defaults={effects:45,volume:24,season:'auto',light:'auto',motion:'full',list:false,plain:false,seen:false,hidden:[],sort:'urgency',sound:false,calm:false,theme:'coastal'};
+let state={...newData(),version:3,inbox:[],tasks:[],history:[],settings:{...defaults}}, editing=null, protectedSave=false, worldPreview=null;
 const stamp=v=>Number.isFinite(v)&&Math.abs(v)<3e14;
 const string=(v,max)=>typeof v==='string'&&v.length<=max;
 const known=(map,v)=>typeof v==='string'&&Object.hasOwn(map,v);
 function validate(data){
  const check=(ok,field)=>{if(!ok)throw Error('Invalid '+field)};
- check(data && (data.version===2||data.version===1||data.version===undefined)&&Array.isArray(data.tasks)&&Array.isArray(data.history),'Daycurrent backup or version');
+ check(data && (data.version===3||data.version===2||data.version===1||data.version===undefined)&&Array.isArray(data.tasks)&&Array.isArray(data.history),'Daycurrent backup or version');
  const settings=data.settings===undefined&&data.version===undefined?{...defaults}:data.settings;
  check(settings&&known(themes,settings.theme)&&typeof settings.sound==='boolean'&&typeof settings.calm==='boolean','settings');
  const validSteps=steps=>steps===undefined||Array.isArray(steps)&&steps.every(x=>x&&string(x.name,3000)&&typeof x.done==='boolean');
@@ -870,7 +1003,9 @@ function validate(data){
  }
  const prefs={...defaults,...settings};
  check(['auto','day','night'].includes(prefs.light)&&['full','gentle','off'].includes(prefs.motion)&&['urgency','priority','effort','time'].includes(prefs.sort)&&['list','plain','seen'].every(k=>typeof prefs[k]==='boolean')&&Array.isArray(prefs.hidden)&&prefs.hidden.every(x=>string(x,30)),'preferences');
- const inbox=data.version===2?data.inbox:[];
+ check(['auto','off','spring','summer','autumn','winter'].includes(prefs.season)&&[prefs.effects,prefs.volume].every(v=>Number.isInteger(v)&&v>=0&&v<=100),'season or volume');
+ const {registry,...extra}=extensions(data,check);
+ const inbox=data.version>=2?data.inbox:[];
  check(Array.isArray(inbox),'inbox');
  const counts=new Map(),validId=id=>string(id,100)&&/^[\w-]+$/.test(id);
  const title=v=>string(v,100)&&v.trim();
@@ -879,22 +1014,25 @@ function validate(data){
   if(h.duration!==undefined){
    check(stamp(h.previous)&&typeof h.repeat==='boolean','undo timing');timing(h);
   }else check(h.rule===undefined&&h.steps===undefined,'legacy completion');
-  check((h.category===undefined||known(categories,h.category))&&(h.cleared===undefined||typeof h.cleared==='boolean')&&(h.effort==null||Number.isInteger(h.effort)&&h.effort>0&&h.effort<=1440)&&(h.ordinal===undefined||h.ordinal===(counts.get(h.taskId)||0)+1),'achievement details');
+  check((h.category===undefined||registry.has(h.category))&&(h.cleared===undefined||typeof h.cleared==='boolean')&&(h.effort==null||Number.isInteger(h.effort)&&h.effort>0&&h.effort<=1440)&&(h.ordinal===undefined||h.ordinal===(counts.get(h.taskId)||0)+1),'achievement details');
+  check(h.pin===undefined||Number.isInteger(h.pin)&&h.pin>=-1&&h.pin<3,'goal');
   counts.set(h.taskId,(counts.get(h.taskId)||0)+1);
  }
  const ids=new Set();
  for(const x of inbox){
-  check(x&&validId(x.id)&&!ids.has(x.id)&&title(x.name)&&known(categories,x.category)&&known(rank,x.priority),'inbox item');
+  check(x&&validId(x.id)&&!ids.has(x.id)&&title(x.name)&&registry.has(x.category)&&known(rank,x.priority),'inbox item');
   ids.add(x.id);
  }
  for(const t of data.tasks){
-  check(t&&validId(t.id)&&!ids.has(t.id)&&title(t.name)&&known(categories,t.category)&&known(rank,t.priority),'task identity or category');
+  check(t&&validId(t.id)&&!ids.has(t.id)&&title(t.name)&&registry.has(t.category)&&known(rank,t.priority),'task identity or category');
   ids.add(t.id);timing(t);
+  check((t.finish===undefined||Number.isInteger(t.finish)&&t.finish>=0&&t.finish<finishes.length)&&
+    (t.bundle===undefined||validKey(t.bundle)&&validKey(t.batch)),'finish or routine');
   check((t.equip==null||Number.isInteger(t.equip)&&t.equip>=0&&t.equip<=tier(t))&&(t.vacation===undefined||t.vacation===true&&t.repeat&&stamp(t.paused)),'appearance or vacation');
   check(stamp(t.start)&&typeof t.repeat==='boolean'&&typeof t.archived==='boolean'&&(t.paused===undefined||stamp(t.paused)),'task timing');
   check(t.count===(counts.get(t.id)||0)&&(!t.archived||t.count>0)&&string(t.description??'',500)&&(t.effort==null||Number.isInteger(t.effort)&&t.effort>0&&t.effort<=1440)&&(t.style===undefined||t.style==='auto'||known(styles,t.style)),'task details or completion count');
  }
- return {version:2,inbox,tasks:data.tasks,history:data.history,settings:{...prefs,theme:unlockedWorld(settings.theme,data.history.length)?settings.theme:'coastal'}};
+ return {...extra,version:3,inbox,tasks:data.tasks,history:data.history,settings:{...prefs,theme:unlockedWorld(settings.theme,data.history.length)?settings.theme:'coastal'}};
 }
 function warning(text){$('warning').textContent=text}
 try{
@@ -999,7 +1137,7 @@ function complete(t){
  setTimeout(()=>locked.delete(t),850);
  if(editing===t.id)$('cancel').click();
  const at=Date.now(),old=tier(t);
- const receipt={taskId:t.id,name:t.name,at,previous:t.start,duration:t.duration,anchor:t.anchor,rule:t.rule,
+ const receipt={pin:dayGoals(at).indexOf(t.id),taskId:t.id,name:t.name,at,previous:t.start,duration:t.duration,anchor:t.anchor,rule:t.rule,
   steps,repeat:t.repeat,effort:t.effort,category:t.category,ordinal:t.count+1,
   cleared:left(t,at)<=0&&!active().some(x=>x!==t&&x.paused==null&&left(x,at)<=0)};
  const amount=fill(t,at);
@@ -1009,6 +1147,7 @@ function complete(t){
   t.start=at;t.duration=end-at;t.anchor=end;
   t.steps=steps.map(x=>({...x,done:false}));
  }else t.archived=true;
+ if(receipt.pin>=0)state.plan.ids.splice(receipt.pin,1);
  state.history.push(receipt);t.count++;
  save();render();
  const world=Object.keys(themes).find(key=>worldMilestones[key]===state.history.length);
@@ -1019,12 +1158,16 @@ function complete(t){
  if(!state.settings.plain){
   const earned=awards().filter(([,time,index])=>index===state.history.length-1).map(([name])=>name);
   const key=state.settings.theme;
-  const gift=decor[key].find((_,i)=>price(key,i)===state.history.length);
+  const giftIndex=gates.findIndex((_,i)=>unlockAt(key,i)===state.history.length);
+  const gift=giftIndex>=0?prizeName(key,giftIndex):null;
   if(gift)earned.push(gift);
+  const find=finishes.find(([min])=>min===state.history.length);
+  if(find)earned.push(find[1]+' finish');
+  if(stageAt(key,state.history.length)>stageAt(key,state.history.length-1))earned.push(districts[key][stageAt(key,state.history.length)-1]);
   if(earned.length)$('status').textContent+=' · '+earned.join(' · ');
   if(earned.length||tier(t)>old||world)$('status').classList.add('milestone');
  }
- markPour(amount,upgrade||world);
+ markPour(amount,upgrade||world);playPour(!state.settings.plain&&(upgrade||world||finishes.some(([count])=>count===state.history.length)));
  $('undo').focus({preventScroll:true});
 }
 function undoTarget(){
@@ -1038,6 +1181,7 @@ function undo(){
  if(editing===t.id)$('cancel').click();
  locked.delete(t);lastCompletionTap=null;
  const h=state.history.pop();
+ if(h.pin>=0&&state.plan.day===localDay(h.at)&&state.plan.ids.length<3&&!state.plan.ids.includes(t.id))state.plan.ids.splice(h.pin,0,t.id);
  t.start=h.previous;
  if(h.duration!=null)Object.assign(t,{duration:h.duration,anchor:h.anchor,rule:h.rule,steps:h.steps,repeat:h.repeat});
  delete t.paused;delete t.vacation;
@@ -1092,7 +1236,7 @@ function updateForecast(n){
  $('scene').dataset.light=light(n);
  $('scene').dataset.weather=current;
  $('weather').textContent=calm?'Calm Weather':skies[current];
- drawDecor();
+ landscape(displayed,n);drawDecor();soundscape();
  $('ready').textContent=due+' due · '+themes[displayed];
  const card=document.querySelector('.forecast');
  const compact=mobile.matches||parseFloat(getComputedStyle(document.documentElement).fontSize)>17;
@@ -1243,6 +1387,11 @@ function sorted(n){
 }
 // Static vector paths only. Task text is kept in the adjacent accessible label.
 const glyphs={
+ immerse:'M3 9V4h6m6 0h6v5M3 15v5h6m6 0h6v-5M7 14l4-5 3 4 2-2 2 3',
+ routines:'M4 11a8 8 0 0 1 14-5l2 3m0-5v5h-5M20 13a8 8 0 0 1-14 5l-2-3m0 5v-5h5',
+ balance:'M12 3v17m-5 1h10M3 6h18M6 6l-4 9h8L6 6m12 0-4 9h8l-4-9',
+ journal:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+ rhythm:'M3 16h18m-14 4h10M6 16a6 6 0 0 1 12 0M12 3v3M3 6l2 2m16-2-2 2',
  'go-inbox':'M3 13l3-9h12l3 9v7H3zM3 13h5l2 3h4l2-3h5',
  'go-horizon':'M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M7 15h2m4 0h3',
  'go-tasks':'M3 6l2 2 4-5M3 16l2 2 4-5M12 6h9m-9 10h9',
@@ -1264,7 +1413,7 @@ function icon(id){
  }
  node.insertAdjacentHTML('afterbegin','<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+glyphs[id]+'"/></svg>');
 }
-Object.keys(glyphs).forEach(icon);
+glyphs.look=glyphs.immerse;Object.keys(glyphs).forEach(icon);
 const forms={
  general:'M12 27H68L62 66Q61 74 40 74T18 66Z',
  laundry:'M8 27H72L66 66Q65 73 58 73H22Q15 73 14 66Z',
@@ -1278,9 +1427,25 @@ const forms={
  health:'M21 27H59Q65 30 65 38V64Q65 74 55 74H25Q15 74 15 64V38Q15 30 21 27Z',
  home:'M8 27H72L68 73H12Z'
 };
+function finishArt(index){
+ const paths=[
+  '',
+  '<path fill="#fff2dd" d="M0 53Q22 45 39 54T80 53V80H0Z"/><path stroke="#13659c" d="M0 63H80" stroke-width="4" stroke-dasharray="4 3"/>',
+  '<path stroke="#ffce76" stroke-width="4" d="M0 44H80M0 54H80M0 64H80"/><path stroke="#875632" stroke-width="3" stroke-dasharray="6 4" d="M24 34V74M35 38V74M46 34V74M57 38V74"/>',
+  '<path fill="#b0c4d1" d="M0 51H80V80H0Z"/><path fill="#eef8ff" d="M34 51H52L44 75H24Z"/><path stroke="#516c84" d="M0 54H80M0 67H80"/>',
+  '<path stroke="#224579" d="M0 48H80M0 61H80" stroke-width="7"/><circle cx="40" cy="54" r="10" fill="none" stroke="#fff" stroke-width="5"/><circle cx="40" cy="54" r="10" fill="none" stroke="#e56a4d" stroke-width="5" stroke-dasharray="8 8"/>',
+  '<path fill="#187d67" d="M39 74Q11 60 21 43Q39 44 39 74M41 74Q37 35 63 39Q63 61 41 74"/><circle fill="#ffcc7a" cx="40" cy="48" r="7"/>',
+  '<path fill="#b078ee90" stroke="#fff" d="M11 36L37 72L57 31L66 64L15 55L62 42L36 72Z"/>',
+  '<path fill="#403a81" d="M0 46H80V80H0Z"/><path fill="#ffe98f" d="M40 35L44 49L58 52L44 55L40 69L36 55L22 52L36 49ZM55 57l5 6-5 4-4-4Z"/>',
+  '<path stroke="#fff" stroke-width="3" d="M40 36V72M21 54H59M28 42L52 66M52 42L28 66M33 36L40 43L47 36M32 71L40 64L48 71"/>',
+  '<path stroke="#ffd985" stroke-width="6" d="M4 48L40 69L76 48"/><path stroke="#fc8d94" stroke-width="6" d="M4 41L40 62L76 41"/><path stroke="#b2ffd1" stroke-width="6" d="M4 34L40 55L76 34"/>'
+ ];
+ return '<g fill="none">'+paths[index]+'</g>';
+}
 let vesselSerial=0;
 function vesselArt(node,t,pct){
- const kind=appearance(t),level=t.equip??tier(t),key=kind+level;
+ const finish=t.finish&&state.history.length>=finishes[t.finish][0]?t.finish:0;
+ const kind=appearance(t),level=t.equip??tier(t),key=kind+level+'-'+finish;
  if(node.dataset.design!==key){
   node.dataset.design=key;
   const id='glass'+(++vesselSerial),shape=forms[kind];
@@ -1295,6 +1460,7 @@ function vesselArt(node,t,pct){
    '<g clip-path="url(#'+id+')"><g class="water"><path d="M-8 0Q4 -4 16 0T40 0T64 0T88 0V56H-8Z" fill="url(#liquid)"/><path d="M-8 0Q4 -4 16 0T40 0T64 0T88 0" fill="none" stroke="#caffff" stroke-width="3"/></g>',
    '<path d="'+pattern+'" fill="none" stroke="white" stroke-width="'+(kind==='health'?5:1.6)+'" opacity=".8"/>',
    '<path d="M21 35L25 62" stroke="white" stroke-linecap="round" stroke-width="5" opacity=".78"/><path d="M61 34L56 70" stroke="#11446a" stroke-width="7" opacity=".15"/>',
+   finishArt(finish),
    level>=2?'<path d="M4 67H76" stroke="'+metal+'" stroke-width="8"/><path d="M4 67H76" stroke="'+trim+'" stroke-dasharray="'+(level===2?'60 0':'4 3')+'" stroke-width="4"/>':'',
    '</g><path d="'+shape+'" fill="none" stroke="'+metal+'" stroke-width="2.6"/>',
    '<path d="M'+(kind==='finance'?'23 27H57':'10 27H70')+'" stroke="var(--rim)" stroke-width="8" stroke-linecap="round"/>',
@@ -1356,7 +1522,7 @@ function updateBuckets(n){
  existing.forEach(b=>b.remove());
  $('scene-note').textContent=tasks.length?'24-hour orbit · Select a bucket to view its task':'Add a task to start your 24-hour orbit';
 }
-function appearance(t){return !t.style||t.style==='auto'?t.category:t.style}
+function appearance(t){return !t.style||t.style==='auto'?(known(styles,t.category)?t.category:'general'):t.style}
 function markPour(amount,milestone){
  if(!state.settings.plain&&!state.settings.list){
   const mark=el('span','pour-mark',milestone?'★':'✓');
@@ -1384,18 +1550,74 @@ function celebrate(t){
   setTimeout(()=>b?.classList.remove('pouring'),1050);
   document.body.append(effect);setTimeout(()=>effect.remove(),1150);
  }
- if(state.settings.sound)try{
-  const ctx=new AudioContext(),gain=ctx.createGain();
-  gain.gain.value=.024;gain.connect(ctx.destination);
-  for(let i=0;i<12;i++){
-   const tone=ctx.createOscillator(),at=ctx.currentTime+i*.032;
-   tone.frequency.value=310+Math.random()*280;
-   tone.frequency.exponentialRampToValueAtTime(805,at+.05);
-   tone.connect(gain);tone.start(at);tone.stop(at+.05);
-  }
-  setTimeout(()=>ctx.close(),800);
- }catch{ /* Audio is optional. */ }
 }
+// One user-initiated audio context. Short filtered noise envelopes create the surf and pour.
+let audio,bed,activeSound;
+function audioContext(){
+ if(!audio)audio=new AudioContext();
+ if(audio.state==='suspended'&&!document.hidden)audio.resume().catch(()=>{});
+ return audio;
+}
+function texture(ctx,length){
+ const buffer=ctx.createBuffer(1,ctx.sampleRate*length,ctx.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+ const source=ctx.createBufferSource();source.buffer=buffer;return source;
+}
+function playPour(milestone){
+ if(!state.settings.sound||document.hidden||!state.settings.effects)return;
+ try{
+  const ctx=audioContext(),bus=ctx.createGain(),now=ctx.currentTime;
+  bus.gain.value=state.settings.effects/100;bus.connect(ctx.destination);
+  const splash=texture(ctx,1),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+  filter.type='bandpass';filter.frequency.setValueAtTime(1650,now);filter.frequency.exponentialRampToValueAtTime(510,now+.52);
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.14,now+.12);gain.gain.exponentialRampToValueAtTime(.001,now+.75);
+  splash.connect(filter).connect(gain).connect(bus);splash.start();
+  (milestone?[440,660,880,1100]:[350,530]).forEach((hz,i)=>{
+   const at=now+.29+i*.11,tone=ctx.createOscillator(),amp=ctx.createGain();
+   tone.frequency.setValueAtTime(hz,at);
+   if(!milestone)tone.frequency.exponentialRampToValueAtTime(hz*1.7,at+.07);
+   amp.gain.setValueAtTime(.0001,at);amp.gain.linearRampToValueAtTime(.06,at+.012);amp.gain.exponentialRampToValueAtTime(.0001,at+.32);
+   tone.connect(amp).connect(bus);tone.start(at);tone.stop(at+.34);
+  });
+  setTimeout(()=>bus.disconnect(),1500);
+ }catch{message('Sound unavailable in this browser.')}
+}
+function stopBed(){
+ if(bed){bed.sources.forEach(x=>x.stop());bed.bus.disconnect();bed=null}
+}
+function soundscape(){
+ const key=worldPreview??state.settings.theme;
+ if(!activeSound||document.hidden||state.settings.plain){stopBed();return}
+ if(bed?.key===key){bed.bus.gain.setTargetAtTime(state.settings.volume/100,audio.currentTime,.08);return}
+ stopBed();
+ try{
+  const ctx=audioContext(),bus=ctx.createGain(),sources=[];
+  const [freq,hz,speed]=({coastal:[520,110,.13],garden:[2400,659,.39],mountain:[1050,196,.084],city:[240,98,.19],stars:[140,294,.06]})[key];
+  bus.gain.value=0;bus.gain.linearRampToValueAtTime(state.settings.volume/100,ctx.currentTime+1);bus.connect(ctx.destination);
+  function pulse(node,amount,rate){
+   const gain=ctx.createGain(),lfo=ctx.createOscillator(),depth=ctx.createGain();
+   gain.gain.value=amount;depth.gain.value=amount*.94;lfo.frequency.value=rate;
+   lfo.connect(depth).connect(gain.gain);node.connect(gain).connect(bus);sources.push(lfo);lfo.start();
+  }
+  const noise=texture(ctx,4),filter=ctx.createBiquadFilter();filter.frequency.value=freq;
+  noise.loop=true;noise.connect(filter);pulse(filter,key==='coastal'?.18:.065,speed);sources.push(noise);
+  if(key!=='coastal')for(const ratio of [1,1.5]){
+   const osc=ctx.createOscillator();osc.frequency.value=hz*ratio;
+   pulse(osc,key==='stars'?.026:.009,speed*ratio);sources.push(osc);osc.start();
+  }
+  noise.start();bed={key,sources,bus};
+ }catch{activeSound=false;$('audio-note').textContent='Ambience unavailable in this browser.'}
+}
+$('ambience').onclick=()=>{
+ activeSound=!activeSound;soundscape();
+ $('ambience').setAttribute('aria-pressed',!!activeSound);
+ $('ambience').textContent=activeSound?'Stop ambience':'Play ambience';
+};
+for(const id of ['effects','volume'])$(id).oninput=()=>{state.settings[id]=+$(id).value;save();soundscape()};
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){stopBed();audio?.suspend().catch(()=>{})}
+ else if(activeSound)soundscape();
+});
 function updateProgress(info,t,n){
  const pct=Math.floor(fill(t,n)*100);
  info.querySelector('small').textContent=categories[t.category]+' · '+t.priority+' priority · '+remaining(t,n)+' · '+pct+'% full';
@@ -1409,7 +1631,9 @@ function renderList(n){
  if(!rows.length)list.append(el('p','empty',active().length?'No matching tasks.':'A clear horizon. Add a task whenever you are ready.'));
  for(const t of rows){
   const row=el('article','task'),info=el('div','task-info');
-  row.id='task-'+t.id;row.style.setProperty('--priority',colors[t.priority]);
+  row.id='task-'+t.id;
+  const category=state.custom.find(item=>item.id===t.category);
+  if(category)row.style.boxShadow='inset 0 -3px '+palette[category.color];row.style.setProperty('--priority',colors[t.priority]);
   info.append(el('strong','',t.name),el('small'));
   if(t.description)info.append(el('p','',t.description));
   const meter=el('div','meter'),bar=el('span');
@@ -1429,7 +1653,7 @@ function renderList(n){
   row.append(toggle,btn('Edit',()=>openEditor(t)),btn('Delete',()=>{
    if(confirm('Delete this task? History and points remain. Undo for this task will be unavailable.')){
     if(editing===t.id)$('cancel').click();
-    state.tasks=state.tasks.filter(x=>x!==t);save();render();message('Task deleted.');$('new').focus();
+    state.plan.ids=state.plan.ids.filter(id=>id!==t.id);state.tasks=state.tasks.filter(x=>x!==t);save();render();message('Task deleted.');$('new').focus();
    }
   },'danger'));
   for(const button of row.querySelectorAll('button'))button.setAttribute('aria-label',button.textContent+' '+t.name);
@@ -1613,37 +1837,168 @@ const decor={
  stars:['Satellite','Planet','Rocket','Lamp']
 };
 const price=(key,i)=>worldMilestones[key]+[1,7,35,150][i];
+// The landscape is assembled from local vector motifs. Only internal constants enter SVG markup.
+const districts={
+ coastal:['Fishing quay','Cottage lane','Harbor walk','Marina','Sailing school','Market pier','Boathouses','Seafront gardens','Beacon festival','Harbor regatta'],
+ garden:['Orchard','Carrot beds','Fountain','Glasshouse','Pollinator walk','Kitchen garden','Rose court','Conservatory','Lantern pond','Botanical festival'],
+ mountain:['Waterfall','Trailhead','Deer meadow','Boat landing','Pine grove','Lakeside cabins','Footbridge','Ranger station','Firefly lake','Alpine village'],
+ city:['Light rail','Cafe terrace','Roof garden','Station clock','Canal park','Market square','Sky garden','Waterfront towers','Light promenade','Midnight express'],
+ stars:['Research dome','Orbital shuttle','Relay array','Moon base','Sky gardens','Twin planets','Science park','Launch center','Aurora','Starfall']
+};
+const gates=[0,3,15,60,250,500,1000,2500,5000,10000];
+const places={
+ coastal:[[295,226],[357,190],[582,227],[641,228],[768,242],[493,219],[206,219],[854,350],[400,189],[480,320]],
+ garden:[[312,236],[635,325],[449,322],[600,244],[360,290],[209,314],[768,350],[451,229],[699,318],[534,271]],
+ mountain:[[578,248],[310,238],[478,246],[630,273],[725,255],[395,244],[147,267],[247,247],[510,312],[807,271]],
+ city:[[413,366],[331,318],[595,171],[608,317],[712,319],[530,319],[820,237],[264,314],[357,243],[741,366]],
+ stars:[[324,271],[560,118],[625,263],[474,280],[743,314],[401,106],[552,332],[165,339],[560,130],[260,98]]
+};
+const motifs={
+ house:'<path fill="#fff0cb" d="M-31 0V-40H31V0"/><path fill="#deb78c" d="M12 0V-40H31V0"/><path fill="#bc5949" d="M-39-37L-9-65H15L40-37Z"/><path fill="#ec8660" d="M-39-37L-9-65L19-37Z"/><path fill="#28546a" d="M-16 0V-22H-3V0"/><path class="lit" d="M4-25h15v13H4z"/>',
+ pine:'<path fill="#795238" d="M-4 0V-36H4V0"/><path fill="#276858" d="M-28-10L-9-40H-19L0-81L19-40H9L28-10Z"/><path fill="#4f9982" d="M0-81V-10H28L9-40H19Z"/>',
+ tree:'<path fill="#73573d" d="M-4 0V-55H4V0"/><circle class="leaves" cx="0" cy="-42" r="28"/><circle fill="#ffffff38" cx="-8" cy="-51" r="16"/><path stroke="#ffe193" stroke-width="8" stroke-linecap="round" d="M-14-40h1M6-55h1M13-32h1"/>',
+ hub:'<path fill="#445679" d="M-45 0V-12H45V0"/><path fill="#e9edfa" d="M-36-12V-35A36 36 0 0 1 36-35V-12"/><path fill="#858dbf" d="M0-71Q18-54 12-12H36V-35A36 36 0 0 0 0-71"/><path fill="#2a567a" d="M-36-35H36V-25H-36Z"/><path class="lit" d="M-22-33h16v5h-16zm23 0h10v5H1z"/>',
+ dock:'<path stroke="#754d38" stroke-width="7" d="M-42 0V-34M0 0V-29M42 0V-34"/><path stroke="#bc8057" stroke-width="12" d="M-60-17H60"/><path stroke="#fcd392" stroke-width="4" d="M-60-23H60"/>',
+ boat:'<g class="bob"><path stroke="#285f71" stroke-width="3" d="M0-12V-62"/><path fill="#fff7e2" d="M-36-17L-3-57V-17ZM4-54L23-24H4Z"/><path fill="#dc674f" d="M-43-15H44L28 0H-30Z"/><path stroke="#fff8" stroke-width="4" d="M-43 5H42"/></g>',
+ fisher:'<g class="cruise"><path fill="#f9de99" d="M-20-19V-42H13V-19"/><path fill="none" stroke="#314d61" stroke-width="4" d="M-25-43H17M-13-33H4M20-20V-52L40-30"/><path fill="#1f6276" d="M-42-21H44L28-2H-25Z"/><path stroke="#fff" stroke-dasharray="13 5" d="M-67 1H27"/></g>',
+ fountain:'<ellipse cy="-7" rx="59" ry="14" fill="#448b90"/><ellipse cy="-12" rx="55" ry="11" fill="#83dedb"/><path fill="none" stroke="#ecffff" stroke-width="5" d="M-31-14Q-20-89 0-19Q22-89 33-14M0-13V-72"/><circle class="bob" cy="-75" r="5" fill="white"/>',
+ glass:'<path fill="#b9fbec" fill-opacity=".81" stroke="#387a72" stroke-width="3" d="M-52 0V-43L-26-68H27L52-43V0ZM-52-43H52M-26 0V-68M0 0V-43L-26-68M26 0V-43L0-68"/><path fill="#389768" d="M-50-3Q-38-40-24-3Q-11-55 0-3Q19-42 25-3Q39-52 50-3Z"/>',
+ beds:'<path fill="#99593d" d="M-61 0L-47-33H47L61 0Z"/><path stroke="#ffa75d" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 19" d="M-43-9H49M-36-24H48"/><path stroke="#4e9f50" stroke-width="7" stroke-dasharray="5 15" d="M-44-16H46M-37-31H45"/>',
+ falls:'<path d="M-48 0L-26-113H21L54 0Z" fill="#567e89"/><path fill="#75e4ea" d="M-17-110H12L30 0H-23Z"/><path class="cascade" stroke="#fff" stroke-width="5" stroke-dasharray="16 9" d="M-8-110L-13 0M3-110L14 0"/><ellipse rx="36" ry="10" fill="#e4ffff"/>',
+ deer:'<path fill="#ad6938" d="M-23-30H8L19-54L29-51L39-44L30-40L24-41L15-18L18 0H11L6-14H-11L-18 0H-23L-19-18Z"/><path stroke="#734529" stroke-width="3" fill="none" d="M21-53L9-72M15-63L4-64M21-53L27-76M25-62L35-69"/>',
+ train:'<g class="cruise"><rect x="-100" y="-42" width="200" height="37" rx="16" fill="#fff5dc"/><path stroke="#186581" stroke-width="13" stroke-dasharray="14 6" d="M-86-27H90"/><path stroke="#ed8155" stroke-width="7" d="M-95-12H95"/><path stroke="#2d4159" stroke-width="9" stroke-dasharray="10 31" d="M-70-4H85"/></g>',
+ tower:'<path fill="#345777" d="M-27 0V-138H29V0"/><path fill="#426c8a" d="M-26-138H10V0H-26Z"/><path class="lamp" stroke-width="10" stroke-dasharray="8 12" d="M-15-125V-8M0-125V-8M15-125V-8"/>',
+ stars:'<g class="twinkle"><path fill="#fff7c0" d="M0-25L5-6L21 0L5 5L0 26L-5 5L-22 0L-5-6Z"/><path stroke="#fff7bb" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 18" fill="none" d="M-98-12Q0-48 123 4"/></g>',
+ clock:'<path fill="#4f7c87" d="M-18 0V-83H18V0Z"/><circle cy="-68" r="23" fill="#ffefbf" stroke="#23485e" stroke-width="5"/><path stroke="#23485e" stroke-width="4" fill="none" d="M0-84V-68L11-63"/>',
+ station:'<path fill="#c6edf6" d="M-54-5L-25-19Q-23-55 0-55Q23-55 25-19L54-5Z"/><path class="lit" d="M-45-3H45V2H-45Z"/><path stroke="#6d78b8" stroke-width="8" stroke-dasharray="9 4" d="M-23-14H22"/>',
+ planet:'<circle r="37" fill="#faa782"/><path fill="#bd739d" d="M-37 0Q15 35 36-8A37 37 0 0 1-37 0"/><ellipse rx="58" ry="8" fill="none" stroke="#ffe5b3" stroke-width="5" transform="rotate(-21)"/>',
+ lights:'<path d="M-110-62Q0-2 110-62" stroke="#445163" stroke-width="2" fill="none"/><path class="twinkle" fill="none" d="M-110-58Q0 2 110-58" stroke="#ffec86" stroke-linecap="round" stroke-width="10" stroke-dasharray="1 19" fill="none"/>'
+};
+const scenes={
+ coastal:['fisher dock','house tree','dock lights','dock boat','boat','house dock','house house','tree tree','lights stars','boat boat fisher'],
+ garden:['tree tree','beds','fountain','glass','tree stars','beds glass','tree fountain','glass tree','lights','tree glass lights'],
+ mountain:['falls','pine pine','deer','dock','pine pine pine','house pine','dock dock','house','stars lights','house house pine'],
+ city:['train','house tree','tree tree','clock','tree fountain','house house','tree glass','tower tower','lights','train stars'],
+ stars:['hub','station','tower','hub station','glass','planet planet','tower hub','station tower','lights stars','stars stars station']
+};
+function stageAt(key,count){
+ return gates.filter((gate,i)=>count>=(i===0?worldMilestones[key]:i<4?gate+worldMilestones[key]:gate)).length;
+}
+function seasonAt(n){
+ if(state.settings.season!=='auto')return state.settings.season;
+ return ['winter','spring','summer','autumn'][Math.floor(((new Date(n).getMonth()+1)%12)/3)];
+}
+function landscape(key,n){
+ const scene=$('scene'),host=$('district'),season=seasonAt(n);
+ const stage=worldPreview?10:stageAt(key,state.history.length);
+ scene.dataset.season=season;
+ const stamp=[key,stage,season].join();
+ if(host.dataset.stage===stamp)return;
+ host.setAttribute('data-chapter',stage);
+ host.dataset.stage=stamp;
+ const layers=places[key].slice(0,stage).map(([x,y],i)=>{
+  const parts=scenes[key][i].split(' ');
+  const scale=i===0||y>300?.89:.69;
+  return {y,html:'<g transform="translate('+x+' '+y+') scale('+scale+')">'+parts.map((part,j)=>{
+   const offset=(j-(parts.length-1)/2)*68;
+   const shadow=y>170&&!['lights','stars','fisher','train'].includes(part)?'<ellipse rx="43" ry="6" fill="#183252" opacity=".17"/>':'';
+   return '<g transform="translate('+offset+' '+(j%2*6)+')">'+shadow+motifs[part]+'</g>';
+  }).join('')+'</g>'};
+ });
+ const trail=['coastal','garden','mountain'].includes(key)?'<path fill="none" stroke="#ffedbf" stroke-width="8" opacity=".78" d="'+({coastal:'M295 194Q425 177 527 198T793 187',garden:'M235 400Q587 330 395 288T421 214',mountain:'M226 254Q345 205 417 248T798 255'})[key]+'"/>':'';
+ const accent=season==='winter'?motifs.lights:season==='spring'?motifs.tree:season==='autumn'?motifs.tree:'';
+ const shoreline={
+  coastal:'<path fill="#578b7d" d="M129 212Q300 155 473 194T735 201L802 219H129Z"/><path fill="#246370" d="M117 213H578L819 220L123 223Z"/><path stroke="#fff3c2" stroke-width="3" d="M246 225H522M563 225H628"/>',
+  garden:'<path d="M191 240Q392 188 810 226L805 275Q473 240 191 281Z" fill="#67996a"/><path stroke="#fff3cf" stroke-width="5" d="M199 234Q388 247 810 238" fill="none"/>',
+  mountain:'<path d="M228 249Q490 201 833 242L851 267H228Z" fill="#4f8a78"/><path stroke="#f7ffff" stroke-width="4" d="M265 270H527M618 273H800"/>',
+  city:'<path fill="#405772" d="M535 171H653V310H535ZM784 237H871V315H784Z"/><path class="lamp" stroke-width="9" stroke-dasharray="12 13" d="M544 196H643M544 214H643M544 232H643M544 250H643M795 255H870M795 273H870"/><path fill="#c5e7de" d="M526 171H659V180H526ZM777 237H879V244H777Z"/><path stroke="#59717e" stroke-width="5" d="M0 367H1000"/>',
+  stars:'<path fill="#6b6599" d="M122 337Q206 220 605 250L900 336Z"/><path stroke="#dbd5ff" stroke-width="5" fill="none" d="M165 333Q451 274 586 330T918 328"/>'
+ };
+ host.innerHTML=shoreline[key]+trail+layers.sort((a,b)=>a.y-b.y).map(x=>x.html).join('')+
+  '<g transform="translate(112 366) scale(.75)">'+accent+'</g>';
+}
+const bonus={
+ coastal:['fisher','tree','house','lights','boat','stars'],
+ garden:['beds','tree','glass','fountain','lights','stars'],
+ mountain:['deer','pine','falls','house','lights','stars'],
+ city:['tree','fountain','tower','train','lights','stars'],
+ stars:['hub','planet','tower','station','lights','stars']
+};
+const unlockAt=(key,i)=>i<4?price(key,i):gates[i];
+const prizeName=(key,i)=>i<4?decor[key][i]:districts[key][i]+' souvenir';
+const earned=(key,i)=>state.history.length>=unlockAt(key,i);
+function arrangement(key){
+ return state.layouts[key]??decor[key].map((_,i)=>state.settings.hidden.includes(key+i)?-1:i);
+}
+function ornament(key,i,slot){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('viewBox','0 0 100 100');
+ if(i>=4){
+  svg.innerHTML='<g transform="translate(50 77) scale(.47)">'+motifs[bonus[key][i-4]]+'</g>';
+ }else art[decor[key][i]].forEach((d,j)=>{
+  const path=document.createElementNS(svg.namespaceURI,'path');
+  path.setAttribute('d',d);path.setAttribute('fill',j?(decor[key][i]==='Pine'?'#197560':'#ffdf83'):['#df7054','#127266','#af6040','#236581'][i]);
+  path.setAttribute('stroke','#204d63');path.setAttribute('stroke-width',1.5);svg.append(path);
+ });
+ if(slot!=null)svg.classList.add('slot','slot'+slot);
+ return svg;
+}
 function drawDecor(){
  const host=$('decor'),key=worldPreview??state.settings.theme;
- const visible=decor[key].map((name,i)=>worldPreview||state.history.length>=price(key,i)&&!state.settings.hidden.includes(key+i)?name:'');
- if(host.dataset.items===visible.join())return;
- host.dataset.items=visible.join();host.replaceChildren();
- visible.forEach((name,i)=>{
-  if(!name)return;
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 100 100');
-  svg.classList.add('slot','slot'+i);
-  art[name].forEach((d,j)=>{
-   const path=document.createElementNS(svg.namespaceURI,'path');
-   path.setAttribute('d',d);path.setAttribute('fill',j?(name==='Pine'?'#197560':'#ffdf83'):['#df7054','#127266','#af6040','#236581'][i]);
-   path.setAttribute('stroke','#204d63');path.setAttribute('stroke-width',1.5);svg.append(path);
-  });
-  host.append(svg);
- });
+ const visible=worldPreview?[0,1,2,3]:arrangement(key).map(i=>i>=0&&earned(key,i)?i:-1);
+ const stamp=key+visible.join();
+ if(host.dataset.items===stamp)return;
+ host.dataset.items=stamp;host.replaceChildren();
+ visible.forEach((i,slot)=>{if(i>=0)host.append(ornament(key,i,slot))});
 }
 function decorations(key,card){
- decor[key].forEach((name,i)=>{
-  const id=key+i,box=el('input'),label=el('label','choice');
-  box.type='checkbox';box.disabled=state.history.length<price(key,i);
-  box.checked=!box.disabled&&!state.settings.hidden.includes(id);
-  box.onchange=()=>{
-   state.settings.hidden=state.settings.hidden.filter(x=>x!==id);
-   if(!box.checked)state.settings.hidden.push(id);
-   save();drawDecor();
-  };
-  label.append(box,name+(box.disabled?' · '+price(key,i):''));card.append(label);
+ const details=el('details','builder'),heading=el('summary','','Decorate '+themes[key]+' · '+gates.filter((_,i)=>earned(key,i)).length+'/10');
+ const shelf=el('div','shelf'),slots=el('div','slot-controls');
+ gates.forEach((_,i)=>{
+  const tile=el('div','prize'),name=prizeName(key,i);
+  tile.append(ornament(key,i),el('small','',name),el('small','muted',earned(key,i)?'Earned':'At '+unlockAt(key,i)));
+  shelf.append(tile);
  });
+ const paint=()=>{
+  slots.replaceChildren();
+  arrangement(key).forEach((current,slot)=>{
+   const label=el('label','', ['Left','Right','Near left','Near right'][slot]),select=el('select');
+   select.add(new Option('Empty','-1'));
+   gates.forEach((_,i)=>{if(earned(key,i))select.add(new Option(prizeName(key,i),i))});
+   select.value=earned(key,current)?current:-1;
+   select.onchange=()=>{
+    const layout=arrangement(key).slice();
+    layout[slot]=+select.value;state.layouts[key]=layout;
+    save();drawDecor();message('Saved in '+themes[key]+'.');
+   };
+   label.append(select);slots.append(label);
+  });
+ };
+ paint();
+ const reset=btn('Restore defaults',()=>{
+  delete state.layouts[key];state.settings.hidden=state.settings.hidden.filter(x=>!x.startsWith(key));
+  paint();drawDecor();save();message('Original arrangement restored.');
+ });
+ reset.setAttribute('aria-label','Restore defaults for '+themes[key]);
+ details.append(heading,el('p','muted','Choose an earned souvenir for each spot. Changes save automatically.'),slots,reset,shelf);card.append(details);
 }
+function describeWorld(){
+ const key=worldPreview??state.settings.theme;
+ const stage=worldPreview?10:stageAt(key,state.history.length);
+ $('vista-name').textContent=(worldPreview?'Preview · ':'')+themes[key];
+ $('vista-info').textContent='Chapter '+stage+' of 10 · '+districts[key][stage-1]+(stage<10?' · Next at '+(gates[stage]+(stage<4?worldMilestones[key]:0))+' completions':'');
+}
+function enterWorld(){
+ $('extras').hidePopover();
+ describeWorld();$('frame').append($('scene'));$('vista').showModal();
+}
+$('look').onclick=$('immerse').onclick=enterWorld;
+$('leave').onclick=()=>$('vista').close();
+$('vista').onclose=()=>{$('view').prepend($('scene'));refresh()};
+$('still').onchange=()=>{$('scene').classList.toggle('still',$('still').checked)};
+$('vista').addEventListener('close',()=>{$('still').checked=false;$('scene').classList.remove('still')});
+$('season').onchange=()=>{state.settings.season=$('season').value;save();updateForecast(Date.now())};
 const ranks=[[0,'Fresh Start'],[50,'Finding Flow'],[250,'Steady Current'],[1000,'Momentum'],[5000,'Day Navigator'],[25000,'Life Architect'],[100000,'Master of the Current']];
 function awards(){
  const h=state.history,earned=[];
@@ -1676,8 +2031,17 @@ function collection(){
   vesselArt(v,t,62);preview.append(v);
   card.append(preview,el('strong','',t.name),el('p','muted',categories[t.category]+' · '+styles[appearance(t)][0]),select,el('p','',progressLabel(t)));
   if(level<6){const bar=el('progress');bar.max=milestones[level];bar.value=t.count;bar.setAttribute('aria-label','Completions toward '+levels[level+1]);card.append(bar)}
+  const surface=el('select');
+  finishes.forEach(([need,name],i)=>{
+   const option=new Option(state.history.length>=need?name:'Discovery at '+need,i);
+   option.disabled=state.history.length<need;surface.add(option);
+  });
+  surface.value=t.finish&&finishes[t.finish][0]<=state.history.length?t.finish:0;
+  surface.onchange=()=>{t.finish=+surface.value;save();vesselArt(v,t,62);updateBuckets(Date.now())};
+  card.append(field('Finish for '+t.name,surface));
   root.append(card);
  }
+ if(!state.tasks.length)root.append(el('p','muted','Create a task to start your bucket collection.'));
 }
 function renderWorlds(){
  const count=state.history.length,grid=$('world-grid');grid.replaceChildren();
@@ -1712,7 +2076,9 @@ function renderWorlds(){
    worldPreview=key;updateForecast(Date.now());$('scene').scrollIntoView({block:'start'});$('exit-preview').focus({preventScroll:true});
   },'preview-world');
   tryWorld.setAttribute('aria-label','Preview '+name);
-  card.append(pick,tryWorld);decorations(key,card);grid.append(card);
+  card.append(pick,tryWorld);
+  const destination=el('div','destination');
+  destination.append(card);decorations(key,destination);grid.append(destination);
  }
 }
 $('exit-preview').onclick=()=>{worldPreview=null;updateForecast(Date.now());$('go-worlds').focus();$('go-worlds').click()};
@@ -1763,8 +2129,211 @@ function inbox(){
   host.append(row);
  }
 }
+const shelf=$('studio-content');
+function studio(title){
+ $('extras').hidePopover();
+ $('studio-title').textContent=title;
+ shelf.replaceChildren();
+ if(!$('studio').open)$('studio').showModal();
+ $('studio').scrollTop=0;
+ $('studio-title').focus();
+}
+$('close-studio').onclick=()=>$('studio').close();
+function field(text,input){
+ const label=el('label','field',text);label.append(input);return label;
+}
+function review(t){
+ $('studio').close();showAll();renderList(Date.now());
+ const row=$('task-'+t.id);row.scrollIntoView({block:'center'});row.querySelector('button').focus({preventScroll:true});
+}
+function dayGoals(n){
+ return state.plan.day===localDay(n)?state.plan.ids:[];
+}
+function rhythm(period){
+ const now=Date.now(),today=localDay(now),h=new Date(now).getHours();
+ period??=h<12?0:h<17?1:2;
+ studio('Daily rhythm');
+ const tabs=el('div','controls');
+ ['Morning','Midday','Evening'].forEach((name,i)=>{
+  const b=btn(name,()=>rhythm(i),period===i?'primary':'');
+  b.setAttribute('aria-pressed',period===i);tabs.append(b);
+ });
+ const jobs=active().filter(t=>t.paused==null&&localDay(t.start)<=today).sort((a,b)=>score(b,now)-score(a,now));
+ const deadlines=jobs.filter(t=>localDay(due(t))<=today);
+ const finished=state.history.filter(h=>localDay(h.at)===today);
+ const mins=rows=>rows.reduce((s,x)=>s+(x.effort||0),0);
+ const summary=el('div','sun-card');
+ summary.append(el('h3','',['Choose what matters','A moment to regroup','Your day in review'][period]),
+ el('p','',finished.length+' completed · '+mins(finished)+' estimated min'+(state.settings.plain?'':' · '+finished.length*10+' Flow Points')),
+ el('p','',deadlines.length+' due by tonight · '+mins(deadlines)+' estimated min'));
+ shelf.append(tabs,summary);
+ if(period===2){
+  for(const x of finished)shelf.append(el('p','receipt','✓ '+x.name));
+  if(!state.settings.plain){
+   const earned=awards().filter(([,at])=>localDay(at)===today).map(([label])=>label);
+   state.history.forEach((x,i)=>{
+    if(localDay(x.at)!==today)return;
+    const skin=finishes.find(([n])=>n===i+1);
+    if(skin)earned.push(skin[1]);
+    if(milestones.includes(x.ordinal))earned.push(x.name+' · '+levels[tier({count:x.ordinal})]);
+    for(const key of Object.keys(themes)){
+     if(worldMilestones[key]===i+1)earned.push(themes[key]);
+     gates.forEach((_,j)=>{if(unlockAt(key,j)===i+1)earned.push(prizeName(key,j))});
+    }
+   });
+   for(const name of earned)shelf.append(el('span','badge','✦ '+name));
+  }
+  shelf.append(el('p','muted','Unfinished tasks keep their deadlines unless you move them.'));
+ }else shelf.append(el('p','muted','Pin up to three goals for today. Your choices save as you go. Each completion clears its pin.'));
+ const meter=el('p','',dayGoals(now).length+' of 3 pinned');meter.setAttribute('role','status');
+ if(period!==2)shelf.append(meter);
+ if(!jobs.length)shelf.append(el('p','empty','A clear schedule for now.'));
+ for(const t of jobs){
+  const row=el('div','line'),box=el('input');box.type='checkbox';box.checked=dayGoals(now).includes(t.id);
+  box.onchange=()=>{
+   const ids=dayGoals(now).filter(id=>id!==t.id&&jobs.some(x=>x.id===id));
+   if(box.checked&&ids.length===3){box.checked=false;meter.textContent='Three selected. Unpin one to switch.';return}
+   if(box.checked)ids.push(t.id);
+   state.plan={day:today,ids};save();renderToday(now);meter.textContent=ids.length+' of 3 pinned';
+  };
+  const label=el(period===2?'strong':'label','choice');if(period!==2)label.append(box);label.append(t.name);
+  const info=el('div','grow');info.append(label,el('small','muted',t.priority+' · '+new Date(due(t)).toLocaleString()+(t.effort?' · '+t.effort+' min':'')));
+  row.append(info,btn('Review',()=>review(t)),btn('Postpone',()=>{postpone(t);rhythm(period)}));
+  shelf.append(row);
+ }
+}
+$('rhythm').onclick=()=>rhythm();
+const seeds=[
+ ['Morning routine','health',1,'Drink water|Stretch|Plan breakfast'],
+ ['Evening routine','personal',1,'Reset the kitchen|Prepare tomorrow’s bag|Read'],
+ ['School morning','family',1,'Pack lunches|Check folders|Fill water bottles'],
+ ['After school','family',1,'Unpack school bags|Check homework|Set out clothes'],
+ ['Weekly cleaning','cleaning',7,'Vacuum|Clean bathrooms|Change towels'],
+ ['Laundry day','laundry',4,'Wash clothes|Dry clothes|Fold and put away'],
+ ['Monthly finances','finance',30,'Review statements|Check upcoming bills|Adjust budget'],
+ ['Sunday preparation','home',7,'Plan meals|Shop for groceries|Review the calendar'],
+ ['Workday startup','work',1,'Review meetings|Choose priorities|Check messages'],
+ ['Workday shutdown','work',1,'Send updates|Record next steps|Clear desktop']
+];
+function routines(){
+ studio('Routines');
+ const choose=el('select');
+ seeds.forEach(([name],i)=>choose.add(new Option(name,i)));
+ const actions=el('div','controls');
+ actions.append(btn('Customize',()=>{
+  const [name,category,days,items]=seeds[+choose.value];
+  editRoutine({name,category,days,items:items.split('|')});
+ },'primary'),btn('Create routine',()=>editRoutine({name:'',category:'general',days:1,items:[]})));
+ shelf.append(field('Start with a bundle',choose),actions,el('p','muted','Activation creates separate tasks. Each earns points once per completion. The routine itself earns none.'));
+ for(const bundle of state.routines){
+  const card=el('article','sun-card'),members=state.tasks.filter(t=>t.bundle===bundle.id),running=members.filter(t=>!t.archived);
+  const last=members.filter(t=>t.batch===bundle.batch);
+  card.append(el('h3','',bundle.name),el('p','',bundle.items.join(' · ')),el('small','muted',categories[bundle.category]+' · '+(bundle.days?'Every '+bundle.days+' elapsed days':'One time')+' · '+(last.length?last.filter(t=>t.count).length+' of '+last.length+' completed at least once':'Ready to activate')));
+  const actions=el('div','controls');
+  const activate=btn(running.length?'Active · '+running.length:'Activate',()=>{
+   if(active().some(t=>t.bundle===bundle.id)||!confirm('Create '+bundle.items.length+' tasks for '+bundle.name+'?'))return;
+   bundle.batch=uid();
+   for(const name of bundle.items)state.tasks.push({...make(name,24*(bundle.days||1),'normal',!!bundle.days,bundle.category),bundle:bundle.id,batch:bundle.batch});
+   save();showAll();render();routines();
+  },'primary');
+  activate.disabled=!!running.length;
+  actions.append(activate,btn('Edit',()=>editRoutine(bundle)),btn('Duplicate',()=>editRoutine({...bundle,id:null,batch:null,name:(bundle.name+' copy').slice(0,80)})),
+   btn('Delete',()=>{
+    if(!confirm('Remove this template? Existing tasks will stay scheduled.'))return;
+    state.routines=state.routines.filter(x=>x!==bundle);save();routines();
+   }));
+  card.append(actions);
+  for(const t of running)card.append(btn(t.name+' · '+t.count+' done',()=>review(t)));
+  shelf.append(card);
+ }
+}
+function editRoutine(bundle){
+ studio(bundle.id?'Edit routine':'New routine');
+ const form=el('form'),name=el('input'),items=el('textarea'),days=el('input'),category=$('category').cloneNode(true);
+ category.removeAttribute('id');category.value=bundle.category;
+ name.required=items.required=days.required=true;name.maxLength=80;name.value=bundle.name;
+ items.rows=6;items.value=bundle.items.join('\n');
+ days.type='number';days.min=0;days.max=365;days.value=bundle.days;
+ const submit=el('button','primary','Save routine');
+ form.append(field('Routine name',name),field('Category',category),field('Interval in elapsed days · 0 for one time',days),
+ field('One task per line · up to 30',items),el('p','muted','Edits affect future activations. Active tasks keep their schedules and can be edited in Tasks.'),submit,btn('Cancel',routines));
+ form.onsubmit=e=>{
+  e.preventDefault();const names=lines(items.value);
+  if(!name.value.trim()||!names.length||names.length>30||names.some(x=>x.length>100)||new Set(names).size!==names.length)return alert('Enter a name and 1–30 distinct tasks, each up to 100 characters.');
+  const record={name:name.value.trim(),category:category.value,days:+days.value,items:names};
+  if(bundle.id)Object.assign(bundle,record);
+  else state.routines.push({...record,id:uid()});
+  save();routines();
+ };
+ shelf.append(form);name.focus();
+}
+$('routines').onclick=$('bundles').onclick=routines;
+function categoryMenus(){
+ for(const k of Object.keys(categories))if(!known(styles,k))delete categories[k];
+ for(const item of state.custom)categories[item.id]=item.symbol+' '+item.name;
+ for(const id of ['category','filter','plan-category']){
+  const select=$(id),old=select.value;
+  select.replaceChildren();
+  if(id!=='category')select.add(new Option('All categories',''));
+  for(const [value,label] of Object.entries(categories))select.add(new Option(label,value));
+  select.value=known(categories,old)?old:id==='category'?'general':'';
+ }
+}
+function balance(){
+ studio('Life balance');
+ shelf.append(el('p','muted','A snapshot of active tasks and lifetime completions. Choose a category to see its tasks.'));
+ const totals=new Map();
+ for(const h of state.history)totals.set(h.category,(totals.get(h.category)||0)+1);
+ for(const [key,name] of Object.entries(categories)){
+  const tasks=active().filter(t=>t.category===key),count=totals.get(key)||0;
+  const row=el('div','line'),color=state.custom.find(x=>x.id===key)?.color;
+  const pick=btn(name,()=>{
+   $('studio').close();showAll();$('filter').value=key;renderList(Date.now());$('go-tasks').click();
+  });
+  pick.style.color=palette[color]||'#08675d';
+  row.append(pick,el('span','',tasks.length+' active · '+count+' completed'));
+  shelf.append(row);
+ }
+ if(totals.has(undefined))shelf.append(el('p','muted',totals.get(undefined)+' earlier completions without categories'));
+ const form=el('form','sun-card'),input=el('input'),symbol=el('select'),color=el('select');
+ input.maxLength=40;input.required=true;
+ symbols.forEach((x,i)=>symbol.add(new Option(x+' '+['Diamond','Circle','Star','Triangle','Heart','Flower','Sun','Music'][i],x)));
+ Object.keys(palette).forEach(c=>color.add(new Option(c,c)));
+ form.append(field('New category',input),field('Symbol',symbol),field('Color',color),el('button','primary','Add category'));
+ form.onsubmit=e=>{
+  e.preventDefault();const name=input.value.trim();
+  if(!name||[...Object.values(categories),...state.custom.map(x=>x.name)].some(x=>x.toLowerCase()===name.toLowerCase()))return alert('Choose a distinct category name.');
+  state.custom.push({id:'custom-'+uid(),name,color:color.value,symbol:symbol.value});
+  categoryMenus();save();render();balance();
+ };
+ shelf.append(form);
+}
+$('balance').onclick=$('manage-categories').onclick=balance;
+function journal(){
+ studio('Collection journal');
+ const count=state.history.length;
+ shelf.append(el('h3','','Finishes'),el('p','muted','Available on every bucket. Discover new finishes over time, without deadlines.'));
+ const grid=el('div','swatches');
+ finishes.forEach(([need,name],index)=>{
+  const tile=el('div','prize'),sample=el('span','glass');
+  sample.style.setProperty('--rim','#176274');
+  if(count>=need)vesselArt(sample,{category:'general',finish:index,count:0},62);
+  else sample.textContent='?';
+  tile.append(sample,el('strong','',need<=count?name:'Discovery'),el('small','',need<=count?'Earned · '+need:'At '+need));grid.append(tile);
+ });
+ shelf.append(grid,btn('Equip finishes',()=>{$('studio').close();$('go-gallery').click()}),el('h3','','Achievements'));
+ const badges=awards();
+ for(const [name,at] of badges)shelf.append(el('span','badge','✦ '+name+' · '+new Date(at).toLocaleDateString()));
+ if(!badges.length)shelf.append(el('p','muted','Your first pour starts your journal.'));
+ shelf.append(el('h3','','Field notes'));
+ for(const key of Object.keys(themes)){
+  const stage=stageAt(key,count);
+  shelf.append(el('p','receipt',themes[key]+' · '+(stage?districts[key][stage-1]:'Opens at '+worldMilestones[key])+' · '+stage+'/10'));
+ }
+}
+$('journal').onclick=$('discoveries').onclick=journal;
 function renderToday(n){
- const actionable=active().filter(t=>t.paused==null&&t.start<=n);
+ const actionable=active().filter(t=>t.paused==null&&(t.start<=n||dayGoals(n).includes(t.id)));
  const dueNow=actionable.filter(t=>left(t,n)<=0).length;
  const today=localDay(n);
  const dueToday=actionable.filter(t=>left(t,n)>0&&localDay(due(t))===today).length;
@@ -1773,13 +2342,14 @@ function renderToday(n){
  $('today-summary').textContent=done+' completed today · '+dueNow+' due now · '+dueToday+' later today';
  $('today-focus').disabled=!actionable.length;
  const host=$('today-items');host.replaceChildren();
- const priorities=actionable.sort((a,b)=>score(b,n)-score(a,n)||left(a,n)-left(b,n)).slice(0,3);
+ const goals=dayGoals(n),order=t=>goals.includes(t.id)?goals.indexOf(t.id):3;
+ const priorities=actionable.sort((a,b)=>order(a)-order(b)||score(b,n)-score(a,n)||left(a,n)-left(b,n)).slice(0,3);
  if(!priorities.length){
   host.append(el('p','muted',active().length?'Nothing needs your attention right now. Your scheduled and paused tasks are in Tasks.':'A clear horizon. Start with one thing you’d like to make time for.'));
   host.append(btn(active().length?'All tasks':'Choose a template',()=>active().length?$('go-tasks').click():$('templates').focus()));
  }
  for(const t of priorities){
-  const item=el('article','today-item');item.style.setProperty('--priority',colors[t.priority]);
+  const item=el('article','today-item');item.style.setProperty('--priority',colors[t.priority]);item.classList.toggle('pinned',goals.includes(t.id));
   const open=btn(t.name,()=>{
    showAll();renderList(Date.now());const row=$('task-'+t.id);row?.scrollIntoView({block:'center'});row?.querySelector('button')?.focus();
   });
@@ -1819,10 +2389,8 @@ function localTime(ms){
  const date=new Date(ms);
  return new Date(ms-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
 }
-for(const [value,label] of Object.entries(categories)){
- for(const id of ['category','filter','plan-category'])$(id).add(new Option(label,value));
- $('style').add(new Option(styles[value][0],value));
-}
+for(const [value,[label]] of Object.entries(styles))$('style').add(new Option(label,value));
+categoryMenus();
 function openEditor(t){editing=t?.id||null;
 
 $('invalid').textContent='';
@@ -1923,7 +2491,7 @@ $('file').onchange=async()=>{
   if(!confirm('Replace all Daycurrent data with '+next.tasks.length+' tasks and '+next.history.length+' completions?'))return;
   const prior=protectedSave;protectedSave=false;
   if(!save(next)){protectedSave=prior;throw Error('Cannot save backup. Current tasks unchanged.')}
-  state=next;worldPreview=null;preferences();page=0;showAll();$('cancel').click();render();message('Backup restored.');
+  state=next;categoryMenus();worldPreview=null;preferences();page=0;showAll();$('cancel').click();render();message('Backup restored.');
  }catch(e){$('error').textContent=e instanceof SyntaxError?'Invalid JSON. Choose a Daycurrent export.':e.message}
 };
 function refresh(){
@@ -1939,6 +2507,9 @@ function refresh(){
 }
 function preferences(){
  const s=state.settings;
+ $('season').value=s.season;
+ $('effects').value=s.effects;$('volume').value=s.volume;
+ if(s.plain){activeSound=false;stopBed();$('ambience').textContent='Play ambience';$('ambience').setAttribute('aria-pressed','false')}
  for(const id of ['plain','list','sound','calm'])$(id).checked=s[id];
  for(const id of ['motion','light'])$(id).value=s[id];
  $('sort').value=s.sort;
@@ -1976,5 +2547,6 @@ resumeClock();
 document.addEventListener('visibilitychange',()=>{resumeClock();refresh()});
 mobile.onchange=refresh;
 </script></body></html>
+
 
 
