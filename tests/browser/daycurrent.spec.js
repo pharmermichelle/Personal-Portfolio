@@ -121,3 +121,43 @@ test('inbox, calendar checklist and restoration', async ({ page }) => {
   await expect(page.locator('#points')).toHaveText('0');
   await expect(page.locator('#captures article')).toHaveCount(1);
 });
+
+
+test('daily priorities and world preview do not award or persist progress', async ({ page }) => {
+  await page.locator('#samples').click();
+  await expect(page.locator('#today-items .today-item')).toHaveCount(3);
+  await expect(page.locator('#today-summary')).toContainText('0 completed today');
+  await page.locator('#today-focus').click();
+  await expect(page.locator('#focus')).toBeChecked();
+  await expect(page.locator('#tasks article')).toHaveCount(3);
+  await action(page, 'Preview Beyond the Stars').click();
+  await expect(page.locator('#scene')).toHaveAttribute('data-theme', 'stars');
+  await expect(page.locator('#preview-label')).toContainText('Preview');
+  await expect(page.locator('#decor svg')).toHaveCount(4);
+  await expect(page.locator('#points')).toHaveText('0');
+  await expect(page.locator('#world-progress')).toContainText('10 completions');
+  await action(page, 'Return to my world').click();
+  await expect(page.locator('#scene')).toHaveAttribute('data-theme', 'coastal');
+  await action(page, 'Preview Garden Retreat').click();
+  await page.reload();
+  await expect(page.locator('#scene')).toHaveAttribute('data-theme', 'coastal');
+  await expect(page.locator('#preview-bar')).toBeHidden();
+});
+
+test('reordered checklist retains completed steps across edits and reload', async ({ page }) => {
+  await page.locator('#new').click();
+  await page.locator('#name').fill('Prepare report');
+  await page.locator('#checks').fill('Draft\nReview\nSend');
+  await action(page, 'Save task').click();
+  await page.locator('.task-info summary').click();
+  await page.locator('.task-info input').first().check();
+  await action(page, 'Edit Prepare report').click();
+  await page.locator('#checks').fill('Review\nDraft\nSend');
+  await action(page, 'Save task').click();
+  await expect(page.locator('.task-info summary')).toContainText('1 / 3');
+  await expect(page.locator('.task-info details')).toHaveAttribute('open', '');
+  await expect(page.locator('.task-info input').nth(1)).toBeChecked();
+  await page.reload();
+  await page.locator('.task-info summary').click();
+  await expect(page.locator('.task-info input').nth(1)).toBeChecked();
+});
