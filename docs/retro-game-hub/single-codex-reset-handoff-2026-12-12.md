@@ -58,3 +58,13 @@ Heads above were verified as draft, open and mergeable on December 12. Exact-hea
 ## Immediate next action
 
 Reconcile any new PRs/heads created by the three final pre-reset assignments; then pick the smallest confirmed blocker in the first release candidate. If only physical acceptance remains, **do not burn Codex usage**: provide the owner a testable exact-head preview or a concise blocker, and return the release decision to ChatGPT. Do not conflate green CI with live acceptance.
+
+
+## December 12 evening — single-thread release update
+
+- **Ferret Life #159** merged at `bbff713f3fe7f3789a401e094662216d89aa2bea` (v1.1.5). Owner requested tap-to-move, drag-to-steer, and external HUD before further acceptance.
+- **Coastline Cruiser #166** merged at `1baef58378a2f8d4708c2c47cc45543d07beaa0a` (v1.1.6). Fairness randomizer uses reachable paths across consecutive waves, reaction allowance, scaled collision bounds; owner reports live gameplay worked great. **New visual-only follow-up:** scroll boardwalk texture seamlessly and anchor trash cans/fixtures to scrolling boardwalk; preserve physics, randomizer and art.
+- Two parallel Codex responses produced duplicate Ferret implementations: **#178** `0188e84bfe279ad4de40549815f6155b0cccea2f` (4 files, dedicated `ferret-touch.spec.js`, 3/3 hosted CI) and **#179** `3c4db0baec767d34757fa4d988501eafd0087bc2` (5 files, chapter tests, Hub v1.2.0 badge, 5/5 hosted CI). **#179 merged** at `3809cd7171f6d35a7305e99079176381e8ca1234`; **#178 closed unmerged** to avoid duplicate implementation. The unique #178 touch-test coverage may be selectively reused later only if a concrete gap is identified.
+- Ferret v1.2.0 production deployment and owner physical Android acceptance **not yet verified**; post-merge push checks initially in progress. Do not claim published until production confirms version.
+- **#177** Plinko + Solitaire combined reconciliation `b018624e730bd7484922b08697f5e5b87e00d077` remains staged, with exact-head 5/5 CI previously verified; release dependencies #167 → #169 and #171 → #177 retarget/reconcile. Do not merge dependent integration out of order.
+- **Only one Codex chat** going forward. Next bounded task: Coastline Cruiser boardwalk scrolling and fixture anchoring, no art or gameplay changes. ChatGPT maintains Jira/docs/CI/release coordination.
