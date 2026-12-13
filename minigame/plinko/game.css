@@ -7,7 +7,7 @@ body {
 }
 main { width: min(100%, 430px); margin: auto; padding: 12px; text-align: center; }
 header, section { display: flex; align-items: center; justify-content: space-between; }
-header { text-align: left; }
+header { text-align: left; flex-wrap: wrap; gap: 8px; }
 header a { display: inline-flex; min-height: 44px; align-items: center; text-transform: uppercase; letter-spacing: .17em; color: #69fff2; font: bold .75rem monospace; }
 h1 { margin: 0; font: italic 1000 2.4rem/.95 system-ui; letter-spacing: .04em; text-shadow: 2px 3px #df368b, 4px 5px #682bb6; }
 button {
