@@ -251,6 +251,56 @@ function hazardBounds(hazard, x = hazard.x, y = hazard.y) {
   return { x: x - 15, y: y - 15, width: size, height: size };
 }
 
+// Keep the route planner conservative. Only actual contact needs the sprite
+// silhouettes, so projected waves never read pixels or scan masks.
+const collisionMasks = new WeakMap();
+function collisionMask(img) {
+  if (!img?.naturalWidth || !img.naturalHeight) return null;
+  if (collisionMasks.has(img)) return collisionMasks.get(img);
+  const surface = document.createElement("canvas");
+  const width = surface.width = img.naturalWidth;
+  const height = surface.height = img.naturalHeight;
+  const context = surface.getContext("2d");
+  context.drawImage(img, 0, 0);
+  const pixels = context.getImageData(0, 0, width, height).data;
+  const solid = new Uint8Array(width * height);
+  for (let i = 0; i < solid.length; i++) solid[i] = pixels[i * 4 + 3] >= 128;
+  const mask = { width, height, solid };
+  collisionMasks.set(img, mask);
+  return mask;
+}
+
+function hitsBuggy(hazard) {
+  // Scenery's extra 15px planner margin isn't drawn. The buggy's brief
+  // upgrade pop is cosmetic and never increases its gameplay footprint.
+  const box = hazardBounds(hazard);
+  if (hazard.decorSize) {
+    box.x = hazard.x;
+    box.y = hazard.y;
+    box.width = box.height = hazard.decorSize * (1 + hazard.y / canvas.height * 0.5);
+  }
+  if (!checkCollision(car, box)) return false;
+  const buggy = collisionMask(buggyImage());
+  const obstacle = collisionMask(hazard.img);
+  if (!buggy || !obstacle) return false;
+
+  // Sample only the intersection, in logical canvas pixels regardless of CSS scale.
+  const carX = car.x;
+  const left = Math.ceil(Math.max(carX, box.x) - 0.5) + 0.5;
+  const top = Math.ceil(Math.max(car.y, box.y) - 0.5) + 0.5;
+  const right = Math.min(carX + car.width, box.x + box.width, canvas.width);
+  const bottom = Math.min(car.y + car.height, box.y + box.height, canvas.height);
+  for (let y = top; y < bottom; y++) {
+    const carRow = Math.floor((y - car.y) * buggy.height / car.height) * buggy.width;
+    const obstacleRow = Math.floor((y - box.y) * obstacle.height / box.height) * obstacle.width;
+    for (let x = left; x < right; x++) {
+      if (buggy.solid[carRow + Math.floor((x - carX) * buggy.width / car.width)] &&
+          obstacle.solid[obstacleRow + Math.floor((x - box.x) * obstacle.width / box.width)]) return true;
+    }
+  }
+  return false;
+}
+
 function hasSafeRoute(hazards, startLane = car.lane) {
   const cars = lanes.map(x => ({ x, y: car.y, width: car.width, height: car.height }));
   const blocked = [];
@@ -316,7 +366,7 @@ function updateBackgroundDecor() {
     for (const decor of items) {
       decor.y += decor.speed;
       decor.x += decor.driftX * decor.speed;
-      if (checkCollision(car, hazardBounds(decor))) gameOver = true;
+      if (hitsBuggy(decor)) gameOver = true;
     }
   }
   beachDecor = beachDecor.filter(d => d.y < canvas.height + 100);
@@ -455,13 +505,12 @@ function drawPowerups() {
   });
 }
 
+function buggyImage() {
+  return toothCount >= 9 ? images.buggy3 : toothCount >= 4 ? images.buggy2 : images.buggy1;
+}
+
 function drawCar() {
-  const img =
-    toothCount >= 9
-      ? images.buggy3
-      : toothCount >= 4
-      ? images.buggy2
-      : images.buggy1;
+  const img = buggyImage();
 
   let scale = 1;
   if (upgradeAnimationTimer > 0) {
@@ -729,7 +778,7 @@ function gameLoop(ts) {
   updateFloatingTexts();
 
   for (const o of obstacles) {
-    if (checkCollision(car, hazardBounds(o))) {
+    if (hitsBuggy(o)) {
       gameOver = true;
       if (!car.promptedInitials) {
         const lowestTopScore =
