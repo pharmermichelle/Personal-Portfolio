@@ -554,6 +554,55 @@ const car = {
 
 // --- ROAD ---
 let boardwalkArt;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const plankPitch = canvas.height / 21;
+const near = 10, far = 144;
+let planks = initialPlanks();
+
+function initialPlanks() {
+  return Array.from({ length: 22 }, (_, i) => ({ y: (i - 1) * plankPitch, grain: i % 21 }));
+}
+
+// Use the bottom of each scaled fixture, including the extra travel from
+// perspective growth. Animals and pedestrians move independently of the deck.
+function fixtureMotion(o) {
+  const foot = y => y + hazardBounds(o, o.x, y).height;
+  const y = foot(o.y);
+  return { y, speed: foot(o.y + o.speed) - y };
+}
+
+function advanceBoardwalk() {
+  const anchors = obstacles
+    .filter(o => o.img === images.trash || o.img === images.speaker)
+    .map(fixtureMotion);
+  const cruise = trafficDifficulty().speed * baseSpeed;
+  let previous;
+  for (const plank of planks) {
+    // Blend nearby ground speeds so different spawn speeds never snap the
+    // entire deck to a new rate. A seam at a fixture's feet travels with it.
+    let sum = cruise, weight = 1;
+    for (const anchor of anchors) {
+      const distance = Math.max(0.01, Math.abs(anchor.y - plank.y) - 12);
+      const influence = (120 / distance) ** 2;
+      sum += anchor.speed * influence;
+      weight += influence;
+    }
+    plank.y += sum / weight;
+    // A faster fixture can overtake a slower one. Keep the wood continuous
+    // even when their contact points coincide or trade places.
+    if (previous) {
+      plank.y = Math.max(previous.y + plankPitch * 0.65,
+        Math.min(previous.y + plankPitch * 1.5, plank.y));
+    }
+    previous = plank;
+  }
+  while (planks.at(-1).y > canvas.height) planks.pop();
+  const first = planks[0];
+  if (first.y >= -6) {
+    planks.unshift({ y: first.y - plankPitch, grain: (first.grain + 20) % 21 });
+  }
+}
+
 function drawRoad() {
   if (!boardwalkArt || boardwalkArt.width !== canvas.width || boardwalkArt.height !== canvas.height) {
     boardwalkArt = document.createElement("canvas");
@@ -562,6 +611,34 @@ function drawRoad() {
     paintBoardwalk(boardwalkArt.getContext("2d"), canvas.width, canvas.height);
   }
   ctx.drawImage(boardwalkArt, 0, 0);
+  ctx.save();
+  // Inset the moving texture inside the cached, stationary rails.
+  deck(ctx, canvas.width, canvas.height, 5);
+  ctx.clip();
+  if (reducedMotion.matches) ctx.globalAlpha = 0.35;
+  for (const { y, grain } of planks) {
+    const depth = y / canvas.height;
+    ctx.fillStyle = "#79583f6b";
+    ctx.fillRect(0, y, canvas.width, 1 + depth);
+    ctx.fillStyle = "#fff5d35e";
+    ctx.fillRect(0, y + 2, canvas.width, 1);
+    if (!reducedMotion.matches) {
+      const edge = far + (near - far) * depth;
+      const start = edge + ((grain * 137) % canvas.width) * (1 - 2 * edge / canvas.width);
+      ctx.fillStyle = "#936a4d42";
+      ctx.fillRect(start, y + 5, 38 + depth * 40, 1);
+    }
+  }
+  ctx.restore();
+}
+
+function deck(art, width, height, inset) {
+  art.beginPath();
+  art.moveTo(far + inset, 0);
+  art.lineTo(width - far - inset, 0);
+  art.lineTo(width - near - inset, height);
+  art.lineTo(near + inset, height);
+  art.closePath();
 }
 
 function paintBoardwalk(art, width, height) {
@@ -584,19 +661,10 @@ function paintBoardwalk(art, width, height) {
     }
   }
 
-  const near = 10, far = 144;
-  function deck(inset) {
-    art.beginPath();
-    art.moveTo(far + inset, 0);
-    art.lineTo(width - far - inset, 0);
-    art.lineTo(width - near - inset, height);
-    art.lineTo(near + inset, height);
-    art.closePath();
-  }
-  deck(-14);
+  deck(art, width, height, -14);
   art.fillStyle = "#a6e1c7";
   art.fill();
-  deck(0);
+  deck(art, width, height, 0);
   art.fillStyle = "#e9be87";
   art.fill();
   art.save();
@@ -606,16 +674,6 @@ function paintBoardwalk(art, width, height) {
   grain.addColorStop(1, "#f4d09a");
   art.fillStyle = grain;
   art.fillRect(0, 0, width, height);
-  for (let i = 1; i < 21; i++) {
-    const y = height * Math.pow(i / 21, 1.62);
-    art.fillStyle = "#79583f6b";
-    art.fillRect(0, y, width, 1 + i / 22);
-    art.fillStyle = "#fff5d35e";
-    art.fillRect(0, y + 2, width, 1);
-    art.fillStyle = "#936a4d42";
-    const start = (i * 137) % width;
-    art.fillRect(start, y + 5, 38 + i * 2, 1);
-  }
   art.restore();
   for (const [top, bottom] of [[far, near], [width - far, width - near]]) {
     art.beginPath();
@@ -665,6 +723,7 @@ function gameLoop(ts) {
 
   spawnBackgroundDecor();
   updateBackgroundDecor();
+  advanceBoardwalk();
   updateObstacles();
   updatePowerups();
   updateFloatingTexts();
@@ -686,6 +745,7 @@ function gameLoop(ts) {
   requestAnimationFrame(gameLoop);
 }
 function resetGame() {
+  planks = initialPlanks();
   obstacles = [];
   powerups = [];
   beachDecor = [];
