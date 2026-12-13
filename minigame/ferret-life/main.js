@@ -1,33 +1,65 @@
 // main.js
-import { TILE_SIZE, TILE } from "./maps.js";
+import { TILE_SIZE, TILE } from "./maps.js?v=house-122";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
-const goal = { apple: 10, yarn: 5, coin: 5 };
+import { LEVELS } from "./levels.js?v=house-122";
 const goalDiv = document.getElementById("levelGoal");
-const treasureTypes = Object.keys(goal);
+const treasureTypes = Object.keys(LEVELS[0].goal);
 const emptyDeposits = () => ({ apple: 0, yarn: 0, coin: 0 });
 let roomDeposits = [];
 let chapterComplete = false;
+let secondComplete = false;
+let furthestRoom = 0;
+const looseByRoom = [];
 
 function roomCollected(item) {
   return roomDeposits[currentLevelIndex][item];
 }
 function roomGoalMet() {
-  return treasureTypes.every(item => roomCollected(item) >= goal[item]);
+  return treasureTypes.every(item => roomCollected(item) >= LEVELS[currentLevelIndex].goal[item]);
 }
+function chapterNumber() {
+  return currentLevelIndex < 2 ? 1 : 2;
+}
+
+function visitRoom(index) {
+  depositInventory();
+  looseByRoom[currentLevelIndex] = collectibles;
+  furthestRoom = Math.max(index, furthestRoom);
+  gotoLevel(index);
+  saveFerretProgress();
+  closeUpgradePanel();
+  showActionMessage(LEVELS[index].name);
+}
+
 function updateLevelSummary() {
-  if (!goalDiv) return;
-  const finalRoom = currentLevelIndex === LEVELS.length - 1;
-  if (chapterComplete) {
+  const { goal } = LEVELS[currentLevelIndex];
+  const travel = document.getElementById("roomTravel");
+  travel.replaceChildren();
+  for (let index = 0; index <= furthestRoom; index++) {
+    if (index === currentLevelIndex) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Visit " + LEVELS[index].name.split(" – ")[1];
+    button.addEventListener("click", () => visitRoom(index));
+    travel.append(button);
+  }
+
+  const chapter = chapterNumber();
+  const finalRoom = currentLevelIndex === 1 || currentLevelIndex === 3;
+  const complete = chapter === 1 ? chapterComplete : secondComplete;
+  if (complete && finalRoom) {
+    const startKitchen = chapter === 1 && furthestRoom === 1;
     goalDiv.innerHTML = `
-      <strong>🏆 Chapter 1 complete!</strong><br/>
-      You explored the Living Room and Dining Room.<br/>
+      <strong>🏆 Chapter ${chapter} complete!</strong><br/>
+      You explored the ${chapter === 1 ? "Living Room and Dining Room" : "Kitchen and Bedroom"}.<br/>
       <strong>Banked:</strong> 🍎 ${globalStash.apple} · 🧶 ${globalStash.yarn} · 🪙 ${globalStash.coin}<br/>
-      <button type="button" id="ferretReplay">Replay Chapter</button>
+      ${startKitchen ? '<button type="button" id="startKitchen">Move to Kitchen</button>' : ""}
       <button type="button" id="ferretExplore">Continue Exploring</button>
-      <p>Kitchen is planned for a future chapter.</p>`;
-    goalDiv.querySelector("#ferretReplay").addEventListener("click", replayChapter);
+      ${chapter === 2 || startKitchen ? '<button type="button" id="ferretReplay">Replay Chapter</button>' : ""}`;
+    goalDiv.querySelector("#startKitchen")?.addEventListener("click", () => visitRoom(2));
+    goalDiv.querySelector("#ferretReplay")?.addEventListener("click", replayChapter);
     goalDiv.querySelector("#ferretExplore").addEventListener("click", () => {
       closeUpgradePanel();
       document.getElementById("upgradeHeader").focus();
@@ -35,31 +67,44 @@ function updateLevelSummary() {
     });
     return;
   }
+  const next = finalRoom ? "Finish Chapter " + chapter :
+    "Move to " + LEVELS[currentLevelIndex + 1].name.split(" – ")[1];
   goalDiv.innerHTML = `
     <strong>${LEVELS[currentLevelIndex].name}</strong><br/>
     Collect and deposit in this room: 🍎 ${goal.apple}, 🧶 ${goal.yarn}, 🪙 ${goal.coin}<br/>
     <strong>This room:</strong> 🍎 ${roomCollected("apple")}/${goal.apple} ·
     🧶 ${roomCollected("yarn")}/${goal.yarn} ·
     🪙 ${roomCollected("coin")}/${goal.coin}<br/>
-    <button type="button" id="ferretAdvance" ${roomGoalMet() ? "" : "disabled"}>
-      ${finalRoom ? "Finish Chapter 1" : "Move to Dining Room"}
-    </button>`;
-  goalDiv.querySelector("#ferretAdvance").addEventListener("click", () => {
-    if (!roomGoalMet() || chapterComplete) return;
-    if (finalRoom) {
-      chapterComplete = true;
-      saveFerretProgress();
-      updateLevelSummary();
-      openUpgradePanel();
-      showActionMessage("🏆 Chapter 1 complete!");
-    } else {
-      gotoLevel(currentLevelIndex + 1);
-      saveFerretProgress();
-      showActionMessage("➡️ Dining Room unlocked!");
-    }
+    ${currentLevelIndex === furthestRoom ?
+      `<button type="button" id="ferretAdvance" ${roomGoalMet() ? "" : "disabled"}>${next}</button>` : ""}`;
+  goalDiv.querySelector("#ferretAdvance")?.addEventListener("click", () => {
+    if (!roomGoalMet() || complete) return;
+    if (!finalRoom) return visitRoom(currentLevelIndex + 1);
+    if (chapter === 1) chapterComplete = true;
+    else secondComplete = true;
+    saveFerretProgress();
+    updateLevelSummary();
+    openUpgradePanel();
+    showActionMessage("🏆 Chapter " + chapter + " complete!");
   });
 }
 function replayChapter() {
+  if (chapterNumber() === 2) {
+    secondComplete = false;
+    furthestRoom = 2;
+    roomDeposits[2] = emptyDeposits();
+    roomDeposits[3] = emptyDeposits();
+    looseByRoom.length = 2;
+    player.inventory = [];
+    gotoLevel(2);
+    updateInventoryDisplay();
+    saveFerretProgress();
+    closeUpgradePanel();
+    showActionMessage("🐾 Chapter 2 restarted. Equipment and stash kept.");
+    return;
+  }
+  furthestRoom = 0;
+  looseByRoom.length = 0;
   chapterComplete = false;
   roomDeposits = LEVELS.map(emptyDeposits);
   for (const item of Object.keys(globalStash)) globalStash[item] = 0;
@@ -77,8 +122,7 @@ function replayChapter() {
 
 
 
-// Import levels
-import { LEVELS } from "./levels.js";
+
 roomDeposits = LEVELS.map(emptyDeposits);
 let currentLevelIndex = 0;
 let currentRoom = LEVELS[currentLevelIndex].room;
@@ -115,9 +159,12 @@ function rebuildSolids() {
 rebuildSolids();
 
 let justPressedEnter = false;
-let itemTimer = 0;
-const ITEM_SPAWN_INTERVAL = 750;
-const MAX_ITEMS = 10;
+const SPAWN_MS = 5500;
+const MAX_ITEMS = 14;
+let nextSpawn = performance.now() + SPAWN_MS;
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) nextSpawn = performance.now() + SPAWN_MS;
+});
 
 // Load all three ferret sprites
 const ferretSprites = {
@@ -216,7 +263,7 @@ const FERRET_SAVE_KEY="retro-ferret-life-checkpoint-v1";
 function saveFerretProgress() {
   try {
     localStorage.setItem(FERRET_SAVE_KEY, JSON.stringify({
-      version: 2, room: currentLevelIndex, stash: globalStash,
+      version: 3, furthestRoom, secondComplete, room: currentLevelIndex, stash: globalStash,
       speed: upgradeState.speed, capacity: upgradeState.capacity,
       roomDeposits, chapterComplete,
     }));
@@ -228,18 +275,23 @@ function restoreFerretProgress() {
     const save = JSON.parse(localStorage.getItem(FERRET_SAVE_KEY) || "null");
     const count = value => Number.isSafeInteger(value) && value >= 0;
     const validCounts = value => value && treasureTypes.every(item => count(value[item]));
-    if (!save || ![1, 2].includes(save.version) ||
+    if (!save || ![1, 2, 3].includes(save.version) ||
         !Number.isInteger(save.room) || !LEVELS[save.room] || !validCounts(save.stash) ||
         !count(save.speed) || save.speed > 3 || !count(save.capacity) || save.capacity < 1) return;
 
-    const finished = save.chapterComplete === true && save.room === LEVELS.length - 1;
+    const legacy = save.version < 3;
+    if (legacy && save.room > 1) return;
+    const unlocked = legacy ? save.room : save.furthestRoom;
+    if (!Number.isInteger(unlocked) || !LEVELS[unlocked] || unlocked < save.room) return;
+    const finished = save.chapterComplete === true && unlocked >= 1;
+    if (unlocked >= 2 && !finished) return;
     let deposits;
-    if (save.version === 2) {
-      if (!Array.isArray(save.roomDeposits) || save.roomDeposits.length !== LEVELS.length ||
+    if (save.version >= 2) {
+      if (!Array.isArray(save.roomDeposits) || save.roomDeposits.length !== (legacy ? 2 : LEVELS.length) ||
           !save.roomDeposits.every(validCounts)) return;
-      deposits = save.roomDeposits;
+      deposits = LEVELS.map((_, i) => save.roomDeposits[i] ?? emptyDeposits());
     } else {
-      deposits = LEVELS.map((_, room) => room < save.room || finished ? { ...goal } : emptyDeposits());
+      deposits = LEVELS.map((_, room) => room < save.room || (finished && room === 1) ? { ...LEVELS[room].goal } : emptyDeposits());
       // Old checkpoints could only preserve a net stash difference. A trade
       // made before migration can make some historical deposits unknowable.
       for (const item of treasureTypes) {
@@ -253,6 +305,8 @@ function restoreFerretProgress() {
     for (const item of treasureTypes) globalStash[item] = save.stash[item];
     roomDeposits = deposits;
     chapterComplete = finished;
+    furthestRoom = unlocked;
+    secondComplete = unlocked === 3 && save.secondComplete === true;
     upgradeState.speed = save.speed;
     upgradeState.capacity = save.capacity;
     player.speed = 1 + save.speed * 0.5;
@@ -261,7 +315,7 @@ function restoreFerretProgress() {
     currentRoom = LEVELS[save.room].room;
     collectibles = [];
     rebuildSolids();
-    if (save.version === 1) saveFerretProgress();
+    if (legacy) saveFerretProgress();
   } catch {}
 }
 const keys = {};
@@ -450,6 +504,7 @@ export function showActionMessage(text) {
 
 function gotoLevel(idx) {
   stopPointerMovement();
+  wasInCage = false;
   currentLevelIndex = idx;
   currentRoom = LEVELS[currentLevelIndex].room;
 
@@ -457,9 +512,9 @@ function gotoLevel(idx) {
   player.x = TILE_SIZE * 2;
   player.y = TILE_SIZE * 2;
 
-  // Clear world items and rebuild solids for the new room
-  collectibles = [];
+  collectibles = looseByRoom[idx] ?? [];
   rebuildSolids();
+  if (!looseByRoom[idx]) stockRoom();
 
   // Make sure UI reflects the new room
   drawHUD();
@@ -692,13 +747,33 @@ function reachableSpawnSites() {
   return spawnSites;
 }
 
-function spawnRandomItem() {
+function stockRoom() {
+  for (const type of treasureTypes) spawnRandomItem(type);
+}
+
+function spawnRandomItem(requestedType) {
+  if (collectibles.length >= MAX_ITEMS) return;
   const available = reachableSpawnSites().filter(site =>
-    !collectibles.some(item => Math.hypot(item.x - site.x, item.y - site.y) < 32));
+    !collectibles.some(item => Math.hypot(item.x - site.x, item.y - site.y) < TILE_SIZE));
   if (!available.length) return;
-  const type = treasureTypes[Math.floor(Math.random() * treasureTypes.length)];
-  const site = available[Math.floor(Math.random() * available.length)];
+  // Prefer separated sites, but keep narrow rooms playable as the board fills.
+  const spaced = available.filter(site =>
+    Math.hypot(player.x - site.x, player.y - site.y) >= TILE_SIZE &&
+    collectibles.every(item => Math.hypot(item.x - site.x, item.y - site.y) >= TILE_SIZE * 1.5));
+  const pool = spaced.length ? spaced : available;
+  const counts = emptyDeposits();
+  for (const item of collectibles) counts[item.type]++;
+  const least = Math.min(...Object.values(counts));
+  const choices = treasureTypes.filter(type => counts[type] === least);
+  const type = requestedType ?? choices[Math.floor(Math.random() * choices.length)];
+  const site = pool[Math.floor(Math.random() * pool.length)];
   collectibles.push({ ...site, type });
+}
+
+function replenishTreasure(now) {
+  if (document.hidden || now < nextSpawn) return;
+  nextSpawn = now + SPAWN_MS;
+  spawnRandomItem();
 }
 
 function update() {
@@ -787,11 +862,7 @@ function update() {
     }
     return true; // keep in world
   });
-  itemTimer++;
-  if (itemTimer >= ITEM_SPAWN_INTERVAL && collectibles.length < MAX_ITEMS) {
-    itemTimer = 0;
-    spawnRandomItem();
-  }
+  replenishTreasure(performance.now());
   // --- Auto deposit when entering cage ---
   const nowInCage = isInCage(player);
   if (nowInCage && !wasInCage) {
@@ -911,7 +982,9 @@ function drawPlayer() {
 }
 
 function drawHUD() {
-  const chapter = chapterComplete ? "Chapter 1 complete" : "Chapter 1";
+  const { goal } = LEVELS[currentLevelIndex];
+  const complete = chapterNumber() === 1 ? chapterComplete : secondComplete;
+  const chapter = "Chapter " + chapterNumber() + (complete ? " complete" : "");
   document.getElementById("levelName").textContent =
     chapter + " · " + LEVELS[currentLevelIndex].name;
   const totals = format => treasureTypes.map(type => itemTypes[type].label + format(type)).join("  ");
@@ -940,6 +1013,7 @@ window.addEventListener("DOMContentLoaded", () => {
   restoreFerretProgress();
   const sites = reachableSpawnSites();
   collectibles = collectibles.filter(item => sites.some(site => site.x === item.x && site.y === item.y));
+  if (!collectibles.length) stockRoom();
   setupControls(); // <-- make sure this runs once
   renderUpgradeOptions(); // build buttons before any clicks
   updateInventoryDisplay();
