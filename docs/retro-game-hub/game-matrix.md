@@ -56,7 +56,7 @@ Cloud indicates a game-specific `RetroSaveService` adapter in the normal entry p
 | Wizard's Mana Forge | `clickgame.html` | Desktop, mobile | — | — |
 | Whack-a-Bug | `whackgame.html` | Desktop, mobile | — | Guest high score and optional account save. Existing local score can be imported with confirmation. |
 | Choose Your Adventure | `game.html` | Desktop, mobile | — | Discovered endings on device |
-| Ferret Life (WIP) | `ferret-life/index.html` | Desktop | — | Catalog labels this a work in progress |
+| Ferret Life (WIP) | `ferret-life/index.html` | Desktop, mobile (owner Android verified Dec 12) | No dedicated XP award identified in current `main.js`; shared XP header alone does not award game completion XP | Device checkpoint saves; owner Android passed tap/drag/HUD, deposits, equipment, chapter completion/reload/replay (5/5). Two rooms currently; more chapters, faster treasure spawning and visual polish backlog. |
 | Inbox Hero | `inbox-hero.html` | Desktop, mobile | — | — |
 | Community Garden | `community-garden.html` | Desktop, mobile | — | — |
 
