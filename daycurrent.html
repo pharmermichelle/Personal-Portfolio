@@ -4,44 +4,813 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>Daycurrent — Your day, in motion</title>
+<title>Daycurrent — Make room for a brighter day.</title>
 <style>
-:root{font:100%/1.5 system-ui,sans-serif;color:#173d50;background:#f1f8fa;--sky:#a8e1f5;--horizon:#eaf9ee;--cloud:.45;--sun:1;--rain:0}*{box-sizing:border-box}body{margin:0;min-height:100vh}main{max-width:1000px;margin:auto;padding:clamp(14px,4vw,36px)}h1,h2,p{margin:0}h1{font-size:clamp(1.9rem,5vw,3rem);letter-spacing:-.06em}h2{font-size:1.25rem}button,input,select{font:inherit}button{cursor:pointer;min-height:44px;border:1px solid #bfd2da;border-radius:12px;background:white;color:#173d50;padding:8px 14px;font-weight:650}button.primary{background:#195c70;color:white;border-color:#195c70}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1268a4;outline-offset:3px}button:hover{filter:brightness(.97)}.muted{color:#476574;font-size:.92rem}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.scene{position:relative;isolation:isolate;overflow:hidden;border:1px solid #a4c9da;border-radius:24px;background:linear-gradient(var(--sky),var(--horizon));transition:background .8s;min-height:370px}.scene[data-weather=cloudy]{--sky:#a3c1d6;--horizon:#e4eff0;--cloud:.85;--sun:.35}.scene[data-weather=rain]{--sky:#7894af;--horizon:#d0e3e9;--cloud:1;--sun:.15;--rain:.32}.scene[data-weather=storm]{--sky:#647d9d;--horizon:#c2d5df;--cloud:1;--sun:.08;--rain:.55}.sun{position:absolute;right:8%;top:8%;width:58px;height:58px;border-radius:50%;background:#ffdb80;box-shadow:0 0 35px #ffeab1;opacity:var(--sun);transition:opacity .8s}.cloud{position:absolute;background:#fff;border-radius:80px;width:100px;height:30px;top:12%;left:8%;opacity:var(--cloud);box-shadow:16px -16px 0 -2px white,45px -8px 0 -2px white;transition:opacity .8s}.cloud.second{top:23%;left:65%;transform:scale(.75)}.rain{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 25px,#fff5 26px 27px,transparent 28px 43px);opacity:var(--rain)}.land{position:absolute;inset:auto -10% 0;height:24%;border-radius:50% 50% 0 0;background:#badcc8;opacity:.65;z-index:-1}.orbit{position:relative;margin:auto;width:min(100%,540px);aspect-ratio:1.16;min-height:310px}.ring{position:absolute;inset:16% 12%;border:clamp(14px,4vw,27px) solid #dce8e8;border-radius:50%;box-shadow:0 8px 0 #87a4af,inset 0 0 0 2px #b1c7cb;outline:1px solid #9eb7bf}.forecast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:39%;text-align:center;background:#fffffff0;border-radius:15px;padding:12px 4px;box-shadow:0 4px 16px #35516b15}.forecast strong{display:block;font-size:clamp(.95rem,3vw,1.3rem)}.forecast span{display:block;font-size:.78rem}.bucket{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;width:clamp(51px,14vw,82px);display:flex;align-items:center;flex-direction:column;gap:4px;z-index:2;filter:drop-shadow(0 3px 2px #37586944)}.vessel{width:52px;height:56px;border:3px solid var(--rim);border-top:6px solid var(--rim);border-radius:8px 8px 17px 17px;position:relative;overflow:hidden;background:#f4fcff;box-shadow:inset 3px 0 0 #fff9}.water{position:absolute;inset:auto 0 0;height:var(--fill);background:linear-gradient(#89e1f4,#3eadd2);transition:height .4s;min-height:0}.water:before{content:"";position:absolute;top:-3px;left:-10%;width:120%;height:7px;border-radius:50%;background:#c4f4ff}.bucket[data-tier="1"] .vessel{border-radius:7px 7px 20px 20px;border-width:4px}.bucket[data-tier="2"] .vessel{border-radius:4px 4px 13px 13px;box-shadow:inset 4px 0 #ffffffb0,0 0 0 2px #e4c778}.bucket[data-tier="3"] .vessel{border-radius:12px 12px 23px 23px;box-shadow:0 0 0 3px #f4cd7f,inset 4px 0 #fff9}.bucket[data-full=true] .vessel:after{content:"";position:absolute;top:0;right:0;width:8px;height:18px;background:#b7eeff;border-radius:0 0 6px 6px}.bucket-label{font-size:.73rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#173d50;border-radius:6px;padding:2px 5px;line-height:1.4}.bucket[data-dumping=true] .vessel{animation:tip .45s ease}@keyframes tip{50%{transform:rotate(65deg)}}.scene-note{position:relative;text-align:center;padding:0 10px 12px;font-size:.82rem;color:#173d50}.stats{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}.stat{flex:1;min-width:100px;background:#fff;border:1px solid #d4e3e9;border-radius:14px;padding:12px}.stat strong{display:block;font-size:1.5rem}.panel{background:#fff;border:1px solid #d4e3e9;border-radius:18px;padding:16px;margin:14px 0}.fields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:12px 0}.fields label{display:grid;gap:4px;font-weight:600;font-size:.9rem}.fields input,.fields select{min-width:0;width:100%;padding:10px;border:1px solid #9bb8c5;border-radius:9px;color:#173d50;background:#fff;min-height:44px}.wide{grid-column:1/-1}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.task{border-top:1px solid #e1e9ed;padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.task:first-child{border:0}.task-info{flex:1;min-width:160px}.task-info strong{overflow-wrap:anywhere}.task-info small{display:block;color:#476574}.meter{height:8px;background:#e0ebef;border-radius:8px;margin:5px 0;overflow:hidden}.meter span{display:block;height:100%;background:#388cad}.task button{font-size:.85rem}.notice{padding:8px 0;color:#285d71}.empty{padding:16px 0;color:#476574}.footer{font-size:.8rem;color:#476574;margin-top:20px}.danger{color:#943d35}summary{cursor:pointer;font-weight:650;padding:8px 0}#status{min-height:1.5em}button[disabled]{opacity:.5;cursor:default}@media(max-width:520px){.fields{grid-template-columns:1fr 1fr}.fields label:first-child{grid-column:1/-1}.scene{min-height:0}.orbit{min-height:290px}.vessel{width:40px;height:45px}.forecast{padding:8px 2px}.task-info{min-width:100%;}.task button{flex:1}.top button{flex:1}.cloud.second{left:60%}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+:root{font:100%/1.5 system-ui,sans-serif;color:#173d50;background:#f1f8fa;--sky:#a8e1f5;--horizon:#eaf9ee;--cloud:.45;--sun:1;--rain:0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh}
+main{max-width:1000px;margin:auto;padding:clamp(14px,4vw,36px)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.9rem,5vw,3rem);letter-spacing:-.06em}
+h2{font-size:1.25rem}
+button,input,select{font:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid #bfd2da;border-radius:12px;background:white;color:#173d50;padding:8px 14px;font-weight:650}
+button.primary{background:#195c70;color:white;border-color:#195c70}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1268a4;outline-offset:3px}
+button:hover{filter:brightness(.97)}
+.muted{color:#476574;font-size:.92rem}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.scene{position:relative;isolation:isolate;overflow:hidden;border:1px solid #a4c9da;border-radius:24px;background:linear-gradient(var(--sky),var(--horizon));transition:background .8s;min-height:370px}
+.scene[data-weather=cloudy]{--sky:#a3c1d6;--horizon:#e4eff0;--cloud:.85;--sun:.35}
+.scene[data-weather=rain]{--sky:#7894af;--horizon:#d0e3e9;--cloud:1;--sun:.15;--rain:.32}
+.scene[data-weather=storm]{--sky:#647d9d;--horizon:#c2d5df;--cloud:1;--sun:.08;--rain:.55}
+.sun{position:absolute;right:8%;top:8%;width:58px;height:58px;border-radius:50%;background:#ffdb80;box-shadow:0 0 35px #ffeab1;opacity:var(--sun);transition:opacity .8s}
+.cloud{position:absolute;background:#fff;border-radius:80px;width:100px;height:30px;top:12%;left:8%;opacity:var(--cloud);box-shadow:16px -16px 0 -2px white,45px -8px 0 -2px white;transition:opacity .8s}
+.cloud.second{top:23%;left:65%;transform:scale(.75)}
+.rain{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 25px,#fff5 26px 27px,transparent 28px 43px);opacity:var(--rain)}
+.land{position:absolute;inset:auto -10% 0;height:24%;border-radius:50% 50% 0 0;background:#badcc8;opacity:.65;z-index:-1}
+.orbit{position:relative;margin:auto;width:min(100%,540px);aspect-ratio:1.16;min-height:310px}
+.ring{position:absolute;inset:16% 12%;border:clamp(14px,4vw,27px) solid #dce8e8;border-radius:50%;box-shadow:0 8px 0 #87a4af,inset 0 0 0 2px #b1c7cb;outline:1px solid #9eb7bf}
+.forecast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:39%;text-align:center;background:#fffffff0;border-radius:15px;padding:12px 4px;box-shadow:0 4px 16px #35516b15}
+.forecast strong{display:block;font-size:1.1rem}
+.forecast span{display:block;font-size:.78rem}
+.bucket{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;width:clamp(51px,14vw,82px);display:flex;align-items:center;flex-direction:column;gap:4px;z-index:2;filter:drop-shadow(0 3px 2px #37586944)}
+.vessel{width:52px;height:56px;border:3px solid var(--rim);border-top:6px solid var(--rim);border-radius:8px 8px 17px 17px;position:relative;overflow:hidden;background:#f4fcff;box-shadow:inset 3px 0 0 #fff9}
+.water{position:absolute;inset:auto 0 0;height:var(--fill);background:linear-gradient(#89e1f4,#3eadd2);transition:height .4s;min-height:0}
+.water:before{content:"";position:absolute;top:-3px;left:-10%;width:120%;height:7px;border-radius:50%;background:#c4f4ff}
+.bucket[data-tier="1"] .vessel{border-radius:7px 7px 20px 20px;border-width:4px}
+.bucket[data-tier="2"] .vessel{border-radius:4px 4px 13px 13px;box-shadow:inset 4px 0 #ffffffb0,0 0 0 2px #e4c778}
+.bucket[data-tier="3"] .vessel{border-radius:12px 12px 23px 23px;box-shadow:0 0 0 3px #f4cd7f,inset 4px 0 #fff9}
+.bucket[data-full=true] .vessel:after{content:"";position:absolute;top:0;right:0;width:8px;height:18px;background:#b7eeff;border-radius:0 0 6px 6px}
+.bucket-label{font-size:.73rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff;color:#173d50;border-radius:6px;padding:2px 5px;line-height:1.4}
+.bucket[data-dumping=true] .vessel{animation:tip .45s ease}
+@keyframes tip{50%{transform:rotate(65deg)}
+}
+.scene-note{position:relative;text-align:center;padding:0 10px 12px;font-size:.82rem;color:#173d50}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.stat{flex:1;min-width:100px;background:#fff;border:1px solid #d4e3e9;border-radius:14px;padding:12px}
+.stat strong{display:block;font-size:1.5rem}
+.panel{background:#fff;border:1px solid #d4e3e9;border-radius:18px;padding:16px;margin:14px 0}
+.fields{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:12px 0}
+.fields label{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+.fields input,.fields select{min-width:0;width:100%;padding:10px;border:1px solid #9bb8c5;border-radius:9px;color:#173d50;background:#fff;min-height:44px}
+.wide{grid-column:1/-1}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.task{border-top:1px solid #e1e9ed;padding:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.task:first-child{border:0}
+.task-info{flex:1;min-width:160px}
+.task-info strong{overflow-wrap:anywhere}
+.task-info small{display:block;color:#476574}
+.meter{height:8px;background:#e0ebef;border-radius:8px;margin:5px 0;overflow:hidden}
+.meter span{display:block;height:100%;background:#388cad}
+.task button{font-size:.85rem}
+.notice{padding:8px 0;color:#285d71}
+.empty{padding:16px 0;color:#476574}
+.footer{font-size:.8rem;color:#476574;margin-top:20px}
+.danger{color:#943d35}
+summary{cursor:pointer;font-weight:650;padding:8px 0}
+#status{min-height:1.5em}
+button[disabled]{opacity:.5;cursor:default}
+@media(max-width:520px){.fields{grid-template-columns:1fr 1fr}
+.fields label:first-child{grid-column:1/-1}
+.scene{min-height:0}
+.orbit{min-height:290px}
+.vessel{width:40px;height:45px}
+.forecast{padding:8px 2px}
+.task-info{min-width:100%;}
+.task button{flex:1}
+.top button{flex:1}
+.cloud.second{left:60%}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}
+}
+
+main{max-width:1160px;overflow-wrap:anywhere}
+
+h1{font-size:2rem;color:#125566}
+
+h1 span{color:#e4a433}
+
+nav{display:flex;gap:6px;flex-wrap:wrap}
+
+nav button{background:transparent;border-color:transparent}
+
+.scene{background:linear-gradient(transparent,var(--horizon)),var(--sky);transition:background-color 1s}
+
+.coast,.rain{position:absolute;inset:0;width:100%;height:100%}
+
+.beacon{position:absolute;width:7%;left:7%;bottom:54%}
+
+.rain{z-index:1;transition:opacity 1s}
+
+.orbit{z-index:2;aspect-ratio:1.28}
+
+.ring{inset:14% 11%;border:20px solid #f8f4e5;outline:3px solid #fffc;box-shadow:0 10px #48878d,0 22px 16px #21596547,inset 0 7px #679da2}
+
+.ring:after{content:'';position:absolute;inset:-11px;border:2px dashed #a8bfc0;border-radius:50%}
+
+.forecast{width:33%;border-radius:24px;padding:7px 3px;background:#fffffff5}
+
+.forecast span:first-child{font-weight:750;letter-spacing:.12em;color:#236c70;font-size:.69rem}
+
+.bucket{width:28%;max-width:114px}
+
+.bucket:before{content:'';position:absolute;top:-13px;width:38px;height:32px;border:3px solid #346577;border-radius:30px}
+
+.bucket[data-full=true] .bucket-label{background:#173d50;color:white}
+
+.bucket[data-over=true]:after{content:'';position:absolute;top:6px;left:74%;width:7px;height:13px;border-radius:100%;background:#007bab;box-shadow:0 0 0 1px white;animation:drip 3s infinite}
+
+@keyframes drip{70%,100%{transform:translateY(34px);opacity:0}
+}
+
+.vessel{background:#f3ffffd9;box-shadow:inset 6px 0 #fff9,inset -6px 0 #367d9826}
+
+.water{background:linear-gradient(#53d9eecc,#198cd7dd)}
+
+.water:after{content:'';position:absolute;left:4px;top:1px;height:90%;width:5px;background:#fff6;border-radius:6px}
+
+.emblem{position:absolute;inset:20% auto auto 50%;transform:translateX(-50%);background:#fff;border-radius:50%;line-height:24px;width:24px;font-size:17px}
+
+.crafted .vessel{width:60%;border-radius:5px 5px 12px 12px;box-shadow:0 0 0 3px var(--trim)}
+
+.crafted[data-kind=laundry] .vessel,.crafted[data-kind=family] .vessel{background:repeating-linear-gradient(45deg,#fff4d6 0 4px,#dfbb83 4px 6px)}
+
+.crafted[data-kind=work] .vessel{border-radius:2px;border-top-style:double}
+
+.crafted[data-kind=finance] .vessel{border-radius:40%;background:#ffe6a1}
+
+.spark{position:fixed;left:50%;top:40%;z-index:9;pointer-events:none;animation:pour .8s forwards}
+
+.spark:after{content:'✧ +10';background:#fff2bb;padding:5px;border-radius:20px}
+
+.spark:before{content:'';position:absolute;left:32px;top:12px;background:#4bd4fa;width:10px;border-radius:50%;animation:stream .8s forwards}
+
+@keyframes pour{35%,65%{transform:rotate(100deg)}
+100%{opacity:0}
+}
+
+@keyframes stream{40%,65%{width:68px;height:10px}
+}
+
+.scene-note{width:fit-content;margin:0 auto 10px;background:#fffc;border-radius:16px;padding:4px 12px}
+
+.stat{background:#fff;border:0;box-shadow:0 4px 14px #24516e0b}
+
+.stat:nth-child(2){background:#fff2c9}
+
+.stat:nth-child(3){background:#d9f5e9}
+
+.panel{padding:clamp(12px,2vw,24px)}
+
+.fields>*{min-width:0}
+
+.controls label,summary{min-height:44px;display:flex;align-items:center;gap:6px}
+
+input[type=checkbox]{width:22px;height:22px}
+
+#status:not(:empty){padding:10px;background:#dcf7ed;border-radius:12px}
+
+#warning{color:#943d35}
+
+#feedback{position:sticky;bottom:0;z-index:5;background:#f1f8fa}
+
+#gallery{display:flex;gap:14px;flex-wrap:wrap}
+
+#gallery div{padding:10px;border-radius:12px;background:#e5f6f6}
+
+@media(max-width:700px){
+.forecast.compact{position:static;transform:none;width:fit-content;margin:8px auto;padding:6px 14px}
+
+.forecast strong{font-size:1rem}
+
+.orbit{width:100%;max-width:440px}
+
+.beacon{width:11%;left:4%}
+
+.stats{gap:4px}
+
+.stat{min-width:0;padding:8px}
+
+.stat span{font-size:.8rem}
+
+nav{gap:0}
+nav button{padding:6px}
+
+.fields{grid-template-columns:1fr}
+
+.bucket-label{font-size:.8rem}
+
+.crafted .vessel{min-width:44px}
+
+}
+
+@media(prefers-reduced-motion:reduce){.spark{display:none}
+}
+
+@media(min-width:701px){
+ .orbit{min-height:430px}
+ .forecast span{font-size:.73rem}
+}
+#feedback{max-height:28vh;overflow:auto}
+#undo{max-width:100%;overflow-wrap:anywhere}
+.bucket[data-tier="4"] .vessel{border-bottom:6px double var(--rim)}
+.bucket[data-tier="5"] .emblem{outline:3px double #9565af}
+.bucket[data-tier="6"] .emblem{outline:4px double #bf842b;background:#fff3c0}
+.forecast.compact{position:relative;left:auto;top:auto;transform:none;width:fit-content;margin:8px auto;z-index:1}
 </style>
 </head>
-<body><main>
-<header class="top"><div><h1>daycurrent<span aria-hidden="true">.</span></h1><p class="muted">Your day, in motion · Early prototype</p></div><button class="primary" id="new">+ New task</button></header>
-<section class="scene" id="scene" data-weather="sunny" aria-label="Task weather and conveyor"><div class="sun" aria-hidden="true"></div><div class="cloud" aria-hidden="true"></div><div class="cloud second" aria-hidden="true"></div><div class="rain" aria-hidden="true"></div><div class="land" aria-hidden="true"></div><div class="orbit" id="orbit"><div class="ring" aria-hidden="true"></div><div class="forecast"><span>YOUR FORECAST</span><strong id="weather">Clear skies</strong><span id="ready">0 tasks ready</span></div></div><p class="scene-note" id="scene-note">One revolution every 24 hours · Select a bucket to find its task</p></section>
-<section class="stats" aria-label="Progress"><div class="stat"><span class="muted">Completed</span><strong id="completed">0</strong></div><div class="stat"><span class="muted">Flow points</span><strong id="points">0</strong></div><div class="stat"><span class="muted">Upgrades</span><strong id="upgrades">0</strong></div></section>
-<section class="panel" id="editor" hidden><h2 id="editor-title">New task</h2><form id="task-form"><div class="fields"><label>Task name<input id="name" maxlength="100" required placeholder="Laundry"></label><label>Fill interval<input id="interval" type="number" min="1" max="8760" step="1" required value="4"></label><label>Unit<select id="unit"><option value="24">Days</option><option value="1">Hours</option></select></label><label>Priority<select id="priority"><option value="low">Low</option><option value="normal" selected>Normal</option><option value="high">High</option><option value="critical">Critical</option></select></label><label>Schedule<select id="repeat"><option value="yes">Repeating</option><option value="no">One-time</option></select></label><label>Bucket style<select id="category"><option value="general">General</option><option value="laundry">Laundry</option><option value="home">Home</option><option value="work">Work</option><option value="family">Family</option><option value="finance">Finance</option></select></label></div><div class="controls"><button class="primary" type="submit">Save task</button><button type="button" id="cancel">Cancel</button></div></form></section>
-<section class="panel"><div class="top" style="margin-bottom:0"><h2>Your tasks</h2><button id="samples">Load example tasks</button></div><p class="muted">Full means due. You can complete a task at any time.</p><div id="tasks"></div><p id="status" class="notice" role="status"></p></section>
-<section class="panel"><details><summary>Completion history</summary><div id="history"></div></details></section>
-<p class="footer">Prototype · Data stays in this browser on this device. No account, analytics or cloud sync. Weather reflects task load, not your mood or real-world weather. This unlisted page is not access-controlled.</p>
+<body>
+<main>
+<header class="top">
+<div>
+<h1>Daycurrent<span aria-hidden="true">.</span>
+</h1>
+<p class="muted">Make room for a brighter day.</p>
+</div>
+<nav>
+<button id="go-tasks">Tasks</button>
+<button id="go-gallery">Collection</button>
+<button id="go-history">History</button>
+<button id="prefs" aria-expanded="false">Settings</button>
+</nav>
+<button class="primary" id="new">+ New task</button>
+</header>
+<p role="alert" id="warning">
+</p>
+<section id="settings" class="panel" hidden>
+<h2>Settings &amp; data</h2>
+<div class="controls">
+<label>
+<input type="checkbox" id="calm">Calm Weather</label>
+<label>
+<input type="checkbox" id="sound">Pour sound</label>
+<button id="export">Export JSON</button>
+<button id="import">Import JSON</button>
+<input hidden id="file" type="file" accept=".json,application/json">
+</div>
+<p>Only this browser stores your tasks. Clearing browser data can erase them. Export a backup before switching devices.</p>
+<p id="error" role="alert">
+</p>
+</section>
+
+<section class="scene" id="scene" data-weather="sunny" aria-label="Task weather and conveyor">
+<div class="sun" aria-hidden="true">
+</div>
+<div class="cloud" aria-hidden="true">
+</div>
+<div class="cloud second" aria-hidden="true">
+</div>
+<svg class="coast" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+ <linearGradient id="sea" x2="0" y2="1">
+<stop stop-color="#79c7d9"/>
+<stop offset="1" stop-color="#38abae"/>
+</linearGradient>
+ <pattern id="ripples" width="200" height="46" patternUnits="userSpaceOnUse">
+<path d="M10 9h39m41 17h60m21 12h19M30 40h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".32"/>
+</pattern>
+</defs>
+<path fill="#80b9bc" d="M0 179Q90 119 165 165T385 191L760 180Q898 102 1000 155V240H0"/>
+<path fill="#54999c" d="M620 208Q765 143 875 176Q913 183 1000 134V240H620"/>
+<path fill="url(#sea)" d="M0 204H1000V400H0z"/>
+<path fill="url(#ripples)" d="M0 204H1000V400H0z"/>
+<path fill="#fff5bd" opacity=".6" d="M855 209h68l-48 6 75 5-120 5 80 7-53 7 85 4-122 7 101 7-55 7 115 5-175 6"/>
+<path fill="#427880" d="M0 163L136 188 203 212 224 242 0 254"/>
+<path fill="#85bd85" d="M0 158Q100 148 194 209L105 197 0 222"/>
+<path fill="#fff1d1" d="M1000 281Q931 273 866 327T612 400H1000"/>
+<path fill="#72b29b" d="M1000 300Q920 313 884 367L830 400H1000"/>
+<path fill="none" stroke="#efffff" stroke-width="6" d="M1000 273Q929 266 861 319T586 398M0 259L231 247"/>
+<path fill="#245965" d="M0 310Q77 307 109 400H0M1000 345Q939 331 901 400H1000"/>
+<path fill="none" stroke="#31667a" stroke-width="3" stroke-linecap="round" d="M710 89q12-4 18 5 6-11 16-11M750 69q8-3 13 4 4-7 11-8"/>
+</svg>
+<svg class="beacon" viewBox="0 0 80 130" aria-hidden="true">
+<path fill="#fff7e6" d="M26 39H54L65 127H15z"/>
+<path fill="#e4785c" d="M24 55H56L59 77H21ZM19 94H61L64 114H16Z"/>
+<path fill="#285366" d="M16 33H64V41H16ZM22 15L40 2 58 15V33H22ZM34 127V114a6 6 0 0112 0v13M37 60h6v12h-6z"/>
+<path fill="#ffdb81" d="M28 17h24v14H28z"/>
+<path fill="#204756" opacity=".16" d="M43 41H54L65 127H47z"/>
+</svg>
+<div class="rain" aria-hidden="true">
+</div>
+<div class="orbit" id="orbit">
+<div class="ring" aria-hidden="true">
+</div>
+<div class="forecast">
+<span>BRAIN WEATHER</span>
+<strong id="weather">Clear skies</strong>
+<span id="ready">0 tasks ready</span>
+</div>
+</div>
+<p class="scene-note" id="scene-note">One revolution every 24 hours · Select a bucket to find its task</p>
+</section>
+<div id="pager" hidden>
+<button id="prev">Previous</button> <span id="page">
+</span> <button id="next">Next</button>
+</div>
+<section class="stats" aria-label="Progress">
+<div class="stat">
+<span class="muted">Completed</span>
+<strong id="completed">0</strong>
+</div>
+<div class="stat">
+<span class="muted">Flow Points</span>
+<strong id="points">0</strong>
+</div>
+<div class="stat">
+<span class="muted">Upgrades</span>
+<strong id="upgrades">0</strong>
+</div>
+</section>
+<section class="panel" id="editor" hidden>
+<h2 id="editor-title">New task</h2>
+<form id="task-form">
+<div class="fields">
+<label>Task name<input id="name" maxlength="100" required placeholder="Laundry">
+</label>
+<label>Fill interval<input id="interval" type="number" min="1" max="8760" step="1" required value="4">
+</label>
+<label>Unit<select id="unit">
+<option value="24">Days</option>
+<option value="1">Hours</option>
+</select>
+</label>
+<label>Priority<select id="priority">
+<option value="low">Low</option>
+<option value="normal" selected>Normal</option>
+<option value="high">High</option>
+<option value="critical">Critical</option>
+</select>
+</label>
+<label>Schedule<select id="repeat">
+<option value="yes">Repeating</option>
+<option value="no">One-time</option>
+</select>
+</label>
+<label>Category<select id="category">
+</select>
+</label>
+<label>Start · local time<input type="datetime-local" required id="start">
+</label>
+<label>Effort (minutes)<input id="effort" type="number" min="1" max="1440">
+</label>
+<label>Bucket design<select id="style">
+<option value="auto">Match category</option>
+</select>
+</label>
+<label class="wide">Description<input maxlength="500" id="description">
+</label>
+</div>
+<p class="muted">Each day is 24 elapsed hours. Repeating buckets refill from completion. Resume to change a paused start.</p>
+<p role="alert" id="invalid">
+</p>
+<div class="controls">
+<button class="primary" type="submit">Save task</button>
+<button type="button" id="cancel">Cancel</button>
+</div>
+</form>
+</section>
+<section class="panel">
+<div class="top" style="margin-bottom:0">
+<h2>Your tasks</h2>
+<button id="samples">Load example tasks</button>
+</div>
+<p class="muted">Full means due. You can complete a task at any time.</p>
+<div class="fields">
+<label>Search<input id="search" type="search" placeholder="Find a task">
+</label>
+<label>Category<select id="filter">
+<option value="">All categories</option>
+</select>
+</label>
+<label>Sort by<select id="sort">
+<option>Urgency</option>
+<option value="priority">Priority</option>
+<option value="time">Remaining time</option>
+</select>
+</label>
+</div>
+<div class="controls">
+<label>
+<input id="focus" type="checkbox">Focus Mode · up to 3</label>
+<button id="clear">Show all</button>
+<span id="total" role="status">
+</span>
+</div>
+<div id="tasks">
+</div>
+</section>
+<section class="panel">
+<details>
+<summary>Completion history</summary>
+<div id="history">
+</div>
+</details>
+</section>
+<section class="panel">
+<details>
+<summary>Collection</summary>
+<p class="muted">Standard · Polished 5 · Premium 10 · Specialty 25 · Artisan 50 · Signature 100 · Masterpiece 250</p>
+<div id="gallery">
+</div>
+</details>
+</section>
+<div id="feedback" class="controls">
+<p id="status" role="status">
+</p>
+<button id="undo" hidden>Undo</button>
+</div>
+<p class="footer">Clearing browser data can erase your tasks. Data stays in this browser on this device. No account, analytics or cloud sync. Weather reflects task load, not your mood or real-world weather. This unlisted page is not access-controlled.</p>
 </main>
 <script>
 'use strict';
 const KEY='daycurrent.prototype.v1', H=3600000, DAY=24*H, $=id=>document.getElementById(id), colors={low:'#3d947e',normal:'#397f9d',high:'#b57822',critical:'#b94d48'}, rank={low:1,normal:2,high:3,critical:4};
-let state={tasks:[],history:[]}, editing=null, storageOK=true;
-try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed.tasks)&&Array.isArray(parsed.history))state=parsed;else throw Error('Invalid saved data');}}catch(e){storageOK=false;}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;return true}catch(e){storageOK=false;return false}};
-function message(s){$('status').textContent=s+(storageOK?'':' Changes may not be saved on this device.')}
-const fill=(t,n=Date.now())=>Math.max(0,Math.min(1,(n-t.start)/t.duration));
-const tier=t=>t.count>=25?3:t.count>=10?2:t.count>=5?1:0;
+const themes={coastal:'Coastal Haven'};
+const categories={general:'General',home:'Home',laundry:'Laundry',cleaning:'Cleaning',family:'Parenting',work:'Work',finance:'Finances',health:'Health',personal:'Personal',errands:'Errands'};
+const styles={
+ general:['Pail','✧'],laundry:['Woven hamper','▦'],work:['Document tray','▤'],
+ family:['Family basket','♡'],finance:['Treasury','$'],home:['Storage basket','⌂'],
+ cleaning:['Wash tub','✧'],health:['Care kit','+'],personal:['Keepsake box','☆'],errands:['Market tote','◇']
+};
+const levels=['Standard','Polished','Premium','Specialty','Artisan','Signature','Masterpiece'];
+const tier=t=>[5,10,25,50,100,250].filter(min=>t.count>=min).length;
+const defaults={sound:false,calm:false,theme:'coastal'};
+let state={version:1,tasks:[],history:[],settings:{...defaults}}, editing=null, protectedSave=false;
+const stamp=v=>Number.isFinite(v)&&Math.abs(v)<3e14;
+const string=(v,max)=>typeof v==='string'&&v.length<=max;
+const known=(map,v)=>typeof v==='string'&&Object.hasOwn(map,v);
+function validate(data){
+ const check=(ok,field)=>{if(!ok)throw Error('Invalid '+field)};
+ check(data && (data.version===1||data.version===undefined)&&Array.isArray(data.tasks)&&Array.isArray(data.history),'Daycurrent backup or version');
+ const settings=data.settings===undefined&&data.version===undefined?{...defaults}:data.settings;
+ check(settings&&known(themes,settings.theme)&&typeof settings.sound==='boolean'&&typeof settings.calm==='boolean','settings');
+ const counts=new Map(),validId=id=>string(id,100)&&/^[\w-]+$/.test(id);
+ const title=v=>string(v,100)&&v.trim();
+ for(const h of data.history){
+  check(h&&validId(h.taskId)&&title(h.name)&&stamp(h.at)&& (h.previous===undefined||stamp(h.previous)),'completion record');
+  counts.set(h.taskId,(counts.get(h.taskId)||0)+1);
+ }
+ const ids=new Set();
+ for(const t of data.tasks){
+  check(t&&validId(t.id)&&!ids.has(t.id)&&title(t.name)&&known(categories,t.category)&&known(rank,t.priority),'task identity or category');
+  ids.add(t.id);
+  check(stamp(t.start)&&Number.isInteger(t.duration/H)&&t.duration>=H&&t.duration<=365*DAY&&typeof t.repeat==='boolean'&&typeof t.archived==='boolean'&&(t.paused===undefined||stamp(t.paused)),'task timing');
+  check(t.count===(counts.get(t.id)||0)&&(!t.archived||t.count>0)&&string(t.description??'',500)&&(t.effort==null||Number.isInteger(t.effort)&&t.effort>0&&t.effort<=1440)&&(t.style===undefined||t.style==='auto'||known(styles,t.style)),'task details or completion count');
+ }
+ return {version:1,tasks:data.tasks,history:data.history,settings};
+}
+function warning(text){$('warning').textContent=text}
+try{
+ const raw=localStorage.getItem(KEY);
+ if(raw!==null)state=validate(JSON.parse(raw));
+}catch{
+ protectedSave=true;
+ warning('Saved data unavailable or invalid. Automatic saving is off to protect it. Export changes before leaving or import a valid backup.');
+}
+function save(next=state){
+ try{
+  if(protectedSave)return false;
+  localStorage.setItem(KEY,JSON.stringify(next));
+  warning('');
+  return true;
+ }catch{warning('Storage unavailable. Export changes before leaving.');return false}
+}
+function message(s){$('status').textContent=s}
+const elapsed=(t,n)=>(t.paused??n)-t.start;
+const fill=(t,n=Date.now())=>Math.max(0,Math.min(1,elapsed(t,n)/t.duration));
+const left=(t,n)=>t.duration-elapsed(t,n);
+const angle=n=>n%DAY/DAY*2*Math.PI;
+function pause(t,n){
+ if(t.paused==null)t.paused=n;
+ else{t.start+=n-t.paused;delete t.paused}
+}
+function forecast(tasks,n){
+ let score=0,due=0;
+ for(const t of tasks){
+  if(t.paused!=null)continue;
+  const hours=left(t,n)/H;
+  if(hours<=0){due++;score+=rank[t.priority]+Math.min(2,-hours/24)}
+  else if(fill(t,n)>=.8&&hours<=24)score+=rank[t.priority]*.35;
+ }
+ return {due,weather:score>=10?'storm':score>=5?'rain':score>=2?'cloudy':'sunny'};
+}
+// Points and unlocks derive from receipts and counts, including after undo.
+let locked=false;
+function complete(t){
+ if(locked||t.archived||t.paused!=null||!active().includes(t))return;
+ locked=true;
+ setTimeout(()=>locked=false,850);
+ if(editing===t.id)$('cancel').click();
+ const at=Date.now(),old=tier(t);
+ celebrate(t);
+ state.history.push({taskId:t.id,name:t.name,at,previous:t.start});
+ t.count++;
+ if(t.repeat)t.start=at;
+ else t.archived=true;
+ save();render();
+ message(t.name+' completed · +10 Flow Points'+(tier(t)>old?' · '+levels[tier(t)]+' unlocked!':''));
+ $('undo').focus({preventScroll:true});
+}
+function undoTarget(){
+ const h=state.history.at(-1);
+ return h?.previous===undefined?null:state.tasks.find(t=>t.id===h.taskId);
+}
+function undo(){
+ const t=undoTarget();
+ if(!t)return;
+ if(editing===t.id)$('cancel').click();
+ t.start=state.history.pop().previous;
+ t.count--;t.archived=false;
+ save();render();message('Completion undone.');
+ $('new').focus();
+}
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+
 function make(name,hours,priority,repeat,category,progress=0){return{id:uid(),name,duration:hours*H,start:Date.now()-progress*hours*H,priority,repeat,category,count:0,archived:false}}
-function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
-function btn(txt,cb,cls){const b=el('button',cls,txt);b.type='button';b.addEventListener('click',cb);return b}
-function remaining(t,n){const diff=t.start+t.duration-n, a=Math.abs(diff), hrs=Math.ceil(a/H);const label=a<H?Math.max(1,Math.ceil(a/60000))+' min':hrs>=24?Math.floor(hrs/24)+'d '+hrs%24+'h':hrs+'h';return diff<=0?'Overdue · '+label:'Due in '+label}
+function el(tag,cls,txt){const n=document.createElement(tag);
+if(cls)n.className=cls;
+if(txt!==undefined)n.textContent=txt;
+return n}
+function btn(txt,cb,cls){const b=el('button',cls,txt);
+b.type='button';
+b.addEventListener('click',cb);
+return b}
+function remaining(t,n){if(t.paused!=null)return 'Paused';
+
+if(n<t.start)return 'Starts '+new Date(t.start).toLocaleString();
+
+const diff=left(t,n);
+
+if(!diff)return 'Due now';
+
+const  a=Math.abs(diff), hrs=Math.ceil(a/H);
+const label=a<H?Math.max(1,Math.ceil(a/60000))+' min':hrs>=24?Math.floor(hrs/24)+'d '+hrs%24+'h':hrs+'h';
+return diff<0?'Overdue · '+label:'Due in '+label}
 function active(){return state.tasks.filter(t=>!t.archived)}
-function sorted(n){return active().sort((a,b)=>(fill(b,n)>=1)-(fill(a,n)>=1)||rank[b.priority]-rank[a.priority]||fill(b,n)-fill(a,n))}
-function updateForecast(n){const ts=active(),due=ts.filter(t=>fill(t,n)>=1),near=ts.filter(t=>fill(t,n)>=.8&&fill(t,n)<1);const pressure=due.reduce((s,t)=>s+rank[t.priority],0)+near.length*.5;const w=pressure>=10?'storm':pressure>=5?'rain':pressure>=2?'cloudy':'sunny';$('scene').dataset.weather=w;$('weather').textContent={sunny:'Clear skies',cloudy:'Partly cloudy',rain:'Passing showers',storm:'Busy weather'}[w];$('ready').textContent=due.length+' task'+(due.length===1?'':'s')+' ready';}
-function updateBuckets(n){const orbit=$('orbit'), shown=sorted(n).slice(0,6), existing=new Map([...orbit.querySelectorAll('.bucket')].map(b=>[b.dataset.id,b]));for(let i=0;i<shown.length;i++){const t=shown[i];let b=existing.get(t.id);if(!b){b=btn('',()=>{const row=document.getElementById('task-'+t.id);row?.scrollIntoView({block:'center',behavior:'auto'});row?.querySelector('button')?.focus()},'bucket');b.dataset.id=t.id;const vessel=el('span','vessel');vessel.append(el('span','water'));b.append(vessel,el('span','bucket-label'));orbit.append(b)}existing.delete(t.id);const a=(n%DAY)/DAY*Math.PI*2+i*Math.PI*2/shown.length-Math.PI/2;const pct=Math.floor(fill(t,n)*100);b.style.left=(50+36*Math.cos(a))+'%';b.style.top=(50+33*Math.sin(a))+'%';b.style.setProperty('--rim',colors[t.priority]||colors.normal);b.style.setProperty('--fill',pct+'%');b.dataset.tier=tier(t);b.dataset.full=fill(t,n)>=1;b.querySelector('.bucket-label').textContent=t.name;b.setAttribute('aria-label',t.name+', '+t.priority+' priority, '+pct+' percent full. View task');}existing.forEach(b=>b.remove());$('scene-note').textContent='One revolution every 24 hours · '+(active().length>6?'Showing 6 priority tasks; all tasks are below':'Select a bucket to find its task')}
-function render(){const n=Date.now();updateForecast(n);updateBuckets(n);$('completed').textContent=state.history.length;$('points').textContent=state.history.length*10;$('upgrades').textContent=state.tasks.reduce((s,t)=>s+tier(t),0);const list=$('tasks');list.replaceChildren();$('samples').hidden=state.tasks.length>0||state.history.length>0;for(const t of sorted(n)){const row=el('article','task');row.id='task-'+t.id;const info=el('div','task-info');const pct=Math.floor(fill(t,n)*100);info.append(el('strong','',t.name),el('small','',t.priority+' priority · '+remaining(t,n)+' · '+(t.repeat?'Repeats':'One-time')+' · '+pct+'% full'));const meter=el('div','meter');const bar=el('span');bar.style.width=pct+'%';meter.append(bar);meter.setAttribute('aria-hidden','true');info.append(meter,el('small','',t.count+' completed · '+['Standard','Polished','Premium','Master'][tier(t)]+' bucket'));row.append(info,btn('Complete',()=>complete(t.id),'primary'),btn('Edit',()=>openEditor(t)),btn('Delete',()=>{if(confirm('Delete this task? Completion history will remain.')){state.tasks=state.tasks.filter(x=>x.id!==t.id);save();render();message('Task deleted.')}}));list.append(row)}if(!active().length)list.append(el('p','empty','A clear horizon. Add a task whenever you are ready.'));const hist=$('history');hist.replaceChildren();for(const h of state.history.slice(-20).reverse())hist.append(el('p','muted',h.name+' · '+new Date(h.at).toLocaleString()));if(!state.history.length)hist.append(el('p','muted','No completions yet.'))}
-let busy=new Set();
-function complete(id){const t=state.tasks.find(x=>x.id===id&&!x.archived);if(!t||busy.has(id))return;busy.add(id);const old=tier(t);t.count++;state.history.push({taskId:t.id,name:t.name,at:Date.now()});if(t.repeat)t.start=Date.now();else t.archived=true;save();render();message(t.name+' completed! +10 flow points.'+(tier(t)>old?' New bucket upgrade unlocked!':''));const b=[...$('orbit').querySelectorAll('.bucket')].find(x=>x.dataset.id===id);if(b)b.dataset.dumping=true;setTimeout(()=>{if(b)delete b.dataset.dumping;busy.delete(id)},450);const row=document.getElementById('task-'+id);(row?.querySelector('button')||$('new')).focus({preventScroll:true})}
-function openEditor(t){editing=t?.id||null;$('editor-title').textContent=t?'Edit task':'New task';$('name').value=t?.name||'';const hours=t?t.duration/H:96;const unit=hours%24===0?'24':'1';$('unit').value=unit;$('interval').value=hours/Number(unit);$('priority').value=t?.priority||'normal';$('repeat').value=t&&!t.repeat?'no':'yes';$('category').value=t?.category||'general';$('editor').hidden=false;$('editor').scrollIntoView({block:'nearest'});$('name').focus()}
-$('new').onclick=()=>openEditor();$('cancel').onclick=()=>{$('editor').hidden=true;editing=null;$('new').focus()};
-$('task-form').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim(),hours=Number($('interval').value)*Number($('unit').value);if(!name||!Number.isFinite(hours)||hours<1||hours>8760){message('Enter a name and a fill interval between 1 hour and 365 days.');return}const t=state.tasks.find(x=>x.id===editing);const data={name,duration:hours*H,priority:$('priority').value,repeat:$('repeat').value==='yes',category:$('category').value};if(t){Object.assign(t,data)}else state.tasks.push(make(name,hours,data.priority,data.repeat,data.category));save();$('editor').hidden=true;editing=null;render();message('Task saved.');$('new').focus()};
-$('samples').onclick=()=>{if(state.tasks.length||state.history.length)return;state.tasks=[make('Laundry',96,'normal',true,'laundry',.75),make('Dishes',24,'normal',true,'home',.35),make('Electric bill',720,'critical',true,'finance',.95),make('School paperwork',72,'high',false,'family',.85),make('Groceries',168,'low',true,'home',.45)];save();render();message('Example tasks loaded. Edit or delete any of them.')};
-render();if(!storageOK)message('Could not read saved data.');setInterval(()=>{const n=Date.now();updateForecast(n);updateBuckets(n);if(!document.activeElement?.closest('#tasks')&&!document.hidden)render()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+const mobile=matchMedia('(max-width:700px)');
+let page=0;
+function updateForecast(n){
+ const {due,weather}=forecast(active(),n);
+ const calm=state.settings.calm;
+ $('scene').dataset.weather=calm?'sunny':weather;
+ $('weather').textContent=calm?'Calm Weather':{sunny:'Clear skies',cloudy:'Partly cloudy',rain:'Passing showers',storm:'Stormy'}[weather];
+ $('ready').textContent=due+' due · '+themes[state.settings.theme];
+ const card=document.querySelector('.forecast');
+ const compact=mobile.matches||parseFloat(getComputedStyle(document.documentElement).fontSize)>17;
+ const parent=compact?$('scene'):$('orbit');
+ card.classList.toggle('compact',compact);
+ if(card.parentNode!==parent)parent.insertBefore(card,compact?$('orbit'):parent.firstChild);
+}
+function showAll(){
+ $('search').value=$('filter').value='';
+ $('focus').checked=false;
+}
+function visibleTasks(){
+ return active().filter(t=>(!$('filter').value||t.category===$('filter').value)&&
+ (t.name+' '+(t.description||'')).toLowerCase().includes($('search').value.toLowerCase().trim()));
+}
+function sorted(n){
+ const sort=$('sort').value;
+ const tasks=visibleTasks().sort((a,b)=>{
+  const priority=rank[b.priority]-rank[a.priority];
+  const time=left(a,n)-left(b,n);
+  return (a.paused!=null)-(b.paused!=null)||
+   (sort==='time'?time:sort==='priority'?priority||time:
+    (left(b,n)<=0)-(left(a,n)<=0)||priority||fill(b,n)-fill(a,n)||time);
+ });
+ return $('focus').checked?tasks.filter(t=>t.paused==null&&t.start<=n).slice(0,3):tasks;
+}
+function updateBuckets(n){
+ const orbit=$('orbit'),size=mobile.matches?4:6,tasks=active();
+ const pages=Math.max(1,Math.ceil(tasks.length/size));
+ page=Math.min(page,pages-1);
+ $('pager').hidden=pages===1;
+ $('page').textContent=(page+1)+' / '+pages;
+ const shown=tasks.slice(page*size,(page+1)*size);
+ const existing=new Map([...orbit.querySelectorAll('.bucket')].map(b=>[b.dataset.id,b]));
+ shown.forEach((t,i)=>{
+  let b=existing.get(t.id);
+  if(!b){
+   b=btn('',()=>{
+    showAll();renderList(Date.now());
+    const row=$('task-'+t.id);
+    row.scrollIntoView({block:'center'});row.querySelector('button').focus();
+   },'bucket');
+   b.dataset.id=t.id;
+   const vessel=el('span','vessel');
+   vessel.append(el('span','water'),el('span','emblem'));
+   b.append(vessel,el('span','bucket-label'));orbit.append(b);
+  }
+  existing.delete(t.id);
+  const a=angle(n)+i*Math.PI*2/shown.length-Math.PI/2,pct=Math.floor(fill(t,n)*100);
+  b.style.left=(50+37*Math.cos(a))+'%';
+  b.style.top=(50+33*Math.sin(a))+'%';
+  b.style.setProperty('--rim',colors[t.priority]);
+  b.style.setProperty('--fill',pct+'%');
+  const level=tier(t),kind=appearance(t);
+  b.dataset.tier=level;b.dataset.kind=kind;
+  b.classList.toggle('crafted',level>=2);
+  b.style.setProperty('--trim',['white','silver','#d99b38','#dd8066','#318576','#9565af','#ffd65e'][level]);
+  b.dataset.full=pct===100;
+  b.dataset.over=t.paused==null&&left(t,n)<0;
+  b.querySelector('.emblem').textContent=t.paused!=null?'Ⅱ':styles[kind][1];
+  b.querySelector('.bucket-label').textContent=['','↓ ','• ','↑ ','! '][rank[t.priority]]+t.name;
+  b.setAttribute('aria-label',t.name+', '+t.priority+' priority, '+pct+' percent full. '+remaining(t,n)+'. View task');
+ });
+ existing.forEach(b=>b.remove());
+ $('scene-note').textContent=tasks.length?'24-hour orbit · Select a bucket to view its task':'Add a task to start your 24-hour orbit';
+}
+function appearance(t){return !t.style||t.style==='auto'?t.category:t.style}
+function celebrate(t){
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const b=[...document.querySelectorAll('.bucket')].find(b=>b.dataset.id===t.id);
+  const effect=el('div','spark'),vessel=b?.firstElementChild.cloneNode(true)||el('span','vessel',styles[appearance(t)][1]);
+  vessel.style.cssText='display:block;--rim:'+colors[t.priority]+';--fill:'+fill(t)*100+'%';
+  effect.append(vessel);effect.setAttribute('aria-hidden','true');
+  const rect=b?.getBoundingClientRect();
+  if(rect&&rect.top>0&&rect.bottom<innerHeight){
+   effect.style.left=rect.left+rect.width/2-24+'px';effect.style.top=rect.top+'px';
+  }
+  document.body.append(effect);setTimeout(()=>effect.remove(),850);
+ }
+ if(state.settings.sound)try{
+  const ctx=new AudioContext(),gain=ctx.createGain();
+  gain.gain.value=.024;gain.connect(ctx.destination);
+  for(let i=0;i<12;i++){
+   const tone=ctx.createOscillator(),at=ctx.currentTime+i*.032;
+   tone.frequency.value=310+Math.random()*280;
+   tone.frequency.exponentialRampToValueAtTime(805,at+.05);
+   tone.connect(gain);tone.start(at);tone.stop(at+.05);
+  }
+  setTimeout(()=>ctx.close(),800);
+ }catch{ /* Audio is optional. */ }
+}
+function updateProgress(info,t,n){
+ const pct=Math.floor(fill(t,n)*100);
+ info.querySelector('small').textContent=categories[t.category]+' · '+t.priority+' priority · '+remaining(t,n)+' · '+pct+'% full';
+ info.querySelector('.meter span').style.width=pct+'%';
+}
+function renderList(n){
+ const list=$('tasks'),rows=sorted(n);
+ list.replaceChildren();
+ $('total').textContent=rows.length+' of '+active().length+' active';
+ if(!rows.length)list.append(el('p','empty',active().length?'No matching tasks.':'A clear horizon. Add a task whenever you are ready.'));
+ for(const t of rows){
+  const row=el('article','task'),info=el('div','task-info');
+  row.id='task-'+t.id;
+  info.append(el('strong','',t.name),el('small'));
+  if(t.description)info.append(el('p','',t.description));
+  const meter=el('div','meter'),bar=el('span');
+  bar.style.background=colors[t.priority];
+  meter.append(bar);meter.setAttribute('aria-hidden','true');
+  info.append(meter,el('small','',(t.repeat?'Every '+t.duration/H+'h':'One-time')+(t.effort?' · '+t.effort+' min':'')+' · '+t.count+' completed · '+levels[tier(t)]));
+  updateProgress(info,t,n);
+  const toggle=btn(t.paused==null?'Pause':'Resume',()=>{
+   pause(t,Date.now());save();render();($('task-'+t.id)?.querySelector('.toggle')||$('focus')).focus();
+  },'toggle');
+  row.append(info);
+  if(t.paused==null)row.append(btn('Complete',e=>{if(e.detail<2)complete(t)},'primary'));
+  row.append(toggle,btn('Edit',()=>openEditor(t)),btn('Delete',()=>{
+   if(confirm('Delete this task? History and points remain. Undo for this task will be unavailable.')){
+    if(editing===t.id)$('cancel').click();
+    state.tasks=state.tasks.filter(x=>x!==t);save();render();message('Task deleted.');$('new').focus();
+   }
+  },'danger'));
+  for(const button of row.querySelectorAll('button'))button.setAttribute('aria-label',button.textContent+' '+t.name);
+  list.append(row);
+ }
+}
+function render(){
+ const n=Date.now();updateForecast(n);updateBuckets(n);renderList(n);
+ $('completed').textContent=state.history.length;
+ $('points').textContent=state.history.length*10;
+ $('upgrades').textContent=state.tasks.reduce((s,t)=>s+tier(t),0);
+ $('samples').hidden=!!(state.tasks.length||state.history.length);
+ $('undo').hidden=!undoTarget();
+ $('undo').textContent='Undo '+(undoTarget()?.name||'');
+ for(const key of ['sound','calm'])$(key).checked=state.settings[key];
+ const hist=$('history');hist.replaceChildren();
+ for(const h of [...state.history].reverse())hist.append(el('p','muted',h.name+' · '+new Date(h.at).toLocaleString()+' · +10'));
+ if(!state.history.length)hist.append(el('p','muted','No completions yet.'));
+ const gallery=$('gallery');gallery.replaceChildren();
+ for(const t of state.tasks){
+  const [kind,symbol]=styles[appearance(t)];
+  gallery.append(el('div','',symbol+' '+t.name+' · '+levels[tier(t)]+' '+(tier(t)>=2?kind:'bucket')+' · '+t.count));
+ }
+}
+function localTime(ms){
+ const date=new Date(ms);
+ return new Date(ms-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+for(const [value,label] of Object.entries(categories)){
+ for(const id of ['category','filter'])$(id).add(new Option(label,value));
+ $('style').add(new Option(styles[value][0],value));
+}
+function openEditor(t){editing=t?.id||null;
+
+$('invalid').textContent='';
+
+$('description').value=t?.description||'';
+
+$('effort').value=t?.effort||'';
+
+$('style').value=t?.style||'auto';
+
+$('start').disabled=t?.paused!=null;
+
+$('start').defaultValue=$('start').value=localTime(t?.start??Date.now());
+
+$('editor-title').textContent=t?'Edit task':'New task';
+$('name').value=t?.name||'';
+const hours=t?t.duration/H:96;
+const unit=hours%24===0?'24':'1';
+$('unit').value=unit;
+$('interval').value=hours/Number(unit);
+$('priority').value=t?.priority||'normal';
+$('repeat').value=t&&!t.repeat?'no':'yes';
+$('category').value=t?.category||'general';
+$('editor').hidden=false;
+$('editor').scrollIntoView({block:'nearest'});
+$('name').focus()}
+$('new').onclick=()=>openEditor();
+$('cancel').onclick=()=>{$('editor').hidden=true;
+editing=null;
+$('new').focus()};
+
+$('task-form').onsubmit=e=>{e.preventDefault();
+const name=$('name').value.trim(),hours=Number($('interval').value)*Number($('unit').value);
+if(!name||!Number.isFinite(hours)||hours<1||hours>8760){$('invalid').textContent=('Enter a name and a fill interval between 1 hour and 365 days.');
+return}const t=state.tasks.find(x=>x.id===editing);
+const unchanged=$('start').value===$('start').defaultValue;
+
+const start=unchanged?(t?.start??Date.now()):new Date($('start').value).getTime();
+
+if(!stamp(start)||(!unchanged&&localTime(start)!==$('start').value)){
+ $('invalid').textContent='Choose a valid local time.';
+return
+}
+const data={start,description:$('description').value,style:$('style').value,effort:Number($('effort').value)||null,name,duration:hours*H,priority:$('priority').value,repeat:$('repeat').value==='yes',category:$('category').value};
+if(t){Object.assign(t,data)}else state.tasks.push({...make(name,hours,data.priority,data.repeat,data.category),...data});
+
+showAll();
+save();
+$('editor').hidden=true;
+editing=null;
+render();
+message('Task saved.');
+$('new').focus()};
+
+$('samples').onclick=()=>{if(state.tasks.length||state.history.length)return;
+state.tasks=[make('Laundry',96,'normal',true,'laundry',.75),make('Dishes',24,'normal',true,'home',.35),make('Electric bill',720,'critical',true,'finance',.95),make('School paperwork',72,'high',false,'family',.85),make('Groceries',168,'low',true,'home',.45)];
+save();
+render();
+message('Example tasks loaded. Edit or delete any of them.')};
+
+$('undo').onclick=undo;
+for(const id of ['search','filter','sort','focus'])$(id).oninput=()=>renderList(Date.now());
+$('clear').onclick=()=>{showAll();renderList(Date.now())};
+for(const key of ['sound','calm'])$(key).onchange=()=>{
+ state.settings[key]=$(key).checked;save();updateForecast(Date.now());
+};
+$('prev').onclick=()=>{page=Math.max(0,page-1);updateBuckets(Date.now())};
+$('next').onclick=()=>{page++;updateBuckets(Date.now())};
+$('prefs').onclick=()=>{
+ $('settings').hidden=!$('settings').hidden;
+ $('prefs').setAttribute('aria-expanded',!$('settings').hidden);
+};
+for(const id of ['history','gallery','tasks'])$('go-'+id).onclick=()=>{
+ const panel=$(id).closest('section');
+ panel.querySelector('details')?.setAttribute('open','');
+ panel.tabIndex=-1;panel.focus();panel.scrollIntoView();
+};
+$('export').onclick=()=>{
+ const a=el('a');a.download='daycurrent.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+ const file=$('file').files[0];if(!file)return;
+ $('file').value='';$('error').textContent='';
+ try{
+  const next=validate(JSON.parse(await file.text()));
+  if(!confirm('Replace all Daycurrent data with '+next.tasks.length+' tasks and '+next.history.length+' completions?'))return;
+  const prior=protectedSave;protectedSave=false;
+  if(!save(next)){protectedSave=prior;throw Error('Cannot save backup. Current tasks unchanged.')}
+  state=next;page=0;showAll();$('cancel').click();render();message('Backup restored.');
+ }catch(e){$('error').textContent=e instanceof SyntaxError?'Invalid JSON. Choose a Daycurrent export.':e.message}
+};
+function refresh(){
+ if(document.hidden)return;
+ const n=Date.now();updateForecast(n);updateBuckets(n);
+ if(!document.activeElement.closest('#tasks')&&!$('tasks').matches(':hover'))renderList(n);
+ else for(const t of active()){
+  const info=$('task-'+t.id)?.querySelector('.task-info');
+  if(info)updateProgress(info,t,n);
+ }
+}
+render();
+setInterval(refresh,60000);
+document.addEventListener('visibilitychange',refresh);
+mobile.onchange=refresh;
 </script></body></html>
