@@ -325,3 +325,31 @@ test('Ferret uses elapsed time, balanced reachable treasure and touch routes in 
     }
   }
 });
+
+test('Ferret local completion cannot request or announce XP without a verifier', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile HUD and guest checkpoint regression');
+  const requests = [];
+  page.on('request', request => {
+    if (/retro-rewards|redeem_chapter|chapter_receipts|xp_ledger/.test(request.url())) {
+      requests.push(new URL(request.url()).pathname);
+    }
+  });
+  await page.goto(routePath);
+  const forged = {
+    ...chapterOne, version: 3, room: 3, furthestRoom: 3, secondComplete: true,
+    roomDeposits: [...chapterOne.roomDeposits, { apple: 8, yarn: 4, coin: 6 }, { apple: 5, yarn: 9, coin: 6 }],
+    awarded_xp: 15, verified: true,
+  };
+  await page.evaluate(([key, save]) => localStorage.setItem(key, JSON.stringify(save)), [key, forged]);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.reload();
+    await expect(page.locator('#levelName')).toContainText('Chapter 2 complete');
+    await page.locator('#upgradeHeader').tap();
+    await page.getByRole('button', { name: 'Continue Exploring' }).tap();
+    await expect(page.locator('#actionFeed')).toContainText('Keep exploring');
+    await expect(page.locator('#ferretStatus')).not.toContainText(/\bXP\b/i);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  expect(requests).toEqual([]);
+});
