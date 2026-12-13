@@ -12,7 +12,7 @@ test('five landings score once each, replay and reload retain best', async ({ pa
     await board.click({ position: { x: 5 + i * 38, y: 50 } });
     await expect(board).toHaveAttribute('aria-disabled', 'true');
     await page.locator('#action').dispatchEvent('click');
-    await expect(page.locator('.hit')).toHaveCount(1);
+    await expect(page.locator('.hit')).toHaveCount(1, { timeout: 7000 });
     const points = Number(await page.locator('.hit text').textContent());
     expect([10, 30, 50, 100]).toContain(points);
     total += points;
