@@ -144,3 +144,7 @@ Historical source matrix retained. For current 33-title QA, consult [Session 2 t
 ### December 13 Plinko Hub integration CI gate
 
 PR #167 standalone merged at `47746083b9d2bab307c992154e421dc300e8f22a`. PR #169 integration retargeted to main, head `6a3eeae92ad1615d98e11417e8877dcb4a0a4d90`, remains **unmerged**. Codex reports Plinko uniquely registered among 34 games and four applicable targeted browser checks passed. Hosted Spotlight, Personal Library, Analytics and Arcade Performance passed, but **Retro arcade regression failed** (run `49144268243`): at 320px and 125% text, Plinko page scrollWidth is 323px (3px overflow); 319 other tests passed. Fix narrowly and rerun affected test before merge. Physical Android and publication of Hub integration pending; dependent #177 and Solitaire #171/#173 untouched.
+
+### December 13 Plinko follow-up (PR #169)
+
+PR #169 head `74726a0f0b28a593f57461d8e79ec5d06a3c2bf5` fixes Plinko's 320px/125%-text header overflow (323px to 320px) in `minigame/plinko/game.css`. Four hosted checks pass (Analytics, Personal Library, Spotlight, Performance). Retro arcade regression remains **red**, run `49169815407`: mobile `tests/browser/plinko.spec.js:15` waits 5,000ms for `.hit`, receives zero; prior legitimate simulated trajectory measured 5.05 seconds. Verify eventual landing, then narrowly adjust test wait if justified, without changing physics. **Not merged or deployed.** Solitaire #171 untouched pending green CI.
