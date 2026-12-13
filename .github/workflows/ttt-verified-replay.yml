@@ -1,0 +1,45 @@
+name: Tic-Tac-Toe replay verifier pilot
+on:
+  pull_request:
+    paths:
+      - 'tools/verified-scores/**'
+      - 'tests/ttt-verified-replay.test.cjs'
+      - 'tests/ttt-durable.test.cjs'
+      - 'tests/ttt-hosted.test.cjs'
+      - 'tests/ttt-http-postgres.test.cjs'
+      - 'tests/classics-verified-rounds.test.cjs'
+      - 'tests/classics-durable.test.cjs'
+      - 'tests/supabase/ttt-hosted-storage.sql'
+      - '.github/workflows/ttt-verified-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/ttt-verified-replay.test.cjs tests/ttt-durable.test.cjs tests/ttt-hosted.test.cjs tests/classics-verified-rounds.test.cjs tests/classics-durable.test.cjs
+  hosted-storage-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          docker run --rm --network none -e POSTGRES_HOST_AUTH_METHOD=trust -d --name ttt-store \
+            -v "$PWD:/source:ro" postgres:17
+          trap 'docker stop ttt-store' EXIT
+          for attempt in {1..30}; do
+            if docker exec ttt-store pg_isready -h 127.0.0.1 -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec ttt-store psql -h 127.0.0.1 -U postgres -X -f /source/tests/supabase/ttt-hosted-storage.sql
+          docker exec ttt-store psql -h 127.0.0.1 -U postgres -X -v ON_ERROR_STOP=1 -c "update verified_attempt_private.ttt_state set revision=0,payload='{\"attempts\":[],\"starts\":[],\"usedNonces\":[],\"latestTime\":-1}'"
+          ARCADE_TTT_TEST_CONTAINER=ttt-store node --test tests/ttt-http-postgres.test.cjs
