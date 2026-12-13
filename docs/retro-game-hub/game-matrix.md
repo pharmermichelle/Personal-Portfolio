@@ -131,3 +131,12 @@ Historical source matrix retained. For current 33-title QA, consult [Session 2 t
 ## December 12 single-Codex-thread reset addendum
 
 **Current release coordination and exact PR heads:** [single-Codex reset handoff](./single-codex-reset-handoff-2026-12-12.md). This is the superseding operational handoff for the one-thread workflow. Historical inventory, scores and testing evidence above remain retained for traceability; do not treat them as fresh release approval. New draft candidates include Ferret #159, Coastline #166, Plinko #167/#169, Solitaire #171/#173, Rink #168, Grass Snake #170, Brick #172, Tic-Tac-Toe #174 and Cut the Cheese #175. Browser/emulated/seeded tests are distinct from physical Android and real hosted Auth acceptance. No gameplay PR or production SQL was merged or deployed as part of this documentation update.
+
+## December 13 release reconciliation (ChatGPT coordination)
+
+- Coastline Cruiser sprite alpha-mask collision polish: PR #184 merged to `main`, merge SHA `7254eb79e2708a048cafb1ce49a20634867b5fe1`. All three hosted PR-head checks passed. Physical Android and production behavior not independently verified.
+- Grass Snake bugs-eaten score, device best and post-swipe touch-button fix: PR #170 merged to `main`, merge SHA `83d87f8d71f1e6724e3390de2f8b5e70f41057df`. All three hosted PR-head checks passed. Existing survival-based XP unchanged; live XP and physical Android not verified.
+- Ferret Life Human Alert: PR #183 previously merged at `a7817aad1791abd9bc120fd682c2d330ea26c829`. Physical Android pending; XP PR #182 remains blocked and unmerged.
+- Open Plinko dependency chain: standalone #167, integration #169 and reconciliation #177. Do not publish dependent branches before standalone verification and base reconciliation. Solitaire #171/#173 is another separate chain.
+- Daycurrent PR #185 was merged separately at `f9cb109650bd2d776a2e1fd906ef3b2b9b0add98`; this is **not** a Game Hub deliverable and should not consume gaming Codex time. Live deployment not independently verified.
+- Workflow: single Codex thread for scoped implementation and focused tests only; ChatGPT owns Jira, docs, PR/CI and release coordination. No production SQL or unapproved publication.
