@@ -98,3 +98,26 @@ for (const width of [320, 390]) {
     expect(await fits()).toBe(true);
   });
 }
+
+test('inbox, calendar checklist and restoration', async ({ page }) => {
+  await page.locator('#go-inbox').click();
+  await page.locator('#dump').fill('Example report\nExample review');
+  await page.locator('#capture button').click();
+  await expect(page.locator('#captures article')).toHaveCount(2);
+  await expect(page.locator('.bucket')).toHaveCount(0);
+  await page.locator('#captures button').first().click();
+  await page.locator('#repeat').selectOption('monthly');
+  await page.locator('#monthday').fill('31');
+  await page.locator('#checks').fill('Draft\nReview');
+  await action(page, 'Save task').click();
+  await page.locator('.task-info summary').click();
+  await page.locator('.task-info input').first().check();
+  page.once('dialog', dialog => dialog.accept());
+  await action(page, 'Complete Example report').click();
+  await expect(page.locator('.task-info summary')).toContainText('0 / 2');
+  await page.reload();
+  await page.locator('#undo').click();
+  await expect(page.locator('.task-info summary')).toContainText('1 / 2');
+  await expect(page.locator('#points')).toHaveText('0');
+  await expect(page.locator('#captures article')).toHaveCount(1);
+});
