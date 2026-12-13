@@ -122,11 +122,15 @@ nav button{background:transparent;border-color:transparent}
 
 .bucket[data-full=true] .bucket-label{background:#173d50;color:white}
 
-.bucket[data-over=true]:after{content:'';position:absolute;top:6px;left:74%;width:7px;height:13px;border-radius:100%;background:#007bab;box-shadow:0 0 0 1px white;animation:drip 3s infinite}
-
-@keyframes drip{70%,100%{transform:translateY(34px);opacity:0}
-}
-
+/* A clock stays visible even with motion disabled. Priority remains on the rim and label. */
+.bucket[data-over=true] .bucket-label{background:#843e27}
+.bucket[data-over=true]:after{content:'';position:absolute;top:-5px;left:calc(50% + 10px);width:17px;height:17px;border:2px solid #843e27;border-radius:50%;background:linear-gradient(#843e27 0 0) 50% 25%/2px 42% no-repeat,linear-gradient(#843e27 0 0) 70% 53%/38% 2px no-repeat,#fff4da}
+.bucket[data-priority=high] .vessel,.bucket[data-priority=critical] .vessel{outline:2px solid white;outline-offset:1px}
+.bucket[data-glide=true]{transition:left 1.2s ease-in-out,top 1.2s ease-in-out}
+.bucket:active .vessel{scale:.96}
+.bucket .vessel{transition:scale .16s ease}
+.bucket .water{transition:height .65s cubic-bezier(.22,.7,.24,1)}
+.bucket[data-empty=true] .water:before{visibility:hidden}
 .vessel{background:#f3ffffd9;box-shadow:inset 6px 0 #fff9,inset -6px 0 #367d9826}
 
 .water{background:linear-gradient(#53d9eecc,#198cd7dd)}
@@ -142,19 +146,6 @@ nav button{background:transparent;border-color:transparent}
 .crafted[data-kind=work] .vessel{border-radius:2px;border-top-style:double}
 
 .crafted[data-kind=finance] .vessel{border-radius:40%;background:#ffe6a1}
-
-.spark{position:fixed;left:50%;top:40%;z-index:9;pointer-events:none;animation:pour .8s forwards}
-
-.spark:after{content:'✧ +10';background:#fff2bb;padding:5px;border-radius:20px}
-
-.spark:before{content:'';position:absolute;left:32px;top:12px;background:#4bd4fa;width:10px;border-radius:50%;animation:stream .8s forwards}
-
-@keyframes pour{35%,65%{transform:rotate(100deg)}
-100%{opacity:0}
-}
-
-@keyframes stream{40%,65%{width:68px;height:10px}
-}
 
 .scene-note{width:fit-content;margin:6px auto 10px;background:#fffc;border-radius:16px;padding:4px 12px}
 
@@ -212,9 +203,6 @@ nav button{padding:6px}
 }
 
 @media(max-width:420px){nav{display:grid;grid-template-columns:1fr 1fr;width:100%}}
-@media(prefers-reduced-motion:reduce){.spark{display:none}
-}
-
 @media(min-width:701px){
  .orbit{min-height:430px}
  .forecast span{font-size:.73rem}
@@ -278,7 +266,7 @@ button:hover{box-shadow:0 3px 12px #14456221}
 .ring{background:radial-gradient(ellipse,#d4fff73d 54%,#7bd4d880 69%,#eefbfc 70%);box-shadow:0 5px #bfd1d0,0 11px #537e89,0 16px #355969,0 25px 22px #19565a60,inset 0 8px #4f8893,inset 0 15px 32px #20516860}
 .bucket:before{border-top-width:5px;box-shadow:inset 1px 2px #fff9;top:-15px}
 .bucket .vessel{background-color:#e5f8ffc9;box-shadow:inset 6px 0 #fff9,inset -5px 0 #37779436,0 4px 0 #1359754d}
-.water:before{animation:wave 4s ease-in-out infinite alternate}
+.water:before{transform:rotate(-3deg)}
 @keyframes wave{from{transform:rotate(-4deg)}to{transform:rotate(6deg)}}
 .bucket-label{font-size:.83rem}
 .scene[data-weather=mostly]{--cloud:.65;--sun:.88}
@@ -303,14 +291,6 @@ button:hover{box-shadow:0 3px 12px #14456221}
 @keyframes glow{to{filter:brightness(1.12)}}
 .coast path[fill="url(#ripples)"]{animation:ripple 9s alternate infinite}
 @keyframes ripple{to{opacity:.4}}
-.spark{animation:none;width:65px;height:135px;filter:drop-shadow(0 3px 6px #13374640)}
-.spark .vessel{animation:pour .85s forwards}
-.spark .water{animation:empty .72s forwards}
-@keyframes empty{40%{height:var(--fill)}100%{height:0}}
-.spark:before{left:47px;top:26px;animation:stream .8s forwards}
-@keyframes stream{0%,23%{height:0}60%,80%{height:86px}100%{height:0;top:110px}}
-.spark:after{content:'✦';position:absolute;left:48px;top:107px;color:#056383;background:#c7ffff;border-radius:100%;animation:splash .8s both}
-@keyframes splash{0%,51%{opacity:0}85%{opacity:1;box-shadow:19px -16px 0 -6px #48cef4,-24px -11px 0 -6px #56cafa}100%{opacity:0;transform:scale(1.4)}}
 body.quiet *,body.quiet *:before,body.quiet *:after{transition:none!important;animation:none!important}
 body.gentle .scene *{animation-duration:32s}
 body.away *,body.away *:before,body.away *:after{animation-play-state:paused!important}
@@ -404,6 +384,23 @@ input[type=checkbox]{min-height:22px;flex:none}
 .task:focus{outline:3px solid #197770;outline-offset:2px}
 @media(min-width:960px){#horizon-days.calendar{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.daily>*{transition:none}}
+#journey{text-align:center;font-size:.9rem;color:#245666;margin:6px auto}
+.simple #journey{display:none}
+#feedback{flex-wrap:nowrap;scroll-padding:6px}
+#feedback #status{flex:1;min-width:0;margin:0;position:relative}
+#feedback #status[data-result]{padding-left:46px}
+#feedback #status[data-result=unlock]{background:#fff0be;color:#573b15}
+#feedback #undo{flex:none;position:sticky;top:0;bottom:0}
+.pour-mark{position:absolute;pointer-events:none;left:10px;top:calc(50% - 12px);width:25px;height:25px;border:2px solid currentColor;border-top-width:4px;border-radius:3px 3px 9px 9px;text-align:center;line-height:20px;font-weight:bold}
+.pour-mark:before{content:'';position:absolute;inset:0;background:#68cbdc;border-radius:0 0 6px 6px;transform-origin:bottom;transform:scaleY(0)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.quiet) .pour-mark:before{animation:drain .55s ease-out}
+ body:not(.quiet):not(.gentle) .pour-mark:after{content:'✦';position:absolute;color:#156864;right:-8px;top:-12px;opacity:0;animation:glint .65s ease-out}
+ body:not(.quiet):not(.gentle) [data-result=unlock] .pour-mark:after{color:#945708;text-shadow:-24px 2px #c88712,2px 21px #c88712}
+}
+@keyframes drain{from{transform:scaleY(var(--amount))}}
+@keyframes glint{0%{transform:translateY(7px) scale(.6)}45%{opacity:1}100%{transform:translateY(-4px) scale(1.15)}}
+@media(max-height:450px){#feedback{max-height:24vh;font-size:.88rem}#feedback #status{padding-block:4px}}
 </style>
 </head>
 <body>
@@ -532,6 +529,7 @@ input[type=checkbox]{min-height:22px;flex:none}
 </div>
 </section>
 <p class="scene-note" id="scene-note">One revolution every 24 hours · Select a bucket to find its task</p>
+<p id="journey"></p>
 <div id="pager" hidden>
 <button id="prev">Previous</button> <span id="page">
 </span> <button id="next">Next</button>
@@ -759,7 +757,12 @@ function save(next=state){
   return true;
  }catch{warning('Storage unavailable. Export changes before leaving.');return false}
 }
-function message(s){$('status').textContent=s}
+function message(s){
+ const status=$('status');
+ delete status.dataset.result;
+ status.textContent=s;
+ $('feedback').scrollTop=0;
+}
 const elapsed=(t,n)=>(t.paused??n)-t.start;
 const fill=(t,n=Date.now())=>Math.max(0,Math.min(1,elapsed(t,n)/t.duration));
 const left=(t,n)=>t.duration-elapsed(t,n);
@@ -821,6 +824,17 @@ function updateStreak(n){
 }
 
 const locked=new WeakSet();
+let lastCompletionTap;
+function completeFromButton(t,event){
+ // Save and Complete can land at the same screen position after scrolling.
+ // Guard a second tap on a replacement row only after an actual completion.
+ if(event.detail>1&&lastCompletionTap&&event.timeStamp-lastCompletionTap.time<850&&
+    Math.hypot(event.clientX-lastCompletionTap.x,event.clientY-lastCompletionTap.y)<12)return;
+ const before=state.history.length;
+ complete(t);
+ if(event.detail&&state.history.length>before)
+  lastCompletionTap={time:event.timeStamp,x:event.clientX,y:event.clientY};
+}
 function complete(t){
  if(locked.has(t)||t.archived||t.paused!=null||!active().includes(t))return;
  const steps=t.steps||[];
@@ -832,7 +846,7 @@ function complete(t){
  const receipt={taskId:t.id,name:t.name,at,previous:t.start,duration:t.duration,anchor:t.anchor,rule:t.rule,
   steps,repeat:t.repeat,effort:t.effort,category:t.category,ordinal:t.count+1,
   cleared:left(t,at)<=0&&!active().some(x=>x!==t&&x.paused==null&&left(x,at)<=0)};
- celebrate(t);
+ const amount=fill(t,at);
  if(t.repeat){
   const end=advance(t,at);
   t.start=at;t.duration=end-at;t.anchor=end;
@@ -841,7 +855,11 @@ function complete(t){
  state.history.push(receipt);t.count++;
  save();render();
  const world=Object.keys(themes).find(key=>worldMilestones[key]===state.history.length);
- message(state.settings.plain?t.name+' completed':t.name+' completed · +10 Flow Points'+(tier(t)>old?' · '+levels[tier(t)]+' unlocked!':'')+(world?' · '+themes[world]+' unlocked!':''));
+ const upgrade=tier(t)>old?levels[tier(t)]:null;
+ const next=t.repeat?' · Next '+new Date(due(t)).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+ const rewards=['+10 Flow Points',upgrade&&upgrade+' unlocked!',world&&themes[world]+' unlocked!'];
+ message(t.name+' completed'+next+(state.settings.plain?'':' · '+rewards.filter(Boolean).join(' · ')));
+ celebrate(amount,upgrade||world);
  $('undo').focus({preventScroll:true});
 }
 function undoTarget(){
@@ -853,7 +871,7 @@ function undo(){
  if(!t)return;
  if(t.paused!=null&&!confirm('Undo also restores the previous active schedule and ends this task’s pause. Continue?'))return;
  if(editing===t.id)$('cancel').click();
- locked.delete(t);
+ locked.delete(t);lastCompletionTap=null;
  const h=state.history.pop();
  t.start=h.previous;
  if(h.duration!=null)Object.assign(t,{duration:h.duration,anchor:h.anchor,rule:h.rule,steps:h.steps,repeat:h.repeat});
@@ -888,6 +906,12 @@ return diff<0?'Overdue · '+label:'Due in '+label}
 function active(){return state.tasks.filter(t=>!t.archived)}
 const mobile=matchMedia('(max-width:700px)');
 let page=0;
+function journey(){
+ const scene=$('scene');
+ const earned=scene.dataset.pours||0;
+ const key=state.settings.theme;
+ $('journey').textContent=themes[key]+' · '+earned+'/3 '+dailyDetails[key]+' today · '+$('world-progress').textContent;
+}
 function updateForecast(n){
  const {due,weather}=forecast(active(),n);
  const calm=state.settings.calm;
@@ -1074,10 +1098,16 @@ function updateBuckets(n){
   }
   existing.delete(t.id);
   const a=angle(n)+i*Math.PI*2/shown.length-Math.PI/2,pct=Math.floor(fill(t,n)*100);
-  b.style.left=(50+37*Math.cos(a))+'%';
-  b.style.top=(50+33*Math.sin(a))+'%';
+  const x=50+37*Math.cos(a),y=50+33*Math.sin(a);
+  // Only interpolate small clock steps. Paging and resumed sessions snap into place.
+  b.dataset.glide=Math.hypot(parseFloat(b.style.left)-x,parseFloat(b.style.top)-y)<1;
+  b.dataset.priority=t.priority;
+  b.dataset.empty=fill(t,n)===0;
+  b.style.filter='drop-shadow(0 '+(3+2*Math.sin(a)).toFixed(1)+'px 3px #234b6059)';
+  b.style.left=x+'%';
+  b.style.top=y+'%';
   b.style.setProperty('--rim',colors[t.priority]);
-  b.style.setProperty('--fill',pct+'%');
+  b.style.setProperty('--fill',fill(t,n)*100+'%');
   const level=t.equip??tier(t),kind=appearance(t);
   b.dataset.tier=level;b.dataset.kind=kind;
   b.classList.toggle('crafted',level>=2);
@@ -1092,18 +1122,13 @@ function updateBuckets(n){
  $('scene-note').textContent=tasks.length?'24-hour orbit · Select a bucket to view its task':'Add a task to start your 24-hour orbit';
 }
 function appearance(t){return !t.style||t.style==='auto'?t.category:t.style}
-function celebrate(t){
- if(!state.settings.plain&&!state.settings.list&&state.settings.motion!=='off'&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-  const b=[...document.querySelectorAll('.bucket')].find(b=>b.dataset.id===t.id);
-  const effect=el('div','spark'),vessel=b?.firstElementChild.cloneNode(true)||el('span','vessel');
-  if(!b)vessel.append(el('span','water'),el('span','emblem',styles[appearance(t)][1]));
-  vessel.style.cssText='display:block;--rim:'+colors[t.priority]+';--fill:'+fill(t)*100+'%';
-  effect.append(vessel);effect.setAttribute('aria-hidden','true');
-  const rect=b?.getBoundingClientRect();
-  if(rect&&rect.top>0&&rect.bottom<innerHeight){
-   effect.style.left=rect.left+rect.width/2-24+'px';effect.style.top=rect.top+'px';
-  }
-  document.body.append(effect);setTimeout(()=>effect.remove(),850);
+function celebrate(amount,milestone){
+ if(!state.settings.plain&&!state.settings.list){
+  const mark=el('span','pour-mark',milestone?'★':'✓');
+  mark.setAttribute('aria-hidden','true');
+  mark.style.setProperty('--amount',amount);
+  $('status').dataset.result=milestone?'unlock':'pour';
+  $('status').prepend(mark);
  }
  if(state.settings.sound)try{
   const ctx=new AudioContext(),gain=ctx.createGain();
@@ -1145,7 +1170,7 @@ function renderList(n){
    pause(t,Date.now());save();render();($('task-'+t.id)?.querySelector('.toggle')||$('focus')).focus();
   },'toggle');
   row.append(info);
-  if(t.paused==null)row.append(btn('Complete',e=>{if(e.detail<2)complete(t)},'primary'));
+  if(t.paused==null)row.append(btn('Complete',e=>completeFromButton(t,e),'primary'));
   if(t.paused==null)row.append(btn('Postpone',()=>postpone(t)));
   row.append(toggle,btn('Edit',()=>openEditor(t)),btn('Delete',()=>{
    if(confirm('Delete this task? History and points remain. Undo for this task will be unavailable.')){
@@ -1267,6 +1292,7 @@ function dashboard(n){
   minutes+=x.effort||0;
  }
  $('scene').dataset.pours=Math.min(3,activity[6]);
+ journey();
  host.replaceChildren();
  const points=h.length*10,rank=ranks.filter(([min])=>points>=min).at(-1);
  host.append(el('h3','',activity[6]+' today · '+weekly+' this week · '+monthly+' this month'),
@@ -1403,14 +1429,14 @@ function collection(){
 function renderWorlds(){
  const count=state.history.length,grid=$('world-grid');grid.replaceChildren();
  const next=Object.keys(themes).find(key=>!unlockedWorld(key,count));
- $('world-progress').textContent=next?(worldMilestones[next]-count)+' completions until '+themes[next]+'.':'All five worlds unlocked.';
+ $('world-progress').textContent=next?(worldMilestones[next]-count)+(worldMilestones[next]-count===1?' completion':' completions')+' until '+themes[next]+'.':'All five worlds unlocked.';
  for(const [key,name] of Object.entries(themes)){
   const available=unlockedWorld(key,count),selected=state.settings.theme===key;
   const card=el('article','world-card'),swatch=el('div','world-swatch');swatch.dataset.kind=key;swatch.setAttribute('aria-hidden','true');
   if(selected)card.setAttribute('aria-current','true');
   const pick=btn(selected?'Current world':available?'Visit world':'Unlock at '+worldMilestones[key],()=>{
    if(!unlockedWorld(key,state.history.length))return;
-   worldPreview=null;state.settings.theme=key;save();updateForecast(Date.now());renderWorlds();
+   worldPreview=null;state.settings.theme=key;save();updateForecast(Date.now());renderWorlds();journey();
    const target=state.settings.list?$('worlds'):$('scene');
    target.tabIndex=-1;target.focus();target.scrollIntoView({block:'center'});
    message('Welcome to '+name+'.');
@@ -1515,7 +1541,7 @@ function render(){
  $('upgrades').textContent=state.tasks.reduce((s,t)=>s+tier(t),0);
  $('samples').hidden=!!(state.tasks.length||state.history.length);
  $('undo').hidden=!undoTarget();
- $('undo').textContent='Undo '+(undoTarget()?.name||'');
+ $('undo').setAttribute('aria-label','Undo '+(undoTarget()?.name||''));
  for(const key of ['sound','calm'])$(key).checked=state.settings[key];
  const hist=$('history');hist.replaceChildren();
  for(const h of state.history.slice(-100).reverse())hist.append(el('p','muted',h.name+' · '+new Date(h.at).toLocaleString()+(state.settings.plain?'':' · +10')));
@@ -1639,7 +1665,6 @@ $('file').onchange=async()=>{
  }catch(e){$('error').textContent=e instanceof SyntaxError?'Invalid JSON. Choose a Daycurrent export.':e.message}
 };
 function refresh(){
- document.body.classList.toggle('away',document.hidden);
  if(document.hidden)return;
  const n=Date.now();updateForecast(n);updateBuckets(n);if(!$('horizon-days').contains(document.activeElement))renderHorizon(n);
  if(localDay(n)!==streakDay){updateStreak(n);dashboard(n)}
@@ -1679,8 +1704,14 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&location.pathname
  .catch(()=>{$('offline').textContent='Offline setup unavailable. Open online before relying on offline access.'});
 }
 render();
-setInterval(refresh,60000);
-document.addEventListener('visibilitychange',refresh);
+let refreshTimer;
+function resumeClock(){
+ clearInterval(refreshTimer);
+ if(!document.hidden)refreshTimer=setInterval(refresh,60000);
+ document.body.classList.toggle('away',document.hidden);
+}
+resumeClock();
+document.addEventListener('visibilitychange',()=>{resumeClock();refresh()});
 mobile.onchange=refresh;
 </script></body></html>
 

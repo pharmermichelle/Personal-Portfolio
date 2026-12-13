@@ -30,11 +30,16 @@ test('elapsed hours, 24-hour orbit, repeating resets, upgrades and streaks', asy
   await revisit(page, 24);
   expect(await position()).toEqual(initial);
   await expect(bucket).toHaveAccessibleName(/100 percent full. Overdue/);
+  await expect(bucket).toHaveAttribute('data-priority', 'high');
+  await expect(bucket).toHaveAttribute('data-over', 'true');
   for (let i = 1; i <= 5; i++) {
     if (i > 1) await revisit(page, i * 24);
     await action(page, 'Complete Water plants').click();
     await expect(bucket).toHaveAccessibleName(/, 0 percent full/);
   }
+  await expect(page.locator('#status')).toHaveAttribute('data-result', 'unlock');
+  await expect(page.locator('#status')).toContainText('Polished unlocked!');
+  await expect(page.locator('#journey')).toContainText('5 completions until Garden Retreat');
   await revisit(page, 144);
   await expect(bucket).toHaveAttribute('data-tier', '1');
   await expect(page.locator('#tasks')).toContainText('Polished · 5 more to Premium');
@@ -98,6 +103,15 @@ for (const width of [320, 390]) {
     expect(await fits()).toBe(true);
     await action(page, 'Save task').tap();
     await expect(page.locator('.bucket').first()).toHaveAccessibleName(/75 percent full/);
+    expect(await fits()).toBe(true);
+    await action(page, 'Complete ' + 'A'.repeat(100)).tap();
+    await expect(page.locator('#undo')).toBeFocused();
+    expect(await page.locator('.pour-mark').evaluate(mark => getComputedStyle(mark,'::before').animationName)).toBe('none');
+    expect(await fits()).toBe(true);
+    await page.setViewportSize({width:740,height:width});
+    await expect(page.locator('#undo')).toBeInViewport();
+    await page.locator('#undo').tap();
+    await expect(page.locator('#completed')).toHaveText('0');
     expect(await fits()).toBe(true);
   });
 }
@@ -206,6 +220,7 @@ test('locked worlds, daily scenery, saved selection and JSON round trip', async 
   await expect(scene).toHaveAttribute('data-theme', 'coastal');
   await expect(cards.nth(1).locator('button:not(.preview-world)')).toBeDisabled();
   await action(page, 'Complete Laundry').click();
+  await expect(page.locator('#status')).toContainText('Garden Retreat unlocked!');
   await cards.nth(1).locator('button:not(.preview-world)').press('Enter');
   await expect(scene).toHaveAttribute('data-theme', 'garden');
   await expect(scene.locator('.garden-art .daily > g')).toHaveCSS('opacity','1');
@@ -226,4 +241,25 @@ test('locked worlds, daily scenery, saved selection and JSON round trip', async 
   await expect(scene).toHaveAttribute('data-theme', 'garden');
   await expect(page.locator('#completed')).toHaveText('10');
   await expect(cards.nth(2).locator('button:not(.preview-world)')).toBeDisabled();
+});
+
+test('completion drains in the live status area and retains accessible feedback without motion', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.locator('#samples').click();
+  await action(page,'Complete Laundry').press('Enter');
+  const mark = page.locator('#status .pour-mark');
+  const animation = () => mark.evaluate(m => getComputedStyle(m,'::before').animationName);
+  await expect(mark).toHaveAttribute('aria-hidden','true');
+  expect(await animation()).toBe('drain');
+  await expect(mark).toHaveCSS('pointer-events','none');
+  await expect(page.locator('#status')).toContainText('Laundry completed · Next');
+  await expect(page.locator('#journey')).toContainText('1/3 sailboats today');
+  await expect(page.locator('#undo')).toBeFocused();
+  await page.locator('#prefs').click();
+  await page.locator('#motion').selectOption('off');
+  await action(page,'Complete Dishes').click();
+  expect(await animation()).toBe('none');
+  await page.reload();
+  await expect(page.locator('#journey')).toContainText('2/3 sailboats today');
+  await expect(page.locator('#motion')).toHaveValue('off');
 });
