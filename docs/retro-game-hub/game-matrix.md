@@ -140,3 +140,7 @@ Historical source matrix retained. For current 33-title QA, consult [Session 2 t
 - Open Plinko dependency chain: standalone #167, integration #169 and reconciliation #177. Do not publish dependent branches before standalone verification and base reconciliation. Solitaire #171/#173 is another separate chain.
 - Daycurrent PR #185 was merged separately at `f9cb109650bd2d776a2e1fd906ef3b2b9b0add98`; this is **not** a Game Hub deliverable and should not consume gaming Codex time. Live deployment not independently verified.
 - Workflow: single Codex thread for scoped implementation and focused tests only; ChatGPT owns Jira, docs, PR/CI and release coordination. No production SQL or unapproved publication.
+
+### December 13 Plinko Hub integration CI gate
+
+PR #167 standalone merged at `47746083b9d2bab307c992154e421dc300e8f22a`. PR #169 integration retargeted to main, head `6a3eeae92ad1615d98e11417e8877dcb4a0a4d90`, remains **unmerged**. Codex reports Plinko uniquely registered among 34 games and four applicable targeted browser checks passed. Hosted Spotlight, Personal Library, Analytics and Arcade Performance passed, but **Retro arcade regression failed** (run `49144268243`): at 320px and 125% text, Plinko page scrollWidth is 323px (3px overflow); 319 other tests passed. Fix narrowly and rerun affected test before merge. Physical Android and publication of Hub integration pending; dependent #177 and Solitaire #171/#173 untouched.
