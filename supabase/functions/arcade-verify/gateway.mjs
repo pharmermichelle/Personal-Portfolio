@@ -19,6 +19,7 @@ export async function play(db,owner,body) {
   const {game,challenge,sequence,input}=request;
   const params=[owner,game];
   await db.query('BEGIN');
+  let charged=false;
   try {
     await db.query("SET LOCAL lock_timeout='2s'");
     await db.query("SET LOCAL statement_timeout='3s'");
@@ -44,7 +45,11 @@ export async function play(db,owner,body) {
     requireValid(budget.rows[0].starts<=60 && budget.rows[0].actions<=4096);
     const id=challenge||randomUUID();
     const state=challenge?active.state:{score:0};
+    // Charge rejected simulations too. Only the request budget has changed
+    // until the complete game transition has passed validation.
+    charged=true;
     const view=games[game](state,input,Number(active?.elapsed||0));
+    charged=false;
     const response={game,challenge:id,sequence:sequence||0,view,completed:!!state.result};
     if (state.result) {
       const {category,...outcome}=state.result;
@@ -62,9 +67,9 @@ export async function play(db,owner,body) {
         started=CASE WHEN $4=0 THEN excluded.started ELSE a.started END`,
       [...params,id,sequence||0,state,request,response]);
     await db.query('COMMIT');
-    return response;
+    return JSON.parse(JSON.stringify(response));
   } catch(error) {
-    await db.query('ROLLBACK');
+    await db.query(charged && error instanceof RangeError?'COMMIT':'ROLLBACK');
     throw error;
   }
 }
