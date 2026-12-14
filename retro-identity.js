@@ -1,8 +1,8 @@
 window.createIdentity = (games,studio,cards) => {
   const $ = id => document.getElementById(id);
   const catalog = window.arcadeCatalog(games);
-  const earned = new Map();
-  let key, prefs = {}, level, revision = 0, page = 0;
+  let {earned,rules} = window.arcadeEvidence([],[],[]);
+  let key, prefs = {}, loaded=false, revision = 0, page = 0;
   const option = (select, text, value = text) => $(select).add(new Option(text,value));
   const node = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
   const steps = [
@@ -45,17 +45,35 @@ window.createIdentity = (games,studio,cards) => {
   }
   const owned=()=>catalog.filter(b=>earned.has(b.id)).sort((a,b)=>earned.get(b.id)-earned.get(a.id));
   const featured=()=>owned().filter(b=>prefs.pins?.includes(b.id)).slice(0,6);
-  const title=()=>owned().find(b=>b.id===prefs.title)?.title||'Arcade Adventurer';
+  const reward=b=>b.title||rules.get(b.id)?.title;
+  const titled=()=>owned().filter(reward);
+  const title=()=>titled().find(b=>b.id===prefs.title);
+  function celebrate(){
+    if(!key||!loaded)return;
+    const fresh=owned().filter(b=>!prefs.announced?.includes(b.id));
+    if(!fresh.length)return;
+    prefs.announced=owned().map(b=>b.id);
+    persist();
+    const b=fresh[0], view=node('button','View in Trophy Room');
+    view.onclick=()=>{
+      $('vault-mode').value='recent';
+      $('vault-category').value=$('vault-rarity').value='';
+      page=0;render();$('vault-total').focus();
+      $('unlock-news').replaceChildren();
+    };
+    const heading=node('strong',b.glyph+' '+b.name+' · '+b.rarity);
+    $('unlock-news').replaceChildren(heading,node('p',b.goal+(fresh.length>1?' Plus '+(fresh.length-1)+' more crests.':'')),view);
+  }
   function showcase(){
     const pins=featured();
     $('pins').replaceChildren(...pins.map(b=>node('span',b.glyph+' '+b.name)));
     if(!pins.length) $('pins').textContent='Feature up to six earned crests here.';
     $('vault-title').replaceChildren();
     option('vault-title','Arcade Adventurer','');
-    for(const b of owned()) option('vault-title',b.title,b.id);
-    $('vault-title').value=owned().some(b=>b.id===prefs.title)?prefs.title:'';
-    $('identity-title').textContent=title();
-    cards.update({title:title(),badges:featured().length?featured():null});
+    for(const b of titled()) option('vault-title',reward(b),b.id);
+    $('vault-title').value=title()?.id||'';
+    $('identity-title').textContent=title()?reward(title()):'Arcade Adventurer';
+    cards.update({title:$('identity-title').textContent,badges:featured().length?featured():null});
   }
   $('vault-title').onchange=e=>{prefs.title=e.target.value;persist();showcase();};
   function render(){
@@ -78,11 +96,30 @@ window.createIdentity = (games,studio,cards) => {
       const crest=node('span',b.glyph);
       crest.className='crest';crest.setAttribute('aria-hidden','true');
       badge.append(crest,node('small',b.rarity+' · '+b.category),node('h3',b.name),node('p',b.goal));
-      if(b.id==='level-up')badge.append(node('p',level?'Current account level: '+level+' / 5 target.':'Sign in to view your level.'));
-      if(b.title)badge.append(node('p','Title · '+b.title));
-      const time=earned.get(b.id);
-      badge.append(node('strong',has?'Earned'+(time?' · '+new Date(time).toLocaleDateString():''):
-        b.official?'Locked · Account badge':'Locked · Pending verification'));
+      const rule=rules.get(b.id);
+      if(rule)badge.append(node('p',rule.detail));
+      if(reward(b))badge.append(node('p','Title · '+reward(b)));
+      if(has){
+        badge.append(node('strong','Earned · '+new Date(earned.get(b.id)).toLocaleDateString()));
+      }else if(!rule){
+        const reason=b.id==='arcade-explorer'?'Requires ten supported games.':
+          b.id==='display'?'Requires six server-issued badges.':
+          b.category==='Hidden'?'Sealed challenge.':
+          b.category==='Leaderboard Milestones'?'No verified placement history.':
+          b.category==='Personal Bests'?'No verified improvement history.':'No qualifying account receipt yet.';
+        badge.append(node('strong','Not yet available · '+reason));
+      }else if(!loaded){
+        badge.append(node('strong','Locked · Requires account verification'));
+      }else{
+        const state=rule.count?'In progress':'Locked';
+        badge.append(node('strong',state+(rule.target>1?' · '+rule.count+' / '+rule.target:'')));
+        if(rule.target>1){
+          const meter=document.createElement('progress');
+          meter.max=rule.target;meter.value=rule.count;meter.style.maxWidth='100%';
+          meter.setAttribute('aria-label',b.name);
+          badge.append(meter);
+        }
+      }
       if(has){
         const pin=node('button','');
         function sync(){
@@ -113,26 +150,27 @@ window.createIdentity = (games,studio,cards) => {
     $('guide').close();
     cards.reset();
     studio.restore([],()=>{});
-    earned.clear();key=null;prefs={};level=null;page=0;
+    ({earned,rules}=window.arcadeEvidence([],[],[]));
+    $('unlock-news').replaceChildren();
+    key=null;prefs={};loaded=false;page=0;
     showcase();render();
     try{
       const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('arcade-identity:'+ (id||'guest')));
       if(version!==revision)return;
       key='arcade.cabinet.v1.'+Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
       const saved=JSON.parse(localStorage.getItem(key)||'{}');
-      prefs={seen:saved.seen===true,pins:Array.isArray(saved.pins)?saved.pins:[],title:saved.title,look:saved.look};
+      prefs={announced:Array.isArray(saved.announced)?saved.announced:[],seen:saved.seen===true,pins:Array.isArray(saved.pins)?saved.pins:[],title:saved.title,look:saved.look};
     }catch{ $('vault-note').textContent='Local preferences unavailable.'; }
     showcase();render();
     studio.restore(prefs.look,look=>{prefs.look=look;persist();});
+    celebrate();
     if(!prefs.seen)guide(0);
   }
-  function rewards(receipts,current){
-    level=current;earned.clear();
-    for(const b of catalog.filter(b=>b.official)){
-      const row=receipts.find(r=>r.badge_id===b.id);
-      if(row)earned.set(b.id,Date.parse(row.earned_at)||0);
-    }
-    showcase();render();
+  function rewards(receipts,inventory,ledger){
+    ({earned,rules}=window.arcadeEvidence(receipts,inventory,ledger));
+    loaded=true;
+    showcase();render();celebrate();
+    return earned.size;
   }
   return {account,rewards};
 };

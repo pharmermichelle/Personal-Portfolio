@@ -200,9 +200,9 @@
       body.append(tr);
     }
   }
-  async function loadAccountXP(account) {
-    const {readAccountXP}=await import("./retro-xp-ledger.js?v=1");
-    const result=await readAccountXP(client,account,()=>user?.id===account);
+  async function loadAccountXP(account, evidence=false) {
+    const {readAccountXP}=await import("./retro-xp-ledger.js?v=2");
+    const result=await readAccountXP(client,account,()=>user?.id===account,evidence);
     if(result.error)throw result.error;
     return result;
   }
@@ -292,7 +292,7 @@
     const account=user.id;
     try {
       const [xp,badges,inventory,equipped,thanksgiving]=await Promise.all([
-        loadAccountXP(account),
+        loadAccountXP(account,true),
         client.from("earned_badges").select("badge_id,earned_at").eq("user_id",account),
         client.from("player_inventory").select("cosmetic_id,awarded_at").eq("user_id",account),
         client.from("equipped_cosmetics").select("cosmetic_id,slot").eq("user_id",account),
@@ -316,9 +316,8 @@
       if(progress)progress.textContent=earnedThisLevel+" / "+neededForNext+" XP to next player level · "+acornXP+" Acorn XP · "+cheeseXP+" Cheese XP";
       const bar=byId("xp-progress-fill");
       if(bar)bar.style.width=Math.min(100,100*earnedThisLevel/neededForNext)+"%";
-      byId("badge-count").textContent=String((badges.data||[]).length);
-      byId("badge-note").textContent="Official account badges";
-      identity.rewards(badges.data||[],level);
+      byId("badge-count").textContent=String(identity.rewards(badges.data||[],inventory.data||[],xp.data||[]));
+      byId("badge-note").textContent="Verified crests";
       cards.update({level:"Level "+level+" · "+total+" XP"});
       const earned=(badges.data||[]).some(x=>x.badge_id==="acorn-complete");
       gearOwned=new Set((inventory.data||[]).map(x=>x.cosmetic_id).filter(id=>window.RetroGearWearables?.get(id)));
