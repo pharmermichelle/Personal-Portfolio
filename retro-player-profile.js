@@ -39,7 +39,8 @@
     ["Backyard Cornhole", "backyard-cornhole", "minigame/retro-classics/index.html?game=cornhole"]
   ];
   const studio=window.costumeStudio(renderAvatar);
-  const identity=window.createIdentity(GAMES,studio);
+  const cards=window.cardPress(GAMES,()=>outfitAvatarSVG(selected));
+  const identity=window.createIdentity(GAMES,studio,cards);
   const avatars = [
     {key:"chrome-byte", name:"Chrome Byte", type:"Friendly robot", color:"#b6e5fa", dark:"#5583b2", eyes:"#101b46"},
     {key:"zorp-scout", name:"Zorp Scout", type:"Three-eyed alien", color:"#89f6a5", dark:"#3b9f79", eyes:"#253454"},
@@ -99,6 +100,7 @@
     el.className="save-status "+kind;
   }
   function renderAvatar() {
+    cards.invalidate();
     byId("avatar-preview").innerHTML=outfitAvatarSVG(selected);
     byId("look").innerHTML=byId("avatar-preview").innerHTML;
     byId("look").setAttribute("aria-label",selected.name+" in "+byId("costume-set").selectedOptions[0].text);
@@ -230,6 +232,11 @@
       if(Number.isFinite(v))scores.set(row.game_id,Math.max(v,scores.get(row.game_id)??-Infinity));
     }
     renderGames({activity,saves,xp,scores});
+    const known=GAMES.filter(([,id])=>Number(activity.get(id)?.active_seconds)>0);
+    known.sort((a,b)=>activity.get(b[1]).active_seconds-activity.get(a[1]).active_seconds);
+    const best=GAMES.find(([,id])=>scores.has(id));
+    cards.update({played:known.length?'Most played · '+known[0][0]:null,
+      best:best?best[0]+' · '+scores.get(best[1]):null});
     const ids=new Set([...activity.keys(),...saves.keys(),...xp.keys(),...scores.keys()]);
     const seconds=rawActivity.reduce((sum,row)=>sum+Math.max(0,Number(row.active_seconds)||0),0);
     byId("games-tracked").textContent=String(ids.size);
@@ -251,6 +258,8 @@
     if(marker)marker.textContent="Sign in to view your recorded activity and saves.";
   }
   function updateAuthUI() {
+    const year=new Date(user?.created_at).getUTCFullYear();
+    if(Number.isFinite(year))cards.update({year:"Member since "+year});
     byId("save-profile").disabled=!user;
     byId("save-name").disabled=!user;
     byId("sign-in-link").style.display=user?"none":"inline-flex";
@@ -306,6 +315,7 @@
       byId("badge-count").textContent=String((badges.data||[]).length);
       byId("badge-note").textContent="Official account badges";
       identity.rewards(badges.data||[],level);
+      cards.update({level:"Level "+level+" · "+total+" XP"});
       const earned=(badges.data||[]).some(x=>x.badge_id==="acorn-complete");
       gearOwned=new Set((inventory.data||[]).map(x=>x.cosmetic_id).filter(id=>window.RetroGearWearables?.get(id)));
       thanksgivingSeconds=Number(thanksgiving.data?.eligible_seconds||0);
@@ -479,6 +489,7 @@
     if(error){status("Could not load the account profile.","error");return;}
     if(data){
       savedProfile={username:data.username||null,avatar_key:data.avatar_key||null,is_public:data.is_public===true};
+      cards.update({name:/^[A-Za-z0-9_]{3,24}$/.test(data.username||"")?data.username:null});
       if(data.username){byId("username").value=data.username;byId("display-name").textContent=data.username;}
       if(data.avatar_key){
         const found=avatars.find(a=>a.key===data.avatar_key);
@@ -513,7 +524,7 @@
         if(inserted.error)throw inserted.error;
         Object.assign(savedProfile,fallback);
       }else Object.assign(savedProfile,changes);
-      if(isName)byId("display-name").textContent=username;
+      if(isName){byId("display-name").textContent=username;cards.update({name:username});}
       status(isName?"Arcade name saved!":"Avatar saved! Your new character is ready for the arcade.","success");
     }catch{if(user?.id===account)status("Could not save. Check the name and try again.","error");}
     finally{btn.disabled=!user;}

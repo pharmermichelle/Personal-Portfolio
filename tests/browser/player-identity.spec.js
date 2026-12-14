@@ -82,3 +82,36 @@ test('costumes fit every character and respect equipped account gear',async({pag
     return document.querySelectorAll('.avatar-option').length===9;
   })).toBe(true);
 });
+
+test('card exports only opted fields, shares a PNG alone and never changes privacy',async({page})=>{
+  await signedIn(page);
+  await expect(page.locator('#card-level')).toBeEnabled();
+  await expect(page.locator('#card-name')).toBeDisabled();
+  await page.locator('#card-create').click();
+  const art=page.locator('#card-art');
+  await expect(art).toBeVisible();
+  await expect(art).not.toHaveAccessibleName(/XP|player@example|Test Player|00000000/);
+  await page.locator('#card-level').check();
+  await expect(art).toBeHidden();
+  for(const height of [1080,1920,1440]){
+    await page.locator('#card-size').selectOption(String(height));
+    await page.locator('#card-create').click();
+    await expect(art).toHaveAccessibleName(/Level 1 · 2 XP/);
+    const download=page.waitForEvent('download');
+    await page.locator('#card-save').click();
+    const png=fs.readFileSync(await (await download).path());
+    expect(png.toString('ascii',1,4)).toBe('PNG');
+    expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([1080,height]);
+  }
+  await page.evaluate(()=>{
+    Object.defineProperties(navigator,{
+      canShare:{value:()=>true},share:{value:async data=>{window.shared=[Object.keys(data),data.files[0].type];}}
+    });
+  });
+  await page.locator('#card-share').click();
+  expect(await page.evaluate(()=>window.shared)).toEqual([['files'],'image/png']);
+  await expect(page.locator('#profile-public')).toBeDisabled();
+  await page.evaluate(()=>window.logout());
+  await expect(art).toBeHidden();
+  await expect(page.locator('#card-share')).toBeDisabled();
+});

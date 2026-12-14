@@ -1,4 +1,4 @@
-window.createIdentity = (games,studio) => {
+window.createIdentity = (games,studio,cards) => {
   const $ = id => document.getElementById(id);
   const catalog = window.arcadeCatalog(games);
   const earned = new Map();
@@ -55,6 +55,7 @@ window.createIdentity = (games,studio) => {
     for(const b of owned()) option('vault-title',b.title,b.id);
     $('vault-title').value=owned().some(b=>b.id===prefs.title)?prefs.title:'';
     $('identity-title').textContent=title();
+    cards.update({title:title(),badges:featured().length?featured():null});
   }
   $('vault-title').onchange=e=>{prefs.title=e.target.value;persist();showcase();};
   function render(){
@@ -110,6 +111,7 @@ window.createIdentity = (games,studio) => {
   async function account(id){
     const version=++revision;
     $('guide').close();
+    cards.reset();
     studio.restore([],()=>{});
     earned.clear();key=null;prefs={};level=null;page=0;
     showcase();render();

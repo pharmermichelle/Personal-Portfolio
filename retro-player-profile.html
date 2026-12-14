@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="retro-identity.css?v=1">
   <script defer src="retro-trophies.js?v=1"></script>
   <script defer src="retro-costumes.js?v=1"></script>
+  <script defer src="retro-player-card.js?v=1"></script>
   <script defer src="retro-identity.js?v=1"></script>
   <script defer src="retro-player-profile.js?v=20261214"></script>
   <script defer src="/portfolio-analytics.js"></script>
@@ -56,7 +57,7 @@
       <div id="pins" class="quest-row"></div>
       <p id="vault-note">Showcase choices stay in this browser for this player.</p>
       <div class="quest-row"><a class="shine" href="#trophy-room">Trophy Room</a><a href="#studio">Dress up</a><a href="#wardrobe">Wardrobe</a>
-        <a href="#privacy">Privacy</a><button id="replay-guide">Replay tutorial</button></div>
+        <a href="#card-press">Player card</a><a href="#privacy">Privacy</a><button id="replay-guide">Replay tutorial</button></div>
     </section>
     <dialog id="guide" class="quest" aria-labelledby="tour-heading" aria-describedby="tour-copy">
       <p id="tour-count" aria-live="polite"></p><h2 tabindex="-1" id="tour-heading" aria-describedby="tour-copy"></h2>
@@ -245,6 +246,30 @@
       </div>
       <p id="vault-total" role="status" tabindex="-1"></p><div class="quest-grid" id="trophies"></div>
       <div class="quest-row"><button id="vault-prev">Previous</button><span id="vault-page"></span><button id="vault-next">Next</button></div>
+    </section>
+    <section class="quest" id="card-press">
+      <small>GUILD PRESS   /   LOCAL PNG</small><h2>Forge your player card</h2>
+      <p>Your current character and outfit appear automatically. Choose any extras. A shared image can be copied by others. Your profile stays private.</p>
+      <form id="card-options">
+        <div class="quest-grid">
+          <label>Format<select id="card-size"><option value="1080">Square</option><option value="1920">Portrait story</option><option value="1440">Character sheet</option></select></label>
+          <label>Favorite game<select id="card-favorite"><option value="">Omit favorite</option></select></label>
+        </div>
+        <div class="quest-row">
+          <label><input type="checkbox" id="card-name">Saved arcade name</label>
+          <label><input type="checkbox" id="card-title">Hero title</label>
+          <label><input type="checkbox" id="card-level">Level and XP</label>
+          <label><input type="checkbox" id="card-played">Most played by time</label>
+          <label><input type="checkbox" id="card-best">Verified best</label>
+          <label><input type="checkbox" id="card-year">Member year</label>
+          <label><input type="checkbox" id="card-badges">Featured badges</label>
+        </div>
+      </form>
+      <p>Unavailable details stay off the card. Leaderboard ranks are omitted without a verified account match.</p>
+      <div class="quest-row"><button id="card-create" class="shine">Preview card</button>
+        <button id="card-save" disabled>Download PNG</button><button id="card-share" disabled>Share card</button></div>
+      <p id="card-status" role="status"></p>
+      <canvas hidden id="card-art" role="img"></canvas>
     </section>
     <div class="end-banner"><strong>READY, PLAYER YOU?</strong><span>Start a game, find a favorite, and make this arcade your own.</span><a href="retro-game-hub.html" class="button primary">Browse the Games ➜</a></div>
   </main>
