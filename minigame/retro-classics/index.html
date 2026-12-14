@@ -660,11 +660,12 @@ document.addEventListener("keydown",e=>{if(game!=="2048"||done)return;const dir=
 // Only a loopback review session opts in. Normal games keep their existing handlers.
 let challenge, localOnly=false, revision=0;
 function playLocal(){
- localOnly=true;revision++;challenge.clear();arena.inert=false;reset();
+ localOnly=true;revision++;challenge.clear();arena.inert=false;$('reset').disabled=false;reset();
 }
 async function submitMove(input,restart=false){
  const token=++revision;
  arena.inert=true;
+ $('reset').disabled=true;
  challenge.status(input===undefined?'Connecting…':'Checking move…');
  try{
   const result=await challenge.send(input,restart);
@@ -732,10 +733,12 @@ async function submitMove(input,restart=false){
   else{round=nextRound;score=nextScore;hud();say(message);}
   render();
   arena.inert=false;
+  $('reset').disabled=false;
   challenge.status(result.completed?'Verified in test · '+result.receipt.score+' points'+
     (result.receipt.outcome.perfect?' · Perfect game':''):'Test challenge active');
  }catch{
   if(token!==revision)return;
+  $('reset').disabled=false;
   challenge.status('No confirmation. Retry the same move or start local play.',
     ()=>submitMove(input,restart),playLocal);
  }

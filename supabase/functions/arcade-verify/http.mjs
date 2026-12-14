@@ -1,10 +1,14 @@
 import { play, parse } from './gateway.mjs';
-export function handler(auth,pool){
+export function handler(auth,pool,origin='https://michellew.io'){
+  if(origin!=='https://michellew.io' && !/^http:\/\/(localhost|127\.0\.0\.1):[0-9]{1,5}$/.test(origin))
+    throw new RangeError('Invalid staging origin');
   return async request=>{
-  const headers={"Access-Control-Allow-Origin":"https://michellew.io",
+  const headers={"Access-Control-Allow-Origin":origin,
     "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods":"POST","Cache-Control":"no-store"};
   const reject=(status)=>new Response(null,{status,headers});
+  const caller=request.headers.get('origin');
+  if(caller && caller!==origin)return reject(403);
   if(request.method==="OPTIONS") return reject(204);
   if(request.method!=="POST") return reject(405);
   const token=request.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
@@ -26,9 +30,12 @@ export function handler(auth,pool){
     const db=await pool.connect();
     let discard=false;
     try{
-      const {rows:[login]}=await db.query(`SELECT rolname,rolsuper,rolbypassrls,rolcreaterole,
-        rolcreatedb,rolreplication FROM pg_catalog.pg_roles WHERE rolname=session_user`);
-      if(login?.rolname!=="arcade_verify_login" || login.rolsuper || login.rolbypassrls ||
+      const {rows:[login]}=await db.query(`SELECT rolname,rolsuper,rolbypassrls,rolcreaterole,rolinherit,
+        NOT EXISTS (SELECT FROM pg_catalog.pg_auth_members m
+          JOIN pg_catalog.pg_roles granted ON granted.oid=m.roleid
+          WHERE m.member=login_role.oid AND granted.rolname<>'arcade_verify_worker') AS limited,
+        rolcreatedb,rolreplication FROM pg_catalog.pg_roles login_role WHERE rolname=session_user AND session_user=current_user`);
+      if(login?.rolname!=="arcade_verify_login" || login.rolinherit || !login.limited || login.rolsuper || login.rolbypassrls ||
           login.rolcreaterole || login.rolcreatedb || login.rolreplication) return reject(503);
       return Response.json(await play(db,user.id,body),{headers});
     }catch(error){

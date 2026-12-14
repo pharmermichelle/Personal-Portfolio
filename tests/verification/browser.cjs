@@ -10,10 +10,11 @@ module.exports=async(admin,a,b,only)=>{
  const pool=new Pool({user:'arcade_verify_login',max:1});
  const tokens=[randomUUID(),randomUUID()];
  const auth={getUser:async token=>({data:{user:{id:[a,b][tokens.indexOf(token)],role:'authenticated'}},error:!tokens.includes(token)})};
- const api=handler(auth,pool);
+ const api=handler(auth,pool,'http://localhost:8181');
  const browser=await chromium.launch({executablePath:process.env.RETRO_TEST_CHROMIUM});
  try{
- for(const mode of only.length?only:['ttt','memory','snake','four','rps','cards','dice','mines','hangman','scramble']){
+ for(const scenario of only.length?only:['ttt','memory','snake','four','rps','cards','dice','mines','hangman','scramble','perfect','slow','offline']){
+  const mode=({slow:'snake',offline:'ttt',perfect:'memory'})[scenario]||scenario;
   const page=await browser.newPage({viewport:{width:mode==='ttt'?320:390,height:840},hasTouch:true,isMobile:true});
   page.setDefaultTimeout(5000);
   const errors=[],timings=[];
@@ -34,16 +35,20 @@ module.exports=async(admin,a,b,only)=>{
       return {data:await r.json()};
     }}};
   },tokens);
-  let latest,interrupt=false;
+  let latest,interrupt=scenario==='offline';
   await page.route('**/*',async route=>{
     const req=route.request(),u=new URL(req.url());
-    if(u.origin!=='http://localhost')return route.abort();
+    if(u.origin!=='http://localhost:8181')return route.abort();
     if(u.pathname==='/verify'){
       const start=performance.now();
       const res=await api(new Request(u,{headers:req.headers(),body:req.postData(),method:'POST'}));
       timings.push(performance.now()-start);
       if(res.status!==200)throw Error('handler '+res.status+' '+mode);
       latest=await res.json();
+      if(scenario==='perfect' && latest.sequence===0){
+        const deck=Array.from({length:16},(_,i)=>Math.floor(i/2));
+        await admin.query("update arcade_verify.active set state=jsonb_set(state,'{deck}',$1::jsonb) where challenge=$2",[JSON.stringify(deck),latest.challenge]);
+      }
       if(interrupt){interrupt=false;return route.abort();}
       return route.fulfill({json:latest});
     }
@@ -53,7 +58,7 @@ module.exports=async(admin,a,b,only)=>{
     let body=fs.readFileSync('minigame/'+path+'/index.html','utf8');
     if(mode==='snake'){
       const end=body.lastIndexOf('})();');
-      body=body.slice(0,end)+'window.tick=async d=>{turnTo(...d);step();hud();await hunt?.queue;};'+body.slice(end);
+      body=body.slice(0,end)+'window.tick=async d=>{turnTo(...d);step();hud();await hunt?.queue;};window.burst=()=>{for(let n=0;n<1152 && eaten<2;n++){const {x,y}=snake[0];if(x===0)turnTo(y===0?1:0,y===0?0:-1);else if(y%2?x===1:x===23)turnTo(y===23?-1:0,y===23?0:1);else turnTo(y%2?-1:1,0);step();}return [eaten,state]};'+body.slice(end);
     }
     return route.fulfill({body,contentType:'text/html'});
   });
@@ -62,13 +67,21 @@ module.exports=async(admin,a,b,only)=>{
     await page.locator(selector).first().tap();
     await confirmed();
   };
-  await page.goto('http://localhost/minigame/review/index.html?verify=local&game='+mode);
+  await page.goto('http://localhost:8181/minigame/review/index.html?verify=local&game='+mode);
   if(mode==='snake'){
     await page.clock.install();
     await page.clock.pauseAt(await page.evaluate(()=>Date.now()+300));
     await page.locator('#start').click();
     await confirmed();
     await admin.query("update arcade_verify.active set started=now()-interval '3 min' where challenge=$1",[latest.challenge]);
+    if(scenario==='slow'){
+      // Two pickups in one JS task: deliberately withhold all network replies.
+      assert.deepEqual(await page.evaluate(()=>window.burst()),[2,'running']);
+      assert.match(await page.locator('#verification').textContent(),/Unverified/);
+      assert.equal((await admin.query('select count(*) from arcade_verify.results where id=$1',[latest.challenge])).rows[0].count,'0');
+      console.log('PASS delayed Snake response falls back without stopping the clock');
+      await page.close();continue;
+    }
     // Follow a Hamiltonian cycle until two real server placements are eaten.
     const cycle=[];
     for(let y=0;y<24;y++)for(let col=0;col<23;col++)cycle.push(24*y+(y%2?23-col:1+col));
@@ -87,8 +100,21 @@ module.exports=async(admin,a,b,only)=>{
     for(const pos of [head+side,body[1]+side,body[1]]){if(latest.completed)break;await tick(pos);}
     assert.equal(latest.receipt.score,latest.view.bugs);
   }else{
+    if(scenario==='offline'){
+      await page.getByRole('button',{name:'Play locally'}).click();
+      await page.locator('.board button').first().tap();
+      assert.match(await page.locator('#verification').textContent(),/Unverified/);
+      assert.equal(await page.locator('.board button:disabled').count(),2);
+      console.log('PASS lost initialization and unverified local continuation');
+      await page.close();continue;
+    }
     await confirmed();
-    if(mode==='memory'){
+    if(scenario==='perfect'){
+      for(let i=0;i<16;i++)await click('button[aria-label^="Card '+(i+1)+':"]');
+      assert.equal(latest.receipt.outcome.perfect,true);
+      assert.equal(latest.receipt.score,800);
+      assert.match(await page.locator('#verification').textContent(),/Perfect game/);
+    }else if(mode==='memory'){
       const card=i=>'button[aria-label^="Card '+(i+1)+':"]';
       assert.deepEqual(latest.view,{cards:16});
       await click(card(0));
@@ -148,7 +174,7 @@ module.exports=async(admin,a,b,only)=>{
   }
   assert.ok(latest.completed);
   assert.equal((await admin.query('select score from arcade_verify.results where owner=$1 and id=$2',[a,latest.challenge])).rows[0].score,latest.receipt.score);
-  await page.evaluate(()=>window.change(1));
+  await page.evaluate(i=>window.change(i),scenario==='perfect'?-1:1);
   assert.match(await page.locator('#verification').textContent(),/Unverified/);
   if(mode!=='snake')assert.equal(await page.locator('#score').textContent(),'0');
   assert.deepEqual(errors,[]);

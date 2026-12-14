@@ -8,4 +8,4 @@ if (!url || new URL(url).search) throw Error("A dedicated verifier pool is requi
 const pool = new pg.Pool({connectionString:url,ssl:{rejectUnauthorized:true},max:1,idleTimeoutMillis:10000,connectionTimeoutMillis:3000,query_timeout:5000});
 const auth = createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_ANON_KEY")!,
   {auth:{persistSession:false,autoRefreshToken:false}}).auth;
-Deno.serve(handler(auth,pool));
+Deno.serve(handler(auth,pool,Deno.env.get("VERIFY_REVIEW_ORIGIN")));

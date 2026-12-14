@@ -20,3 +20,25 @@ test('reject identity injection and untrusted sessions before database checkout'
   assert.equal((await post({game:'plinko'},'valid')).status,503);
   assert.equal(opened,1);
 });
+
+test('pool refuses privileged, inherited or unexpected login roles',async()=>{
+  for(const override of [{rolsuper:true},{rolbypassrls:true},{rolinherit:true},{limited:false},{rolname:'postgres'}]){
+    let queries=0;
+    const run=handler({getUser:async()=>({data:{user:{role:'authenticated',id:'fixture'}}})},
+      {connect:async()=>({query:async()=>{queries++;return {rows:[{rolname:'arcade_verify_login',limited:true,...override}]}},release(){}})});
+    const r=await run(new Request('https://localhost/',{method:'POST',headers:{authorization:'Bearer fixture'},body:'{"game":"memory-match"}'}));
+    assert.equal(r.status,503);
+    assert.equal(await r.text(),'');
+    assert.equal(queries,1);
+  }
+});
+
+test('loopback review is opt-in and accepts one exact origin',async()=>{
+  const origin='http://localhost:8181';
+  const preflight=new Request('https://localhost/',{method:'OPTIONS',headers:{origin}});
+  assert.equal((await handler({},{})(preflight)).status,403);
+  const accepted=await handler({},{},origin)(preflight);
+  assert.equal(accepted.status,204);
+  assert.equal(accepted.headers.get('access-control-allow-origin'),origin);
+  assert.throws(()=>handler({},{},'http://localhost.example:8181'),RangeError);
+});

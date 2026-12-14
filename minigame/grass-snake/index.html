@@ -167,7 +167,11 @@ function paint(){drawField();drawBug();drawSnake();}
 // The server commits an empty-cell rank one pickup ahead. Never pause the
 // animation loop to wait for a reply. Fall back locally if the buffer runs out.
 let hunt;
-const check=window.reviewChallenge?.('grass-snake',el('reward-status'),()=>{hunt=null;});
+const check=window.reviewChallenge?.('grass-snake',el('reward-status'),()=>{
+ hunt=null;runIndex++;activeAccount=null;attempt=null;
+ state='idle';resetBoard();el('start').disabled=false;el('pause').disabled=true;
+ setOverlay('READY TO SLITHER?','Account changed. Start a new hunt.','▶ START HUNT','🐍');
+});
 async function openHunt(){
  if(!check)return;
  hunt=null;check.clear();check.status('Connecting to test challenge…');
@@ -279,6 +283,7 @@ async function begin(){
  state="starting";el("start").disabled=true;el("start").textContent="STARTING…";
  const currentRun=++runIndex;
  if(check)await openHunt();
+ if(currentRun!==runIndex)return;
  activeAccount=null;attempt=null;confirmedXp=0;checkpointedSecond=0;checkpointTask=null;claiming=false;checkpointRetryAt=0;
  previousBest=saved.bestSeconds;previousRuns=saved.runs;
  try {
