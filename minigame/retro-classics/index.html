@@ -596,6 +596,7 @@ function neighbors(i){const r=Math.floor(i/8),col=i%8,a=[];for(let dr=-1;dr<=1;d
 function placeMines(first){const safe=new Set([first,...neighbors(first)]);mineSet=new Set(shuffle(Array.from({length:64},(_,i)=>i).filter(i=>!safe.has(i))).slice(0,10))}
 function mineCount(i){return neighbors(i).filter(j=>mineSet.has(j)).length}
 function revealMine(i){if(done||flags.has(i)||revealed.has(i))return;if(!mineSet.size)placeMines(i);if(mineSet.has(i)){finishSingle(revealed.size,"Mine hit. Try again.");renderMines();return}const pending=[i];while(pending.length){const j=pending.pop();if(revealed.has(j)||flags.has(j)||mineSet.has(j))continue;revealed.add(j);if(!mineCount(j))pending.push(...neighbors(j))}score=revealed.size;hud();if(revealed.size===54)finishSingle(54,"All safe squares cleared!");else say(revealed.size+" of 54 safe squares found.");renderMines()}
+let reviewClues;
 function renderMines() {
   const focusedSquare = arena.contains(document.activeElement) ? document.activeElement.dataset.square : undefined;
   const focusedMode = document.activeElement.classList.contains("mine-mode");
@@ -615,10 +616,14 @@ function renderMines() {
     const open = revealed.has(i);
     const mine = done && mineSet.has(i);
     const flagged = flags.has(i);
-    const value = open ? mineCount(i) : 0;
+    const value = open ? (challenge&&!localOnly?reviewClues[i]:mineCount(i)) : 0;
     const label = mine ? "💣" : open ? value || "·" : flagged ? "🚩" : "?";
     const description = mine ? "Mine" : open ? value ? `${value} adjacent mines` : "Clear" : flagged ? "Flagged" : "Covered";
     const cell = button(String(label), () => {
+      if(challenge&&!localOnly){
+        if(flagMode && flags.size>=10 && !flags.has(i) || !flagMode && flags.has(i))return;
+        return submitMove(i+(flagMode?64:0));
+      }
       if (flagMode) {
         if (flags.has(i)) flags.delete(i);
         else if (flags.size < 10) flags.add(i);
@@ -648,8 +653,8 @@ function renderMines() {
 }
 function nextWord(){word=words[round];guesses=0;lettersUsed=new Set();wrong=0;scrambled=word;for(let i=0;i<20&&scrambled===word;i++)scrambled=shuffle([...word]).join("");if(scrambled===word)scrambled=word.slice(1)+word[0]}
 function finishWord(ok,msg,render){add(Number(ok),msg+" Word: "+word+".");if(round<max)nextWord();render()}
-function renderScramble(){arena.replaceChildren();face(round===max?"✓":scrambled,"word");if(round>=max)return;const input=document.createElement("input");input.type="text";input.maxLength=20;input.autocomplete="off";input.setAttribute("aria-label","Your unscrambled word");input.placeholder="Type your answer";arena.append(input);const submit=()=>{if(round>=max)return;const v=input.value.trim().toUpperCase();if(!v){say("Enter a word first.");return}if(v===word){finishWord(true,"Correct!",renderScramble);return}guesses++;if(guesses>=3)finishWord(false,"No guesses left.",renderScramble);else{say("Try again. "+(3-guesses)+" guesses left.");input.value="";input.focus()}};input.addEventListener("keydown",e=>{if(e.key==="Enter")submit()});actions([["Submit",submit],["Skip",()=>finishWord(false,"Skipped.",renderScramble)]])}
-function renderHangman(){arena.replaceChildren();face(round===max?"✓":[...word].map(v=>lettersUsed.has(v)?v:"_").join(" "),"word");if(round>=max)return;const d=document.createElement("div");d.textContent="Incorrect: "+wrong+"/6";arena.append(d);const grid=document.createElement("div");grid.className="letters";for(const v of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){grid.append(button(v,()=>{if(lettersUsed.has(v))return;lettersUsed.add(v);if(!word.includes(v))wrong++;if([...word].every(ch=>lettersUsed.has(ch)))finishWord(true,"Solved!",renderHangman);else if(wrong>=6)finishWord(false,"Out of guesses.",renderHangman);else{say(word.includes(v)?"Correct letter.":"Incorrect letter.");renderHangman()}},lettersUsed.has(v)))}arena.append(grid)}
+function renderScramble(){arena.replaceChildren();face(round===max?"✓":scrambled,"word");if(round>=max)return;const input=document.createElement("input");input.type="text";input.maxLength=20;input.autocomplete="off";input.setAttribute("aria-label","Your unscrambled word");input.placeholder="Type your answer";arena.append(input);const submit=()=>{if(round>=max)return;const v=input.value.trim().toUpperCase();if(!v){say("Enter a word first.");return}if(challenge&&!localOnly)return submitMove(/^[A-Z]{1,20}$/.test(v)?v:'X');if(v===word){finishWord(true,"Correct!",renderScramble);return}guesses++;if(guesses>=3)finishWord(false,"No guesses left.",renderScramble);else{say("Try again. "+(3-guesses)+" guesses left.");input.value="";input.focus()}};input.addEventListener("keydown",e=>{if(e.key==="Enter")submit()});actions([["Submit",submit],["Skip",()=>challenge&&!localOnly?submitMove(0):finishWord(false,"Skipped.",renderScramble)]])}
+function renderHangman(){arena.replaceChildren();face(round===max?"✓":[...word].map(v=>lettersUsed.has(v)?v:"_").join(" "),"word");if(round>=max)return;const d=document.createElement("div");d.textContent="Incorrect: "+wrong+"/6";arena.append(d);const grid=document.createElement("div");grid.className="letters";for(const v of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){grid.append(button(v,()=>{if(lettersUsed.has(v))return;if(challenge&&!localOnly)return submitMove(v);lettersUsed.add(v);if(!word.includes(v))wrong++;if([...word].every(ch=>lettersUsed.has(ch)))finishWord(true,"Solved!",renderHangman);else if(wrong>=6)finishWord(false,"Out of guesses.",renderHangman);else{say(word.includes(v)?"Correct letter.":"Incorrect letter.");renderHangman()}},lettersUsed.has(v)))}arena.append(grid)}
 function renderReaction(){arena.replaceChildren();const label=round>=max?"Finished":reactionPhase==="wait"?"WAIT…":reactionPhase==="ready"?"TAP NOW!":"Start attempt";const b=button(label,()=>{if(round>=max)return;if(reactionPhase==="idle"){reactionPhase="wait";renderReaction();say("Wait for green.");const token=epoch;reactionTimer=setTimeout(()=>{if(token!==epoch||reactionPhase!=="wait")return;reactionPhase="ready";renderReaction();reactionStart=performance.now();say("Tap now!")},1200+randomInt(2801))}else if(reactionPhase==="wait"){clearTimeout(reactionTimer);reactionPhase="idle";add(0,"Too early!");renderReaction()}else{const ms=Math.max(0,Math.round(performance.now()-reactionStart));reactionPhase="idle";add(Math.max(0,1000-ms),ms+" ms.");renderReaction()}},round>=max);b.className="reaction "+reactionPhase;arena.append(b)}
 document.addEventListener("keydown",e=>{if(game!=="2048"||done)return;const dir={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"}[e.key];if(dir){e.preventDefault();moveTile(dir)}});
 // Only a loopback review session opts in. Normal games keep their existing handlers.
@@ -678,6 +683,19 @@ async function submitMove(input,restart=false){
    message=result.completed?'All pairs found in '+moves+' attempts!':flipped.length===2?'Not a match. Hide both cards to continue.':
      flipped.length?'Choose a second card.':nextRound?'Match found!':'Choose a card.';
    render=renderMemory;
+  }else if(game==='hangman'||game==='scramble'){
+   word=scrambled=v.puzzle||'';lettersUsed=new Set(v.used);wrong=guesses=v.errors;
+   nextRound=v.round;nextScore=v.score;
+   render=game==='hangman'?renderHangman:renderScramble;
+   message=v.answer?(v.score>score?'Solved! ':'Round over. ')+'Word: '+v.answer+'.':
+     input===undefined?'Ready to play.':game==='hangman'?(word.includes(input)?'Correct letter.':'Incorrect letter.'):
+     'Try again. '+(3-guesses)+' guesses left.';
+  }else if(game==='mines'){
+   reviewClues=v.open;flags=new Set(v.flags);mineSet=new Set(v.mines||[]);
+   revealed=new Set(Object.keys(v.open).map(Number));
+   nextRound=Number(result.completed);nextScore=revealed.size;done=result.completed;
+   message=done?(nextScore===54?'All safe squares cleared!':'Mine hit. Try again.'):nextScore+' of 54 safe squares found.';
+   render=renderMines;
   }else if(game==='dice'){
    dice=v.dice;rolls=v.rolls;used=v.used;
    if(!rolls || input===undefined)held=Array(5).fill(false);
@@ -709,7 +727,8 @@ async function submitMove(input,restart=false){
    message=!done?'Your turn.':rounds.at(-1)==='X'?'You win!':rounds.at(-1)==='O'?'Computer wins.':'Draw.';
    render=game==='four'?renderFour:renderBoard;
   }
-  if(input!==undefined && nextRound===round+1)add(nextScore-score,message);
+  if(game==='mines' && result.completed){done=false;finishSingle(nextScore,message);}
+  else if(input!==undefined && nextRound===round+1)add(nextScore-score,message);
   else{round=nextRound;score=nextScore;hud();say(message);}
   render();
   arena.inert=false;
@@ -721,7 +740,7 @@ async function submitMove(input,restart=false){
     ()=>submitMove(input,restart),playLocal);
  }
 }
-if(['ttt','memory','four','rps','cards','dice'].includes(game))
+if(['ttt','memory','four','rps','cards','dice','mines','scramble','hangman'].includes(game))
  challenge=window.reviewChallenge?.(gameIds[game],$('status'),playLocal);
 function reset(restart=false){if(game==='cornhole')resetToss();beginReward();epoch++;clearTimeout(reactionTimer);tiles=Array(16).fill(0);mineSet=new Set();revealed=new Set();flags=new Set();flagMode=false;words=[];reactionPhase="idle";if(game==="2048"){tileMoved=false;tileRunId=crypto.randomUUID();spawnTile();spawnTile()}if(game==="scramble"||game==="hangman"){words=shuffle(wordBank.slice()).slice(0,5);word=words[0];} round=0;score=0;done=false;landing=null;aim=0;power=50;board=Array(9).fill("");fourBoard=Array(42).fill("");resetDiceRound();used={};memoryCards=game==="memory"?shuffle([...symbols,...symbols]):[];flipped=[];matched=[];moves=0;if(game==="scramble"||game==="hangman")nextWord();if(game==="cards"){deck=shuffle(Array.from({length:52},(_,i)=>({rank:i%13+2,suit:["♠","♥","♦","♣"][Math.floor(i/13)]})));current=deck.pop()}hud();if(challenge&&!localOnly){arena.replaceChildren();void submitMove(undefined,restart);return}say((game==="ttt"||game==="four")?"Your turn.":"Ready to play.");({coin:renderCoin,cards:renderCards,rps:renderRps,ttt:renderBoard,cornhole:renderCornhole,dice:renderDice,memory:renderMemory,four:renderFour,simon:renderSimon,"2048":render2048,mines:renderMines,scramble:renderScramble,hangman:renderHangman,reaction:renderReaction})[game]()}
 $("reset").addEventListener("click",()=>{if(game==="cornhole"){if(!cornAuthInitialized||cornLoading)return;if(cornRunOwner==="guest")try{localStorage.removeItem("retro-cornhole-guest-v2")}catch(_){}const wasGuest=cornRunOwner==="guest";reset();if(wasGuest){cornRunOwner="guest";cornGuestSave()}return}if(challenge)localOnly=false;reset(true)});try{if(!globalThis.crypto?.getRandomValues)throw Error("Secure randomness unavailable.");reset();initTileSave();if(game==="cornhole"){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else setTimeout(()=>{if(!cornAuthInitialized&&!cornLoading){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else{cornAuthInitialized=true;cornRunOwner="guest";xpMessage("Account connection unavailable. Playing as guest; reload to reconnect.");renderCornhole()}}},5000)}}catch(e){say("Game could not start: "+e.message);$("reset").disabled=true}

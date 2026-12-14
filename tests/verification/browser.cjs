@@ -13,7 +13,7 @@ module.exports=async(admin,a,b,only)=>{
  const api=handler(auth,pool);
  const browser=await chromium.launch({executablePath:process.env.RETRO_TEST_CHROMIUM});
  try{
- for(const mode of only.length?only:['ttt','memory','snake','four','rps','cards','dice']){
+ for(const mode of only.length?only:['ttt','memory','snake','four','rps','cards','dice','mines','hangman','scramble']){
   const page=await browser.newPage({viewport:{width:mode==='ttt'?320:390,height:840},hasTouch:true,isMobile:true});
   page.setDefaultTimeout(5000);
   const errors=[],timings=[];
@@ -105,6 +105,18 @@ module.exports=async(admin,a,b,only)=>{
       }
       for(const [x,y] of seen.values())if(!latest.view.matched.includes(x)){await click(card(x));await click(card(y));}
       assert.equal(latest.receipt.outcome.perfect,latest.view.attempts===8);
+    }else if(mode==='mines'){
+      await click('[data-square="0"]');
+      assert.equal(latest.view.open[0],0);
+      assert.equal(latest.view.mines,undefined);
+      while(!latest.completed)await click('[data-cell-state="covered"]');
+    }else if(mode==='hangman'){
+      while(!latest.completed)await click('.letters button:enabled');
+    }else if(mode==='scramble'){
+      await page.locator('input[aria-label="Your unscrambled word"]').fill('X');
+      await click('button:has-text("Submit")');
+      assert.equal(latest.view.errors,1);
+      for(let i=0;i<5;i++)await click('button:has-text("Skip")');
     }else if(mode==='dice'){
       for(let i=0;i<5;i++){
         await click('button:has-text("Roll (")');
