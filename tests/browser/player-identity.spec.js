@@ -213,3 +213,60 @@ test('account progress, one-time celebration and titles stay scoped on account c
   await expect(page.locator('#unlock-news')).toBeEmpty();
   await expect(page.locator('#profile-public')).toBeDisabled();
 });
+
+test('mastery needs distinct dated evidence and the exact Cornhole closing throw',async({page})=>{
+  await page.goto(profile);
+  const result=await page.evaluate(()=>{
+    const first='2026-12-01T12:00:00.000123Z', second='2026-12-02T12:00:00.000123Z';
+    const run=crypto.randomUUID(), other=crypto.randomUUID();
+    let serial=0;
+    const receipt=(game_id,source_key,source_ref,amount,created_at=first)=>
+      ({game_id,source_key,source_ref,amount,created_at,id:String(++serial)});
+    const pong=receipt('neon-pong','neon-pong:win','match',10);
+    const snake=receipt('grass-snake','grass-snake:survival','second-00010',1);
+    const coin=n=>receipt('heads-or-tails','coin_daily_best_v1','heads-or-tails:2026-12-01:'+n,1);
+    const simon=(n,date)=>receipt('simon-says','simon_daily_round_v1','simon-says:'+date.slice(0,10)+':'+n,1,date);
+    const place=(ref,n,date)=>receipt('backyard-cornhole','cornhole_placement_v2',ref,n,date);
+    const close=(ref,n,date)=>receipt('backyard-cornhole','cornhole_points_v2',ref+':48',n,date);
+    const branches=Array.from({length:5},(_,i)=>receipt('acorn-ascent','level-clear:acorn-ascent','level-0'+(i+1),2*(i+1)));
+    const gold=place(run,10,first);
+    const partial=[pong,snake,coin(7),simon(11,first),simon(12,first),simon(12,second),
+      gold,gold,{...gold,id:'copy'},close(other,12,first),close(run,12,first.replace('123','124')),
+      close(run,10,first),...branches.slice(0,4),branches[0]];
+    const before=window.arcadeEvidence([],[],partial);
+    const full=window.arcadeEvidence([],[{cosmetic_id:'cornhole-champion-shirt',awarded_at:first}],
+      [...partial,coin(8),simon(20,second),place(other,10,second),close(run,11,first),
+        place(crypto.randomUUID(),4,'2026-12-03T12:00:00Z'),branches[4]].reverse());
+    const ids=['secret-violet','secret-jade','secret-pearl','secret-indigo','trial-heads-or-tails',
+      'trial-backyard-cornhole','best-simon-says','best-backyard-cornhole'];
+    return [ids.some(id=>before.earned.has(id)),ids.every(id=>full.earned.has(id)),
+      before.rules.get('trial-heads-or-tails').count,full.earned.get('secret-indigo'),
+      full.earned.has('trial-neon-pong'),full.earned.has('trial-grass-snake')];
+  });
+  expect(result).toEqual([false,true,7,Date.parse('2026-12-02T12:00:00.000123Z'),false,false]);
+});
+
+test('secret title, reveal, announcement and featured badge clear with the session',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('player_inventory: []',"player_inventory: [{cosmetic_id:'cornhole-champion-shirt',awarded_at:'2026-12-01T12:00Z'}]")
+    .replace('const subscribers =', "window.logout=()=>{localStorage.removeItem(sessionKey);emit('SIGNED_OUT')};const subscribers =");
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await expect(page.locator('#unlock-news')).toContainText('Five to Glory');
+  await page.locator('#vault-category').selectOption('Hidden');
+  await expect(page.locator('#trophies')).not.toContainText('Double Crown');
+  await page.getByRole('button',{name:'Feature Five to Glory',exact:true}).click();
+  await page.locator('#vault-title').selectOption('secret-pearl');
+  await page.reload();
+  await expect(page.locator('#identity-title')).toHaveText('Tournament Champion');
+  await expect(page.locator('#pins')).toContainText('Five to Glory');
+  await expect(page.locator('#unlock-news')).toBeEmpty();
+  await page.locator('#vault-category').selectOption('Hidden');
+  await page.evaluate(()=>window.logout());
+  await expect(page.locator('#trophies')).not.toContainText('Five to Glory');
+  await expect(page.locator('#pins')).not.toContainText('Five to Glory');
+  await expect(page.locator('#vault-title option')).toHaveCount(1);
+  await expect(page.locator('#profile-public')).toBeDisabled();
+});

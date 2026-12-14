@@ -122,14 +122,37 @@ window.arcadeEvidence = (badges, inventory, ledger) => {
   }
   let xp=0, levelDate;
   const branches=new Map(), cheese=new Set();
-  for (const row of [...rows.values()].sort((a,b)=>a.time-b.time)) {
+  const chronological=[...rows.values()].sort((a,b)=>a.time-b.time);
+  const podiums=new Map(), closingRounds=new Set(), simonDays=new Set();
+  let coinStreak, highestCoin=0, simonRecord, simonTwenty, previousBest=0, currentBest=0;
+  for (const row of chronological) {
     const {game_id:id,source_key:key,source_ref:ref,time}=row;
     xp+=row.amount;
     if (xp>=800) levelDate ??= time; // Existing level 5 threshold
     if (id==='cut-the-cheese' && key==='level-clear:cut-the-cheese') cheese.add(ref);
+    // A placement and the final points share a transaction timestamp. Keep
+    // full database precision and the run UUID when joining these receipts.
+    if (id==='backyard-cornhole' && key==='cornhole_points_v2' &&
+        [11,12].includes(row.amount) && /^[0-9a-f-]{36}:[1-9][0-9]*$/.test(ref))
+      closingRounds.add(ref.split(':')[0]+'|'+row.created_at);
     if (!games.has(id) || !qualifies[id](key,ref)) continue;
     if (id==='acorn-ascent') branches.set(ref,time);
     const day=new Date(time).toISOString().slice(0,10);
+    if (id==='backyard-cornhole' && key==='cornhole_placement_v2' &&
+        /^[0-9a-f-]{36}$/.test(ref) && !podiums.has(ref)) podiums.set(ref,row);
+    if (id==='heads-or-tails') {
+      // Seven is the maximum hits in ten flips without three consecutive hits.
+      highestCoin=Math.max(highestCoin,Number(ref.split(':')[2]));
+      if (highestCoin>=8) coinStreak ??= time;
+    }
+    if (id==='simon-says' && row.amount===1) {
+      const [,playDay,n]=ref.split(':'), round=Number(n);
+      if (!simonDays.has(playDay)) previousBest=currentBest;
+      simonDays.add(playDay);
+      currentBest=Math.max(currentBest,round);
+      if (previousBest && round>previousBest) simonRecord ??= time;
+      if (round>=20) simonTwenty ??= time;
+    }
     const days=sessions.get(id);
     if (!days.has(day)) days.set(day,time);
   }
@@ -153,5 +176,31 @@ window.arcadeEvidence = (badges, inventory, ledger) => {
   goal('trial-acorn-ascent','Solve branch 10.',[branches.get('level-10')],1,'Crown Climber');
   goal('trial-simon-says','Verified by a round 11+ sequence credit.',[earned.get('debut-simon-says')],1,'Echo Keeper');
   goal('best-heads-or-tails','Beat a previous score on the same UTC day.',[earned.get('debut-heads-or-tails')],1,'Coin Sage');
+  goal('trial-heads-or-tails','Verified by a daily improvement to at least 8 correct out of 10.',[coinStreak],1,'Fortune Teller');
+  if (!coinStreak) Object.assign(rules.get('trial-heads-or-tails'),{count:highestCoin,target:8});
+  goal('best-simon-says','Beat your highest credited round from earlier UTC days (round 11+).',
+    [simonRecord],1,'Memory Maestro');
+  const placements=[...podiums.values()];
+  // Full podium bonuses are 2, 6 and 10. Only improvements can pay 4 or 8.
+  goal('best-backyard-cornhole','Improve a credited podium finish on the same UTC day.',
+    placements.filter(r=>[4,8].includes(r.amount)).map(r=>r.time),1,'Podium Climber');
+  const gold=placements.filter(r=>r.amount===10);
+  // Four bags score 0, 1 or 3 each. Net 11+ requires all four in the hole.
+  goal('trial-backyard-cornhole','Win a full 10-point placement bonus with 11+ net points on the final credited round.',
+    gold.filter(r=>closingRounds.has(r.source_ref+'|'+r.created_at)).map(r=>r.time),1,'Bag Whisperer');
+
+  // Keep discoveries sealed until their specific account evidence exists.
+  function discover(id,name,glyph,detail,times,target,title) {
+    goal(id,detail,times,target,title);
+    if (earned.has(id)) rules.get(id).reveal={name,glyph,goal:detail};
+  }
+  discover('secret-violet','Five Branches','♧','Solve five distinct Acorn Ascent branches.',
+    [...branches.values()],5,'Canopy Scout');
+  discover('secret-jade','Perfect Recall','♫','Clear a 20-signal Simon sequence.',
+    [simonTwenty],1,'Signal Sage');
+  discover('secret-pearl','Five to Glory','★','Earn the Cornhole champion shirt with five tournament wins.',
+    [items.get('cornhole-champion-shirt')],1,'Tournament Champion');
+  discover('secret-indigo','Double Crown','♛','Win two full-bonus Cornhole tournaments for ten match wins.',
+    gold.map(r=>r.time),2,'Double Crown');
   return {earned,rules};
 };
