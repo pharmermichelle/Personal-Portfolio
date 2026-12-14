@@ -24,8 +24,17 @@ export function handler(auth,pool){
     }
     const body=parse(JSON.parse(new TextDecoder().decode(bytes.subarray(0,n))));
     const db=await pool.connect();
-    try{return Response.json(await play(db,user.id,body),{headers});}
-    finally{db.release();}
+    let discard=false;
+    try{
+      const {rows:[login]}=await db.query(`SELECT rolname,rolsuper,rolbypassrls,rolcreaterole,
+        rolcreatedb,rolreplication FROM pg_catalog.pg_roles WHERE rolname=session_user`);
+      if(login?.rolname!=="arcade_verify_login" || login.rolsuper || login.rolbypassrls ||
+          login.rolcreaterole || login.rolcreatedb || login.rolreplication) return reject(503);
+      return Response.json(await play(db,user.id,body),{headers});
+    }catch(error){
+      discard=!(error instanceof RangeError);
+      throw error;
+    }finally{db.release(discard);}
   }catch(error){
     return reject(error instanceof RangeError || error instanceof SyntaxError ? 400 : 503);
   }

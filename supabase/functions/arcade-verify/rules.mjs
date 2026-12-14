@@ -9,20 +9,21 @@ function range(n,size) {
   requireValid(Number.isInteger(n) && n>=0 && n<size);
 }
 
-function spawn(body) {
+function spawn(body,rank) {
   const occupied=new Set(body), empty=[];
   for(let i=0;i<576;i++) if(!occupied.has(i)) empty.push(i);
-  return empty.length?empty[randomInt(empty.length)]:null;
+  return empty.length?empty[rank??randomInt(empty.length)]:null;
 }
 
-// Each letter is one actual tick. Stop at the first pickup so the next bug
-// is unknown until the server commits the preceding path.
+// One server-drawn rank among the next board's empty cells lets a pickup
+// render immediately. The server still computes the actual cell from the path.
 function snake(s,input,elapsed) {
   if(input===undefined){
     s.body=[299,298,297];
     s.direction=1;
     s.ms=0;
     s.food=spawn(s.body);
+    s.rank=randomInt(572);
   } else {
     requireValid(typeof input==='string');
     for(const [i,letter] of [...input].entries()){
@@ -45,12 +46,13 @@ function snake(s,input,elapsed) {
       if(eat){
         requireValid(i===input.length-1);
         s.score++;
-        s.food=spawn(s.body);
+        s.food=spawn(s.body,s.rank);
+        s.rank=s.body.length<575?randomInt(575-s.body.length):null;
         if(s.food===null) s.result={category:'bugs',cleared:true,ticksMs:s.ms};
       }
     }
   }
-  return {body:s.body,food:s.food,direction:s.direction,bugs:s.score};
+  return {body:s.body,food:s.food,direction:s.direction,bugs:s.score,rank:s.rank};
 }
 
 function plinko(s,input,elapsed) {
@@ -85,6 +87,7 @@ function memory(s,input) {
   range(input,16);
   requireValid(input!==s.first && !s.matched.includes(input) && s.attempts<256);
   const symbol=s.deck[input];
+  const exposed=s.first===null?[input]:[s.first,input];
   if(s.first===null) s.first=input;
   else {
     s.attempts++;
@@ -95,7 +98,8 @@ function memory(s,input) {
       s.result={category:'pairs',attempts:s.attempts,perfect:s.attempts===8};
     }
   }
-  return {index:input,symbol,matched:s.matched,attempts:s.attempts};
+  const visible=[...new Set([...s.matched,...exposed])].map(i=>[i,s.deck[i]]);
+  return {index:input,symbol,matched:s.matched,attempts:s.attempts,visible};
 }
 
 // Both classics use five boards. Server selects the CPU move after X commits.

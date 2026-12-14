@@ -36,3 +36,18 @@ create table arcade_verify.budget (
 revoke all on all tables in schema arcade_verify from public, anon, authenticated;
 grant select,insert,update on arcade_verify.active,arcade_verify.budget to arcade_verify_worker;
 grant select,insert on arcade_verify.results to arcade_verify_worker;
+
+-- Defense in depth for missing predicates. Only the restricted worker may set
+-- the transaction's owner context here. No public roles receive schema access.
+alter table arcade_verify.active enable row level security;
+alter table arcade_verify.active force row level security;
+alter table arcade_verify.results enable row level security;
+alter table arcade_verify.results force row level security;
+alter table arcade_verify.budget enable row level security;
+alter table arcade_verify.budget force row level security;
+create policy worker_active on arcade_verify.active to arcade_verify_worker
+  using (owner=nullif(current_setting('arcade_verify.owner',true),'')::uuid);
+create policy worker_results on arcade_verify.results to arcade_verify_worker
+  using (owner=nullif(current_setting('arcade_verify.owner',true),'')::uuid);
+create policy worker_budget on arcade_verify.budget to arcade_verify_worker
+  using (owner=nullif(current_setting('arcade_verify.owner',true),'')::uuid);

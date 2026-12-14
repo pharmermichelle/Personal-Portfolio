@@ -4,6 +4,9 @@ import { games, requireValid } from './rules.mjs';
 export function parse(body) {
   requireValid(body && Object.hasOwn(games,body.game) && typeof body.game==='string');
   const {game,challenge,sequence,input}=body;
+  if(Object.keys(body).length===2 && typeof body.restart==='string' &&
+    /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(body.restart))
+    return {game,restart:body.restart};
   if (Object.keys(body).length===1) return {game};
   requireValid(Object.keys(body).length===4 && typeof challenge==='string' &&
     /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(challenge) &&
@@ -21,18 +24,22 @@ export async function play(db,owner,body) {
   await db.query('BEGIN');
   let charged=false;
   try {
-    await db.query("SET LOCAL lock_timeout='2s'");
-    await db.query("SET LOCAL statement_timeout='3s'");
-    await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,71))',[owner]);
+    await db.query(`SET LOCAL search_path=pg_catalog;
+      SET LOCAL ROLE arcade_verify_worker;
+      SET LOCAL idle_in_transaction_session_timeout='5s';
+      SET LOCAL lock_timeout='2s';
+      SET LOCAL statement_timeout='3s'`);
+    await db.query("SELECT set_config('arcade_verify.owner',$1,true),pg_advisory_xact_lock(hashtextextended($1,71))",[owner]);
     const {rows:[active]}=await db.query(`
       SELECT *,floor(extract(epoch from clock_timestamp()-started)*1000) AS elapsed,
              request=$3::jsonb AS retry
       FROM arcade_verify.active WHERE owner=$1 AND game=$2`,[...params,request]);
     const live=active && Number(active.elapsed)<3600000;
-    if (live && (active.retry || (!challenge && !active.response.completed))) {
+    if (live && (active.retry || (!challenge && !request.restart && !active.response.completed))) {
       await db.query('COMMIT');
       return active.response;
     }
+    if (request.restart) requireValid(live && active.challenge===request.restart);
     if (challenge) requireValid(live && active.challenge===challenge &&
       !active.response.completed && sequence===active.sequence+1);
     const budget=await db.query(`

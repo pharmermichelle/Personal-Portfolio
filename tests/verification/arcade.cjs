@@ -23,6 +23,10 @@ async function test(){
     await db.query('set role arcade_verify_worker');
     await assert.rejects(db.query('delete from arcade_verify.results'),{code:'42501'});
   }
+  await admin.query('create role arcade_verify_login login noinherit in role arcade_verify_worker');
+  await one.query('set role anon');
+  await assert.rejects(one.query('select * from arcade_verify.results'),{code:'42501'});
+  await one.query('set role arcade_verify_worker');
   const snake=games['grass-snake'];
   const s={body:[299,298,297],direction:1,ms:0,score:0,food:300};
   snake(s,'R',190);
@@ -160,6 +164,14 @@ async function test(){
   const {rows}=await admin.query('select owner,game from arcade_verify.results');
   assert.equal(rows.length,completed.length);
   assert.ok(rows.every(row=>row.owner===a));
+  for(const table of ['active','results','budget']){
+    assert.equal((await one.query('select * from arcade_verify.'+table)).rowCount,0);
+  }
+  await one.query('begin');
+  await one.query("select set_config('arcade_verify.owner',$1,true)",[b]);
+  assert.equal((await one.query('select * from arcade_verify.results')).rowCount,0);
+  await assert.rejects(one.query("insert into arcade_verify.results(id,owner,game,category,score,outcome) values(gen_random_uuid(),$1,'x','x',0,'{}')",[a]),{code:'42501'});
+  await one.query('rollback');
   const old=await play(one,b,{game:'plinko'});
   await admin.query("update arcade_verify.active set started=now()-interval '2 hours' where owner=$1",[b]);
   await assert.rejects(play(two,b,{game:'plinko',challenge:old.challenge,sequence:1,input:80}),RangeError);
