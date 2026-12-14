@@ -1,0 +1,26 @@
+.quest{color:#faf7ff;background:linear-gradient(135deg,#291747,#161335);border:2px solid #9277cb;border-radius:18px;padding:clamp(.8rem,3vw,1.6rem);margin:1rem 0;overflow-wrap:anywhere;min-width:0}
+.quest :is(h2,h3,p){margin:.45em 0;line-height:1.35}
+.quest h2{color:#ffe58d;font:900 clamp(1.35rem,4vw,2rem)/1.2 system-ui}
+.quest :is(button,select,a){display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:0;max-width:100%;padding:.45em .75em;border:1px solid #a793de;background:#251c4c;color:white;border-radius:10px;font:700 1rem/1.3 system-ui;cursor:pointer}
+.quest button:disabled{opacity:.55;cursor:default}
+.quest .shine,.quest button[aria-pressed=true]{background:#62f3de;color:#151432}
+.quest :focus-visible{outline:3px solid #ffed56;outline-offset:3px}
+.quest-row{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}
+.quest-row>*{min-width:0;max-width:100%}
+.quest label{display:grid;gap:.25rem;min-height:44px;align-items:center}
+.quest small,#tour-count{color:#9ef3ef;font:bold .9rem/1.4 system-ui}
+dialog.quest{margin:auto;width:min(30rem,94vw);max-height:90dvh}
+dialog.quest::backdrop{background:#090523db}
+.quest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem;margin:1rem 0}
+#trophies article{--metal:#cae1fc;border:1px solid var(--metal);border-radius:14px;padding:1rem;background:radial-gradient(ellipse at top right,#4c3868,#171231 68%)}
+#trophies [data-rarity=Uncommon]{--metal:#65f5bf}
+#trophies [data-rarity=Rare]{--metal:#63deff}
+#trophies [data-rarity=Epic]{--metal:#ffa6ed}
+#trophies [data-rarity=Legendary]{--metal:#ffd164}
+#trophies :is(small,strong){display:block;color:var(--metal)}
+.crest{display:grid;place-items:center;width:3.4rem;aspect-ratio:1;background:linear-gradient(125deg,white,var(--metal) 45%,#7b6bac);clip-path:polygon(50% 0,96% 20%,86% 75%,50% 100%,14% 75%,4% 20%);color:#231644;font:bold 1.85rem system-ui;margin-bottom:.6rem}
+[data-earned=false] .crest{filter:grayscale(1);opacity:.65}
+#pins span{background:#4a2964;border:1px solid #ffda88;border-radius:10px;padding:.5em;color:#ffe29b}
+@media(prefers-reduced-motion:no-preference){[data-earned=true] .crest,#pins span{animation:claim .35s ease-out}}
+@keyframes claim{from{opacity:.4;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
