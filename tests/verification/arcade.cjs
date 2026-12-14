@@ -24,6 +24,7 @@ async function test(){
     await assert.rejects(db.query('delete from arcade_verify.results'),{code:'42501'});
   }
   await admin.query('create role arcade_verify_login login noinherit in role arcade_verify_worker');
+  if(process.argv[2]==='browser')return require('./browser.cjs')(admin,a,b,process.argv.slice(3));
   await one.query('set role anon');
   await assert.rejects(one.query('select * from arcade_verify.results'),{code:'42501'});
   await one.query('set role arcade_verify_worker');
