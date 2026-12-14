@@ -1,3 +1,4 @@
+import { bricks } from './bricks.mjs';
 import { randomInt } from 'node:crypto';
 import { drop } from './plinko.mjs';
 
@@ -309,7 +310,7 @@ function tiles(s,input){
 }
 
 export const games=Object.freeze({
-  'grass-snake':snake,plinko,
+  'grass-snake':snake,plinko,'brick-blitz':bricks,
   'memory-match':memory,'tic-tac-toe':boardGame(false),
   'four-in-a-row':boardGame(true),'rock-paper-scissors':gestures,'higher-or-lower':cards,
   minesweeper:mines,hangman:words(true),'word-scramble':words(false),

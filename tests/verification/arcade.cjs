@@ -40,7 +40,7 @@ async function test(){
     assert.deepEqual(await start(),r);
     const request=input=>({game,challenge:r.challenge,sequence:r.sequence+1,input});
     await assert.rejects(play(one,a,{game,score:99999}),RangeError);
-    await assert.rejects(play(one,b,request(1)),RangeError);
+    await assert.rejects(play(one,b,request(game==='brick-blitz'?[350]:1)),RangeError);
     await assert.rejects(play(one,a,request(-9999)),RangeError);
     await assert.rejects(play(one,a,{...request(1),sequence:5}),RangeError);
     const advance=async(input)=>{
@@ -49,6 +49,19 @@ async function test(){
       assert.deepEqual(JSON.parse(JSON.stringify(r)),await play(two,a,req));
       return r.view;
     };
+    if(game==='brick-blitz'){
+      await assert.rejects(play(one,a,request([631])),RangeError);
+      await assert.rejects(play(one,a,request(Array(121).fill(350))),RangeError);
+      await admin.query("update arcade_verify.active set started=now()-interval '4 seconds' where challenge=$1",[r.challenge]);
+      assert.equal((await advance(Array(120).fill(350))).ticks,120);
+      const fixture={active:Array.from({length:36},(_,i)=>i===0),score:350,
+        ball:{x:50,y:97,vx:70,vy:-265},lives:2,ticks:120,paddle:350,delay:0};
+      await admin.query('update arcade_verify.active set state=$1 where challenge=$2',[fixture,r.challenge]);
+      await assert.rejects(play(one,a,request([350,350])),RangeError);
+      await advance([350]);
+      assert.equal(r.receipt.score,360);
+      assert.equal(r.receipt.outcome.cleared,true);
+    }
     if(game==='2048'){
       assert.equal(r.view.tiles.filter(Boolean).length,2);
       await assert.rejects(play(one,a,request(4)),RangeError);
