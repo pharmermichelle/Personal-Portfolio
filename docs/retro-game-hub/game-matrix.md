@@ -148,3 +148,7 @@ PR #167 standalone merged at `47746083b9d2bab307c992154e421dc300e8f22a`. PR #169
 ### December 13 Plinko follow-up (PR #169)
 
 PR #169 head `74726a0f0b28a593f57461d8e79ec5d06a3c2bf5` fixes Plinko's 320px/125%-text header overflow (323px to 320px) in `minigame/plinko/game.css`. Four hosted checks pass (Analytics, Personal Library, Spotlight, Performance). Retro arcade regression remains **red**, run `49169815407`: mobile `tests/browser/plinko.spec.js:15` waits 5,000ms for `.hit`, receives zero; prior legitimate simulated trajectory measured 5.05 seconds. Verify eventual landing, then narrowly adjust test wait if justified, without changing physics. **Not merged or deployed.** Solitaire #171 untouched pending green CI.
+
+### December 14 Plinko Hub release reconciliation
+
+Owner-approved PR #169 merged into `main` at `c2738c5f4cd5483ed5b6c3bc8d151e5c0fc42429` (final PR head `801b9b84b90ba403dd37febf5ee3c2ded6102b83`). All five hosted checks passed on the exact PR head; Plinko is uniquely registered among 34 catalog games. Earlier 320px enlarged-text overflow and landing-assertion CI failures are resolved. GitHub merge confirmed; **production deployment and physical Android acceptance remain unverified**. Next: standalone Solitaire #171, then reconcile integration #173/#177 without duplicates. No XP or database changes.
