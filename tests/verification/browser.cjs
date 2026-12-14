@@ -4,19 +4,19 @@ const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
 const {chromium}=require('playwright');
-const {Pool}=require('pg');
-module.exports=async(admin,a,b,only,key)=>{
+
+module.exports=async(admin,a,b,only,key,hosted)=>{
  const {handler}=await import('../../supabase/functions/arcade-verify/http.mjs');
- const pool=new Pool({user:'arcade_verify_login',max:1});
+ const pool=hosted?null:new (require('pg').Pool)({user:'arcade_verify_login',max:1});
  const tokens=[randomUUID(),randomUUID()];
  const auth={getUser:async token=>({data:{user:{id:[a,b][tokens.indexOf(token)],role:'authenticated'}},error:!tokens.includes(token)})};
- const api=handler(auth,pool,'http://localhost:8181',key);
+ const api=hosted?hosted(tokens):handler(auth,pool,'http://localhost:8181',key);
  const browser=await chromium.launch({executablePath:process.env.RETRO_TEST_CHROMIUM});
  try{
  for(const scenario of only.length?only:['ttt','memory','snake','four','rps','cards','dice','mines','hangman','scramble','perfect','slow','offline']){
   const mode=({slow:'snake',offline:'ttt',perfect:'memory'})[scenario]||scenario;
   const page=await browser.newPage({viewport:{width:mode==='ttt'?320:390,height:840},hasTouch:true,isMobile:true});
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(hosted?15000:5000);
   const errors=[],timings=[];
   page.on('pageerror',e=>errors.push(e.message)&&console.log(e.message));
   await page.addInitScript(tokens=>{
@@ -173,14 +173,16 @@ module.exports=async(admin,a,b,only,key)=>{
     assert.equal(await page.locator('#score').textContent(),String(latest.receipt.score));
   }
   assert.ok(latest.completed);
-  assert.equal((await admin.query('select score from arcade_verify.results where owner=$1 and id=$2',[a,latest.challenge])).rows[0].score,latest.receipt.score);
+  if(!hosted)assert.equal((await admin.query('select score from arcade_verify.results where owner=$1 and id=$2',[a,latest.challenge])).rows[0].score,latest.receipt.score);
   await page.evaluate(i=>window.change(i),scenario==='perfect'?-1:1);
   assert.match(await page.locator('#verification').textContent(),/Unverified/);
   if(mode!=='snake')assert.equal(await page.locator('#score').textContent(),'0');
   assert.deepEqual(errors,[]);
-  console.log(mode,timings.length,'requests, median handler ms',timings.sort((x,y)=>x-y)[Math.floor(timings.length/2)].toFixed(2));
+  timings.sort((x,y)=>x-y);
+  console.log(mode,timings.length,'requests',hosted?'hosted proxy':'local handler','p50/p95 ms',
+    ...[.5,.95].map(p=>timings[Math.ceil(timings.length*p)-1].toFixed(2)));
   await page.close();
  }
- console.log((await admin.query('select game,pg_column_size(active) as active_bytes, pg_column_size(results) as receipt_bytes from arcade_verify.active join arcade_verify.results using(owner,game)')).rows);
- }finally{await browser.close();await pool.end();}
+ if(!hosted)console.log((await admin.query('select game,pg_column_size(active) as active_bytes, pg_column_size(results) as receipt_bytes from arcade_verify.active join arcade_verify.results using(owner,game)')).rows);
+ }finally{await browser.close();await pool?.end();}
 };
