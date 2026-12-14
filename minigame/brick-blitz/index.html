@@ -56,6 +56,7 @@ button{font:900 16px system-ui,sans-serif;min-height:44px;cursor:pointer;touch-a
 <div class="cloud-progress" aria-label="Progress backup" data-arcade-gameplay=""><span id="brick-cloud-status" role="status" aria-live="polite">Unlocked levels save on this device.</span><button id="brick-sync-options" type="button" hidden>Sync Options</button></div>
 <div class="ad" data-arcade-display-ad=""><span>Advertisement</span><ins class="adsbygoogle" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins></div>
 </main>
+<script src="../verification-review.js"></script>
 <script>
 (()=>{
 "use strict";
@@ -131,10 +132,66 @@ function setupBricks(){
 function resetBall(){paddleX=350;ball={x:paddleX,y:PY-26,vx:0,vy:0};serveDelay=0;}
 function serve(){const speed=Math.min(420,270+level*10),theta=(-.35+Math.random()*.7);ball.vx=speed*Math.sin(theta);if(Math.abs(ball.vx)<70)ball.vx=Math.sign(theta||1)*70;ball.vy=-Math.sqrt(speed*speed-ball.vx*ball.vx);serveDelay=.6;}
 function prepare(){lives=3;score=0;setupBricks();resetBall();updateHUD();}
-function start(){
+let trace;
+const review=window.reviewChallenge?.("brick-blitz",$("brick-cloud-status"),()=>{trace=null;});
+function stopReview(){
+ trace=null;
+ review?.clear();
+}
+function recordStep(){
+ const run=trace;
+ if(!run || levelRun!==run.id)return;
+ if(run.waiting && serveDelay<=0){stopReview();return;}
+ const terminal=state==="over"||state==="clearing";
+ const lost=lives!==run.lives;
+ if(!terminal&&!lost&&run.path.length<120&&run.bytes<800)return;
+ if(run.pending>=2){stopReview();return;}
+ const path=run.path;
+ run.path=[];run.bytes=0;run.lives=lives;run.pending++;
+ if(lost&&!terminal)run.waiting=true;
+ const points=score,remaining=lives;
+ run.queue=run.queue.then(async()=>{
+  if(run!==trace||run.id!==levelRun)return;
+  const result=await review.send(path);
+  if(run!==trace||run.id!==levelRun)return;
+  run.pending--;
+  if(result.completed!==terminal||result.view.lives!==remaining||result.view.score!==points){
+   stopReview();return;
+  }
+  if(terminal){
+   if(result.receipt.score!==points){stopReview();return;}
+   review.status("Verified in test · Opening board · "+points+" points");
+   trace=null;
+  }else if(lost){
+   // Keep the existing 600 ms serve delay. Never block the game for a reply.
+   if(serveDelay<=0){stopReview();return;}
+   ball={...result.view.ball};run.waiting=false;
+  }
+ }).catch(()=>{if(run===trace)stopReview();});
+}
+async function start(){
  if(state==="running"||state==="starting"||state==="clearing")return;
  if(state==="paused"){resume();return;}
- state="running";levelRun++;prepare();serve();hideOverlay();$("pause").disabled=false;$("pause").textContent="Ⅱ PAUSE";last=performance.now();say("Level "+level+" underway — clear every brick!");
+ let opening;
+ if(review){
+  stopReview();
+  if(level===1){
+   state="starting";const id=levelRun;
+   review.status("Connecting to opening board…");
+   try{
+    opening=await review.send();
+    if(opening.sequence)opening=await review.send(undefined,true);
+   }catch{opening=null;stopReview();}
+   if(id!==levelRun||state!=="starting")return;
+  }
+ }
+ state="running";levelRun++;prepare();serve();
+ if(opening){
+  ball={...opening.view.ball};
+  trace={id:levelRun,path:[],bytes:0,lives,queue:Promise.resolve(),pending:0};
+  review.status("Test challenge active");
+ }
+ hideOverlay();$("pause").disabled=false;$("pause").textContent="Ⅱ PAUSE";last=performance.now();say("Level "+level+" underway — clear every brick!");
  window.RetroLevelXP?.begin(level);
 }
 function pause(){if(state!=="running")return;state="paused";$("pause").textContent="▶ RESUME";overlay("PAUSED","Your ball is frozen until you resume.","▶ RESUME");}
@@ -162,7 +219,7 @@ function clear(){
 }
 function advance(){
  if(state==="paused"){resume();return;}
- if(state==="clearing"){level=level===MAX?1:level+1;state="idle";overlay("LEVEL "+level,"Ready for the next challenge?","▶ START LEVEL "+level);updateHUD();void startBrickCloud();return;}
+ if(state==="clearing"){if(review)stopReview();level=level===MAX?1:level+1;state="idle";overlay("LEVEL "+level,"Ready for the next challenge?","▶ START LEVEL "+level);updateHUD();void startBrickCloud();return;}
  start();
 }
 function paddleContact(prevX,prevY,nextX,nextY,oldPaddleX,newPaddleX){
@@ -191,6 +248,7 @@ function sim(dt){
  if(touchX!==null)paddleX=touchX;
  else paddleX+=(((keyR||pressR)?1:0)-((keyL||pressL)?1:0))*520*dt;
  paddleX=clamp(paddleX,PR+13,W-PR-13);
+ if(trace){trace.path.push(paddleX);trace.bytes+=String(paddleX).length+1;}
  if(serveDelay>0){serveDelay-=dt;return;}
  const prevX=ball.x,prevY=ball.y;
  ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
@@ -231,7 +289,7 @@ function draw(){
  g.shadowColor="#71f8ff";g.shadowBlur=20;rect(paddleX-PR,PADDLE_TOP,PR*2,PADDLE_HEIGHT,"#74f3fc");rect(paddleX-PR+6,PADDLE_TOP+2,PR*2-12,3,"#edffff");g.shadowBlur=14;g.shadowColor="#ffe9a5";g.beginPath();g.arc(ball.x,ball.y,BALL,0,Math.PI*2);g.fillStyle="#ffe9a5";g.fill();g.shadowBlur=0;
  if(serveDelay>0&&state==="running"){g.fillStyle="#e9efff";g.textAlign="center";g.font="900 20px system-ui";g.fillText("READY!",W/2,340);}
 }
-function frame(now){let dt=clamp((now-last)/1000,0,.05);last=now;if(state==="running"){stepCache+=dt;while(stepCache>=1/120&&state==="running"){sim(1/120);stepCache-=1/120;}}else stepCache=0;draw();requestAnimationFrame(frame);}
+function frame(now){let dt=clamp((now-last)/1000,0,.05);last=now;if(state==="running"){stepCache+=dt;while(stepCache>=1/120&&state==="running"){sim(1/120);if(trace)recordStep();stepCache-=1/120;}}else stepCache=0;draw();requestAnimationFrame(frame);}
 const ptr=e=>{const b=c.getBoundingClientRect();return clamp(((e.clientX-b.left)/b.width)*W,PR+13,W-PR-13);};
 c.addEventListener("pointerdown",e=>{if(state==="running"){touchX=ptr(e);try{c.setPointerCapture(e.pointerId);}catch(_){}}});
 c.addEventListener("pointermove",e=>{if(state==="running"&&(e.pointerType==="mouse"||e.buttons||e.pointerType==="touch"))touchX=ptr(e);});
@@ -270,7 +328,7 @@ window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","KeyA","KeyD"
 window.addEventListener("keyup",e=>{if(["ArrowLeft","KeyA"].includes(e.code))keyL=false;if(["ArrowRight","KeyD"].includes(e.code))keyR=false;});
 $("main-button").addEventListener("click",advance);
 $("pause").addEventListener("click",()=>state==="running"?pause():resume());
-$("reset").addEventListener("click",()=>{state="idle";levelRun++;$("pause").disabled=true;prepare();overlay("LEVEL "+level+" RESET","Bricks restored and all three lives returned.","▶ START LEVEL "+level);say("Level restarted. Account XP requires a fresh completed level.");});
+$("reset").addEventListener("click",()=>{if(review)stopReview();state="idle";levelRun++;$("pause").disabled=true;prepare();overlay("LEVEL "+level+" RESET","Bricks restored and all three lives returned.","▶ START LEVEL "+level);say("Level restarted. Account XP requires a fresh completed level.");});
 
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSteering();if(state==="running")pause();}});
 window.addEventListener("blur",()=>{stopSteering();if(state==="running")pause();});

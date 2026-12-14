@@ -13,7 +13,7 @@ module.exports=async(admin,a,b,only,key,hosted)=>{
  const api=hosted?hosted(tokens):handler(auth,pool,'http://localhost:8181',key);
  const browser=await chromium.launch({executablePath:process.env.RETRO_TEST_CHROMIUM});
  try{
- for(const scenario of only.length?only:['ttt','memory','snake','four','rps','cards','dice','mines','hangman','scramble','perfect','slow','offline','2048','checkpoint','plinko']){
+ for(const scenario of only.length?only:['ttt','memory','snake','four','rps','cards','dice','mines','hangman','scramble','perfect','slow','offline','2048','checkpoint','plinko','brick']){
   const mode=({checkpoint:'2048',slow:'snake',offline:'ttt',perfect:'memory'})[scenario]||scenario;
   const page=await browser.newPage({viewport:{width:mode==='ttt'?320:390,height:840},hasTouch:true,isMobile:true});
   page.setDefaultTimeout(hosted?15000:5000);
@@ -60,8 +60,20 @@ module.exports=async(admin,a,b,only,key,hosted)=>{
     if(u.pathname==='/minigame/verification-review.js')return route.fulfill({path:'.'+u.pathname});
     if(mode==='plinko' && u.pathname==='/minigame/review/game.js')return route.fulfill({path:'minigame/plinko/game.js'});
     if(req.resourceType()!=='document')return route.abort();
-    const path=mode==='snake'?'grass-snake':mode==='plinko'?'plinko':'retro-classics';
+    const path=mode==='brick'?'brick-blitz':mode==='snake'?'grass-snake':mode==='plinko'?'plinko':'retro-classics';
     let body=fs.readFileSync('minigame/'+path+'/index.html','utf8');
+    if(mode==='brick'){
+      const end=body.lastIndexOf('})();');
+      body=body.slice(0,end)+`window.drive=async()=>{
+        for(let tick=0;tick<8000 && state==='running';tick++){
+          touchX=ball.x<350?630:70;
+          sim(1/120);recordStep();
+          if(trace?.pending)await trace.queue;
+          if(!trace && state==='running')throw Error('Replay lost');
+        }
+        return [state,lives,score];
+      };`+body.slice(end);
+    }
     if(mode==='snake'){
       const end=body.lastIndexOf('})();');
       body=body.slice(0,end)+'window.tick=async d=>{turnTo(...d);step();hud();await hunt?.queue;};window.burst=()=>{for(let n=0;n<1152 && eaten<2;n++){const {x,y}=snake[0];if(x===0)turnTo(y===0?1:0,y===0?0:-1);else if(y%2?x===1:x===23)turnTo(y===23?-1:0,y===23?0:1);else turnTo(y%2?-1:1,0);step();}return [eaten,state]};'+body.slice(end);
@@ -74,7 +86,17 @@ module.exports=async(admin,a,b,only,key,hosted)=>{
     await confirmed();
   };
   await page.goto('http://localhost:8181/minigame/review/index.html?verify=local&game='+mode);
-  if(mode==='plinko'){
+  if(mode==='brick'){
+    await page.clock.install();
+    await page.clock.pauseAt(await page.evaluate(()=>Date.now()+300));
+    await page.locator('#main-button').click();
+    await confirmed();
+    await admin.query("update arcade_verify.active set started=now()-interval '2 min' where challenge=$1",[latest.challenge]);
+    const [state,lives,points]=await page.evaluate(()=>window.drive());
+    assert.equal(state,'over');assert.equal(lives,0);
+    assert.equal(points,latest.receipt.score);
+    assert.equal(latest.receipt.outcome.cleared,false);
+  }else if(mode==='plinko'){
     await confirmed();
     for(let i=1;i<=5;i++){
       await page.locator('#action').tap();
@@ -208,7 +230,7 @@ module.exports=async(admin,a,b,only,key,hosted)=>{
   if(!hosted)assert.equal((await admin.query('select score from arcade_verify.results where owner=$1 and id=$2',[a,latest.challenge])).rows[0].score,latest.receipt.score);
   await page.evaluate(i=>window.change(i),scenario==='perfect'?-1:1);
   assert.match(await page.locator('#verification').textContent(),/Unverified/);
-  if(mode!=='snake')assert.equal(await page.locator(mode==='plinko'?'#total':'#score').textContent(),'0');
+  if(mode!=='snake'&&mode!=='brick')assert.equal(await page.locator(mode==='plinko'?'#total':'#score').textContent(),'0');
   assert.deepEqual(errors,[]);
   timings.sort((x,y)=>x-y);
   console.log(mode,timings.length,'requests',hosted?'hosted proxy':'local handler','p50/p95 ms',
