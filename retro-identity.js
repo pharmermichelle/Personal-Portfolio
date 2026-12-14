@@ -1,6 +1,7 @@
 window.createIdentity = (games,studio,cards) => {
   const $ = id => document.getElementById(id);
-  const catalog = window.arcadeCatalog(games);
+  const definitions = window.arcadeCatalog(games);
+  let catalog=definitions;
   let {earned,rules} = window.arcadeEvidence([],[],[]);
   let key, prefs = {}, loaded=false, revision = 0, page = 0;
   const option = (select, text, value = text) => $(select).add(new Option(text,value));
@@ -97,6 +98,10 @@ window.createIdentity = (games,studio,cards) => {
       crest.className='crest';crest.setAttribute('aria-hidden','true');
       badge.append(crest,node('small',b.rarity+' · '+b.category),node('h3',b.name),node('p',b.goal));
       const rule=rules.get(b.id);
+      if(!has && b.category==='Hidden'){
+        badge.append(node('strong','Locked · Sealed challenge'));
+        list.append(badge);continue;
+      }
       if(rule)badge.append(node('p',rule.detail));
       if(reward(b))badge.append(node('p','Title · '+reward(b)));
       if(has){
@@ -104,7 +109,6 @@ window.createIdentity = (games,studio,cards) => {
       }else if(!rule){
         const reason=b.id==='arcade-explorer'?'Requires ten supported games.':
           b.id==='display'?'Requires six server-issued badges.':
-          b.category==='Hidden'?'Sealed challenge.':
           b.category==='Leaderboard Milestones'?'No verified placement history.':
           b.category==='Personal Bests'?'No verified improvement history.':'No qualifying account receipt yet.';
         badge.append(node('strong','Not yet available · '+reason));
@@ -151,6 +155,7 @@ window.createIdentity = (games,studio,cards) => {
     cards.reset();
     studio.restore([],()=>{});
     ({earned,rules}=window.arcadeEvidence([],[],[]));
+    catalog=definitions;
     $('unlock-news').replaceChildren();
     key=null;prefs={};loaded=false;page=0;
     showcase();render();
@@ -168,6 +173,7 @@ window.createIdentity = (games,studio,cards) => {
   }
   function rewards(receipts,inventory,ledger){
     ({earned,rules}=window.arcadeEvidence(receipts,inventory,ledger));
+    catalog=definitions.map(b=>({...b,...rules.get(b.id)?.reveal}));
     loaded=true;
     showcase();render();celebrate();
     return earned.size;
