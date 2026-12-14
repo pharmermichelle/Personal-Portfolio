@@ -59,3 +59,26 @@ test('identity controls reflow at enlarged sizes',async({page})=>{
     }
   }
 });
+
+test('costumes fit every character and respect equipped account gear',async({page})=>{
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('player_inventory: []',"player_inventory: [{cosmetic_id:'gear-rush-l01'}]")
+    .replace('equipped_cosmetics: []',"equipped_cosmetics: [{cosmetic_id:'gear-rush-l01',slot:'hat'}]");
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await expect(page.getByRole('combobox',{name:'Headwear'})).toBeDisabled();
+  await page.locator('#costume-set').selectOption('mage');
+  await expect(page.locator('#look svg')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('#costume-set')).toHaveValue('mage');
+  await expect(page.getByRole('combobox',{name:'Headwear'})).toBeDisabled();
+  expect(await page.evaluate(()=>{
+    for(const b of document.querySelectorAll('.avatar-option')){
+      b.click();
+      if(!document.querySelector('#look svg')||document.querySelector('#look').innerHTML.includes('undefined'))return false;
+    }
+    return document.querySelectorAll('.avatar-option').length===9;
+  })).toBe(true);
+});

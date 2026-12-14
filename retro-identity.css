@@ -24,3 +24,7 @@ dialog.quest::backdrop{background:#090523db}
 @media(prefers-reduced-motion:no-preference){[data-earned=true] .crest,#pins span{animation:claim .35s ease-out}}
 @keyframes claim{from{opacity:.4;transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.studio-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+#look{align-self:start;text-align:center;background:radial-gradient(ellipse,#5b4489,transparent 70%)}
+#look svg{max-width:100%;height:14rem}
+@media(min-width:760px){.studio-layout{grid-template-columns:30% minmax(0,1fr)}#look{position:sticky;top:1rem}}

@@ -38,7 +38,8 @@
     ["Tic-Tac-Toe", "tic-tac-toe", "minigame/retro-classics/index.html?game=ttt"],
     ["Backyard Cornhole", "backyard-cornhole", "minigame/retro-classics/index.html?game=cornhole"]
   ];
-  const identity=window.createIdentity(GAMES);
+  const studio=window.costumeStudio(renderAvatar);
+  const identity=window.createIdentity(GAMES,studio);
   const avatars = [
     {key:"chrome-byte", name:"Chrome Byte", type:"Friendly robot", color:"#b6e5fa", dark:"#5583b2", eyes:"#101b46"},
     {key:"zorp-scout", name:"Zorp Scout", type:"Three-eyed alien", color:"#89f6a5", dark:"#3b9f79", eyes:"#253454"},
@@ -89,7 +90,8 @@
   function outfitAvatarSVG(a,size){
     const base=avatarSVG(a,size);
     const wearable=window.RetroGearWearables;
-    return wearable ? wearable.inject(base,gearEquipped) : base;
+    const svg=wearable ? wearable.inject(base,gearEquipped) : base;
+    return studio.dress(svg,{...gearEquipped,hat:equippedHat||gearEquipped.hat,shirt:equippedShirt||gearEquipped.shirt});
   }
   function status(message, kind="") {
     const el=byId("save-status");
@@ -98,6 +100,10 @@
   }
   function renderAvatar() {
     byId("avatar-preview").innerHTML=outfitAvatarSVG(selected);
+    byId("look").innerHTML=byId("avatar-preview").innerHTML;
+    byId("look").setAttribute("aria-label",selected.name+" in "+byId("costume-set").selectedOptions[0].text);
+    const collectibles=window.RetroGearWearables?.items||[];
+    byId("owned-count").textContent=user?(gearOwned.size+Number(hatOwned)+Number(shirtOwned))+" / "+(collectibles.length+2)+" account pieces collected":"Sign in to see account gear.";
     byId("mini-portrait").innerHTML=outfitAvatarSVG(selected, "small");
     byId("avatar-preview").setAttribute("aria-label", selected.name+", full-body "+selected.type+(equippedHat?" wearing a cheese wedge hat":""));
     byId("avatar-name").textContent=selected.name;

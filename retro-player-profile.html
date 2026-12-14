@@ -11,6 +11,7 @@
   <script defer src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
   <link rel="stylesheet" href="retro-identity.css?v=1">
   <script defer src="retro-trophies.js?v=1"></script>
+  <script defer src="retro-costumes.js?v=1"></script>
   <script defer src="retro-identity.js?v=1"></script>
   <script defer src="retro-player-profile.js?v=20261214"></script>
   <script defer src="/portfolio-analytics.js"></script>
@@ -54,7 +55,7 @@
       <h2 id="identity-title">Arcade Adventurer</h2>
       <div id="pins" class="quest-row"></div>
       <p id="vault-note">Showcase choices stay in this browser for this player.</p>
-      <div class="quest-row"><a class="shine" href="#trophy-room">Trophy Room</a><a href="#wardrobe">Wardrobe</a>
+      <div class="quest-row"><a class="shine" href="#trophy-room">Trophy Room</a><a href="#studio">Dress up</a><a href="#wardrobe">Wardrobe</a>
         <a href="#privacy">Privacy</a><button id="replay-guide">Replay tutorial</button></div>
     </section>
     <dialog id="guide" class="quest" aria-labelledby="tour-heading" aria-describedby="tour-copy">
@@ -140,6 +141,15 @@
       </aside>
     </div>
 
+    <section id="studio" class="quest">
+      <small>ATELIER / 12 FREE LOOKS</small><h2>Mix your signature outfit</h2>
+      <p>These styles stay on this browser. Your equipped account gear takes priority in matching slots. Remove it in the wardrobe to try another look.</p>
+      <div class="studio-layout"><div id="look" role="img"></div><div>
+        <label>Matching set<select id="costume-set"></select></label>
+        <div class="quest-grid" id="costume-parts"></div>
+      </div></div>
+      <p id="owned-count"></p>
+    </section>
     <section id="wardrobe" class="panel wardrobe-section" aria-labelledby="wardrobe-heading">
       <div class="panel-title blue"><span id="wardrobe-heading">04 / THE WARDROBE</span><span>LEVELS • GAMES • EVENTS</span></div>
       <div class="wardrobe-intro"><div><h2>Earn it. Wear it. Show it off.</h2>
