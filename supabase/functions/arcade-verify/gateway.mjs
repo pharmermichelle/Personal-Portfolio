@@ -8,7 +8,7 @@ export function parse(body) {
   requireValid(Object.keys(body).length===4 && typeof challenge==='string' &&
     /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(challenge) &&
     Number.isInteger(sequence) && sequence>=1 && sequence<=4096 &&
-    (Number.isSafeInteger(input) || (typeof input==='string' && /^[URDL]{1,256}$/.test(input))));
+    (Number.isSafeInteger(input) || (typeof input==='string' && (game==='grass-snake'?/^[URDL]{1,256}$/:/^[A-Z]{1,20}$/).test(input))));
   return {game,challenge,sequence,input};
 }
 

@@ -66,6 +66,204 @@ function plinko(s,input,elapsed) {
   return {zones:s.zones,total:s.score,nextDropAfterMs:s.ready-elapsed};
 }
 
+function shuffle(size) {
+  const deck=Array.from({length:size},(_,i)=>i);
+  for(let i=size-1;i>0;i--){
+    const j=randomInt(i+1);
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  return deck;
+}
+
+function memory(s,input) {
+  if(input===undefined){
+    s.deck=shuffle(16).map(i=>i%8);
+    s.matched=[];s.first=null;s.attempts=0;
+    return {cards:16};
+  }
+  range(input,16);
+  requireValid(input!==s.first && !s.matched.includes(input) && s.attempts<256);
+  const symbol=s.deck[input];
+  if(s.first===null) s.first=input;
+  else {
+    s.attempts++;
+    if(symbol===s.deck[s.first]) s.matched.push(s.first,input);
+    s.first=null;
+    if(s.matched.length===16) {
+      s.score=Math.max(1,1000-25*s.attempts);
+      s.result={category:'pairs',attempts:s.attempts,perfect:s.attempts===8};
+    }
+  }
+  return {index:input,symbol,matched:s.matched,attempts:s.attempts};
+}
+
+// Both classics use five boards. Server selects the CPU move after X commits.
+function winner(board,width,length){
+  for(let i=0;i<board.length;i++){
+    if(!board[i]) continue;
+    for(const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]]){
+      const end=i%width+dx*(length-1);
+      if(end<0 || end>=width) continue;
+      let n=1;
+      while(n<length && board[i+n*(dy*width+dx)]===board[i]) n++;
+      if(n===length) return board[i];
+    }
+  }
+  return board.every(Boolean)?'draw':null;
+}
+function boardGame(four) {
+  const width=four?7:3, size=four?42:9;
+  const outcome=b=>winner(b,width,four?4:3);
+  return (s,input)=>{
+    if(input===undefined){s.rounds=[];s.board=Array(size).fill('');return {board:s.board};}
+    range(input,four?7:9);
+    if(s.reset){s.board=Array(size).fill('');s.reset=false;}
+    const board=s.board;
+    function landing(column){
+      if(!four) return board[column]?-1:column;
+      for(let i=35+column;i>=0;i-=7) if(!board[i]) return i;
+      return -1;
+    }
+    const move=landing(input);
+    requireValid(move>=0);
+    board[move]='X';
+    let result=outcome(board);
+    if(!result){
+      const legal=Array.from({length:four?7:9},(_,i)=>landing(i)).filter(i=>i>=0);
+      let cpu;
+      if(four){
+        for(const mark of ['O','X']){
+          cpu=legal.find(i=>{
+            const copy=board.slice();copy[i]=mark;
+            return outcome(copy)===mark;
+          });
+          if(cpu!==undefined) break;
+        }
+      }
+      board[cpu??legal[randomInt(legal.length)]]='O';
+      result=outcome(board);
+    }
+    if(result){
+      s.rounds.push(result);
+      if(result==='X') s.score++;
+      s.reset=true;
+      if(s.rounds.length===5) s.result={category:'boards',rounds:s.rounds};
+    }
+    return {board,rounds:s.rounds,wins:s.score,nextBoard:s.reset===true};
+  };
+}
+
+function gestures(s,input){
+  if(input===undefined){s.round=0;s.winningMoves=0;return {round:0};}
+  range(input,3);
+  const cpu=randomInt(3);
+  if((input-cpu+3)%3===1){s.score++;s.winningMoves|=1<<input;}
+  if(++s.round===10) s.result={category:'gestures',allGestures:s.winningMoves===7};
+  return {cpu,wins:s.score,round:s.round};
+}
+
+function cards(s,input){
+  if(input===undefined){
+    s.deck=shuffle(52);
+    s.current=s.deck.pop();s.round=0;s.streak=0;s.best=0;
+  }else{
+    requireValid(input===1 || input===-1);
+    const next=s.deck.pop();
+    const correct=Math.sign(next%13-s.current%13)===input;
+    s.current=next;
+    s.streak=correct?s.streak+1:0;
+    s.best=Math.max(s.best,s.streak);
+    if(correct) s.score++;
+    if(++s.round===10) s.result={category:'predictions',longestStreak:s.best};
+  }
+  return {card:s.current,correct:s.score,round:s.round};
+}
+
+const wordBank=["ARCADE","PLANET","PUZZLE","ROCKET","BANANA","GARDEN","TIGER","CASTLE","PENCIL","OCEAN","SOCCER","FOREST","TURTLE","PIXEL","COMET","GUITAR","RAINBOW","ORANGE","HARBOR","COOKIE"];
+function words(hangman){
+  function deal(s){
+    const word=s.words[s.round];
+    s.used='';s.errors=0;
+    if(!hangman){
+      for(let i=0;i<20;i++){
+        s.puzzle=shuffle(word.length).map(n=>word[n]).join('');
+        if(s.puzzle!==word) return;
+      }
+      s.puzzle=word.slice(1)+word[0];
+    }
+  }
+  return (s,input)=>{
+    let answer;
+    if(input===undefined){
+      s.words=shuffle(wordBank.length).slice(0,5).map(i=>wordBank[i]);
+      s.round=0;s.clean=0;
+      deal(s);
+    }else{
+      const word=s.words[s.round];
+      let solved;
+      if(hangman){
+        requireValid(typeof input==='string' && /^[A-Z]$/.test(input) && !s.used.includes(input));
+        s.used+=input;
+        if(!word.includes(input)) s.errors++;
+        solved=[...word].every(c=>s.used.includes(c));
+      }else{
+        requireValid(input===0 || (typeof input==='string' && /^[A-Z]{1,20}$/.test(input)));
+        solved=input===word;
+        if(!solved) s.errors++;
+      }
+      if(solved || input===0 || s.errors===(hangman?6:3)){
+        answer=word;
+        if(solved){s.score++;if(!s.errors)s.clean++;}
+        if(++s.round===5) s.result={category:'words',clean:s.clean};
+        else deal(s);
+      }
+    }
+    const puzzle=s.result?null:hangman?[...s.words[s.round]].map(c=>s.used.includes(c)?c:'_').join(''):s.puzzle;
+    return {round:s.round,used:s.used,errors:s.errors,puzzle,answer,score:s.score};
+  };
+}
+
+function adjacent(i){
+  const cells=[];
+  for(let j=0;j<64;j++) if(j!==i && Math.abs(j%8-i%8)<=1 &&
+      Math.abs(Math.floor(j/8)-Math.floor(i/8))<=1) cells.push(j);
+  return cells;
+}
+
+// 0..63 reveal, 64..127 toggle flag. A first reveal protects all neighbours.
+function mines(s,input){
+  if(input===undefined){s.flags=[];s.open={};}
+  else {
+    range(input,128);
+    const cell=input%64;
+    requireValid(!Object.hasOwn(s.open,cell));
+    if(input>=64){
+      if(s.flags.includes(cell)) s.flags=s.flags.filter(i=>i!==cell);
+      else {requireValid(s.flags.length<10);s.flags.push(cell);}
+    }else{
+      requireValid(!s.flags.includes(cell));
+      s.mines??=shuffle(64).filter(i=>i!==cell && !adjacent(cell).includes(i)).slice(0,10);
+      if(s.mines.includes(cell)) s.result={category:'safe-cells',win:false};
+      else {
+        const queue=[cell];
+        while(queue.length){
+          const i=queue.pop();
+          if(Object.hasOwn(s.open,i)||s.flags.includes(i)) continue;
+          const near=adjacent(i);
+          s.open[i]=near.filter(j=>s.mines.includes(j)).length;
+          if(!s.open[i]) queue.push(...near);
+        }
+        s.score=Object.keys(s.open).length;
+        if(s.score===54) s.result={category:'safe-cells',win:true};
+      }
+    }
+  }
+  return {flags:s.flags,open:s.open,mines:s.result?s.mines:undefined};
+}
+
 export const games=Object.freeze({
-  'grass-snake':snake,plinko
+  'grass-snake':snake,plinko,
+  'memory-match':memory,'tic-tac-toe':boardGame(false),
+  'four-in-a-row':boardGame(true),'rock-paper-scissors':gestures,'higher-or-lower':cards,
+  minesweeper:mines,hangman:words(true),'word-scramble':words(false)
 });
