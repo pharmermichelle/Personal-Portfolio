@@ -40,6 +40,7 @@ window.cardPress = (games,portrait) => {
   async function print(){
     invalidate();
     const token=version;
+    note.textContent="Drawing character…";
     const chosen=id=>$('card-'+id).checked&&data[id];
     const h=Number($('card-size').value);
     const name=chosen('name')||'Arcade Hero';
@@ -90,12 +91,13 @@ window.cardPress = (games,portrait) => {
           bottom+63+Math.floor(i/2)*65,36,'#fff4df',435));
       }else line('✦     ✧     ✦',540,bottom+55,48,gold);
       line('michellew.io',540,h-75,32,mint);
+      canvas.setAttribute('aria-label',[name,title,...records,...badges.map(b=>b.name),'Retro Game Hub · michellew.io'].filter(Boolean).join(', '));
+      canvas.hidden=false;
+      note.textContent='Preparing PNG…';
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
       if(token!==version)return;
       if(!blob)throw Error();
       file=new File([blob],'arcade-hero.png',{type:'image/png'});
-      canvas.setAttribute('aria-label',[name,title,...records,...badges.map(b=>b.name),'Retro Game Hub · michellew.io'].filter(Boolean).join(', '));
-      canvas.hidden=false;
       $('card-save').disabled=$('card-share').disabled=false;
       note.textContent='Ready · 1080 × '+h+' PNG. Only the image is shared.';
     }catch{if(token===version)note.textContent='Card unavailable. Please try again.';}

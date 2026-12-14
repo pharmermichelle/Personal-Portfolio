@@ -100,9 +100,12 @@
     el.textContent=message;
     el.className="save-status "+kind;
   }
+  let lastPortrait;
   function renderAvatar() {
-    cards.invalidate();
-    byId("avatar-preview").innerHTML=outfitAvatarSVG(selected);
+    const portrait=outfitAvatarSVG(selected);
+    if(portrait!==lastPortrait)cards.invalidate();
+    lastPortrait=portrait;
+    byId("avatar-preview").innerHTML=portrait;
     byId("look").innerHTML=byId("avatar-preview").innerHTML;
     byId("look").setAttribute("aria-label",selected.name+" in "+byId("costume-set").selectedOptions[0].text);
     const collectibles=window.RetroGearWearables?.items||[];

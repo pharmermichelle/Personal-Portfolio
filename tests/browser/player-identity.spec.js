@@ -84,19 +84,29 @@ test('costumes fit every character and respect equipped account gear',async({pag
   })).toBe(true);
 });
 
-test('card exports only opted fields, shares a PNG alone and never changes privacy',async({page})=>{
+test('card exports only opted fields, shares a PNG alone and never changes privacy',async({page,isMobile})=>{
   await signedIn(page);
   await expect(page.locator('#card-level')).toBeEnabled();
   await expect(page.locator('#card-name')).toBeDisabled();
-  await page.locator('#card-create').click();
+  await page.locator('#card-create').press('Enter');
+  await expect(page.locator('#card-save')).toBeEnabled({timeout:12000});
   const art=page.locator('#card-art');
+  await expect(art).toBeVisible();
+  await page.locator('#costume-set').selectOption('');
+  await expect(art).toBeVisible();
+  await page.locator('#costume-set').selectOption('knight');
+  await expect(art).toBeHidden();
+  const preview=page.locator('#card-create');
+  await preview.evaluate(b=>b.scrollIntoView({block:'center',behavior:'instant'}));
+  if(isMobile)await preview.tap();
+  else await preview.click();
   await expect(art).toBeVisible();
   await expect(art).not.toHaveAccessibleName(/XP|player@example|Test Player|00000000/);
   await page.locator('#card-level').check();
   await expect(art).toBeHidden();
   for(const height of [1080,1920,1440]){
     await page.locator('#card-size').selectOption(String(height));
-    await page.locator('#card-create').click();
+    await preview.press('Enter');
     await expect(art).toHaveAccessibleName(/Level 1 · 2 XP/);
     const download=page.waitForEvent('download');
     await page.locator('#card-save').click();
