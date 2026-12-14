@@ -144,3 +144,72 @@ test('a legacy public flag can be cleared without publishing any field',async({p
   await expect(page.locator('#privacy-status')).toHaveText('Private preference saved.');
   expect(await page.evaluate(()=>window.privacyWrite)).toEqual({update:{is_public:false},owner:true});
 });
+
+test('dated receipts unlock exactly the supported crests and ignore duplicate and generic credits', async({page})=>{
+  await page.goto(profile);
+  const result=await page.evaluate(()=>{
+    const day='2026-11-26T14:00:00Z', next='2026-11-27T14:00:00Z';
+    const badges=['acorn-complete','cheese-ten-levels','rank-1'].map(badge_id=>({badge_id,earned_at:day}));
+    const gear=['gear-rush-l05','gear-rush-l10','gear-rush-l15','event-thanksgiving-2026-hat','hat-cheese-wedge']
+      .map(cosmetic_id=>({cosmetic_id,awarded_at:day}));
+    const rows=[];
+    for(const created_at of [day,next]){
+      const date=created_at.slice(0,10);
+      for(const [game_id,source_key,source_ref] of [
+        ['acorn-ascent','level-clear:acorn-ascent',created_at===day?'level-01':'level-10'],
+        ['simon-says','simon_daily_round_v1','simon-says:'+date+':11'],
+        ['heads-or-tails','coin_daily_best_v1','heads-or-tails:'+date+':7'],
+        ['backyard-cornhole','cornhole_placement_v2',crypto.randomUUID()]
+      ])rows.push({game_id,source_key,source_ref,created_at,id:String(rows.length+1),amount:1});
+    }
+    const generic={id:'9',created_at:day,game_id:'heads-or-tails',source_key:'classic_daily_play_v1',amount:792};
+    const partial=window.arcadeEvidence([],[gear[0],gear[0]],[generic,generic]);
+    const full=window.arcadeEvidence(badges,gear,[...rows.reverse(),generic,...rows]);
+    return [partial.earned.size,partial.rules.get('hats').count,full.earned.size,full.earned.has('rank-1'),
+      full.earned.get('first-game'),full.earned.get('level-up'),full.earned.get('return-acorn-ascent')];
+  });
+  const next=Date.parse('2026-11-27T14:00:00Z');
+  expect(result).toEqual([0,1,20,false,Date.parse('2026-11-26T14:00:00Z'),next,next]);
+});
+
+test('account progress, one-time celebration and titles stay scoped on account change',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('const account =', 'let account =')
+    .replace('const subscribers =',`window.switchAccount=()=>{
+      account={...account,id:'00000000-0000-4000-8000-000000000002'};
+      emit('SIGNED_IN');
+    };const subscribers =`)
+    .replace("let rows = table === 'game_saves' ? [] : data[table];",`
+      let rows=table==='game_saves'?[]:data[table];
+      if(table==='xp_ledger') rows=filters.get('user_id')?.endsWith('001')?
+        [{id:'1',game_id:'acorn-ascent',source_key:'level-clear:acorn-ascent',source_ref:'level-10',
+          amount:20,created_at:'2026-12-01T12:00Z'}]:[];
+    `);
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await expect(page.locator('#badge-count')).toHaveText('3');
+  await expect(page.locator('#trophies')).toContainText('In progress · 1 / 3');
+  await expect(page.locator('#unlock-news')).toContainText('First Game');
+  await expect(page.locator('#unlock-news')).toHaveCSS('animation-name','none');
+  await page.locator('#unlock-news button').click();
+  await expect(page.locator('#trophies article')).toHaveCount(3);
+  await page.locator('#vault-title').selectOption('trial-acorn-ascent');
+  await page.reload();
+  await expect(page.locator('#identity-title')).toHaveText('Crown Climber');
+  await expect(page.locator('#unlock-news')).toBeEmpty();
+  await page.evaluate(()=>{
+    const key=Object.keys(localStorage).find(k=>k.startsWith('arcade.cabinet.'));
+    localStorage.setItem(key,JSON.stringify({seen:true,pins:['rank-1'],title:'rank-1',earned:['rank-1']}));
+  });
+  await page.reload();
+  await expect(page.locator('#badge-count')).toHaveText('3');
+  await expect(page.locator('#pins')).not.toContainText('Arcade Royalty');
+  await page.evaluate(()=>window.switchAccount());
+  await expect(page.locator('#badge-count')).toHaveText('0');
+  await expect(page.locator('#vault-title option')).toHaveCount(1);
+  await expect(page.locator('#unlock-news')).toBeEmpty();
+  await expect(page.locator('#profile-public')).toBeDisabled();
+});
