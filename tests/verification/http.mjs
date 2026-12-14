@@ -42,3 +42,17 @@ test('loopback review is opt-in and accepts one exact origin',async()=>{
   assert.equal(accepted.headers.get('access-control-allow-origin'),origin);
   assert.throws(()=>handler({},{},'http://localhost.example:8181'),RangeError);
 });
+
+test('refuse production, mismatched auth, wrong pool tenant and TLS overrides',async()=>{
+  const {validateTarget}=await import('../../supabase/functions/arcade-verify/config.mjs');
+  const ref='a'.repeat(20),auth='https://'+ref+'.supabase.co';
+  const pool='postgresql://arcade_verify_login.'+ref+':fixture@aws-0-test.pooler.supabase.com:6543/postgres';
+  validateTarget(ref,auth,pool);
+  for(const bad of [pool+'?sslmode=disable',pool.replace(ref,'b'.repeat(20)),pool.replace('arcade_verify_login','postgres'),
+    pool.replace('.com:','.com.invalid:'),'fixture-secret']){
+    assert.throws(()=>validateTarget(ref,auth,bad),{message:'Isolated verifier configuration required'});
+  }
+  assert.throws(()=>validateTarget(ref,auth+'.invalid',pool));
+  const live='dxemotgroklcjsbunspg';
+  assert.throws(()=>validateTarget(live,auth.replace(ref,live),pool.replace(ref,live)));
+});

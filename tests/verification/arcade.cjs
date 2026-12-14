@@ -11,12 +11,15 @@ async function connect(){
   await db.connect();clients.push(db);return db;
 }
 async function test(){
-  const {play}=await import('../../supabase/functions/arcade-verify/gateway.mjs');
+  const {play:submit}=await import('../../supabase/functions/arcade-verify/gateway.mjs');
+  const key=require('node:crypto').randomBytes(32).toString('hex');
+  const play=(db,user,req)=>submit(db,user,req,key);
   const {games}=await import('../../supabase/functions/arcade-verify/rules.mjs');
   const admin=await connect(),one=await connect(),two=await connect();
   await admin.query('create role authenticated;create role anon;create schema auth;create table auth.users(id uuid primary key)');
   await admin.query('insert into auth.users values($1),($2)',[a,b]);
   await admin.query(fs.readFileSync('supabase/migrations/20261214170000_private_arcade_challenges.sql','utf8'));
+  await admin.query('insert into arcade_verify.binding(secret,enabled) values($1,true)',[key]);
   for(const db of [one,two]){
     await db.query('set role authenticated');
     await assert.rejects(db.query('select * from arcade_verify.active'),{code:'42501'});
@@ -24,7 +27,7 @@ async function test(){
     await assert.rejects(db.query('delete from arcade_verify.results'),{code:'42501'});
   }
   await admin.query('create role arcade_verify_login login noinherit in role arcade_verify_worker');
-  if(process.argv[2]==='browser')return require('./browser.cjs')(admin,a,b,process.argv.slice(3));
+  if(process.argv[2]==='browser')return require('./browser.cjs')(admin,a,b,process.argv.slice(3),key);
   await one.query('set role anon');
   await assert.rejects(one.query('select * from arcade_verify.results'),{code:'42501'});
   await one.query('set role arcade_verify_worker');
@@ -173,11 +176,38 @@ async function test(){
   assert.equal((await one.query('select * from arcade_verify.results')).rowCount,0);
   await assert.rejects(one.query("insert into arcade_verify.results(id,owner,game,category,score,outcome) values(gen_random_uuid(),$1,'x','x',0,'{}')",[a]),{code:'42501'});
   await one.query('rollback');
+  await assert.rejects(one.query('select secret from arcade_verify.binding'),{code:'42501'});
+  const fake=await connect();
+  await fake.query('set session authorization authenticated');
+  await assert.rejects(fake.query('set role arcade_verify_worker'),{code:'42501'});
+  await assert.rejects(fake.query('select arcade_verify.bound_owner()'),{code:'42501'});
+  await one.query('begin');
+  const {rows:[{xid}]}=await one.query('select pg_current_xact_id()::text xid');
+  const proof=require('node:crypto').createHmac('sha256',key).update('v1:'+a+':'+xid).digest('hex');
+  const bind=owner=>one.query("select set_config('arcade_verify.owner',$1,true),set_config('arcade_verify.proof',$2,true)",[owner,proof]);
+  await bind(a);
+  assert.equal((await one.query('select * from arcade_verify.results')).rowCount,completed.length);
+  await bind(b);
+  assert.equal((await one.query('select arcade_verify.bound_owner() as id')).rows[0].id,null);
+  await one.query('commit');
+  await one.query('begin');
+  await bind(a);
+  assert.equal((await one.query('select * from arcade_verify.results')).rowCount,0);
+  await one.query('rollback');
+  await admin.query('update arcade_verify.binding set enabled=false');
+  await assert.rejects(play(one,a,{game:'memory-match'}),{code:'42501'});
+  await admin.query('update arcade_verify.binding set enabled=true');
+  assert.equal((await one.query('select * from arcade_verify.results')).rowCount,0);
+  await admin.query('insert into arcade_verify.budget values($1,now(),59,59)',[b]);
+  const race=await Promise.allSettled([play(one,b,{game:'hangman'}),play(two,b,{game:'memory-match'})]);
+  assert.equal(race.filter(x=>x.status==='fulfilled').length,1);
+  assert.equal((await admin.query('select starts from arcade_verify.budget where owner=$1',[b])).rows[0].starts,60);
+  await admin.query('update arcade_verify.budget set starts=0 where owner=$1',[b]);
   const old=await play(one,b,{game:'plinko'});
   await admin.query("update arcade_verify.active set started=now()-interval '2 hours' where owner=$1",[b]);
   await assert.rejects(play(two,b,{game:'plinko',challenge:old.challenge,sequence:1,input:80}),RangeError);
   await admin.query('update arcade_verify.budget set actions=4096 where owner=$1',[b]);
-  await assert.rejects(play(two,b,{game:'memory-match'}),RangeError);
+  await assert.rejects(play(two,b,{game:'word-scramble'}),RangeError);
   console.log('PASS',completed,'owner isolation, retries, concurrency, expiry, tamper rejection');
 }
 test().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>Promise.all(clients.map(c=>c.end())));

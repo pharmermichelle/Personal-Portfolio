@@ -5,12 +5,12 @@ const assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
 const {chromium}=require('playwright');
 const {Pool}=require('pg');
-module.exports=async(admin,a,b,only)=>{
+module.exports=async(admin,a,b,only,key)=>{
  const {handler}=await import('../../supabase/functions/arcade-verify/http.mjs');
  const pool=new Pool({user:'arcade_verify_login',max:1});
  const tokens=[randomUUID(),randomUUID()];
  const auth={getUser:async token=>({data:{user:{id:[a,b][tokens.indexOf(token)],role:'authenticated'}},error:!tokens.includes(token)})};
- const api=handler(auth,pool,'http://localhost:8181');
+ const api=handler(auth,pool,'http://localhost:8181',key);
  const browser=await chromium.launch({executablePath:process.env.RETRO_TEST_CHROMIUM});
  try{
  for(const scenario of only.length?only:['ttt','memory','snake','four','rps','cards','dice','mines','hangman','scramble','perfect','slow','offline']){

@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHmac } from 'node:crypto';
 import { games, requireValid } from './rules.mjs';
 
 export function parse(body) {
@@ -17,7 +17,8 @@ export function parse(body) {
 
 // Owner comes exclusively from the authenticated gateway. Serialize before
 // drawing randomness so concurrent retries cannot sample alternative outcomes.
-export async function play(db,owner,body) {
+export async function play(db,owner,body,key) {
+  if(typeof key!=='string' || !/^[a-f0-9]{64}$/.test(key))throw Error('Verifier unavailable');
   const request=parse(body);
   const {game,challenge,sequence,input}=request;
   const params=[owner,game];
@@ -29,7 +30,10 @@ export async function play(db,owner,body) {
       SET LOCAL idle_in_transaction_session_timeout='5s';
       SET LOCAL lock_timeout='2s';
       SET LOCAL statement_timeout='3s'`);
-    await db.query("SELECT set_config('arcade_verify.owner',$1,true),pg_advisory_xact_lock(hashtextextended($1,71))",[owner]);
+    const {rows:[{xid}]}=await db.query(
+      'SELECT pg_current_xact_id()::text AS xid,pg_advisory_xact_lock(hashtextextended($1,71))',[owner]);
+    const proof=createHmac('sha256',key).update('v1:'+owner+':'+xid).digest('hex');
+    await db.query("SELECT set_config('arcade_verify.owner',$1,true),set_config('arcade_verify.proof',$2,true)",[owner,proof]);
     const {rows:[active]}=await db.query(`
       SELECT *,floor(extract(epoch from clock_timestamp()-started)*1000) AS elapsed,
              request=$3::jsonb AS retry

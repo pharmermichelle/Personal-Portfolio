@@ -1,5 +1,5 @@
 import { play, parse } from './gateway.mjs';
-export function handler(auth,pool,origin='https://michellew.io'){
+export function handler(auth,pool,origin='https://michellew.io',key){
   if(origin!=='https://michellew.io' && !/^http:\/\/(localhost|127\.0\.0\.1):[0-9]{1,5}$/.test(origin))
     throw new RangeError('Invalid staging origin');
   return async request=>{
@@ -37,7 +37,7 @@ export function handler(auth,pool,origin='https://michellew.io'){
         rolcreatedb,rolreplication FROM pg_catalog.pg_roles login_role WHERE rolname=session_user AND session_user=current_user`);
       if(login?.rolname!=="arcade_verify_login" || login.rolinherit || !login.limited || login.rolsuper || login.rolbypassrls ||
           login.rolcreaterole || login.rolcreatedb || login.rolreplication) return reject(503);
-      return Response.json(await play(db,user.id,body),{headers});
+      return Response.json(await play(db,user.id,body,key),{headers});
     }catch(error){
       discard=!(error instanceof RangeError);
       throw error;
