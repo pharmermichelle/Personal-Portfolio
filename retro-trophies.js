@@ -1,4 +1,4 @@
-// Presentation only. Only existing server-issued badge IDs are eligible for a receipt.
+// Keep catalog IDs independent of the read-only account evidence below.
 window.arcadeCatalog = games => {
   const entries = [];
   const add = (id, name, category, rarity, goal, glyph, extra = {}) =>
@@ -71,4 +71,87 @@ window.arcadeCatalog = games => {
   for (const id of ['violet','jade','pearl','indigo'])
     add('secret-'+id,'Secret Discovery','Hidden','Legendary','A hidden challenge. Details stay sealed until discovery.','?');
   return entries;
+};
+
+// Project immutable account receipts into the catalog. No local preferences,
+// score submissions, generic daily play credits or inventory writes.
+window.arcadeEvidence = (badges, inventory, ledger) => {
+  const earned = new Map(), rules = new Map();
+  const unique = (rows, field, date) => {
+    const result = new Map();
+    for (const row of rows) {
+      const time = Date.parse(row[date]);
+      if (row[field] && Number.isFinite(time) && time < (result.get(row[field]) ?? Infinity))
+        result.set(row[field], time);
+    }
+    return result;
+  };
+  const official = unique(badges, 'badge_id', 'earned_at');
+  const items = unique(inventory, 'cosmetic_id', 'awarded_at');
+  const ordered = times => times.filter(Number.isFinite).sort((a,b)=>a-b);
+  function goal(id, detail, times, target=1, title) {
+    const dates = ordered(times);
+    rules.set(id, {detail, count:Math.min(target,dates.length), target, title});
+    if (dates.length >= target) earned.set(id, dates[target-1]);
+  }
+  const pair = ['acorn-complete','cheese-ten-levels'].map(id=>official.get(id));
+  goal('pair','Earn both mastery badges.',pair,2,'Double Agent');
+  goal('kit','Own the Rush helmet, hoodie and pants.',[5,10,15].map(n=>items.get('gear-rush-l'+String(n).padStart(2,'0'))),3,'Rink Captain');
+  goal('hats','Distinct hats in account inventory.',[...items].filter(([id])=>
+    id==='hat-cheese-wedge'||window.RetroGearWearables?.get(id)?.kind==='hat').map(([,t])=>t),3,'Mad Hatter');
+  goal('autumn','Earn the 2026 Thanksgiving Turkey Hat.',[items.get('event-thanksgiving-2026-hat')],1,'Harvest Hero');
+
+  const games = new Map([
+    ['acorn-ascent','Solve a new branch puzzle.'],
+    ['simon-says','Clear round 11 for a daily round credit.'],
+    ['heads-or-tails','Improve your daily best in a ten-flip run.'],
+    ['backyard-cornhole','Earn a tournament placement bonus.']
+  ]);
+  const sessions = new Map([...games.keys()].map(id=>[id,new Map()]));
+  const qualifies = {
+    'acorn-ascent':(key,ref)=>key==='level-clear:acorn-ascent' && /^level-(0[1-9]|10)$/.test(ref),
+    'simon-says':(key,ref)=>key==='simon_daily_round_v1' && /^simon-says:[0-9]{4}-[0-9]{2}-[0-9]{2}:(1[1-9]|[23][0-9]|40)$/.test(ref),
+    'heads-or-tails':(key,ref)=>key==='coin_daily_best_v1' && /^heads-or-tails:[0-9]{4}-[0-9]{2}-[0-9]{2}:([1-9]|10)$/.test(ref),
+    'backyard-cornhole':key=>/^cornhole_placement_v[12]$/.test(key)
+  };
+  const rows = new Map();
+  for (const row of ledger) {
+    const time = Date.parse(row.created_at);
+    if (row.id && Number.isFinite(time) && Number.isInteger(row.amount) && row.amount>0)
+      rows.set(row.id,{...row,time});
+  }
+  let xp=0, levelDate;
+  const branches=new Map(), cheese=new Set();
+  for (const row of [...rows.values()].sort((a,b)=>a.time-b.time)) {
+    const {game_id:id,source_key:key,source_ref:ref,time}=row;
+    xp+=row.amount;
+    if (xp>=800) levelDate ??= time; // Existing level 5 threshold
+    if (id==='cut-the-cheese' && key==='level-clear:cut-the-cheese') cheese.add(ref);
+    if (!games.has(id) || !qualifies[id](key,ref)) continue;
+    if (id==='acorn-ascent') branches.set(ref,time);
+    const day=new Date(time).toISOString().slice(0,10);
+    const days=sessions.get(id);
+    if (!days.has(day)) days.set(day,time);
+  }
+  goal('level-up','Account XP',[levelDate],1,'Level Headed');
+  Object.assign(rules.get('level-up'),{count:Math.min(800,xp),target:800});
+  for (const [id,count,detail] of [['acorn-complete',branches.size,'Distinct branches · Summit Tee'],
+    ['cheese-ten-levels',cheese.size,'Distinct levels · Wedge Hat']]) {
+    rules.set(id,{count:Math.min(10,count),target:10,detail});
+    if (official.has(id)) earned.set(id,official.get(id));
+  }
+  const first=[];
+  for (const [id,detail] of games) {
+    const times=[...sessions.get(id).values()];
+    first.push(times[0]);
+    goal('debut-'+id,detail,times);
+    goal('return-'+id,detail+' Counted by UTC day.',times,2);
+  }
+  const qualifying='Qualifying clears in Acorn, Simon, Heads or Tails or Cornhole. See Debut rules.';
+  goal('first-game',qualifying,first,1,'Arcade Rookie');
+  goal('arcade-sampler',qualifying,first,3,'Arcade Scout');
+  goal('trial-acorn-ascent','Solve branch 10.',[branches.get('level-10')],1,'Crown Climber');
+  goal('trial-simon-says','Verified by a round 11+ sequence credit.',[earned.get('debut-simon-says')],1,'Echo Keeper');
+  goal('best-heads-or-tails','Beat a previous score on the same UTC day.',[earned.get('debut-heads-or-tails')],1,'Coin Sage');
+  return {earned,rules};
 };
