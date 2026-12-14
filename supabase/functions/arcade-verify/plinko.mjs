@@ -7,7 +7,7 @@ for (let row = 0; row < 8; row++) {
   }
 }
 const step = 1 / 120;
-function advance(ball) {
+function advance(ball,kicks) {
   ball.vy += 880 * step;
   ball.x += ball.vx * step;
   ball.y += ball.vy * step;
@@ -30,19 +30,23 @@ function advance(ball) {
     ball.vx -= 1.54 * speed * nx;
     ball.vy -= 1.54 * speed * ny;
     // Break a perfectly balanced impact at the crown of a peg.
-    if (Math.abs(ball.vx) < 15) ball.vx = randomInt(2) === 0 ? -30 : 30;
+    if (Math.abs(ball.vx) < 15) {
+      ball.vx = randomInt(2) === 0 ? -30 : 30;
+      kicks.push(ball.vx);
+    }
   }
 }
 
 // Server draws the launch velocity only after the aim has been committed.
 export function drop(x){
   const ball={x,y:22,vx:randomInt(2**32)/2**32*24-12,vy:0};
+  const launch=ball.vx,kicks=[];
   for(let steps=1;steps<=2400;steps++){
-    advance(ball);
+    advance(ball,kicks);
     if(ball.y>=344){
       const zone=Math.floor(ball.x/50);
       if(!Number.isFinite(values[zone])) break;
-      return {zone,points:values[zone],steps};
+      return {zone,points:values[zone],steps,launch,kicks};
     }
   }
   throw new RangeError('Unresolved drop');

@@ -541,6 +541,9 @@ function resumeTileProgress(){
  const k=tileSaveKey(),saved=readTileCheckpoint();if(!k||saved.state!=="ready")return;
  if(tileMoved&&!done&&!window.confirm("Replace your current board with the saved game?"))return;
  try{localStorage.removeItem(k)}catch(_){tileSaveNotice("Could not open the saved game. Please try again.");return}
+ if(challenge&&!localOnly){
+  localOnly=true;revision++;challenge.clear();arena.inert=false;$('reset').disabled=false;
+ }
  if(done)beginReward();
  tiles=saved.data.tiles.slice();score=saved.data.score;round=0;done=false;tileMoved=true;tileRunId=saved.data.runId;
  // No XP is granted on restore; the existing daily completion flow stays unchanged.
@@ -581,7 +584,9 @@ function initTileSave(){
  updateTileSaveControls();
 }
 
-function moveTile(dir){if(done)return;const m=slideTiles(tiles,dir);if(!m.changed)return;tileMoved=true;tiles=m.next;score+=m.gain;spawnTile();if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();if(tiles.includes(2048)){clearCompletedTileCheckpoint();finishSingle(score,"2048 reached!")}else if(!["left","right","up","down"].some(d=>slideTiles(tiles,d).changed)){clearCompletedTileCheckpoint();finishSingle(score,"No moves left.")}else say("Keep merging tiles.");render2048()}
+function moveTile(dir){if(done||arena.inert)return;const m=slideTiles(tiles,dir);if(!m.changed)return;
+ if(challenge&&!localOnly)return submitMove(['left','right','up','down'].indexOf(dir));
+ tileMoved=true;tiles=m.next;score+=m.gain;spawnTile();if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(_){}}hud();if(tiles.includes(2048)){clearCompletedTileCheckpoint();finishSingle(score,"2048 reached!")}else if(!["left","right","up","down"].some(d=>slideTiles(tiles,d).changed)){clearCompletedTileCheckpoint();finishSingle(score,"No moves left.")}else say("Keep merging tiles.");render2048()}
 function render2048(){
  arena.classList.add("arena2048");
  arena.replaceChildren();
@@ -691,6 +696,12 @@ async function submitMove(input,restart=false){
    message=v.answer?(v.score>score?'Solved! ':'Round over. ')+'Word: '+v.answer+'.':
      input===undefined?'Ready to play.':game==='hangman'?(word.includes(input)?'Correct letter.':'Incorrect letter.'):
      'Try again. '+(3-guesses)+' guesses left.';
+  }else if(game==='2048'){
+   tiles=v.tiles;tileMoved=result.sequence>0;tileRunId=result.challenge;
+   nextRound=Number(result.completed);nextScore=v.score;render=render2048;
+   message=result.completed?(result.receipt.outcome.win?'2048 reached!':'No moves left.'):'Keep merging tiles.';
+   if(result.completed)clearCompletedTileCheckpoint();
+   if(nextScore>best){best=nextScore;try{localStorage.setItem(key,String(best))}catch(_){}}
   }else if(game==='mines'){
    reviewClues=v.open;flags=new Set(v.flags);mineSet=new Set(v.mines||[]);
    revealed=new Set(Object.keys(v.open).map(Number));
@@ -728,7 +739,7 @@ async function submitMove(input,restart=false){
    message=!done?'Your turn.':rounds.at(-1)==='X'?'You win!':rounds.at(-1)==='O'?'Computer wins.':'Draw.';
    render=game==='four'?renderFour:renderBoard;
   }
-  if(game==='mines' && result.completed){done=false;finishSingle(nextScore,message);}
+  if((game==='mines'||game==='2048') && result.completed){done=false;finishSingle(nextScore,message);}
   else if(input!==undefined && nextRound===round+1)add(nextScore-score,message);
   else{round=nextRound;score=nextScore;hud();say(message);}
   render();
@@ -743,7 +754,7 @@ async function submitMove(input,restart=false){
     ()=>submitMove(input,restart),playLocal);
  }
 }
-if(['ttt','memory','four','rps','cards','dice','mines','scramble','hangman'].includes(game))
+if(['ttt','memory','four','rps','cards','dice','mines','scramble','hangman','2048'].includes(game))
  challenge=window.reviewChallenge?.(gameIds[game],$('status'),playLocal);
 function reset(restart=false){if(game==='cornhole')resetToss();beginReward();epoch++;clearTimeout(reactionTimer);tiles=Array(16).fill(0);mineSet=new Set();revealed=new Set();flags=new Set();flagMode=false;words=[];reactionPhase="idle";if(game==="2048"){tileMoved=false;tileRunId=crypto.randomUUID();spawnTile();spawnTile()}if(game==="scramble"||game==="hangman"){words=shuffle(wordBank.slice()).slice(0,5);word=words[0];} round=0;score=0;done=false;landing=null;aim=0;power=50;board=Array(9).fill("");fourBoard=Array(42).fill("");resetDiceRound();used={};memoryCards=game==="memory"?shuffle([...symbols,...symbols]):[];flipped=[];matched=[];moves=0;if(game==="scramble"||game==="hangman")nextWord();if(game==="cards"){deck=shuffle(Array.from({length:52},(_,i)=>({rank:i%13+2,suit:["♠","♥","♦","♣"][Math.floor(i/13)]})));current=deck.pop()}hud();if(challenge&&!localOnly){arena.replaceChildren();void submitMove(undefined,restart);return}say((game==="ttt"||game==="four")?"Your turn.":"Ready to play.");({coin:renderCoin,cards:renderCards,rps:renderRps,ttt:renderBoard,cornhole:renderCornhole,dice:renderDice,memory:renderMemory,four:renderFour,simon:renderSimon,"2048":render2048,mines:renderMines,scramble:renderScramble,hangman:renderHangman,reaction:renderReaction})[game]()}
 $("reset").addEventListener("click",()=>{if(game==="cornhole"){if(!cornAuthInitialized||cornLoading)return;if(cornRunOwner==="guest")try{localStorage.removeItem("retro-cornhole-guest-v2")}catch(_){}const wasGuest=cornRunOwner==="guest";reset();if(wasGuest){cornRunOwner="guest";cornGuestSave()}return}if(challenge)localOnly=false;reset(true)});try{if(!globalThis.crypto?.getRandomValues)throw Error("Secure randomness unavailable.");reset();initTileSave();if(game==="cornhole"){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else setTimeout(()=>{if(!cornAuthInitialized&&!cornLoading){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else{cornAuthInitialized=true;cornRunOwner="guest";xpMessage("Account connection unavailable. Playing as guest; reload to reconnect.");renderCornhole()}}},5000)}}catch(e){say("Game could not start: "+e.message);$("reset").disabled=true}

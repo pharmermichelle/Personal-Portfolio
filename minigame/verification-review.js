@@ -45,6 +45,7 @@ if (['localhost','127.0.0.1'].includes(location.hostname) &&
         return data.session.access_token;
       };
       const token=await session();
+      if(generation!==version)throw Error('Session changed');
       const body={game};
       if(restart && last) body.restart=last.challenge;
       else if(input!==undefined){
@@ -54,7 +55,9 @@ if (['localhost','127.0.0.1'].includes(location.hostname) &&
         body,headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(6000)
       });
       await session();
-      if(error || !data?.challenge || data.game!==game ||
+      if(error || generation!==version || !data?.challenge || data.game!==game ||
+         typeof data.completed!=='boolean' || !Number.isInteger(data.sequence) || !data.view ||
+         (body.restart && (data.challenge===body.restart || data.sequence!==0)) ||
          (body.challenge && (data.challenge!==body.challenge || data.sequence!==body.sequence)) ||
          (data.completed && (data.receipt?.id!==data.challenge || !Number.isInteger(data.receipt.score))))
         throw Error('No confirmation');

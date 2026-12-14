@@ -56,17 +56,19 @@ function snake(s,input,elapsed) {
 }
 
 function plinko(s,input,elapsed) {
+  let replay;
   if(input===undefined){s.zones=[];s.ready=0;}
   else {
     range(input-11,329);
     requireValid(typeof input==='number' && elapsed>=s.ready);
-    const {zone,points,steps}=drop(input);
+    const {zone,points,steps,launch,kicks}=drop(input);
+    replay={launch,kicks,steps};
     s.ready=elapsed+Math.ceil(steps*1000/120);
     s.zones.push(zone);
     s.score+=points;
     if(s.zones.length===5) s.result={category:'five-drops',zones:s.zones};
   }
-  return {zones:s.zones,total:s.score,nextDropAfterMs:s.ready-elapsed};
+  return {zones:s.zones,total:s.score,replay,nextDropAfterMs:s.ready-elapsed};
 }
 
 function shuffle(size) {

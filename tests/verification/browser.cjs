@@ -13,8 +13,8 @@ module.exports=async(admin,a,b,only,key,hosted)=>{
  const api=hosted?hosted(tokens):handler(auth,pool,'http://localhost:8181',key);
  const browser=await chromium.launch({executablePath:process.env.RETRO_TEST_CHROMIUM});
  try{
- for(const scenario of only.length?only:['ttt','memory','snake','four','rps','cards','dice','mines','hangman','scramble','perfect','slow','offline']){
-  const mode=({slow:'snake',offline:'ttt',perfect:'memory'})[scenario]||scenario;
+ for(const scenario of only.length?only:['ttt','memory','snake','four','rps','cards','dice','mines','hangman','scramble','perfect','slow','offline','2048','checkpoint','plinko']){
+  const mode=({checkpoint:'2048',slow:'snake',offline:'ttt',perfect:'memory'})[scenario]||scenario;
   const page=await browser.newPage({viewport:{width:mode==='ttt'?320:390,height:840},hasTouch:true,isMobile:true});
   page.setDefaultTimeout(hosted?15000:5000);
   const errors=[],timings=[];
@@ -45,6 +45,11 @@ module.exports=async(admin,a,b,only,key,hosted)=>{
       timings.push(performance.now()-start);
       if(res.status!==200)throw Error('handler '+res.status+' '+mode);
       latest=await res.json();
+      if(scenario==='2048' && latest.sequence===0){
+        latest.view.tiles=[1024,1024,...Array(14).fill(0)];
+        await admin.query("update arcade_verify.active set state=jsonb_set(state,'{tiles}',$1::jsonb),response=$2 where challenge=$3",
+          [JSON.stringify(latest.view.tiles),latest,latest.challenge]);
+      }
       if(scenario==='perfect' && latest.sequence===0){
         const deck=Array.from({length:16},(_,i)=>Math.floor(i/2));
         await admin.query("update arcade_verify.active set state=jsonb_set(state,'{deck}',$1::jsonb) where challenge=$2",[JSON.stringify(deck),latest.challenge]);
@@ -53,8 +58,9 @@ module.exports=async(admin,a,b,only,key,hosted)=>{
       return route.fulfill({json:latest});
     }
     if(u.pathname==='/minigame/verification-review.js')return route.fulfill({path:'.'+u.pathname});
+    if(mode==='plinko' && u.pathname==='/minigame/review/game.js')return route.fulfill({path:'minigame/plinko/game.js'});
     if(req.resourceType()!=='document')return route.abort();
-    const path=mode==='snake'?'grass-snake':'retro-classics';
+    const path=mode==='snake'?'grass-snake':mode==='plinko'?'plinko':'retro-classics';
     let body=fs.readFileSync('minigame/'+path+'/index.html','utf8');
     if(mode==='snake'){
       const end=body.lastIndexOf('})();');
@@ -68,7 +74,17 @@ module.exports=async(admin,a,b,only,key,hosted)=>{
     await confirmed();
   };
   await page.goto('http://localhost:8181/minigame/review/index.html?verify=local&game='+mode);
-  if(mode==='snake'){
+  if(mode==='plinko'){
+    await confirmed();
+    for(let i=1;i<=5;i++){
+      await page.locator('#action').tap();
+      await page.waitForFunction(n=>document.querySelector('#board').getAttribute('aria-disabled')==='false' ||
+        (n===5 && document.querySelector('#verification').textContent.includes('Verified in test')),i,{timeout:12000});
+      assert.equal(latest.sequence,i);
+      assert.equal(Number(await page.locator('#total').textContent()),latest.view.total);
+      assert.equal(await page.locator('.hit').count(),1);
+    }
+  }else if(mode==='snake'){
     await page.clock.install();
     await page.clock.pauseAt(await page.evaluate(()=>Date.now()+300));
     await page.locator('#start').click();
@@ -109,7 +125,23 @@ module.exports=async(admin,a,b,only,key,hosted)=>{
       await page.close();continue;
     }
     await confirmed();
-    if(scenario==='perfect'){
+    if(scenario==='checkpoint'){
+      await page.evaluate(()=>{
+        const key='retro-2048-checkpoint-v1:test-0';
+        localStorage.setItem(key,JSON.stringify({version:1,score:0,tiles:[2,2,...Array(14).fill(0)],runId:crypto.randomUUID()}));
+        updateTileSaveControls();
+      });
+      await page.locator('#tile-resume').click();
+      assert.match(await page.locator('#verification').textContent(),/Unverified/);
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await page.locator('#score').textContent(),'4');
+      assert.equal(latest.sequence,0);
+      console.log('PASS local checkpoint stays unverified');await page.close();continue;
+    }else if(mode==='2048'){
+      await click('.tile-controls2048 button');
+      assert.equal(latest.receipt.score,2048);
+      assert.ok(latest.receipt.outcome.win);
+    }else if(scenario==='perfect'){
       for(let i=0;i<16;i++)await click('button[aria-label^="Card '+(i+1)+':"]');
       assert.equal(latest.receipt.outcome.perfect,true);
       assert.equal(latest.receipt.score,800);
@@ -176,7 +208,7 @@ module.exports=async(admin,a,b,only,key,hosted)=>{
   if(!hosted)assert.equal((await admin.query('select score from arcade_verify.results where owner=$1 and id=$2',[a,latest.challenge])).rows[0].score,latest.receipt.score);
   await page.evaluate(i=>window.change(i),scenario==='perfect'?-1:1);
   assert.match(await page.locator('#verification').textContent(),/Unverified/);
-  if(mode!=='snake')assert.equal(await page.locator('#score').textContent(),'0');
+  if(mode!=='snake')assert.equal(await page.locator(mode==='plinko'?'#total':'#score').textContent(),'0');
   assert.deepEqual(errors,[]);
   timings.sort((x,y)=>x-y);
   console.log(mode,timings.length,'requests',hosted?'hosted proxy':'local handler','p50/p95 ms',
