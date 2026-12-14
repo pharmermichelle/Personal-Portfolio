@@ -10,22 +10,26 @@ window.cardPress = (games,portrait) => {
   function invalidate(){
     version++;file=null;
     canvas.hidden=true;
+    canvas.removeAttribute('aria-label');
     ctx.clearRect(0,0,canvas.width,canvas.height);
     $('card-save').disabled=$('card-share').disabled=true;
     note.textContent='Preview your selections before sharing.';
   }
   function update(changes){
+    // Returning from a download refreshes game stats. Only a changed, selected
+    // field should invalidate an already reviewed image.
+    const dirty=Object.keys(changes).some(id=>$('card-'+id).checked&&
+      JSON.stringify(data[id])!==JSON.stringify(changes[id]));
     Object.assign(data,changes);
     for(const field of options){
       const control=$('card-'+field);
       control.disabled=!data[field];
       if(control.disabled)control.checked=false;
     }
-    invalidate();
+    if(dirty)invalidate();
   }
   function reset(){
-    data={};controls.reset();update({});
-    canvas.removeAttribute('aria-label');
+    invalidate();data={};controls.reset();update({});
   }
   controls.onchange=invalidate;
   function line(text,x,y,size,color='#fff5da',width=920){

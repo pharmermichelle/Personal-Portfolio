@@ -36,6 +36,7 @@
     ["Higher or Lower", "higher-or-lower", "minigame/retro-classics/index.html?game=cards"],
     ["Rock Paper Scissors", "rock-paper-scissors", "minigame/retro-classics/index.html?game=rps"],
     ["Tic-Tac-Toe", "tic-tac-toe", "minigame/retro-classics/index.html?game=ttt"],
+    ["Plinko", "plinko", "minigame/plinko/index.html"],
     ["Backyard Cornhole", "backyard-cornhole", "minigame/retro-classics/index.html?game=cornhole"]
   ];
   const studio=window.costumeStudio(renderAvatar);
@@ -442,7 +443,7 @@
       window.dispatchEvent(new Event("retro-arcade-avatar-updated"));
       setRewardStatus(item.title+" outfit updated.");
     }catch(error){
-      setRewardStatus("Could not update hockey outfit: "+(error.message||"Please try again."));
+      if(user?.id===account)setRewardStatus("Could not update hockey outfit. Try again.");
     }finally{gearPending=false;renderGearWardrobe();}
   }
   async function equipAcornShirt() {
@@ -460,7 +461,7 @@
         if(error)throw error;
       }
       await loadRewards();
-    }catch(e){setRewardStatus("Could not update outfit: "+e.message);}
+    }catch(e){if(user?.id===id)setRewardStatus("Could not update outfit. Try again.");}
     finally{button.disabled=false;}
   }
   async function equipCheeseHat() {
@@ -478,7 +479,7 @@
         if(error)throw error;
       }
       await loadRewards();
-    }catch(e){setRewardStatus("Could not update hat: "+e.message);}
+    }catch(e){if(user?.id===id)setRewardStatus("Could not update hat. Try again.");}
     finally{button.disabled=false;}
   }
   async function loadProfile() {
@@ -558,7 +559,7 @@
     try{
       client=window.supabase.createClient(PROJECT_URL,ANON_KEY,{auth:{storageKey:"sb-dxemotgroklcjsbunspg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
       const {data,error}=await client.auth.getSession();
-      if(error && !/session missing|auth session missing/i.test(error.message||""))status("Account connection issue: "+error.message,"error");
+      if(error && !/session missing|auth session missing/i.test(error.message||""))status("Account connection issue. Please sign in again.","error");
       user=data?.session?.user||null;
       updateAuthUI();
       identity.account(user?.id);
@@ -585,12 +586,12 @@
           byId(label).textContent="LOCKED";
         }
         equippedShirt=false;shirtOwned=false;equippedHat=false;hatOwned=false;gearOwned=new Set();gearEquipped={};currentPlayerLevel=1;thanksgivingSeconds=0;renderGearWardrobe();renderAvatar();clearGameStats();
-          byId("player-level").textContent="—";byId("xp-text").textContent="Sign in for XP";
-          byId("badge-count").textContent="—";setRewardStatus("Sign in to view your rewards");
-          byId("equip-acorn-shirt").hidden=true;
-          byId("equip-cheese-hat").hidden=true;
-          byId("cheese-earned-badge").hidden=true;
-          byId("acorn-earned-badge").hidden=true;
+        byId("player-level").textContent="—";byId("xp-text").textContent="Sign in for XP";
+        byId("badge-count").textContent="—";setRewardStatus("Sign in to view your rewards");
+        byId("equip-acorn-shirt").hidden=true;
+        byId("equip-cheese-hat").hidden=true;
+        byId("cheese-earned-badge").hidden=true;
+        byId("acorn-earned-badge").hidden=true;
         user=next;updateAuthUI();
         if(user){void loadProfile().then(loadRewards);void loadGameStats(user.id);}
         },0);

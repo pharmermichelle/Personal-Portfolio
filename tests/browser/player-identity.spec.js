@@ -20,7 +20,7 @@ test('guide, private defaults and sealed challenges',async({page})=>{
   await page.locator('#tour-back').press('Space');
   for(let i=0;i<7;i++)await page.locator('#tour-next').press('Enter');
   await page.reload();
-  await expect(page.locator('#vault-total')).toContainText('0 / 155');
+  await expect(page.locator('#vault-total')).toContainText('0 / 159');
   await expect(page.locator('#guide')).not.toBeVisible();
   await expect(page.locator('#profile-public')).toBeDisabled();
   await page.locator('#vault-category').selectOption('Hidden');
@@ -52,6 +52,7 @@ test('identity controls reflow at enlarged sizes',async({page})=>{
     for(const percent of [125,200]){
       const overflow=await page.evaluate(size=>{
         document.documentElement.style.fontSize=size+'%';
+        if(document.documentElement.scrollWidth>innerWidth)return ['document',document.documentElement.scrollWidth];
         return [...document.querySelectorAll('.quest:not(dialog),.quest button,.quest select')].filter(el=>
           el.offsetWidth&&(el.getBoundingClientRect().right>innerWidth+1||el.offsetHeight<44)).map(el=>el.id);
       },percent);
@@ -114,4 +115,22 @@ test('card exports only opted fields, shares a PNG alone and never changes priva
   await page.evaluate(()=>window.logout());
   await expect(art).toBeHidden();
   await expect(page.locator('#card-share')).toBeDisabled();
+});
+
+test('a legacy public flag can be cleared without publishing any field',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('profiles: { username:', 'profiles: { is_public:true, username:')
+    .replace("let rows = table ===", `if(table==='profiles'&&update){
+      window.privacyWrite={update,owner:filters.get('id')===account.id};
+      return Promise.resolve(ok([update])).then(resolve,reject);
+    }
+    let rows = table ===`);
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile+'?public=true');
+  await page.locator('#tour-skip').click();
+  await expect(page.locator('#profile-public')).toBeDisabled();
+  await page.locator('#private-only').click();
+  await expect(page.locator('#privacy-status')).toHaveText('Private preference saved.');
+  expect(await page.evaluate(()=>window.privacyWrite)).toEqual({update:{is_public:false},owner:true});
 });
