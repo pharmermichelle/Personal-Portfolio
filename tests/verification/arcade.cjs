@@ -34,6 +34,7 @@ async function test(){
   assert.equal(snake(wrap,'R',190).body[0],0);
   const completed=[];
   for(const game of Object.keys(games)){
+    if(process.argv.length>2 && !process.argv.slice(2).includes(game))continue;
     const start=()=>play(one,a,{game});
     let r=await start();
     assert.deepEqual(await start(),r);
@@ -48,6 +49,27 @@ async function test(){
       assert.deepEqual(JSON.parse(JSON.stringify(r)),await play(two,a,req));
       return r.view;
     };
+    if(game==='2048'){
+      assert.equal(r.view.tiles.filter(Boolean).length,2);
+      await assert.rejects(play(one,a,request(4)),RangeError);
+      await admin.query(`update arcade_verify.active set state=jsonb_set(state,'{tiles}',
+        '[1024,1024,0,0,0,0,0,0,0,0,0,0,0,0,0,0]') where challenge=$1`,[r.challenge]);
+      await advance(0);
+      assert.equal(r.receipt.score,2048);
+      assert.equal(r.receipt.outcome.win,true);
+    }
+    if(game==='five-dice-challenge'){
+      await assert.rejects(play(one,a,request(32)),RangeError);
+      for(let i=32;i<=36;i++){
+        const first=await advance(0);
+        assert.equal((await advance(1)).dice[0],first.dice[0]);
+        await advance(0);
+        await assert.rejects(play(one,a,request(0)),RangeError);
+        if(i>32) await assert.rejects(play(one,a,request(32)),RangeError);
+        await advance(i);
+      }
+      assert.equal(r.receipt.score,Object.values(r.view.used).reduce((a,b)=>a+b,0));
+    }
     if(game==='grass-snake'){
       await assert.rejects(play(one,a,request('L')),RangeError);
       await assert.rejects(play(one,a,request('R'.repeat(257))),RangeError);
@@ -121,6 +143,7 @@ async function test(){
     await assert.rejects(play(one,a,request(0)),RangeError);
     completed.push(game);
   }
+  assert.ok(completed.length);
   const {rows}=await admin.query('select owner,game from arcade_verify.results');
   assert.equal(rows.length,completed.length);
   assert.ok(rows.every(row=>row.owner===a));
