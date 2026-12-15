@@ -29,6 +29,36 @@
       }
     }
   },
+  "/minigame/solitaire/index.html": {
+    "title": "Solitaire",
+    "canvas": false,
+    "profiles": {
+      "mid": {
+        "coldBytes": 1000000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "low": {
+        "coldBytes": 1000000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
   "/minigame/Revive-nature/revive-index.html": {
     "title": "Revive Nature",
     "canvas": false,
