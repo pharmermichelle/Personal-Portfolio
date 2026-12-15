@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plinko · Retro Game Hub</title>
+  <link rel="stylesheet" href="game.css">
+  <script defer src="/portfolio-analytics.js"></script>
+  <script defer src="../../retro-arcade-header.js" data-game-id="plinko" data-layout="scroll"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div><a href="../../retro-game-hub.html">← Retro Game Hub</a><h1>PLINKO</h1></div>
+    <button id="sound" aria-pressed="false" aria-label="Mute sound">Sound on</button>
+  </header>
+  <section aria-label="Scoreboard">
+    <div>Round<b id="round">1 / 5</b></div>
+    <div>Total<b id="total">0</b></div>
+    <div>Best<b id="best">0</b></div>
+  </section>
+  <small id="save">Personal best on this device and browser only</small>
+  <button id="board" aria-label="Drop ball" aria-describedby="help" data-retro-perf-action>
+    <svg viewBox="0 0 350 400" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1">
+          <stop stop-color="#100e32"/><stop offset=".65" stop-color="#37206c"/><stop offset="1" stop-color="#ce477e"/>
+        </linearGradient>
+        <linearGradient id="sun" x2="0" y2="1">
+          <stop stop-color="#ffbd58"/><stop offset="1" stop-color="#ff3079"/>
+        </linearGradient>
+        <pattern id="stars" width="97" height="83" patternUnits="userSpaceOnUse">
+          <path stroke="#b699ff" d="M14 22h4m-2-2v4M72 56h2M46 8h1"/>
+        </pattern>
+      </defs>
+      <rect width="350" height="400" fill="url(#sky)"/>
+      <rect width="350" height="330" fill="url(#stars)"/>
+      <circle cx="175" cy="298" r="74" fill="url(#sun)" opacity=".6"/>
+      <path stroke="#542161" stroke-width="5" d="M101 272h148m0 12H101m0 14h148m0 16H101"/>
+      <path fill="#1a1242" d="M0 235l61 66 31-20 68 51 68-35 20 10 65-68 37 36v125H0Z"/>
+      <path stroke="#9265fc" fill="#100e32" d="M0 286l48 33 19-10 94 37 100-29 29 4 60-32v111H0Z"/>
+      <path stroke="#8d78ca" stroke-dasharray="3 5" d="M0 45H350"/>
+      <g id="pegs"></g>
+      <g id="zones"></g>
+      <g id="ball">
+        <circle r="11" fill="#ffbc30" stroke="#26103f" stroke-width="2"/>
+        <circle r="8" fill="#ffe460"/><circle cx="-3" cy="-3" r="3" fill="white"/>
+      </g>
+    </svg>
+  </button>
+  <div>
+    <p role="status">Aim for 100 points!</p>
+    <button id="action">Drop ball</button>
+    <p id="help">Tap the board to drop at that spot, or aim with ← → and press Space or Enter. Add up five landings. Zones from left to right are 10, 30, 50, 100, 50, 30 and 10 points.</p>
+  </div>
+</main>
+<div data-retro-arcade-header-slot></div>
+</body>
+</html>

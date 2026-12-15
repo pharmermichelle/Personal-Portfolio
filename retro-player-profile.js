@@ -36,8 +36,12 @@
     ["Higher or Lower", "higher-or-lower", "minigame/retro-classics/index.html?game=cards"],
     ["Rock Paper Scissors", "rock-paper-scissors", "minigame/retro-classics/index.html?game=rps"],
     ["Tic-Tac-Toe", "tic-tac-toe", "minigame/retro-classics/index.html?game=ttt"],
+    ["Plinko", "plinko", "minigame/plinko/index.html"],
     ["Backyard Cornhole", "backyard-cornhole", "minigame/retro-classics/index.html?game=cornhole"]
   ];
+  const studio=window.costumeStudio(renderAvatar);
+  const cards=window.cardPress(GAMES,()=>outfitAvatarSVG(selected));
+  const identity=window.createIdentity(GAMES,studio,cards);
   const avatars = [
     {key:"chrome-byte", name:"Chrome Byte", type:"Friendly robot", color:"#b6e5fa", dark:"#5583b2", eyes:"#101b46"},
     {key:"zorp-scout", name:"Zorp Scout", type:"Three-eyed alien", color:"#89f6a5", dark:"#3b9f79", eyes:"#253454"},
@@ -88,15 +92,24 @@
   function outfitAvatarSVG(a,size){
     const base=avatarSVG(a,size);
     const wearable=window.RetroGearWearables;
-    return wearable ? wearable.inject(base,gearEquipped) : base;
+    const svg=wearable ? wearable.inject(base,gearEquipped) : base;
+    return studio.dress(svg,{...gearEquipped,hat:equippedHat||gearEquipped.hat,shirt:equippedShirt||gearEquipped.shirt});
   }
   function status(message, kind="") {
     const el=byId("save-status");
     el.textContent=message;
     el.className="save-status "+kind;
   }
+  let lastPortrait;
   function renderAvatar() {
-    byId("avatar-preview").innerHTML=outfitAvatarSVG(selected);
+    const portrait=outfitAvatarSVG(selected);
+    if(portrait!==lastPortrait)cards.invalidate();
+    lastPortrait=portrait;
+    byId("avatar-preview").innerHTML=portrait;
+    byId("look").innerHTML=byId("avatar-preview").innerHTML;
+    byId("look").setAttribute("aria-label",selected.name+" in "+byId("costume-set").selectedOptions[0].text);
+    const collectibles=window.RetroGearWearables?.items||[];
+    byId("owned-count").textContent=user?(gearOwned.size+Number(hatOwned)+Number(shirtOwned))+" / "+(collectibles.length+2)+" account pieces collected":"Sign in to see account gear.";
     byId("mini-portrait").innerHTML=outfitAvatarSVG(selected, "small");
     byId("avatar-preview").setAttribute("aria-label", selected.name+", full-body "+selected.type+(equippedHat?" wearing a cheese wedge hat":""));
     byId("avatar-name").textContent=selected.name;
@@ -187,9 +200,9 @@
       body.append(tr);
     }
   }
-  async function loadAccountXP(account) {
-    const {readAccountXP}=await import("./retro-xp-ledger.js?v=1");
-    const result=await readAccountXP(client,account,()=>user?.id===account);
+  async function loadAccountXP(account, evidence=false) {
+    const {readAccountXP}=await import("./retro-xp-ledger.js?v=2");
+    const result=await readAccountXP(client,account,()=>user?.id===account,evidence);
     if(result.error)throw result.error;
     return result;
   }
@@ -223,6 +236,11 @@
       if(Number.isFinite(v))scores.set(row.game_id,Math.max(v,scores.get(row.game_id)??-Infinity));
     }
     renderGames({activity,saves,xp,scores});
+    const known=GAMES.filter(([,id])=>Number(activity.get(id)?.active_seconds)>0);
+    known.sort((a,b)=>activity.get(b[1]).active_seconds-activity.get(a[1]).active_seconds);
+    const best=GAMES.find(([,id])=>scores.has(id));
+    cards.update({played:known.length?'Most played · '+known[0][0]:null,
+      best:best?best[0]+' · '+scores.get(best[1]):null});
     const ids=new Set([...activity.keys(),...saves.keys(),...xp.keys(),...scores.keys()]);
     const seconds=rawActivity.reduce((sum,row)=>sum+Math.max(0,Number(row.active_seconds)||0),0);
     byId("games-tracked").textContent=String(ids.size);
@@ -244,6 +262,8 @@
     if(marker)marker.textContent="Sign in to view your recorded activity and saves.";
   }
   function updateAuthUI() {
+    const year=new Date(user?.created_at).getUTCFullYear();
+    if(Number.isFinite(year))cards.update({year:"Member since "+year});
     byId("save-profile").disabled=!user;
     byId("save-name").disabled=!user;
     byId("sign-in-link").style.display=user?"none":"inline-flex";
@@ -272,7 +292,7 @@
     const account=user.id;
     try {
       const [xp,badges,inventory,equipped,thanksgiving]=await Promise.all([
-        loadAccountXP(account),
+        loadAccountXP(account,true),
         client.from("earned_badges").select("badge_id,earned_at").eq("user_id",account),
         client.from("player_inventory").select("cosmetic_id,awarded_at").eq("user_id",account),
         client.from("equipped_cosmetics").select("cosmetic_id,slot").eq("user_id",account),
@@ -296,8 +316,9 @@
       if(progress)progress.textContent=earnedThisLevel+" / "+neededForNext+" XP to next player level · "+acornXP+" Acorn XP · "+cheeseXP+" Cheese XP";
       const bar=byId("xp-progress-fill");
       if(bar)bar.style.width=Math.min(100,100*earnedThisLevel/neededForNext)+"%";
-      byId("badge-count").textContent=String((badges.data||[]).length);
-      byId("badge-note").textContent="Official account badges";
+      byId("badge-count").textContent=String(identity.rewards(badges.data||[],inventory.data||[],xp.data||[]));
+      byId("badge-note").textContent="Verified crests";
+      cards.update({level:"Level "+level+" · "+total+" XP"});
       const earned=(badges.data||[]).some(x=>x.badge_id==="acorn-complete");
       gearOwned=new Set((inventory.data||[]).map(x=>x.cosmetic_id).filter(id=>window.RetroGearWearables?.get(id)));
       thanksgivingSeconds=Number(thanksgiving.data?.eligible_seconds||0);
@@ -348,7 +369,7 @@
         cheeseClears+" / 10 distinct signed-in level clears toward Big Cheese.";
       setRewardStatus("Account rewards loaded • "+acornXP+" Acorn XP • "+cheeseXP+" Cheese XP • "+gearOwned.size+" progression cosmetics");
       renderAvatar();
-    }catch(e){setRewardStatus("Rewards unavailable: "+(e.message||"Try again")); }
+    }catch{if(user?.id===account)setRewardStatus("Rewards unavailable. Please retry.");}
   }
   function renderGearWardrobe(){
     const catalog=window.RetroGearWearables?.items||[];
@@ -424,7 +445,7 @@
       window.dispatchEvent(new Event("retro-arcade-avatar-updated"));
       setRewardStatus(item.title+" outfit updated.");
     }catch(error){
-      setRewardStatus("Could not update hockey outfit: "+(error.message||"Please try again."));
+      if(user?.id===account)setRewardStatus("Could not update hockey outfit. Try again.");
     }finally{gearPending=false;renderGearWardrobe();}
   }
   async function equipAcornShirt() {
@@ -442,7 +463,7 @@
         if(error)throw error;
       }
       await loadRewards();
-    }catch(e){setRewardStatus("Could not update outfit: "+e.message);}
+    }catch(e){if(user?.id===id)setRewardStatus("Could not update outfit. Try again.");}
     finally{button.disabled=false;}
   }
   async function equipCheeseHat() {
@@ -460,27 +481,32 @@
         if(error)throw error;
       }
       await loadRewards();
-    }catch(e){setRewardStatus("Could not update hat: "+e.message);}
+    }catch(e){if(user?.id===id)setRewardStatus("Could not update hat. Try again.");}
     finally{button.disabled=false;}
   }
   async function loadProfile() {
     if(!user)return;
-    const {data,error}=await client.from("profiles").select("username,avatar_key,is_public").eq("id",user.id).maybeSingle();
-    if(error){status("Couldn't load account profile: "+error.message,"error");return;}
+    const account=user.id;
+    const {data,error}=await client.from("profiles").select("username,avatar_key,is_public").eq("id",account).maybeSingle();
+    if(user?.id!==account)return;
+    if(error){status("Could not load the account profile.","error");return;}
     if(data){
       savedProfile={username:data.username||null,avatar_key:data.avatar_key||null,is_public:data.is_public===true};
+      cards.update({name:/^[A-Za-z0-9_]{3,24}$/.test(data.username||"")?data.username:null});
       if(data.username){byId("username").value=data.username;byId("display-name").textContent=data.username;}
       if(data.avatar_key){
         const found=avatars.find(a=>a.key===data.avatar_key);
         if(found){selected=found;renderAvatar();}
       }
-      byId("profile-public").checked=data.is_public===true;
+      byId("private-only").disabled=!savedProfile.is_public;
+      byId("privacy-status").textContent=savedProfile.is_public?"An earlier public preference is saved. Clear it to stay private.":"Private preference saved.";
       status("Your account is connected. Choose a character and save changes.");
-    }else status("Welcome! Choose your character and arcade name, then save to finish setting up.");
+    }else {byId("privacy-status").textContent="New profiles start private.";status("Welcome! Choose your character and arcade name, then save to finish setting up.");}
   }
   let savedProfile={username:null,avatar_key:null,is_public:false};
   async function saveProfile(part){
     if(!client||!user){status("Sign in to save your profile.","error");return;}
+    const account=user.id;
     const isName=part==="name";
     const btn=byId(isName?"save-name":"save-profile");
     const username=byId("username").value.trim();
@@ -488,22 +514,40 @@
     btn.disabled=true;
     status(isName?"Saving your arcade name…":"Saving your avatar…");
     try{
-      const changes=isName?{username,is_public:byId("profile-public").checked}:{avatar_key:selected.key};
+      const changes=isName?{username}:{avatar_key:selected.key};
       // Update only the chosen section; never overwrite unsaved changes in the other editor.
-      const {data,error}=await client.from("profiles").update(changes).eq("id",user.id).select("id");
+      const {data,error}=await client.from("profiles").update(changes).eq("id",account).select("id");
+      if(user?.id!==account)return;
       if(error)throw error;
       if(!data?.length){
-        const fallback={id:user.id,username:isName?username:(savedProfile.username||username),avatar_key:isName?(savedProfile.avatar_key||selected.key):selected.key,is_public:isName?byId("profile-public").checked:savedProfile.is_public};
+        const fallback={id:user.id,username:isName?username:(savedProfile.username||username),avatar_key:isName?(savedProfile.avatar_key||selected.key):selected.key,is_public:false};
         if(!/^[A-Za-z0-9_]{3,24}$/.test(fallback.username)){throw new Error("Choose a valid arcade name first, then save your avatar.");}
         const inserted=await client.from("profiles").upsert(fallback,{onConflict:"id"});
+        if(user?.id!==account)return;
         if(inserted.error)throw inserted.error;
         Object.assign(savedProfile,fallback);
       }else Object.assign(savedProfile,changes);
-      if(isName)byId("display-name").textContent=username;
+      if(isName){byId("display-name").textContent=username;cards.update({name:username});}
       status(isName?"Arcade name saved!":"Avatar saved! Your new character is ready for the arcade.","success");
-    }catch(e){status("Couldn't save: "+(e.message||"Please try again."),"error");}
+    }catch{if(user?.id===account)status("Could not save. Check the name and try again.","error");}
     finally{btn.disabled=!user;}
   }
+  byId("private-only").onclick=async()=>{
+    if(!user)return;
+    const account=user.id;
+    byId("private-only").disabled=true;
+    try{
+      const {data,error}=await client.from("profiles").update({is_public:false}).eq("id",account).select("is_public");
+      if(user?.id!==account)return;
+      if(error||data?.[0]?.is_public!==false)throw Error();
+      savedProfile.is_public=false;
+      byId("privacy-status").textContent="Private preference saved.";
+    }catch{
+      if(user?.id!==account)return;
+      byId("privacy-status").textContent="Could not confirm privacy. Please retry.";
+      byId("private-only").disabled=false;
+    }
+  };
   async function start(){
     setupOptions();renderGames();renderGearWardrobe();
     byId("save-profile").addEventListener("click",()=>saveProfile("avatar"));
@@ -513,13 +557,14 @@
     byId("equip-cheese-hat").addEventListener("click",equipCheeseHat);
     window.addEventListener("focus",()=>{if(user)void loadGameStats(user.id);});
     document.addEventListener("visibilitychange",()=>{if(!document.hidden&&user)void loadGameStats(user.id);});
-    if(!window.supabase || !window.supabase.createClient){status("Account connection is unavailable right now. Character preview still works.","error");return;}
+    if(!window.supabase || !window.supabase.createClient){identity.account();status("Account connection is unavailable right now. Character preview still works.","error");return;}
     try{
       client=window.supabase.createClient(PROJECT_URL,ANON_KEY,{auth:{storageKey:"sb-dxemotgroklcjsbunspg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
       const {data,error}=await client.auth.getSession();
-      if(error && !/session missing|auth session missing/i.test(error.message||""))status("Account connection issue: "+error.message,"error");
+      if(error && !/session missing|auth session missing/i.test(error.message||""))status("Account connection issue. Please sign in again.","error");
       user=data?.session?.user||null;
       updateAuthUI();
+      identity.account(user?.id);
       
       let revision=0;
       client.auth.onAuthStateChange((event,session)=>{
@@ -528,21 +573,33 @@
         if(current!==revision||event==="INITIAL_SESSION"&&!session?.user&&user)return;
         const next=session?.user||null;
         if(next?.id===user?.id)return;
+        user=null;updateAuthUI();
+        savedProfile={username:null,avatar_key:null,is_public:false};
+        byId("private-only").disabled=true;
+        byId("privacy-status").textContent="Sign in to check your saved preference.";
+        byId("username").value="";
+        selected=avatars[0];
+        identity.account(next?.id);
+        byId("badge-details").textContent="Complete all ten Acorn Ascent branches.";
+        byId("cheese-badge-details").textContent="Clear ten distinct Cut the Cheese levels.";
+        for(const [card,label] of [["acorn-shirt-card","acorn-shirt-state"],["cheese-hat-card","cheese-hat-state"]]){
+          byId(card).classList.remove("unlocked");
+          byId(card).classList.add("locked");
+          byId(label).textContent="LOCKED";
+        }
+        equippedShirt=false;shirtOwned=false;equippedHat=false;hatOwned=false;gearOwned=new Set();gearEquipped={};currentPlayerLevel=1;thanksgivingSeconds=0;renderGearWardrobe();renderAvatar();clearGameStats();
+        byId("player-level").textContent="—";byId("xp-text").textContent="Sign in for XP";
+        byId("badge-count").textContent="—";setRewardStatus("Sign in to view your rewards");
+        byId("equip-acorn-shirt").hidden=true;
+        byId("equip-cheese-hat").hidden=true;
+        byId("cheese-earned-badge").hidden=true;
+        byId("acorn-earned-badge").hidden=true;
         user=next;updateAuthUI();
         if(user){void loadProfile().then(loadRewards);void loadGameStats(user.id);}
-        else{
-          equippedShirt=false;shirtOwned=false;equippedHat=false;hatOwned=false;gearOwned=new Set();gearEquipped={};currentPlayerLevel=1;thanksgivingSeconds=0;renderGearWardrobe();renderAvatar();clearGameStats();
-          byId("player-level").textContent="—";byId("xp-text").textContent="Sign in for XP";
-          byId("badge-count").textContent="—";setRewardStatus("Sign in to view your rewards");
-          byId("equip-acorn-shirt").hidden=true;
-          byId("equip-cheese-hat").hidden=true;
-          byId("cheese-earned-badge").hidden=true;
-          byId("acorn-earned-badge").hidden=true;
-        }
         },0);
       });
       if(user){await Promise.all([loadProfile(),loadRewards(),loadGameStats(user.id)]);}
-    }catch(e){status("Account service unavailable. You can still preview every avatar.","error");}
+    }catch(e){if(!user)identity.account();status("Account service unavailable. You can still preview every avatar.","error");}
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true}); else void start();
 })();

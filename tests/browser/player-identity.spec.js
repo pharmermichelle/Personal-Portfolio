@@ -1,0 +1,272 @@
+const {test,expect}=require('./fixtures');
+const fs=require('node:fs');
+const path=require('node:path');
+const profile='/retro-player-profile.html';
+
+async function signedIn(page){
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('earned_badges: []',"earned_badges: [{badge_id:'acorn-complete',earned_at:'2026-05-11T12:00Z'}]")
+    .replace('const subscribers =', "window.logout=()=>{localStorage.removeItem(sessionKey);emit('SIGNED_OUT')};const subscribers =");
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+}
+
+test('guide, private defaults and sealed challenges',async({page})=>{
+  await page.goto(profile);
+  await expect(page.locator('#tour-heading')).toBeFocused();
+  await page.locator('#tour-next').press('Enter');
+  await page.locator('#tour-back').press('Space');
+  for(let i=0;i<7;i++)await page.locator('#tour-next').press('Enter');
+  await page.reload();
+  await expect(page.locator('#vault-total')).toContainText('0 / 159');
+  await expect(page.locator('#guide')).not.toBeVisible();
+  await expect(page.locator('#profile-public')).toBeDisabled();
+  await page.locator('#vault-category').selectOption('Hidden');
+  await expect(page.locator('#trophies article')).toHaveCount(4);
+  await expect(page.locator('#trophies button')).toHaveCount(0);
+  await page.locator('#replay-guide').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#replay-guide')).toBeFocused();
+});
+
+test('server badge, title and local pin survive reload and clear on sign out',async({page})=>{
+  await signedIn(page);
+  await page.locator('#vault-mode').selectOption('recent');
+  await page.getByRole('button',{name:'Feature Oakward Bound',exact:true}).click();
+  await page.locator('#vault-title').selectOption('acorn-complete');
+  await page.reload();
+  await expect(page.locator('#pins')).toContainText('Oakward Bound');
+  await expect(page.locator('#identity-title')).toHaveText('Keeper of the Oak');
+  await page.evaluate(()=>window.logout());
+  await expect(page.locator('#identity-title')).toHaveText('Arcade Adventurer');
+  await expect(page.locator('#pins')).not.toContainText('Oakward Bound');
+});
+
+test('identity controls reflow at enlarged sizes',async({page})=>{
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  for(const width of [320,390,1200]){
+    await page.setViewportSize({width,height:760});
+    for(const percent of [125,200]){
+      const overflow=await page.evaluate(size=>{
+        document.documentElement.style.fontSize=size+'%';
+        if(document.documentElement.scrollWidth>innerWidth)return ['document',document.documentElement.scrollWidth];
+        return [...document.querySelectorAll('.quest:not(dialog),.quest button,.quest select')].filter(el=>
+          el.offsetWidth&&(el.getBoundingClientRect().right>innerWidth+1||el.offsetHeight<44)).map(el=>el.id);
+      },percent);
+      expect(overflow,width+' at '+percent).toEqual([]);
+    }
+  }
+});
+
+test('costumes fit every character and respect equipped account gear',async({page})=>{
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('player_inventory: []',"player_inventory: [{cosmetic_id:'gear-rush-l01'}]")
+    .replace('equipped_cosmetics: []',"equipped_cosmetics: [{cosmetic_id:'gear-rush-l01',slot:'hat'}]");
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await expect(page.getByRole('combobox',{name:'Headwear'})).toBeDisabled();
+  await page.locator('#costume-set').selectOption('mage');
+  await expect(page.locator('#look svg')).toHaveCount(1);
+  await page.reload();
+  await expect(page.locator('#costume-set')).toHaveValue('mage');
+  await expect(page.getByRole('combobox',{name:'Headwear'})).toBeDisabled();
+  expect(await page.evaluate(()=>{
+    for(const b of document.querySelectorAll('.avatar-option')){
+      b.click();
+      if(!document.querySelector('#look svg')||document.querySelector('#look').innerHTML.includes('undefined'))return false;
+    }
+    return document.querySelectorAll('.avatar-option').length===9;
+  })).toBe(true);
+});
+
+test('card exports only opted fields, shares a PNG alone and never changes privacy',async({page,isMobile})=>{
+  await signedIn(page);
+  await expect(page.locator('#card-level')).toBeEnabled();
+  await expect(page.locator('#card-name')).toBeDisabled();
+  await page.locator('#card-create').press('Enter');
+  await expect(page.locator('#card-save')).toBeEnabled({timeout:12000});
+  const art=page.locator('#card-art');
+  await expect(art).toBeVisible();
+  await page.locator('#costume-set').selectOption('');
+  await expect(art).toBeVisible();
+  await page.locator('#costume-set').selectOption('knight');
+  await expect(art).toBeHidden();
+  const preview=page.locator('#card-create');
+  await preview.evaluate(b=>b.scrollIntoView({block:'center',behavior:'instant'}));
+  if(isMobile)await preview.tap();
+  else await preview.click();
+  await expect(art).toBeVisible();
+  await expect(art).not.toHaveAccessibleName(/XP|player@example|Test Player|00000000/);
+  await page.locator('#card-level').check();
+  await expect(art).toBeHidden();
+  for(const height of [1080,1920,1440]){
+    await page.locator('#card-size').selectOption(String(height));
+    await preview.press('Enter');
+    await expect(art).toHaveAccessibleName(/Level 1 · 2 XP/);
+    const download=page.waitForEvent('download');
+    await page.locator('#card-save').click();
+    const png=fs.readFileSync(await (await download).path());
+    expect(png.toString('ascii',1,4)).toBe('PNG');
+    expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([1080,height]);
+  }
+  await page.evaluate(()=>{
+    Object.defineProperties(navigator,{
+      canShare:{value:()=>true},share:{value:async data=>{window.shared=[Object.keys(data),data.files[0].type];}}
+    });
+  });
+  await page.locator('#card-share').click();
+  expect(await page.evaluate(()=>window.shared)).toEqual([['files'],'image/png']);
+  await expect(page.locator('#profile-public')).toBeDisabled();
+  await page.evaluate(()=>window.logout());
+  await expect(art).toBeHidden();
+  await expect(page.locator('#card-share')).toBeDisabled();
+});
+
+test('a legacy public flag can be cleared without publishing any field',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('profiles: { username:', 'profiles: { is_public:true, username:')
+    .replace("let rows = table ===", `if(table==='profiles'&&update){
+      window.privacyWrite={update,owner:filters.get('id')===account.id};
+      return Promise.resolve(ok([update])).then(resolve,reject);
+    }
+    let rows = table ===`);
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile+'?public=true');
+  await page.locator('#tour-skip').click();
+  await expect(page.locator('#profile-public')).toBeDisabled();
+  await page.locator('#private-only').click();
+  await expect(page.locator('#privacy-status')).toHaveText('Private preference saved.');
+  expect(await page.evaluate(()=>window.privacyWrite)).toEqual({update:{is_public:false},owner:true});
+});
+
+test('dated receipts unlock exactly the supported crests and ignore duplicate and generic credits', async({page})=>{
+  await page.goto(profile);
+  const result=await page.evaluate(()=>{
+    const day='2026-11-26T14:00:00Z', next='2026-11-27T14:00:00Z';
+    const badges=['acorn-complete','cheese-ten-levels','rank-1'].map(badge_id=>({badge_id,earned_at:day}));
+    const gear=['gear-rush-l05','gear-rush-l10','gear-rush-l15','event-thanksgiving-2026-hat','hat-cheese-wedge']
+      .map(cosmetic_id=>({cosmetic_id,awarded_at:day}));
+    const rows=[];
+    for(const created_at of [day,next]){
+      const date=created_at.slice(0,10);
+      for(const [game_id,source_key,source_ref] of [
+        ['acorn-ascent','level-clear:acorn-ascent',created_at===day?'level-01':'level-10'],
+        ['simon-says','simon_daily_round_v1','simon-says:'+date+':11'],
+        ['heads-or-tails','coin_daily_best_v1','heads-or-tails:'+date+':7'],
+        ['backyard-cornhole','cornhole_placement_v2',crypto.randomUUID()]
+      ])rows.push({game_id,source_key,source_ref,created_at,id:String(rows.length+1),amount:1});
+    }
+    const generic={id:'9',created_at:day,game_id:'heads-or-tails',source_key:'classic_daily_play_v1',amount:792};
+    const partial=window.arcadeEvidence([],[gear[0],gear[0]],[generic,generic]);
+    const full=window.arcadeEvidence(badges,gear,[...rows.reverse(),generic,...rows]);
+    return [partial.earned.size,partial.rules.get('hats').count,full.earned.size,full.earned.has('rank-1'),
+      full.earned.get('first-game'),full.earned.get('level-up'),full.earned.get('return-acorn-ascent')];
+  });
+  const next=Date.parse('2026-11-27T14:00:00Z');
+  expect(result).toEqual([0,1,20,false,Date.parse('2026-11-26T14:00:00Z'),next,next]);
+});
+
+test('account progress, one-time celebration and titles stay scoped on account change',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('const account =', 'let account =')
+    .replace('const subscribers =',`window.switchAccount=()=>{
+      account={...account,id:'00000000-0000-4000-8000-000000000002'};
+      emit('SIGNED_IN');
+    };const subscribers =`)
+    .replace("let rows = table === 'game_saves' ? [] : data[table];",`
+      let rows=table==='game_saves'?[]:data[table];
+      if(table==='xp_ledger') rows=filters.get('user_id')?.endsWith('001')?
+        [{id:'1',game_id:'acorn-ascent',source_key:'level-clear:acorn-ascent',source_ref:'level-10',
+          amount:20,created_at:'2026-12-01T12:00Z'}]:[];
+    `);
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await expect(page.locator('#badge-count')).toHaveText('3');
+  await expect(page.locator('#trophies')).toContainText('In progress · 1 / 3');
+  await expect(page.locator('#unlock-news')).toContainText('First Game');
+  await expect(page.locator('#unlock-news')).toHaveCSS('animation-name','none');
+  await page.locator('#unlock-news button').click();
+  await expect(page.locator('#trophies article')).toHaveCount(3);
+  await page.locator('#vault-title').selectOption('trial-acorn-ascent');
+  await page.reload();
+  await expect(page.locator('#identity-title')).toHaveText('Crown Climber');
+  await expect(page.locator('#unlock-news')).toBeEmpty();
+  await page.evaluate(()=>{
+    const key=Object.keys(localStorage).find(k=>k.startsWith('arcade.cabinet.'));
+    localStorage.setItem(key,JSON.stringify({seen:true,pins:['rank-1'],title:'rank-1',earned:['rank-1']}));
+  });
+  await page.reload();
+  await expect(page.locator('#badge-count')).toHaveText('3');
+  await expect(page.locator('#pins')).not.toContainText('Arcade Royalty');
+  await page.evaluate(()=>window.switchAccount());
+  await expect(page.locator('#badge-count')).toHaveText('0');
+  await expect(page.locator('#vault-title option')).toHaveCount(1);
+  await expect(page.locator('#unlock-news')).toBeEmpty();
+  await expect(page.locator('#profile-public')).toBeDisabled();
+});
+
+test('mastery needs distinct dated evidence and the exact Cornhole closing throw',async({page})=>{
+  await page.goto(profile);
+  const result=await page.evaluate(()=>{
+    const first='2026-12-01T12:00:00.000123Z', second='2026-12-02T12:00:00.000123Z';
+    const run=crypto.randomUUID(), other=crypto.randomUUID();
+    let serial=0;
+    const receipt=(game_id,source_key,source_ref,amount,created_at=first)=>
+      ({game_id,source_key,source_ref,amount,created_at,id:String(++serial)});
+    const pong=receipt('neon-pong','neon-pong:win','match',10);
+    const snake=receipt('grass-snake','grass-snake:survival','second-00010',1);
+    const coin=n=>receipt('heads-or-tails','coin_daily_best_v1','heads-or-tails:2026-12-01:'+n,1);
+    const simon=(n,date)=>receipt('simon-says','simon_daily_round_v1','simon-says:'+date.slice(0,10)+':'+n,1,date);
+    const place=(ref,n,date)=>receipt('backyard-cornhole','cornhole_placement_v2',ref,n,date);
+    const close=(ref,n,date)=>receipt('backyard-cornhole','cornhole_points_v2',ref+':48',n,date);
+    const branches=Array.from({length:5},(_,i)=>receipt('acorn-ascent','level-clear:acorn-ascent','level-0'+(i+1),2*(i+1)));
+    const gold=place(run,10,first);
+    const partial=[pong,snake,coin(7),simon(11,first),simon(12,first),simon(12,second),
+      gold,gold,{...gold,id:'copy'},close(other,12,first),close(run,12,first.replace('123','124')),
+      close(run,10,first),...branches.slice(0,4),branches[0]];
+    const before=window.arcadeEvidence([],[],partial);
+    const full=window.arcadeEvidence([],[{cosmetic_id:'cornhole-champion-shirt',awarded_at:first}],
+      [...partial,coin(8),simon(20,second),place(other,10,second),close(run,11,first),
+        place(crypto.randomUUID(),4,'2026-12-03T12:00:00Z'),branches[4]].reverse());
+    const ids=['secret-violet','secret-jade','secret-pearl','secret-indigo','trial-heads-or-tails',
+      'trial-backyard-cornhole','best-simon-says','best-backyard-cornhole'];
+    return [ids.some(id=>before.earned.has(id)),ids.every(id=>full.earned.has(id)),
+      before.rules.get('trial-heads-or-tails').count,full.earned.get('secret-indigo'),
+      full.earned.has('trial-neon-pong'),full.earned.has('trial-grass-snake')];
+  });
+  expect(result).toEqual([false,true,7,Date.parse('2026-12-02T12:00:00.000123Z'),false,false]);
+});
+
+test('secret title, reveal, announcement and featured badge clear with the session',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('player_inventory: []',"player_inventory: [{cosmetic_id:'cornhole-champion-shirt',awarded_at:'2026-12-01T12:00Z'}]")
+    .replace('const subscribers =', "window.logout=()=>{localStorage.removeItem(sessionKey);emit('SIGNED_OUT')};const subscribers =");
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await expect(page.locator('#unlock-news')).toContainText('Five to Glory');
+  await page.locator('#vault-category').selectOption('Hidden');
+  await expect(page.locator('#trophies')).not.toContainText('Double Crown');
+  await page.getByRole('button',{name:'Feature Five to Glory',exact:true}).click();
+  await page.locator('#vault-title').selectOption('secret-pearl');
+  await page.reload();
+  await expect(page.locator('#identity-title')).toHaveText('Tournament Champion');
+  await expect(page.locator('#pins')).toContainText('Five to Glory');
+  await expect(page.locator('#unlock-news')).toBeEmpty();
+  await page.locator('#vault-category').selectOption('Hidden');
+  await page.evaluate(()=>window.logout());
+  await expect(page.locator('#trophies')).not.toContainText('Five to Glory');
+  await expect(page.locator('#pins')).not.toContainText('Five to Glory');
+  await expect(page.locator('#vault-title option')).toHaveCount(1);
+  await expect(page.locator('#profile-public')).toBeDisabled();
+});

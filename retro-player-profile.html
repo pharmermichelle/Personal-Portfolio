@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex,nofollow">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
   <meta name="description" content="Create your original retro arcade avatar, customize your player profile, and see what's coming for game achievements and rewards.">
@@ -9,7 +10,12 @@
   <link rel="stylesheet" href="retro-player-profile.css?v=20261123-gear-categories2">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
   <script defer src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
-  <script defer src="retro-player-profile.js?v=20261127-shared-xp"></script>
+  <link rel="stylesheet" href="retro-identity.css?v=1">
+  <script defer src="retro-trophies.js?v=3"></script>
+  <script defer src="retro-costumes.js?v=1"></script>
+  <script defer src="retro-player-card.js?v=1"></script>
+  <script defer src="retro-identity.js?v=3"></script>
+  <script defer src="retro-player-profile.js?v=20261214b"></script>
   <script defer src="/portfolio-analytics.js"></script>
   <meta name="theme-color" content="#120B2B">
   <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
@@ -46,11 +52,27 @@
       <div class="style-stamp" aria-hidden="true">80s<br>COLOR<br>CLUB ★</div>
     </div>
 
-    <div class="announcement" role="status" id="feature-notice">
-      <span class="announcement-icon">✦</span>
-      <span><strong>Player Profile • First Release</strong> — Your avatar, username, and privacy setting can be saved now. Acorn Ascent earns verified branch XP; Cut the Cheese can now earn guarded level XP. Your account rewards and records appear below. Leaderboards are still being integrated.</span>
-    </div>
-
+    <section class="quest" aria-labelledby="identity-title">
+      <small>PLAYER GUILD   /   PRIVATE</small>
+      <h2 id="identity-title">Arcade Adventurer</h2>
+      <div id="pins" class="quest-row"></div>
+      <div id="unlock-news" role="status" aria-live="polite"></div>
+      <p id="vault-note">Showcase choices stay in this browser for this player.</p>
+      <div class="quest-row"><a class="shine" href="#trophy-room">Trophy Room</a><a href="#studio">Dress up</a><a href="#wardrobe">Wardrobe</a>
+        <a href="#card-press">Player card</a><a href="#privacy">Privacy</a><button id="replay-guide">Replay tutorial</button></div>
+    </section>
+    <dialog id="guide" class="quest" aria-labelledby="tour-heading" aria-describedby="tour-copy">
+      <p id="tour-count" aria-live="polite"></p><h2 tabindex="-1" id="tour-heading" aria-describedby="tour-copy"></h2>
+      <p id="tour-copy"></p><div class="quest-row"><button id="tour-back">Back</button>
+        <button id="tour-next" class="shine">Next</button><button id="tour-skip">Skip</button></div>
+    </dialog>
+    <section id="privacy" class="quest">
+      <h2>Profile visibility</h2>
+      <p>Private by default. Public profiles are unavailable. Sharing a card sends only the image. Leaderboard consent is separate.</p>
+      <div class="quest-row"><button id="private-only" disabled>Save private setting</button>
+        <button id="profile-public" disabled>Public · Unavailable</button></div>
+      <p id="privacy-status" role="status">Sign in to check your saved preference.</p>
+    </section>
     <div class="dashboard">
       <section class="panel creator" aria-labelledby="creator-heading" id="character-creator">
         <div class="panel-title magenta">
@@ -63,7 +85,6 @@
           <div class="editor-body">
             <label class="field-label" for="username">Username <span>(3–24 letters, numbers, or underscores)</span></label>
             <input id="username" class="text-input" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="YourArcadeName" autocomplete="nickname" autocapitalize="none" spellcheck="false">
-            <label class="privacy-row" for="profile-public"><input type="checkbox" id="profile-public"><span><strong>Make my profile public</strong><small>Off by default. Public leaderboard opt-in will be separate when rankings launch.</small></span></label>
             <div class="creator-actions"><button id="save-name" class="button primary" type="button" disabled>Save Arcade Name <span aria-hidden="true">➜</span></button></div>
           </div>
         </details>
@@ -123,6 +144,15 @@
       </aside>
     </div>
 
+    <section id="studio" class="quest">
+      <small>ATELIER / 12 FREE LOOKS</small><h2>Mix your signature outfit</h2>
+      <p>These styles stay on this browser. Your equipped account gear takes priority in matching slots. Remove it in the wardrobe to try another look.</p>
+      <div class="studio-layout"><div id="look" role="img"></div><div>
+        <label>Matching set<select id="costume-set"></select></label>
+        <div class="quest-grid" id="costume-parts"></div>
+      </div></div>
+      <p id="owned-count"></p>
+    </section>
     <section id="wardrobe" class="panel wardrobe-section" aria-labelledby="wardrobe-heading">
       <div class="panel-title blue"><span id="wardrobe-heading">04 / THE WARDROBE</span><span>LEVELS • GAMES • EVENTS</span></div>
       <div class="wardrobe-intro"><div><h2>Earn it. Wear it. Show it off.</h2>
@@ -207,6 +237,42 @@
       </div>
     </section>
 
+    <section class="quest" id="trophy-room" aria-labelledby="vault-heading">
+      <small>COLLECTION   /   07</small><h2 id="vault-heading">Trophy Room</h2>
+      <p>Crests come from verified account records. Check each challenge for qualifying play. Unavailable challenges are previews.</p>
+      <div class="quest-row">
+        <label>Title<select id="vault-title"></select></label>
+        <label>Collection<select id="vault-mode"><option value="all">All badges</option><option value="recent">Earned · latest first</option><option value="locked">Locked</option><option value="featured">Featured</option></select></label>
+        <label>Category<select id="vault-category"><option value="">All categories</option></select></label>
+        <label>Rarity<select id="vault-rarity"><option value="">All rarities</option></select></label>
+      </div>
+      <p id="vault-total" role="status" tabindex="-1"></p><div class="quest-grid" id="trophies"></div>
+      <div class="quest-row"><button id="vault-prev">Previous</button><span id="vault-page"></span><button id="vault-next">Next</button></div>
+    </section>
+    <section class="quest" id="card-press">
+      <small>GUILD PRESS   /   LOCAL PNG</small><h2>Forge your player card</h2>
+      <p>Your current character and outfit appear automatically. Choose any extras. A shared image can be copied by others. Your profile stays private.</p>
+      <form id="card-options">
+        <div class="quest-grid">
+          <label>Format<select id="card-size"><option value="1080">Square</option><option value="1920">Portrait story</option><option value="1440">Character sheet</option></select></label>
+          <label>Favorite game<select id="card-favorite"><option value="">Omit favorite</option></select></label>
+        </div>
+        <div class="quest-row">
+          <label><input type="checkbox" id="card-name">Saved arcade name</label>
+          <label><input type="checkbox" id="card-title">Hero title</label>
+          <label><input type="checkbox" id="card-level">Level and XP</label>
+          <label><input type="checkbox" id="card-played">Most played by time</label>
+          <label><input type="checkbox" id="card-best">Verified best</label>
+          <label><input type="checkbox" id="card-year">Member year</label>
+          <label><input type="checkbox" id="card-badges">Featured badges</label>
+        </div>
+      </form>
+      <p>Unavailable details stay off the card. Leaderboard ranks are omitted without a verified account match.</p>
+      <div class="quest-row"><button id="card-create" class="shine">Preview card</button>
+        <button id="card-save" disabled>Download PNG</button><button id="card-share" disabled>Share card</button></div>
+      <p id="card-status" role="status"></p>
+      <canvas hidden id="card-art" role="img"></canvas>
+    </section>
     <div class="end-banner"><strong>READY, PLAYER YOU?</strong><span>Start a game, find a favorite, and make this arcade your own.</span><a href="retro-game-hub.html" class="button primary">Browse the Games ➜</a></div>
   </main>
   <footer class="site-footer"><span>© Michelle's Retro Game Hub • Original characters, original games.</span><a href="retro-game-hub.html">Back to Game Hub ↑</a></footer>

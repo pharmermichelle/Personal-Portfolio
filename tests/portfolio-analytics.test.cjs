@@ -6,6 +6,7 @@ const vm = require('node:vm');
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const exempt = {
+  "daycurrent.html": "Unlisted local-first task workspace; intentionally no analytics or external scripts.",
   "arcade-app/offline.html": "Service worker offline fallback, deliberately free of analytics.",
   "apps/public/index.html": "Separate React application; not a root static-site runtime entry.",
   "gaming/client-sites/boomwave/index.html": "Client-site example; separate owner/consent decision.",
@@ -73,6 +74,17 @@ test('UTM attribution and allowlisted event fields', () => {
   assert.equal(h.window.dataLayer.length,count);
 });
 
+test('both new Hub games can emit selection events', () => {
+  const h = harness('https://michellew.io/retro-game-hub.html');
+  h.run();
+  for (const game_id of ['plinko', 'solitaire']) {
+    h.window.portfolioAnalytics('game_select', { game_id });
+    const event = h.window.dataLayer.at(-1);
+    assert.equal(event[1], 'game_select');
+    assert.equal(event[2].game_id, game_id);
+  }
+});
+
 test('a tag failure cannot escape into the gameplay or account caller', () => {
   const h = harness('https://michellew.io/retro-game-hub.html');
   h.run();
@@ -106,4 +118,11 @@ test('ClearLedger tracks the public project only and rejects financial payloads'
   assert.equal(sample.settings.demo,true);
   assert.ok(sample.accounts.every(a=>a.id.startsWith('demo-')));
   assert.ok(sample.transactions.every(t=>t.id.startsWith('fiction-')));
+});
+
+test('Daycurrent remains an untracked local-first workspace', () => {
+  const html=fs.readFileSync(path.join(root,'daycurrent.html'),'utf8');
+  assert.match(html, /<meta name="robots" content="noindex,nofollow,noarchive">/);
+  assert.doesNotMatch(html, /portfolio-analytics|googletagmanager|<script\b[^>]*\bsrc\s*=/i);
+  assert.doesNotMatch(html, /\bfetch\s*\(|\bXMLHttpRequest\b|\bsendBeacon\s*\(/);
 });

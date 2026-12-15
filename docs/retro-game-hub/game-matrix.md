@@ -56,7 +56,7 @@ Cloud indicates a game-specific `RetroSaveService` adapter in the normal entry p
 | Wizard's Mana Forge | `clickgame.html` | Desktop, mobile | — | — |
 | Whack-a-Bug | `whackgame.html` | Desktop, mobile | — | Guest high score and optional account save. Existing local score can be imported with confirmation. |
 | Choose Your Adventure | `game.html` | Desktop, mobile | — | Discovered endings on device |
-| Ferret Life (WIP) | `ferret-life/index.html` | Desktop | — | Catalog labels this a work in progress |
+| Ferret Life (WIP) | `ferret-life/index.html` | Desktop, mobile (owner Android verified Dec 12) | No dedicated XP award identified in current `main.js`; shared XP header alone does not award game completion XP | Device checkpoint saves; owner Android passed tap/drag/HUD, deposits, equipment, chapter completion/reload/replay (5/5). Two rooms currently; more chapters, faster treasure spawning and visual polish backlog. |
 | Inbox Hero | `inbox-hero.html` | Desktop, mobile | — | — |
 | Community Garden | `community-garden.html` | Desktop, mobile | — | — |
 
@@ -126,3 +126,29 @@ Historical source matrix retained. For current 33-title QA, consult [Session 2 t
 [December 11 consolidation and verification](./december-11-infrastructure-release-sprint.md#december-11-consolidation) · [Mobile owner acceptance](./owner-acceptance-2026-12-11.md).
 
 - **Proof QA, December 11 continuation**. Cake restored-win startup was corrected on the XP integration branch. Cake and Inbox passed isolated guest browser runs. The exact-head and scope record distinguishes these runs from live account evidence. [Continuation evidence](./pre-codex-reset-handoff-2026-12-11.md#continuation-after-reset)
+
+
+## December 12 single-Codex-thread reset addendum
+
+**Current release coordination and exact PR heads:** [single-Codex reset handoff](./single-codex-reset-handoff-2026-12-12.md). This is the superseding operational handoff for the one-thread workflow. Historical inventory, scores and testing evidence above remain retained for traceability; do not treat them as fresh release approval. New draft candidates include Ferret #159, Coastline #166, Plinko #167/#169, Solitaire #171/#173, Rink #168, Grass Snake #170, Brick #172, Tic-Tac-Toe #174 and Cut the Cheese #175. Browser/emulated/seeded tests are distinct from physical Android and real hosted Auth acceptance. No gameplay PR or production SQL was merged or deployed as part of this documentation update.
+
+## December 13 release reconciliation (ChatGPT coordination)
+
+- Coastline Cruiser sprite alpha-mask collision polish: PR #184 merged to `main`, merge SHA `7254eb79e2708a048cafb1ce49a20634867b5fe1`. All three hosted PR-head checks passed. Physical Android and production behavior not independently verified.
+- Grass Snake bugs-eaten score, device best and post-swipe touch-button fix: PR #170 merged to `main`, merge SHA `83d87f8d71f1e6724e3390de2f8b5e70f41057df`. All three hosted PR-head checks passed. Existing survival-based XP unchanged; live XP and physical Android not verified.
+- Ferret Life Human Alert: PR #183 previously merged at `a7817aad1791abd9bc120fd682c2d330ea26c829`. Physical Android pending; XP PR #182 remains blocked and unmerged.
+- Open Plinko dependency chain: standalone #167, integration #169 and reconciliation #177. Do not publish dependent branches before standalone verification and base reconciliation. Solitaire #171/#173 is another separate chain.
+- Daycurrent PR #185 was merged separately at `f9cb109650bd2d776a2e1fd906ef3b2b9b0add98`; this is **not** a Game Hub deliverable and should not consume gaming Codex time. Live deployment not independently verified.
+- Workflow: single Codex thread for scoped implementation and focused tests only; ChatGPT owns Jira, docs, PR/CI and release coordination. No production SQL or unapproved publication.
+
+### December 13 Plinko Hub integration CI gate
+
+PR #167 standalone merged at `47746083b9d2bab307c992154e421dc300e8f22a`. PR #169 integration retargeted to main, head `6a3eeae92ad1615d98e11417e8877dcb4a0a4d90`, remains **unmerged**. Codex reports Plinko uniquely registered among 34 games and four applicable targeted browser checks passed. Hosted Spotlight, Personal Library, Analytics and Arcade Performance passed, but **Retro arcade regression failed** (run `49144268243`): at 320px and 125% text, Plinko page scrollWidth is 323px (3px overflow); 319 other tests passed. Fix narrowly and rerun affected test before merge. Physical Android and publication of Hub integration pending; dependent #177 and Solitaire #171/#173 untouched.
+
+### December 13 Plinko follow-up (PR #169)
+
+PR #169 head `74726a0f0b28a593f57461d8e79ec5d06a3c2bf5` fixes Plinko's 320px/125%-text header overflow (323px to 320px) in `minigame/plinko/game.css`. Four hosted checks pass (Analytics, Personal Library, Spotlight, Performance). Retro arcade regression remains **red**, run `49169815407`: mobile `tests/browser/plinko.spec.js:15` waits 5,000ms for `.hit`, receives zero; prior legitimate simulated trajectory measured 5.05 seconds. Verify eventual landing, then narrowly adjust test wait if justified, without changing physics. **Not merged or deployed.** Solitaire #171 untouched pending green CI.
+
+### December 14 Plinko Hub release reconciliation
+
+Owner-approved PR #169 merged into `main` at `c2738c5f4cd5483ed5b6c3bc8d151e5c0fc42429` (final PR head `801b9b84b90ba403dd37febf5ee3c2ded6102b83`). All five hosted checks passed on the exact PR head; Plinko is uniquely registered among 34 catalog games. Earlier 320px enlarged-text overflow and landing-assertion CI failures are resolved. GitHub merge confirmed; **production deployment and physical Android acceptance remain unverified**. Next: standalone Solitaire #171, then reconcile integration #173/#177 without duplicates. No XP or database changes.

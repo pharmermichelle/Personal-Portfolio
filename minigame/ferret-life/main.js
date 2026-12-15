@@ -1,50 +1,139 @@
-// main.js
-import { TILE_SIZE, TILE } from "./maps.js";
+import { newVisit, nooks, warning, entry, exit, duration, drawNooks, drawVisitor } from "./visitor.js?v=1";
+import { TILE_SIZE, TILE } from "./maps.js?v=house-122";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
-const goal = { apple: 10, yarn: 5, coin: 5 };
-const nextBtn = document.getElementById("moveToNextLevelBtn");
+import { LEVELS } from "./levels.js?v=house-122";
 const goalDiv = document.getElementById("levelGoal");
+const treasureTypes = Object.keys(LEVELS[0].goal);
+const emptyDeposits = () => ({ apple: 0, yarn: 0, coin: 0 });
+let roomDeposits = [];
+let chapterComplete = false;
+let secondComplete = false;
+let furthestRoom = 0;
+const looseByRoom = [];
 
-function updateLevelSummary() {
-  if (!goalDiv || !nextBtn) return;
-
-  goalDiv.innerHTML = `
-    Collect 10 🍎, 5 🧶, and 5 🪙<br/>
-    <strong>Now:</strong>
-    🍎 ${globalStash.apple}/${goal.apple} ·
-    🧶 ${globalStash.yarn}/${goal.yarn} ·
-    🪙 ${globalStash.coin}/${goal.coin}<br/>
-    <button id="moveToNextLevelBtn" ${
-      globalStash.apple >= goal.apple &&
-      globalStash.yarn >= goal.yarn &&
-      globalStash.coin >= goal.coin
-        ? ""
-        : "disabled"
-    }>Move to Next Room</button>
-  `;
-
-  // Re-bind the button after innerHTML update
-  const btn = goalDiv.querySelector("#moveToNextLevelBtn");
-  if (btn)
-    btn.addEventListener("click", () => {
-      if (currentLevelIndex < LEVELS.length - 1) {
-        gotoLevel(currentLevelIndex + 1);
-        saveFerretProgress();
-        showActionMessage("➡️ Moved to next room!");
-      }
-    });
+function roomCollected(item) {
+  return roomDeposits[currentLevelIndex][item];
+}
+function roomGoalMet() {
+  return treasureTypes.every(item => roomCollected(item) >= LEVELS[currentLevelIndex].goal[item]);
+}
+function chapterNumber() {
+  return currentLevelIndex < 2 ? 1 : 2;
 }
 
-let levelName;
+function visitRoom(index) {
+  if (alertActive() && player.inventory.length) {
+    lockNotice.textContent = "Finish hiding before taking your backpack to another room. Close Equipment to resume.";
+    return;
+  }
+  depositInventory();
+  looseByRoom[currentLevelIndex] = collectibles;
+  furthestRoom = Math.max(index, furthestRoom);
+  gotoLevel(index);
+  saveFerretProgress();
+  closeUpgradePanel();
+  showActionMessage(LEVELS[index].name);
+}
 
-// Import levels
-import { LEVELS } from "./levels.js";
+function updateLevelSummary() {
+  const { goal } = LEVELS[currentLevelIndex];
+  const travel = document.getElementById("roomTravel");
+  travel.replaceChildren();
+  for (let index = 0; index <= furthestRoom; index++) {
+    if (index === currentLevelIndex) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Visit " + LEVELS[index].name.split(" – ")[1];
+    button.addEventListener("click", () => visitRoom(index));
+    travel.append(button);
+  }
+
+  const chapter = chapterNumber();
+  const finalRoom = currentLevelIndex === 1 || currentLevelIndex === 3;
+  const complete = chapter === 1 ? chapterComplete : secondComplete;
+  if (complete && finalRoom) {
+    const startKitchen = chapter === 1 && furthestRoom === 1;
+    goalDiv.innerHTML = `
+      <strong>🏆 Chapter ${chapter} complete!</strong><br/>
+      You explored the ${chapter === 1 ? "Living Room and Dining Room" : "Kitchen and Bedroom"}.<br/>
+      <strong>Banked:</strong> 🍎 ${globalStash.apple} · 🧶 ${globalStash.yarn} · 🪙 ${globalStash.coin}<br/>
+      ${startKitchen ? '<button type="button" id="startKitchen">Move to Kitchen</button>' : ""}
+      <button type="button" id="ferretExplore">Continue Exploring</button>
+      ${chapter === 2 || startKitchen ? '<button type="button" id="ferretReplay">Replay Chapter</button>' : ""}`;
+    goalDiv.querySelector("#startKitchen")?.addEventListener("click", () => visitRoom(2));
+    goalDiv.querySelector("#ferretReplay")?.addEventListener("click", replayChapter);
+    goalDiv.querySelector("#ferretExplore").addEventListener("click", () => {
+      closeUpgradePanel();
+      document.getElementById("upgradeHeader").focus();
+      showActionMessage("🐾 Keep exploring! Your completed chapter is saved.");
+    });
+    return;
+  }
+  const next = finalRoom ? "Finish Chapter " + chapter :
+    "Move to " + LEVELS[currentLevelIndex + 1].name.split(" – ")[1];
+  goalDiv.innerHTML = `
+    <strong>${LEVELS[currentLevelIndex].name}</strong><br/>
+    Collect and deposit in this room: 🍎 ${goal.apple}, 🧶 ${goal.yarn}, 🪙 ${goal.coin}<br/>
+    <strong>This room:</strong> 🍎 ${roomCollected("apple")}/${goal.apple} ·
+    🧶 ${roomCollected("yarn")}/${goal.yarn} ·
+    🪙 ${roomCollected("coin")}/${goal.coin}<br/>
+    ${currentLevelIndex === furthestRoom ?
+      `<button type="button" id="ferretAdvance" ${roomGoalMet() ? "" : "disabled"}>${next}</button>` : ""}`;
+  goalDiv.querySelector("#ferretAdvance")?.addEventListener("click", () => {
+    if (!roomGoalMet() || complete) return;
+    if (!finalRoom) return visitRoom(currentLevelIndex + 1);
+    if (chapter === 1) chapterComplete = true;
+    else secondComplete = true;
+    saveFerretProgress();
+    updateLevelSummary();
+    openUpgradePanel();
+    showActionMessage("🏆 Chapter " + chapter + " complete!");
+  });
+}
+function replayChapter() {
+  if (chapterNumber() === 2) {
+    secondComplete = false;
+    furthestRoom = 2;
+    roomDeposits[2] = emptyDeposits();
+    roomDeposits[3] = emptyDeposits();
+    looseByRoom.length = 2;
+    player.inventory = [];
+    gotoLevel(2);
+    updateInventoryDisplay();
+    saveFerretProgress();
+    closeUpgradePanel();
+    showActionMessage("🐾 Chapter 2 restarted. Equipment and stash kept.");
+    return;
+  }
+  furthestRoom = 0;
+  looseByRoom.length = 0;
+  chapterComplete = false;
+  roomDeposits = LEVELS.map(emptyDeposits);
+  for (const item of Object.keys(globalStash)) globalStash[item] = 0;
+  upgradeState.speed = 0;
+  upgradeState.capacity = 1;
+  player.speed = 1;
+  player.capacity = 1;
+  player.inventory = [];
+  gotoLevel(0);
+  saveFerretProgress();
+  renderUpgradeOptions();
+  updateInventoryDisplay();
+  showActionMessage("🐾 New chapter started!");
+}
+
+
+
+
+roomDeposits = LEVELS.map(emptyDeposits);
 let currentLevelIndex = 0;
 let currentRoom = LEVELS[currentLevelIndex].room;
 let solidRects = [];
+let spawnSites;
 function rebuildSolids() {
+  spawnSites = undefined;
   solidRects = [];
 
   // Walls
@@ -74,9 +163,12 @@ function rebuildSolids() {
 rebuildSolids();
 
 let justPressedEnter = false;
-let itemTimer = 0;
-const ITEM_SPAWN_INTERVAL = 750;
-const MAX_ITEMS = 10;
+const SPAWN_MS = 5500;
+const MAX_ITEMS = 14;
+let nextSpawn = performance.now() + SPAWN_MS;
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) nextSpawn = performance.now() + SPAWN_MS;
+});
 
 // Load all three ferret sprites
 const ferretSprites = {
@@ -107,16 +199,11 @@ let wasInCage = false;
 
 function updateInventoryDisplay() {
   const display = document.getElementById("inventoryDisplay");
-  display.innerHTML =
-    "<div class='backpack-title'>🎒 Backpack</div>" +
-    (player.inventory.length
-      ? player.inventory
-          .map(
-            (item) =>
-              `<span class="backpack-icon">${itemTypes[item].label}</span>`
-          )
-          .join("")
-      : "<div class='backpack-empty'>Empty</div>");
+  const items = treasureTypes.map(type => {
+    const count = player.inventory.filter(item => item === type).length;
+    return count ? itemTypes[type].label + count : "";
+  }).join(" ");
+  display.textContent = `🎒 ${player.inventory.length} / ${player.capacity} carried ${items}`;
 }
 
 // Load decor
@@ -177,29 +264,163 @@ const upgradeState = {
 };
 
 const FERRET_SAVE_KEY="retro-ferret-life-checkpoint-v1";
-function saveFerretProgress(){
-  try{localStorage.setItem(FERRET_SAVE_KEY,JSON.stringify({version:1,room:currentLevelIndex,stash:{...globalStash},speed:upgradeState.speed,capacity:upgradeState.capacity}));}catch{}
+function saveFerretProgress() {
+  try {
+    localStorage.setItem(FERRET_SAVE_KEY, JSON.stringify({
+      version: 3, furthestRoom, secondComplete, room: currentLevelIndex, stash: globalStash,
+      speed: upgradeState.speed, capacity: upgradeState.capacity,
+      roomDeposits, chapterComplete,
+    }));
+  } catch {}
 }
-function restoreFerretProgress(){
-  try{
-    const c=JSON.parse(localStorage.getItem(FERRET_SAVE_KEY)||"null");
-    const bounded=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000;
-    if(!c||c.version!==1||!Number.isInteger(c.room)||c.room<0||c.room>=LEVELS.length||!c.stash||!["apple","yarn","coin"].every(k=>bounded(c.stash[k]))||!Number.isInteger(c.speed)||c.speed<0||c.speed>3||!bounded(c.capacity)||c.capacity<1)return;
-    for(const k of ["apple","yarn","coin"])globalStash[k]=c.stash[k];
-    upgradeState.speed=c.speed;upgradeState.capacity=c.capacity;
-    player.speed=1+c.speed*.5;player.capacity=c.capacity;
-    currentLevelIndex=c.room;currentRoom=LEVELS[c.room].room;
-    collectibles=[];rebuildSolids();
-  }catch{}
+
+function restoreFerretProgress() {
+  try {
+    const save = JSON.parse(localStorage.getItem(FERRET_SAVE_KEY) || "null");
+    const count = value => Number.isSafeInteger(value) && value >= 0;
+    const validCounts = value => value && treasureTypes.every(item => count(value[item]));
+    if (!save || ![1, 2, 3].includes(save.version) ||
+        !Number.isInteger(save.room) || !LEVELS[save.room] || !validCounts(save.stash) ||
+        !count(save.speed) || save.speed > 3 || !count(save.capacity) || save.capacity < 1) return;
+
+    const legacy = save.version < 3;
+    if (legacy && save.room > 1) return;
+    const unlocked = legacy ? save.room : save.furthestRoom;
+    if (!Number.isInteger(unlocked) || !LEVELS[unlocked] || unlocked < save.room) return;
+    const finished = save.chapterComplete === true && unlocked >= 1;
+    if (unlocked >= 2 && !finished) return;
+    let deposits;
+    if (save.version >= 2) {
+      if (!Array.isArray(save.roomDeposits) || save.roomDeposits.length !== (legacy ? 2 : LEVELS.length) ||
+          !save.roomDeposits.every(validCounts)) return;
+      deposits = LEVELS.map((_, i) => save.roomDeposits[i] ?? emptyDeposits());
+    } else {
+      deposits = LEVELS.map((_, room) => room < save.room || (finished && room === 1) ? { ...LEVELS[room].goal } : emptyDeposits());
+      // Old checkpoints could only preserve a net stash difference. A trade
+      // made before migration can make some historical deposits unknowable.
+      for (const item of treasureTypes) {
+        const baseline = save.roomStartStash?.[item];
+        const earned = count(baseline) ? Math.max(0, save.stash[item] - baseline)
+          : save.room === 0 ? save.stash[item] : 0;
+        deposits[save.room][item] = Math.max(deposits[save.room][item], earned);
+      }
+    }
+
+    for (const item of treasureTypes) globalStash[item] = save.stash[item];
+    roomDeposits = deposits;
+    chapterComplete = finished;
+    furthestRoom = unlocked;
+    secondComplete = unlocked === 3 && save.secondComplete === true;
+    upgradeState.speed = save.speed;
+    upgradeState.capacity = save.capacity;
+    player.speed = 1 + save.speed * 0.5;
+    player.capacity = save.capacity;
+    currentLevelIndex = save.room;
+    currentRoom = LEVELS[save.room].room;
+    collectibles = [];
+    rebuildSolids();
+    if (legacy) saveFerretProgress();
+  } catch {}
 }
 const keys = {};
 const touchDirections = new Map();
 const moving = (direction, key) => keys[direction] || keys[key] || [...touchDirections.values()].includes(direction);
 // run once during init
+let gesture;
+let route = [];
+
+function stopPointerMovement() {
+  gesture = null;
+  route = [];
+}
+
+function boardPoint(event) {
+  const box = canvas.getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(canvas.width - player.w,
+      Math.round((event.clientX - box.left) * canvas.width / box.width - player.w / 2))),
+    y: Math.max(0, Math.min(canvas.height - player.h,
+      Math.round((event.clientY - box.top) * canvas.height / box.height - player.h / 2))),
+  };
+}
+
+function clearStep(from, to) {
+  return !willCollide(Math.min(from.x, to.x), Math.min(from.y, to.y),
+    player.w + Math.abs(to.x - from.x), player.h + Math.abs(to.y - from.y));
+}
+
+// Room edges and the 48px hitbox align on a 16px grid. Keep the
+// exact endpoint, using grid waypoints only when the sweep is blocked.
+function pathTo(target) {
+  if (willCollide(target.x, target.y, player.w, player.h)) return [];
+  if (clearStep(player, target)) return [target];
+  const step = TILE_SIZE / 4;
+  const queue = [];
+  const seen = new Set();
+  function visit(x, y, parent) {
+    const key = x + ":" + y;
+    if (seen.has(key) || !clearStep(parent || player, { x, y })) return;
+    seen.add(key);
+    queue.push({ x, y, parent });
+  }
+  const x = Math.round(player.x / step) * step;
+  const y = Math.round(player.y / step) * step;
+  visit(x, y, null);
+  for (const point of queue) {
+    if (clearStep(point, target)) {
+      const path = [target];
+      for (let node = point; node; node = node.parent) path.push(node);
+      return path.reverse();
+    }
+    visit(point.x + step, point.y, point);
+    visit(point.x - step, point.y, point);
+    visit(point.x, point.y + step, point);
+    visit(point.x, point.y - step, point);
+  }
+  return [];
+}
+
+function setupBoardControls() {
+  canvas.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    canvas.setPointerCapture(event.pointerId);
+    stopPointerMovement();
+    touchDirections.clear();
+    for (const key of Object.keys(keys)) delete keys[key];
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (event.pointerId !== gesture?.id) return;
+    if (gesture.drag || Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) >= 6) {
+      gesture.drag = boardPoint(event);
+    }
+  });
+  canvas.addEventListener("pointerup", event => {
+    if (event.pointerId !== gesture?.id) return;
+    if (!gesture.drag) route = pathTo(boardPoint(event));
+    gesture = null;
+  });
+  for (const type of ["pointercancel", "lostpointercapture"]) {
+    canvas.addEventListener(type, event => {
+      if (event.pointerId === gesture?.id) stopPointerMovement();
+    });
+  }
+}
+
 function setupControls() {
+  setupBoardControls();
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
 
+    if (e.key === "Escape" && upgradePanelOpen) {
+      closeUpgradePanel();
+      document.getElementById("upgradeHeader").focus();
+    }
+    if (e.key === " " && e.target.closest?.("button")) return;
+    if (/^(ArrowUp|ArrowDown|ArrowLeft|ArrowRight|w|a|s|d)$/.test(e.key)) {
+      e.preventDefault();
+      stopPointerMovement();
+    }
     // Open/close with E or U
     if (k === "e" || k === "u") {
       // optional gating by cage:
@@ -235,6 +456,7 @@ function setupControls() {
   for (const button of document.querySelectorAll("[data-move]")) {
     button.addEventListener("pointerdown", event => {
       if (event.button !== 0) return;
+      stopPointerMovement();
       button.setPointerCapture(event.pointerId);
       touchDirections.set(event.pointerId, button.dataset.move);
     });
@@ -242,10 +464,6 @@ function setupControls() {
       button.addEventListener(type, event => touchDirections.delete(event.pointerId));
     }
   }
-  window.addEventListener("blur", () => {
-    touchDirections.clear();
-    for (const key of Object.keys(keys)) delete keys[key];
-  });
 }
 
 // --- Utility ---
@@ -256,14 +474,6 @@ function rectsOverlap(a, b) {
     a.y + a.h <= b.y ||
     a.y >= b.y + b.h
   );
-}
-
-function getTileAtPixel(px, py) {
-  const tx = Math.floor(px / TILE_SIZE);
-  const ty = Math.floor(py / TILE_SIZE);
-  if (tx < 0 || ty < 0 || tx >= currentRoom.width || ty >= currentRoom.height)
-    return TILE.WALL; // treat out-of-bounds as wall
-  return currentRoom.tiles[ty][tx];
 }
 
 function willCollide(nx, ny, w, h) {
@@ -283,22 +493,17 @@ function willCollide(nx, ny, w, h) {
   return false;
 }
 
-// --- Action Pop ---
+let messageTimer;
 export function showActionMessage(text) {
-  const message = document.createElement("div");
-  message.className = "action-popup";
-  message.textContent = text;
-
   const feed = document.getElementById("actionFeed");
-  feed.appendChild(message);
-
-  // remove after CSS animation ends (fallback timeout just in case)
-  const cleanup = () => message.remove();
-  message.addEventListener("animationend", cleanup, { once: true });
-  setTimeout(cleanup, 5000);
+  feed.textContent = text;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => { feed.textContent = ""; }, 5000);
 }
 
 function gotoLevel(idx) {
+  suspendVisit();
+  wasInCage = false;
   currentLevelIndex = idx;
   currentRoom = LEVELS[currentLevelIndex].room;
 
@@ -306,9 +511,9 @@ function gotoLevel(idx) {
   player.x = TILE_SIZE * 2;
   player.y = TILE_SIZE * 2;
 
-  // Clear world items and rebuild solids for the new room
-  collectibles = [];
+  collectibles = looseByRoom[idx] ?? [];
   rebuildSolids();
+  if (!looseByRoom[idx]) stockRoom();
 
   // Make sure UI reflects the new room
   drawHUD();
@@ -319,18 +524,25 @@ function gotoLevel(idx) {
 let upgradePanelOpen = false;
 
 function openUpgradePanel() {
+  suspendVisit();
+  lockNotice.textContent = "Human alert paused. Deposits are locked until the human leaves. Close Equipment to resume.";
+  lockNotice.hidden = !alertActive();
   upgradePanelOpen = true;
   document.getElementById("upgradeHeader").setAttribute("aria-expanded", "true");
   const panel = document.getElementById("upgradePanel");
   panel.style.display = "grid";
+  document.getElementById("upgradeHeader").scrollIntoView({ block: "start" });
   renderUpgradeOptions();
   drawHUD();
 }
 
 function closeUpgradePanel() {
+  suspendVisit();
+  lockNotice.hidden = true;
   upgradePanelOpen = false;
   document.getElementById("upgradeHeader").setAttribute("aria-expanded", "false");
   document.getElementById("upgradePanel").style.display = "none";
+  document.getElementById("gameWrapper").scrollIntoView({ block: "nearest" });
 }
 
 window.addEventListener("DOMContentLoaded", () => {
@@ -352,7 +564,7 @@ function renderUpgradeOptions() {
   if (!upgradesEl || !powerupsEl) return;
 
   // reset column headers
-  upgradesEl.innerHTML = `<h3>💡 Upgrades</h3>`;
+  upgradesEl.innerHTML = `<h3>💡 Equipment</h3>`;
   powerupsEl.innerHTML = `<h3>🎧 Powerups</h3>`;
 
   // --- costs & checks
@@ -452,7 +664,7 @@ let magnetCooldown = 0;
 const MAGNET_BOOST_DURATION = 60 * 3; // ~3 seconds at 60fps
 
 function activateMagnetBoost() {
-  if (magnetBoostActive || magnetCooldown > 0) return;
+  if (magnetBoostActive || magnetCooldown > 0 || globalStash.yarn < 10 || globalStash.coin < 5) return;
 
   globalStash.yarn -= 10;
   globalStash.coin -= 5;
@@ -472,6 +684,7 @@ function upgradeCapacity() {
     globalStash.coin -= cost;
     upgradeState.capacity++;
     player.capacity++;
+    updateInventoryDisplay();
     saveFerretProgress();
     renderUpgradeOptions();
     drawHUD();
@@ -492,10 +705,12 @@ function isInCage(p) {
 }
 
 function depositInventory() {
+  if (alertActive()) return;
   if (player.inventory.length > 0) {
     for (const item of player.inventory) {
       if (globalStash[item] !== undefined) {
         globalStash[item]++;
+        roomDeposits[currentLevelIndex][item]++;
       }
     }
     console.log("Deposited:", player.inventory);
@@ -512,37 +727,57 @@ function depositInventory() {
 }
 
 // --- Update / Draw ---
-function spawnRandomItem() {
-  const types = ["apple", "yarn", "coin"];
-  const type = types[Math.floor(Math.random() * types.length)];
+function reachableSpawnSites() {
+  if (spawnSites) return spawnSites;
 
-  let valid = false;
-  let x, y;
-  let attempts = 0;
-
-  while (!valid && attempts < 50) {
-    x = Math.floor(Math.random() * currentRoom.width) * TILE_SIZE;
-    y = Math.floor(Math.random() * currentRoom.height) * TILE_SIZE;
-
-    const tile = getTileAtPixel(x + TILE_SIZE / 2, y + TILE_SIZE / 2);
-    const cage = currentRoom.cageRect;
-
-    const notInCage =
-      x < cage.x - TILE_SIZE ||
-      x > cage.x + cage.w ||
-      y < cage.y - TILE_SIZE ||
-      y > cage.y + cage.h;
-
-    if (tile === TILE.FLOOR && notInCage) {
-      valid = true;
+  // A cardinal edge is walkable only if the entire swept ferret fits.
+  // Start from the same tile used when entering or restoring a room.
+  const start = { x: TILE_SIZE * 2, y: TILE_SIZE * 2 };
+  const reachable = [start];
+  const visited = new Set([`${start.x}:${start.y}`]);
+  for (const { x, y } of reachable) {
+    for (const [dx, dy] of [[0, -TILE_SIZE], [0, TILE_SIZE], [-TILE_SIZE, 0], [TILE_SIZE, 0]]) {
+      const next = { x: x + dx, y: y + dy };
+      const key = `${next.x}:${next.y}`;
+      if (visited.has(key)) continue;
+      if (!willCollide(Math.min(x, next.x), Math.min(y, next.y),
+          player.w + Math.abs(dx), player.h + Math.abs(dy))) {
+        visited.add(key);
+        reachable.push(next);
+      }
     }
-
-    attempts++;
   }
+  spawnSites = reachable.filter(site => !isInCage({ ...site, w: player.w, h: player.h }));
+  return spawnSites;
+}
 
-  if (valid) {
-    collectibles.push({ x, y, type });
-  }
+function stockRoom() {
+  for (const type of treasureTypes) spawnRandomItem(type);
+}
+
+function spawnRandomItem(requestedType) {
+  if (collectibles.length >= MAX_ITEMS) return;
+  const available = reachableSpawnSites().filter(site =>
+    !collectibles.some(item => Math.hypot(item.x - site.x, item.y - site.y) < TILE_SIZE));
+  if (!available.length) return;
+  // Prefer separated sites, but keep narrow rooms playable as the board fills.
+  const spaced = available.filter(site =>
+    Math.hypot(player.x - site.x, player.y - site.y) >= TILE_SIZE &&
+    collectibles.every(item => Math.hypot(item.x - site.x, item.y - site.y) >= TILE_SIZE * 1.5));
+  const pool = spaced.length ? spaced : available;
+  const counts = emptyDeposits();
+  for (const item of collectibles) counts[item.type]++;
+  const least = Math.min(...Object.values(counts));
+  const choices = treasureTypes.filter(type => counts[type] === least);
+  const type = requestedType ?? choices[Math.floor(Math.random() * choices.length)];
+  const site = pool[Math.floor(Math.random() * pool.length)];
+  collectibles.push({ ...site, type });
+}
+
+function replenishTreasure(now) {
+  if (document.hidden || now < nextSpawn) return;
+  nextSpawn = now + SPAWN_MS;
+  spawnRandomItem();
 }
 
 function update() {
@@ -552,6 +787,21 @@ function update() {
   if (moving("ArrowDown", "s")) vy = player.speed;
   if (moving("ArrowLeft", "a")) vx = -player.speed;
   if (moving("ArrowRight", "d")) vx = player.speed;
+
+  const target = gesture?.drag || route[0];
+  if (target) {
+    const dx = target.x - player.x;
+    const dy = target.y - player.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance <= player.speed) {
+      vx = dx;
+      vy = dy;
+      if (!gesture?.drag) route.shift();
+    } else {
+      vx = dx * player.speed / distance;
+      vy = dy * player.speed / distance;
+    }
+  }
 
   const nx = player.x + vx;
   const ny = player.y + vy;
@@ -579,14 +829,19 @@ function update() {
       const dy = player.y - item.y;
       const dist = Math.hypot(dx, dy);
 
-      if (dist < 150 && player.inventory.length < player.capacity) {
+      if (dist > 0 && dist < 150 && player.inventory.length < player.capacity) {
         // Normalize vector
         const pullSpeed = 2;
         const nx = dx / dist;
         const ny = dy / dist;
 
-        item.x += nx * pullSpeed;
-        item.y += ny * pullSpeed;
+        const nextX = item.x + nx * pullSpeed;
+        const nextY = item.y + ny * pullSpeed;
+        if (!willCollide(Math.min(item.x, nextX), Math.min(item.y, nextY),
+            player.w + Math.abs(nextX - item.x), player.h + Math.abs(nextY - item.y))) {
+          item.x = nextX;
+          item.y = nextY;
+        }
       }
     });
     if (magnetCooldown > 0) {
@@ -611,11 +866,7 @@ function update() {
     }
     return true; // keep in world
   });
-  itemTimer++;
-  if (itemTimer >= ITEM_SPAWN_INTERVAL && collectibles.length < MAX_ITEMS) {
-    itemTimer = 0;
-    spawnRandomItem();
-  }
+  replenishTreasure(performance.now());
   // --- Auto deposit when entering cage ---
   const nowInCage = isInCage(player);
   if (nowInCage && !wasInCage) {
@@ -735,67 +986,170 @@ function drawPlayer() {
 }
 
 function drawHUD() {
-  const cage = currentRoom.cageRect;
-
-  // --- draw the mini-HUD INSIDE the cage ---
-  ctx.save(); // keep canvas state clean
-
-  // anchor inside the cage, centered
-  const lineHeight = 18;
-  const startX = Math.floor(cage.x + cage.w / 2); // center of cage
-  const startY = Math.floor(cage.y + 8); // a bit down from top
-
-  ctx.fillStyle = "#163e34";
-  ctx.font = "16px Segoe UI";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "top";
-
-  const lines = [
-    `🧺 ${player.inventory.length}/${player.capacity}`,
-    `🍎 ${globalStash.apple}`,
-    `🧶 ${globalStash.yarn}`,
-    `🪙 ${globalStash.coin}`,
-    `⚡ ${upgradeState.speed}`,
-  ];
-
-  lines.forEach((line, i) => {
-    ctx.fillText(line, startX, startY + i * lineHeight);
-  });
-
-  // bottom hint INSIDE the cage
-  if (isInCage(player)) {
-    ctx.fillStyle = "#1a544b";
-    ctx.font = "bold 12px Segoe UI";
-    ctx.fillText("Stash · Space to upgrade", startX, cage.y + cage.h - 18);
-  }
-
-  ctx.restore(); // <-- restores textAlign/textBaseline/etc.
-
-  // --- DOM HUD bits (unchanged) ---
-  const levelName = document.getElementById("levelName");
-  if (levelName) {
-    levelName.textContent = LEVELS[currentLevelIndex].name;
-  }
+  const { goal } = LEVELS[currentLevelIndex];
+  const complete = chapterNumber() === 1 ? chapterComplete : secondComplete;
+  const chapter = "Chapter " + chapterNumber() + (complete ? " complete" : "");
+  document.getElementById("levelName").textContent =
+    chapter + " · " + LEVELS[currentLevelIndex].name;
+  const totals = format => treasureTypes.map(type => itemTypes[type].label + format(type)).join("  ");
+  document.getElementById("progress").textContent =
+    "Deposited " + totals(type => roomCollected(type) + "/" + goal[type]);
+  document.getElementById("stash").textContent =
+    "Stash " + totals(type => globalStash[type]) + " · Speed " + upgradeState.speed;
 }
 
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawTiles();
   drawDecorations();
+  if (alertActive()) drawNooks(ctx, currentRoom.name, TILE_SIZE);
   drawItemPads();
   drawItems();
+  if (alertActive()) drawVisitor(ctx, visit);
   drawPlayer();
-  drawHUD();
 }
 
-function gameLoop() {
+// Transient only. No timers or encounter data are written to checkpoints.
+let visit = newVisit();
+let lastFrame;
+let grace = 0;
+let escapeRoute;
+let boardVisible = true;
+let blurred = false;
+const alertBar = document.getElementById("humanAlert");
+const lockNotice = document.getElementById("depositLock");
+const alertActive = () => visit.elapsed >= -warning;
+
+function sheltered() {
+  if (isInCage(player)) return true;
+  const col = Math.floor((player.x + player.w / 2) / TILE_SIZE);
+  const row = Math.floor((player.y + player.h / 2) / TILE_SIZE);
+  return nooks[currentRoom.name].some(([x, y]) => x === col && y === row);
+}
+
+function clearMovement() {
+  stopPointerMovement();
+  touchDirections.clear();
+  for (const key of Object.keys(keys)) delete keys[key];
+}
+
+function suspendVisit() {
+  lastFrame = undefined;
+  clearMovement();
+  if (alertActive()) grace = 2000;
+}
+
+function hideNearby() {
+  if (!alertActive() || sheltered() || visit.caught) return;
+  clearMovement();
+  const targets = nooks[currentRoom.name].map(([col, row]) => ({
+    x: col * TILE_SIZE + 8, y: row * TILE_SIZE + 8,
+  }));
+  targets.push({ x: currentRoom.cageRect.x, y: player.y });
+  let shortest = Infinity;
+  for (const target of targets) {
+    const path = pathTo(target);
+    if (!path.length) continue;
+    let distance = 0, from = player;
+    for (const point of path) {
+      distance += Math.hypot(point.x - from.x, point.y - from.y);
+      from = point;
+    }
+    if (distance < shortest) {
+      shortest = distance;
+      route = path;
+    }
+  }
+  // Keep the route identity: a manual input replaces it and ends the assist.
+  if (visit.elapsed < 0) escapeRoute = route;
+}
+
+function updateAlert() {
+  const active = alertActive();
+  if (alertBar.hidden === active) alertBar.hidden = !active;
+  if (!active) lockNotice.hidden = true;
+  if (!active) return;
+  const safe = sheltered();
+  const t = visit.elapsed;
+  const message = visit.caught ? "Busted! Your backpack was emptied!" :
+    t < 0 ? "Footsteps! Human incoming!" : t < entry ? "Human entering!" :
+    t < exit ? "Human watching!" : "Human leaving!";
+  const hint = safe ? "Safely hidden" : t < exit && !visit.caught ? "Reach HIDE or the cage" : "All clear";
+  const timer = grace ? "Resuming…" : t < 0 ? Math.ceil(-t / 1000) + "s" : "";
+  if (alertBar.dataset.safe !== String(safe)) alertBar.dataset.safe = String(safe);
+  for (const [id, text] of [["visitorMessage", message], ["visitTime", timer],
+      ["hideState", hint + " · Deposits locked"]]) {
+    const el = document.getElementById(id);
+    if (el.textContent !== text) el.textContent = text;
+  }
+}
+
+function advanceVisit(ms) {
+  if (grace > 0) {
+    grace = Math.max(0, grace - ms);
+  } else {
+    visit.elapsed += ms;
+  }
+  if (!alertActive()) return;
+  // Movement advances by updates, while the warning uses real time. On slow
+  // devices let an uninterrupted warning-time escape finish before observation.
+  if (visit.elapsed >= entry && escapeRoute === route && route.length) {
+    visit.elapsed = entry - 1;
+  }
+  if (visit.elapsed >= duration) {
+    escapeRoute = undefined;
+    visit = newVisit();
+    visit.elapsed += duration; // Measure intervals from arrival to arrival.
+    if (isInCage(player) && player.inventory.length) depositInventory();
+    updateAlert();
+    return;
+  }
+  if (!grace && visit.elapsed >= entry && visit.elapsed < exit && !visit.caught && !sheltered()) {
+    visit.caught = true;
+    clearMovement();
+    player.inventory = [];
+    updateInventoryDisplay();
+    player.x = currentRoom.cageRect.x + 8;
+    player.y = currentRoom.cageRect.y + 8;
+    wasInCage = true;
+  }
+  updateAlert();
+}
+
+document.getElementById("hideNow").addEventListener("click", hideNearby);
+window.addEventListener("blur", () => { blurred = true; suspendVisit(); });
+window.addEventListener("focus", () => { blurred = false; });
+document.addEventListener("visibilitychange", suspendVisit);
+new IntersectionObserver(([record]) => {
+  boardVisible = record.isIntersecting;
+  if (!boardVisible) suspendVisit();
+}).observe(canvas);
+
+const sharePanel = document.getElementById("retro-arcade-header")?.shadowRoot?.getElementById("retro-share-panel");
+
+function gameLoop(now) {
+  requestAnimationFrame(gameLoop);
+  if (document.hidden || blurred || upgradePanelOpen || !boardVisible || sharePanel?.hidden === false ||
+      document.querySelector('dialog[open], [role="dialog"]:not([hidden]):not([aria-hidden="true"])')) {
+    if (lastFrame !== undefined) suspendVisit();
+    return;
+  }
+  if (now !== undefined && now !== lastFrame) {
+    const ms = lastFrame === undefined ? 0 : now - lastFrame;
+    lastFrame = now;
+    // A suspended frame must not fast-forward through the warning.
+    if (ms > 250) suspendVisit();
+    else advanceVisit(ms);
+  }
   update();
   draw();
-  requestAnimationFrame(gameLoop);
 }
 
 window.addEventListener("DOMContentLoaded", () => {
   restoreFerretProgress();
+  const sites = reachableSpawnSites();
+  collectibles = collectibles.filter(item => sites.some(site => site.x === item.x && site.y === item.y));
+  if (!collectibles.length) stockRoom();
   setupControls(); // <-- make sure this runs once
   renderUpgradeOptions(); // build buttons before any clicks
   updateInventoryDisplay();
