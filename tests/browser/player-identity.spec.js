@@ -171,7 +171,7 @@ test('dated receipts unlock exactly the supported crests and ignore duplicate an
       full.earned.get('first-game'),full.earned.get('level-up'),full.earned.get('return-acorn-ascent')];
   });
   const next=Date.parse('2026-11-27T14:00:00Z');
-  expect(result).toEqual([0,1,20,false,Date.parse('2026-11-26T14:00:00Z'),next,next]);
+  expect(result).toEqual([0,1,21,false,Date.parse('2026-11-26T14:00:00Z'),next,next]);
 });
 
 test('account progress, one-time celebration and titles stay scoped on account change',async({page})=>{
@@ -196,7 +196,7 @@ test('account progress, one-time celebration and titles stay scoped on account c
   await expect(page.locator('#trophies')).toContainText('In progress · 1 / 3');
   await expect(page.locator('#unlock-news')).toContainText('First Game');
   await expect(page.locator('#unlock-news')).toHaveCSS('animation-name','none');
-  await page.locator('#unlock-news button').click();
+  await page.getByRole('button',{name:'View in Trophy Room'}).click();
   await expect(page.locator('#trophies article')).toHaveCount(3);
   await page.locator('#vault-title').selectOption('trial-acorn-ascent');
   await page.reload();
@@ -323,4 +323,69 @@ test('manifest PNG layers embed in the private card with a selected favorite',as
   await page.locator('#card-create').press('Enter');
   await expect(page.locator('#card-save')).toBeEnabled();
   await expect(page.locator('#card-art')).toHaveAccessibleName(/FreeCell/);
+});
+
+test('account participation counts once per session and day without proving skill',async({page})=>{
+  await page.goto(profile);
+  const result=await page.evaluate(()=>{
+    const daily=['higher-or-lower','rock-paper-scissors','tic-tac-toe','five-dice-challenge',
+      'memory-match','four-in-a-row','2048','minesweeper','word-scramble','hangman','reaction-time'];
+    const levels=['cut-the-cheese','hockey-gear-rush','rink-putt','fallen-grid','brick-blitz'];
+    const games=[...daily,...levels,'neon-pong'];
+    const rows=[];
+    const add=(day,game_id,source_key,source_ref,amount=2)=>rows.push({id:String(rows.length+1),
+      created_at:'2026-12-0'+day+'T10:00Z',game_id,source_key,source_ref,amount});
+    for(const day of [1,2]){
+      for(const id of daily)add(day,id,'classic_daily_play_v1',id+':2026-12-0'+day);
+      for(const id of levels)add(day,id,'level-clear:'+id,'level-00'+day,6);
+      add(day,'neon-pong','neon-pong:score-3',crypto.randomUUID(),1);
+    }
+    const evaluate=arr=>window.arcadeEvidence([],[],arr);
+    const first=evaluate(rows.slice(0,9));
+    const all=evaluate([...rows,...rows].reverse());
+    const invalid=evaluate([
+      {...rows[0],amount:1},{...rows[1],game_id:'2048'},{...rows[2],created_at:'2026-12-03T00:00Z'},
+      {...rows[3],game_id:'plinko',source_ref:'plinko:2026-12-01'},
+      {...rows[11],source_ref:'level-201'}, {...rows[16],source_ref:'client-win'}
+    ]);
+    const repeat=evaluate([rows[11],rows[16],...[rows[11],rows[16]].map(r=>({...r,id:r.id+'b',created_at:'2026-12-02T12:00Z'}))]);
+    const branch=n=>({game_id:'acorn-ascent',source_key:'level-clear:acorn-ascent',source_ref:'level-0'+n,
+      amount:2*n,id:'branch'+n,created_at:'2026-12-0'+n+'T10:00Z'});
+    const lower=evaluate([branch(4),{...branch(1),created_at:'2026-12-05T10:00Z'}]);
+    return [all.rules.size,first.rules.get('arcade-explorer').count,all.earned.has('arcade-explorer'),
+      games.every(id=>all.earned.has('debut-'+id)&&all.earned.has('return-'+id)),
+      games.some(id=>all.earned.has('trial-'+id)||all.earned.has('best-'+id)),
+      invalid.earned.size,repeat.earned.has('return-cut-the-cheese'),repeat.earned.has('return-neon-pong'),
+      lower.earned.has('best-acorn-ascent'),evaluate([branch(4),branch(1)]).earned.get('best-acorn-ascent')];
+  });
+  expect(result).toEqual([64,9,true,true,false,0,false,false,false,Date.parse('2026-12-04T10:00Z')]);
+});
+
+test('reward trail follows account inventory and clears on logout',async({page,isMobile})=>{
+  await page.setViewportSize({width:isMobile?320:390,height:760});
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('const subscribers =', "window.logout=()=>{localStorage.removeItem(sessionKey);emit('SIGNED_OUT')};const subscribers =")
+    .replace('player_inventory: []',"player_inventory: [{cosmetic_id:'gear-rush-l05',awarded_at:'2026-12-01T10:00Z'}]")
+    .replace("amount: 2, game_id: 'heads-or-tails'", "amount:2,game_id:'memory-match',source_key:'classic_daily_play_v1',source_ref:'memory-match:2026-12-01',created_at:'2026-12-01T10:00Z'");
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await expect(page.locator('#vault-summary')).toContainText('2 of 64');
+  await expect(page.locator('#vault-history')).toContainText('Memory Match');
+  await page.locator('#unlock-news').getByText('Dismiss').click();
+  await expect(page.locator('#unlock-news')).toBeEmpty();
+  await page.locator('#vault-mode').selectOption('progress');
+  const trophies=page.locator('#trophies');
+  await expect(trophies).toContainText('In progress · 1 / 2');
+  await expect(trophies.getByRole('link',{name:'Play Memory Match'})).toHaveAttribute('href',/game=memory$/);
+  await page.locator('#reward-trail').click();
+  await page.locator('#vault-category').selectOption('Collection Completion');
+  await expect(trophies).toContainText("Captain's Hockey Helmet · Owned");
+  await expect(trophies).toContainText('Frozen Rink Hoodie · Locked');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.evaluate(()=>window.logout());
+  await expect(page.locator('#vault-summary')).toContainText('0 of 64');
+  await expect(page.locator('#vault-history')).not.toContainText('Memory Match');
+  await expect(trophies).not.toContainText('· Owned');
 });

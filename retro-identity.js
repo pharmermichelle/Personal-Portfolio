@@ -49,6 +49,81 @@ window.createIdentity = (games,studio,cards) => {
   const reward=b=>b.title||rules.get(b.id)?.title;
   const titled=()=>owned().filter(reward);
   const title=()=>titled().find(b=>b.id===prefs.title);
+  // Only account inventory can mark equipment owned. These associations
+  // describe existing unlocks, including items that are themselves prerequisites.
+  let inventoryIds=new Set();
+  const links=new Map([
+    ['acorn-complete',['shirt-acorn-ascent']],
+    ['cheese-ten-levels',['hat-cheese-wedge']],
+    ['level-up',['level-shirt-05']],
+    ['kit',['gear-rush-l05','gear-rush-l10','gear-rush-l15']],
+    ['autumn',['event-thanksgiving-2026-hat']],
+    ['secret-pearl',['cornhole-champion-shirt']]
+  ]);
+  const itemName=id=>window.RetroGearWearables?.get(id)?.title ||
+    (id==='shirt-acorn-ascent'?'Squirrel Summit Tee':'Big Cheese Wedge Hat');
+  const visible=b=>b.category!=='Hidden'||earned.has(b.id);
+  const gameFor=b=>games.find(([,id])=>['debut-','return-','trial-','best-'].some(prefix=>prefix+id===b.id)
+    ||(b.id==='acorn-complete'&&id==='acorn-ascent')||(b.id==='cheese-ten-levels'&&id==='cut-the-cheese'));
+  function showMode(mode){
+    $('vault-mode').value=mode;
+    $('vault-category').value=$('vault-rarity').value='';
+    page=0;render();$('vault-total').focus();
+  }
+  $('reward-trail').onclick=()=>showMode('rewards');
+  function overview(){
+    const recent=owned();
+    $('vault-summary').textContent=earned.size+' of '+rules.size+' supported crests · '+titled().length+' titles';
+    $('vault-meter').max=rules.size;
+    $('vault-meter').value=earned.size;
+    const history=$('vault-history');
+    history.replaceChildren();
+    for(const b of recent.slice(0,3)){
+      const row=node('p',b.glyph+' '+b.name);
+      row.append(node('small',new Date(earned.get(b.id)).toLocaleDateString()));
+      history.append(row);
+    }
+    if(!recent.length)history.textContent=loaded?'Earn your first crest to start your history.':'Sign in to see your unlocks.';
+    const next=catalog.filter(b=>visible(b)&&!earned.has(b.id)&&rules.has(b.id)&&b.id!=='autumn')
+      .map(b=>({b,r:rules.get(b.id)})).filter(({r})=>r.count<r.target)
+      .sort((a,b)=>b.r.count/b.r.target-a.r.count/a.r.target)[0];
+    const goal=$('vault-next-goal');
+    goal.replaceChildren();
+    if(loaded&&next){
+      const {b,r}=next;
+      goal.textContent='Next up · '+b.name+' · '+r.count+' / '+r.target;
+      const button=node('button','See goals');
+      button.onclick=()=>showMode(r.count?'progress':'goals');
+      goal.append(button);
+    }
+  }
+  function gearPreview(b,badge){
+    for(const id of links.get(b.id)||[]){
+      const row=node('div','');
+      row.className='vault-gear';
+      const item=window.RetroGearWearables?.get(id);
+      if(item){
+        const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox','0 0 180 244');
+        svg.setAttribute('aria-hidden','true');
+        svg.innerHTML=window.RetroGearWearables.artwork(id);
+        row.append(svg);
+      }else if(id==='shirt-acorn-ascent'){
+        const img=new Image();
+        img.alt='';img.loading='lazy';img.src='images/rewards/acorn-ascent-squirrel-tee.webp';
+        row.append(img);
+      }else row.append(node('span','🧀'));
+      const state=!loaded?'Sign in to check':inventoryIds.has(id)?'Owned':'Locked';
+      const requirement=b.id==='kit'?' · Room '+Number(id.slice(-2)):b.id==='autumn'?' · 2026 event ended':'';
+      row.append(node('span',itemName(id)+' · '+state+requirement));
+      badge.append(row);
+    }
+    if(links.has(b.id)){
+      const link=node('a','View wardrobe');
+      link.href='#wardrobe';
+      badge.append(link);
+    }
+  }
   function celebrate(){
     if(!key||!loaded)return;
     const fresh=owned().filter(b=>!prefs.announced?.includes(b.id));
@@ -57,15 +132,17 @@ window.createIdentity = (games,studio,cards) => {
     persist();
     const b=fresh[0], view=node('button','View in Trophy Room');
     view.onclick=()=>{
-      $('vault-mode').value='recent';
-      $('vault-category').value=$('vault-rarity').value='';
-      page=0;render();$('vault-total').focus();
+      showMode('recent');
       $('unlock-news').replaceChildren();
     };
     const heading=node('strong',b.glyph+' '+b.name+' · '+b.rarity);
-    $('unlock-news').replaceChildren(heading,node('p',b.goal+(fresh.length>1?' Plus '+(fresh.length-1)+' more crests.':'')),view);
+    const dismiss=node('button','Dismiss');
+    dismiss.onclick=()=>{$('unlock-news').replaceChildren();$('identity-title').focus();};
+    const extra=reward(b)?' Title unlocked · '+reward(b)+'.':'';
+    $('unlock-news').replaceChildren(heading,node('p',b.goal+extra+(fresh.length>1?' Plus '+(fresh.length-1)+' more crests.':'')),view,dismiss);
   }
   function showcase(){
+    overview();
     const pins=featured();
     $('pins').replaceChildren(...pins.map(b=>node('span',b.glyph+' '+b.name)));
     if(!pins.length) $('pins').textContent='Feature up to six earned crests here.';
@@ -81,7 +158,14 @@ window.createIdentity = (games,studio,cards) => {
     const list=$('trophies'), mode=$('vault-mode').value;
     const pool=mode==='recent'?owned():mode==='featured'?featured():catalog;
     const rows=pool.filter(b=>['category','rarity'].every(f=>!$('vault-'+f).value||$('vault-'+f).value===b[f])
-      &&(mode!=='locked'||!earned.has(b.id)));
+      &&(mode!=='locked'||!earned.has(b.id))
+      &&(mode!=='goals'||(b.id!=='autumn'&&visible(b)&&rules.has(b.id)&&!earned.has(b.id)))
+      &&(mode!=='progress'||(visible(b)&&rules.get(b.id)?.count&&!earned.has(b.id)))
+      &&(mode!=='rewards'||(visible(b)&&(links.has(b.id)||reward(b)))));
+    if(mode==='progress'||mode==='goals')rows.sort((a,b)=>{
+      const ratio=id=>rules.get(id).count/rules.get(id).target;
+      return ratio(b.id)-ratio(a.id);
+    });
     const size=8;
     page=Math.min(page,Math.max(0,Math.ceil(rows.length/size)-1));
     $('vault-total').textContent=earned.size+' / '+catalog.length+' collected · '+rows.length+' shown by filter';
@@ -103,12 +187,13 @@ window.createIdentity = (games,studio,cards) => {
         list.append(badge);continue;
       }
       if(rule)badge.append(node('p',rule.detail));
+      if(rule?.participation)badge.append(node('small','Timed participation'));
+      gearPreview(b,badge);
       if(reward(b))badge.append(node('p','Title · '+reward(b)));
       if(has){
         badge.append(node('strong','Earned · '+new Date(earned.get(b.id)).toLocaleDateString()));
       }else if(!rule){
-        const reason=b.id==='arcade-explorer'?'Requires ten supported games.':
-          b.id==='display'?'Requires six server-issued badges.':
+        const reason=b.id==='display'?'Requires six server-issued badges.':
           b.category==='Leaderboard Milestones'?'No verified placement history.':
           b.category==='Personal Bests'?'No verified improvement history.':'No qualifying account receipt yet.';
         badge.append(node('strong','Not yet available · '+reason));
@@ -123,6 +208,12 @@ window.createIdentity = (games,studio,cards) => {
           meter.setAttribute('aria-label',b.name);
           badge.append(meter);
         }
+      }
+      const game=gameFor(b);
+      if(!has&&rule&&game){
+        const play=node('a','Play '+game[0]);
+        play.href=game[2];
+        badge.append(play);
       }
       if(has){
         const pin=node('button','');
@@ -153,6 +244,7 @@ window.createIdentity = (games,studio,cards) => {
     const version=++revision;
     $('guide').close();
     cards.reset();
+    inventoryIds.clear();
     studio.restore([],()=>{});
     ({earned,rules}=window.arcadeEvidence([],[],[]));
     catalog=definitions;
@@ -172,8 +264,14 @@ window.createIdentity = (games,studio,cards) => {
     if(!prefs.seen)guide(0);
   }
   function rewards(receipts,inventory,ledger){
+    inventoryIds=new Set(inventory.map(i=>i.cosmetic_id));
     ({earned,rules}=window.arcadeEvidence(receipts,inventory,ledger));
-    catalog=definitions.map(b=>({...b,...rules.get(b.id)?.reveal}));
+    catalog=definitions.map(b=>{
+      const rule=rules.get(b.id);
+      if(rule?.participation&&b.id.startsWith('debut-'))
+        return {...b,goal:'Earn your first signed-in participation credit in this game.'};
+      return {...b,...rule?.reveal};
+    });
     loaded=true;
     showcase();render();celebrate();
     return earned.size;

@@ -69,3 +69,16 @@ dialog.quest::backdrop{background:#090523db}
   #studio .mirror{max-height:45svh;overflow:auto}
   #studio .actions button{overflow-wrap:anywhere}
 }
+
+.vault-banner{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin:1rem 0}
+.vault-banner>div,#unlock-news:not(:empty){background:linear-gradient(125deg,#40326b,#191736);border:1px solid #8d7ecb;border-radius:16px;padding:1rem}
+#vault-meter,#trophies progress{display:block;width:100%;accent-color:#72f1d6;height:1.2rem}
+#trophy-room :is(label,select){min-width:0;max-width:100%}
+#vault-history small{display:block;color:#ffd990}
+#trophies :is(button,a),#vault-next-goal button,#unlock-news button{margin:.55rem .45rem 0 0}
+#vault-next-goal button{display:flex}
+#trophies .vault-gear{display:flex;gap:.6rem;align-items:center;margin:.6rem 0;background:#171333;padding:.5rem;border-radius:12px}
+.vault-gear :is(svg,img){width:3.4rem;height:4.5rem;object-fit:contain;flex:none}
+.vault-gear span{min-width:0}
+#unlock-news:not(:empty){margin-top:.75rem;border-color:#ffe58d}
+#unlock-news strong{color:#ffe58d}

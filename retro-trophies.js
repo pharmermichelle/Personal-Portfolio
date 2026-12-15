@@ -74,7 +74,8 @@ window.arcadeCatalog = games => {
 };
 
 // Project immutable account receipts into the catalog. No local preferences,
-// score submissions, generic daily play credits or inventory writes.
+// score submissions or inventory writes. Timed receipts count only as
+// participation. They cannot attest to the outcome or score of a game.
 window.arcadeEvidence = (badges, inventory, ledger) => {
   const earned = new Map(), rules = new Map();
   const unique = (rows, field, date) => {
@@ -107,6 +108,40 @@ window.arcadeEvidence = (badges, inventory, ledger) => {
     ['heads-or-tails','Improve your daily best in a ten-flip run.'],
     ['backyard-cornhole','Earn a tournament placement bonus.']
   ]);
+  // Only these games use the paired, server-timed daily session RPC.
+  // Coin, Simon and Cornhole keep their stricter, game-specific rules.
+  const daily=new Set(['higher-or-lower','rock-paper-scissors','tic-tac-toe',
+    'five-dice-challenge','memory-match','four-in-a-row','2048','minesweeper',
+    'word-scramble','hangman','reaction-time']);
+  const levels=new Map([['cut-the-cheese',200],['hockey-gear-rush',15],
+    ['rink-putt',10],['fallen-grid',30],['brick-blitz',12]]);
+  for(const id of daily) games.set(id,'Finish a signed-in session that earns daily participation credit.');
+  for(const id of levels.keys()) games.set(id,'Earn a first-clear credit for a new level while signed in.');
+  games.set('neon-pong','Finish a signed-in match that earns match XP.');
+  const credited=new Set();
+  function participation(row){
+    const {game_id:id,source_key:key,source_ref:ref,amount,time}=row;
+    if(typeof ref!=='string')return false;
+    let session;
+    if(daily.has(id)){
+      const date=new Date(time).toISOString().slice(0,10);
+      if(key!=='classic_daily_play_v1'||amount!==2||ref!==id+':'+date)return false;
+      session=ref;
+    }else if(levels.has(id)){
+      if(key!=='level-clear:'+id||!/^level-[0-9]{3}$/.test(ref))return false;
+      const n=Number(ref.slice(6));
+      if(n<1||n>levels.get(id))return false;
+      session=id+':'+ref;
+    }else if(id==='neon-pong'){
+      if(!/^neon-pong:(score-3|score-5|victory|new-rally)$/.test(key)||
+          amount!==(key==='neon-pong:victory'?3:1)||
+          !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(ref))return false;
+      session=id+':'+ref;
+    }else return false;
+    if(credited.has(session))return false;
+    credited.add(session);
+    return true;
+  }
   const sessions = new Map([...games.keys()].map(id=>[id,new Map()]));
   const qualifies = {
     'acorn-ascent':(key,ref)=>key==='level-clear:acorn-ascent' && /^level-(0[1-9]|10)$/.test(ref),
@@ -122,6 +157,7 @@ window.arcadeEvidence = (badges, inventory, ledger) => {
   }
   let xp=0, levelDate;
   const branches=new Map(), cheese=new Set();
+  let highestBranch=0, branchRecord;
   const chronological=[...rows.values()].sort((a,b)=>a.time-b.time);
   const podiums=new Map(), closingRounds=new Set(), simonDays=new Set();
   let coinStreak, highestCoin=0, simonRecord, simonTwenty, previousBest=0, currentBest=0;
@@ -129,14 +165,22 @@ window.arcadeEvidence = (badges, inventory, ledger) => {
     const {game_id:id,source_key:key,source_ref:ref,time}=row;
     xp+=row.amount;
     if (xp>=800) levelDate ??= time; // Existing level 5 threshold
-    if (id==='cut-the-cheese' && key==='level-clear:cut-the-cheese') cheese.add(ref);
+    const timed=participation(row);
+    if (id==='cut-the-cheese' && timed) cheese.add(ref);
     // A placement and the final points share a transaction timestamp. Keep
     // full database precision and the run UUID when joining these receipts.
     if (id==='backyard-cornhole' && key==='cornhole_points_v2' &&
         [11,12].includes(row.amount) && /^[0-9a-f-]{36}:[1-9][0-9]*$/.test(ref))
       closingRounds.add(ref.split(':')[0]+'|'+row.created_at);
-    if (!games.has(id) || !qualifies[id](key,ref)) continue;
-    if (id==='acorn-ascent') branches.set(ref,time);
+    if (!games.has(id) || !(timed || qualifies[id]?.(key,ref))) continue;
+    if (id==='acorn-ascent') {
+      if(branches.has(ref))continue;
+      const n=Number(ref.slice(6));
+      if(highestBranch && n>highestBranch && time>branches.get('level-'+String(highestBranch).padStart(2,'0')))
+        branchRecord ??= time;
+      highestBranch=Math.max(n,highestBranch);
+      branches.set(ref,time);
+    }
     const day=new Date(time).toISOString().slice(0,10);
     if (id==='backyard-cornhole' && key==='cornhole_placement_v2' &&
         /^[0-9a-f-]{36}$/.test(ref) && !podiums.has(ref)) podiums.set(ref,row);
@@ -169,10 +213,16 @@ window.arcadeEvidence = (badges, inventory, ledger) => {
     first.push(times[0]);
     goal('debut-'+id,detail,times);
     goal('return-'+id,detail+' Counted by UTC day.',times,2);
+    if(!qualifies[id]){
+      rules.get('debut-'+id).participation=true;
+      rules.get('return-'+id).participation=true;
+    }
   }
-  const qualifying='Qualifying clears in Acorn, Simon, Heads or Tails or Cornhole. See Debut rules.';
+  const qualifying='Each distinct Debut crest counts once.';
   goal('first-game',qualifying,first,1,'Arcade Rookie');
   goal('arcade-sampler',qualifying,first,3,'Arcade Scout');
+  goal('arcade-explorer',qualifying,first,10);
+  goal('best-acorn-ascent','Solve a higher-numbered branch than your previous highest verified branch.',[branchRecord]);
   goal('trial-acorn-ascent','Solve branch 10.',[branches.get('level-10')],1,'Crown Climber');
   goal('trial-simon-says','Verified by a round 11+ sequence credit.',[earned.get('debut-simon-says')],1,'Echo Keeper');
   goal('best-heads-or-tails','Beat a previous score on the same UTC day.',[earned.get('debut-heads-or-tails')],1,'Coin Sage');
