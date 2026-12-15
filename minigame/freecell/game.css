@@ -1,0 +1,16 @@
+@import url('../solitaire/game.css');
+body { background:radial-gradient(ellipse at top,#244a67,#142b49 55%,#0b1028) fixed }
+main { max-width:850px }
+h1 { color:#ffe699;text-shadow:2px 2px #93482e,4px 4px #12182e }
+h1::before,h1::after { content:"♦";font:normal .64em Georgia;margin:0 .3em;color:#ffa58d }
+.labels { display:flex;justify-content:space-around;text-transform:uppercase;letter-spacing:.13em;font:bold .78rem monospace;color:#ffeab2;margin-bottom:.65rem }
+#table { grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(12px,3vw,26px) clamp(2px,.75vw,7px) }
+#table .pile { grid-column:auto }
+#table .card { font-size:clamp(.8rem,3.7vw,1.4rem);padding:3px 0;letter-spacing:-.045em }
+#table .card.covered { height:clamp(28px,6vw,39px) }
+#table .card.empty { color:#c7e5ff;background:#08183080;font-size:1.25rem }
+#table .pile:nth-child(-n+8) .card { border-color:#dfba70 }
+#table .target { outline:2px solid #62ffd5;box-shadow:0 0 10px #48ffd86b;z-index:2 }
+#table .selected { background:#ffe198 }
+#stats { overflow-wrap:anywhere }
+#message { margin-top:6px }
