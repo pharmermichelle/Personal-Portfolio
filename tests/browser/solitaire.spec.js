@@ -15,6 +15,12 @@ test('draw, undo, keyboard selection and new deal confirmation', async ({ page, 
   await expect(page.locator('.selected')).toHaveCount(0);
   await page.locator('#undo').click();
   await expect(stock).toHaveAccessibleName('Draw card, 24 left');
+  const opening = await page.locator('#table').innerText();
+  await stock.click();
+  await page.locator('#new').click();
+  await page.getByText('Restart this deal').click();
+  await expect(page.locator('#undo')).toBeDisabled();
+  expect(await page.locator('#table').innerText()).toBe(opening);
   await stock.click();
   await page.locator('#new').click();
   await page.getByText('Keep playing').click();
