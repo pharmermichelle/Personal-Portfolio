@@ -79,3 +79,4 @@ details p { text-align: left; }
 .target { outline: 2px solid #75ffd5; outline-offset: 0; }
 #won, dialog { text-align: center; color: #ffecaf; background: #182042; border: 2px solid #79e6c2; border-radius: 12px; padding: 12px; }
 dialog::backdrop { background: #050822bb; }
+dialog form { flex-wrap: wrap; justify-content: center; }

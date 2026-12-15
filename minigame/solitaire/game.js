@@ -124,8 +124,10 @@ function choose(pile, index) {
   render(nameOf(cards[index]) + (available ? ' selected. Choose a highlighted pile.' : ' has no legal move.'), pile);
 }
 
-function start() {
-  game = Klondike.deal();
+let initial;
+function start(restart = false) {
+  if (!restart) initial = Klondike.deal();
+  game = structuredClone(initial);
   historyStack.length = 0;
   selected = null;
   render('Draw one card or select a face-up card to move.');
@@ -153,12 +155,12 @@ document.addEventListener('keydown', event => {
   }
 });
 element('new').onclick = () => {
-  if (game.moves && element('won').hidden) {
+  if (game.moves) {
     dialog.returnValue = '';
     dialog.showModal();
   } else start();
 };
-dialog.onclose = () => { if (dialog.returnValue === 'deal') start(); };
+dialog.onclose = () => { if (dialog.returnValue === "deal" || dialog.returnValue === "restart") start(dialog.returnValue === "restart"); };
 element('again').onclick = () => { start(); table.querySelector('button').focus(); };
 
 start();
