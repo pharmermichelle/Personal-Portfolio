@@ -17,7 +17,7 @@
    if(!safeInt(k.points,0,9999999)||!safeInt(k.tier,0,3)||
       !safeInt(k.equipped,0,k.tier)||!["knife","board","parm"].every(n=>safeInt(i[n],0,25)))
      throw Error("Invalid knife or inventory save");
-   return {level:raw.level,knife:{points:k.points,tier:k.tier,equipped:k.equipped},
+   return {level:raw.level,campaignComplete:raw.level===200&&raw.campaignComplete===true,knife:{points:k.points,tier:k.tier,equipped:k.equipped},
      inventory:{knife:i.knife,board:i.board,parm:i.parm}};
  }
  const empty=()=>({level:1,knife:{points:0,tier:0,equipped:0},
@@ -28,7 +28,8 @@
      const knife=JSON.parse(localStorage.getItem("retro-cut-cheese-knives-v1")||"{}");
      const inventory=JSON.parse(localStorage.getItem("retro-cut-cheese-inventory-v1")||"{}");
      return validate({
-       level:Number.isInteger(level)&&level>=1&&level<=200?level:1,
+       level:level===201?200:Number.isInteger(level)&&level>=1&&level<=200?level:1,
+       campaignComplete:level===201||localStorage.getItem("retro-cut-cheese-complete-v1")==="yes",
        knife:{points:Number.isInteger(knife.points)?knife.points:0,
          tier:Number.isInteger(knife.tier)?knife.tier:0,
          equipped:Number.isInteger(knife.equipped)?knife.equipped:0},
@@ -44,7 +45,7 @@
    restoreState:state=>bridge.restore(validate(state)),
    meaningful:state=>state.level>1||state.knife.points>0||state.knife.tier>0||
      Object.values(state.inventory).some(n=>n>0),
-   summarizeSave:state=>"Level "+state.level+", "+state.knife.points+" cheese points, "+
+   summarizeSave:state=>(state.campaignComplete?"Campaign complete":"Level "+state.level)+", "+state.knife.points+" cheese points, "+
      ["Classic","Precision","Double Cheddar","Cheese Reaper"][state.knife.equipped]+" knife"
  };
  let save=null,rewards=null,started=false;
