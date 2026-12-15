@@ -56,8 +56,30 @@ window.cardPress = (games,portrait) => {
       canvas.width=1080;canvas.height=h;
       const gold='#f7cf79',mint='#85f4e2';
       const bg=ctx.createLinearGradient(0,0,1080,h);
-      bg.addColorStop(0,'#251549');bg.addColorStop(.55,'#182043');bg.addColorStop(1,'#401946');
+      const scene=$('card-scene').value;
+      const colors=scene==='grove'?['#082334','#124648','#081f2e']:
+        scene==='dusk'?['#321945','#943957','#24163e']:['#251549','#182043','#401946'];
+      colors.forEach((color,i)=>bg.addColorStop([0,.55,1][i],color));
       ctx.fillStyle=bg;ctx.fillRect(0,0,1080,h);
+      if(scene!=='vault'){
+        ctx.save();
+        ctx.fillStyle='#fff2be';
+        ctx.beginPath();ctx.arc(915,146,48,0,Math.PI*2);ctx.fill();
+        for(let i=1;i<=70;i++)ctx.fillRect(55+i*197%960,240+i*97%(h-310),3,3);
+        ctx.fillStyle='#0b1338aa';
+        for(let i=0;i<18;i++){
+          const x=i*65;
+          ctx.beginPath();ctx.moveTo(x-110,h);
+          ctx.lineTo(x,h-120-i*173%230);ctx.lineTo(x+130,h);ctx.fill();
+          if(scene==='grove'){
+            for(let j=0;j<3;j++){
+              ctx.beginPath();ctx.moveTo(x-48,h-150-j*38);
+              ctx.lineTo(x,h-255-j*38);ctx.lineTo(x+48,h-150-j*38);ctx.fill();
+            }
+          }
+        }
+        ctx.restore();
+      }
       ctx.strokeStyle=gold;
       for(const i of [24,38]){
         ctx.lineWidth=i===24?6:2;ctx.strokeRect(i,i,1080-i*2,h-i*2);
