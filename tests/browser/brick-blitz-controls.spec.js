@@ -51,6 +51,21 @@ for (const width of [320, 390, 1280]) {
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await page.clock.runFor(40);
       expect(await paddle()).toBeGreaterThan(510);
+      const primary = { ...point(0.71, 0.55)[0], id: 1 };
+      const secondary = { ...point(0.18, 0.45)[0], id: 2 };
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [primary] });
+      await page.clock.runFor(40);
+      const primaryPosition = await paddle();
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [primary, secondary] });
+      await page.clock.runFor(40);
+      expect(await paddle()).toBe(primaryPosition);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [
+        { ...primary, x: point(0.8, 0.55)[0].x }, secondary,
+      ] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+      await page.clock.runFor(40);
+      expect(await paddle()).toBe(primaryPosition);
+
       expect(await page.evaluate(() => [scrollX, scrollY, visualViewport.scale])).toEqual(before);
     } else {
       await page.mouse.move(box.x + box.width * 0.72, box.y + box.height * 0.45);

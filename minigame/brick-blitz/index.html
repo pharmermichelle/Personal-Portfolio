@@ -235,17 +235,17 @@ function draw(){
 }
 function frame(now){let dt=clamp((now-last)/1000,0,.05);last=now;if(state==="running"){stepCache+=dt;while(stepCache>=1/120&&state==="running"){sim(1/120);stepCache-=1/120;}}else stepCache=0;draw();requestAnimationFrame(frame);}
 const ptr=e=>{const b=c.getBoundingClientRect();return clamp(((e.clientX-b.left)/b.width)*W,PR+13,W-PR-13);};
-c.addEventListener("pointerdown",e=>{if(state==="running"){touchEnded=false;touchX=ptr(e);try{c.setPointerCapture(e.pointerId);}catch(_){}}});
-c.addEventListener("pointermove",e=>{if(state==="running"&&(e.pointerType==="mouse"||e.buttons||e.pointerType==="touch"))touchX=ptr(e);});
+c.addEventListener("pointerdown",e=>{if(e.isPrimary&&state==="running"){touchEnded=false;touchX=ptr(e);try{c.setPointerCapture(e.pointerId);}catch(_){}}});
+c.addEventListener("pointermove",e=>{if(e.isPrimary&&state==="running"&&(e.pointerType==="mouse"||e.buttons||e.pointerType==="touch"))touchX=ptr(e);});
 c.addEventListener("pointerup",e=>{
- if(e.pointerType==="mouse"||!c.hasPointerCapture(e.pointerId))return;
+ if(!e.isPrimary||e.pointerType==="mouse"||!c.hasPointerCapture(e.pointerId))return;
  if(state!=="running"){touchX=null;return;}
  // Let physics consume the release point, even when the entire swipe
  // happened between frames. The next step uses normal steering again.
  touchX=ptr(e);
  touchEnded=true;
 });
-c.addEventListener("pointercancel",()=>touchX=null);
+c.addEventListener("pointercancel",e=>{if(e.isPrimary)touchX=null;});
 c.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")touchX=null;});
 // Large, press-and-hold controls for touchscreens; a short tap also nudges the paddle.
 function bindSteering(id,side){
