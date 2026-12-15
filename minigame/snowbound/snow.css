@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 42%,#224376,#0c152f 80%);color:#f4fcff;font:600 1rem/1.4 system-ui}
+main{margin:auto;width:min(100%,540px,max(320px,calc((100svh - 106px)*.643)));padding:0 5px}
+header,.hud{display:flex;justify-content:space-between;align-items:center}
+a,button{font:inherit;color:inherit;display:inline-grid;place-items:center;min-height:44px;padding:0 .8rem;touch-action:manipulation}
+button{background:#1e3963;border:1px solid #86b7dd;border-radius:12px;cursor:pointer}
+:focus-visible{outline:3px solid gold;outline-offset:2px}
+button:disabled{opacity:.6;cursor:default}
+header{padding:6px 0}
+#mountain{position:relative;isolation:isolate;border-radius:18px;overflow:hidden;box-shadow:0 14px 35px #030b2450;min-height:405px;background:#eafaff}
+canvas{display:block;width:100%;touch-action:none}
+.hud{position:absolute;inset:9px 9px auto;pointer-events:none}
+.hud div{background:#10254ee8;color:#adefff;padding:5px 12px;min-width:82px;text-transform:uppercase;letter-spacing:.12em;font-size:.67rem;border-radius:10px}
+.hud b{display:block;color:white;font:bold 1.04rem monospace;letter-spacing:0;text-transform:none}
+#panel{position:absolute;inset:22% 6% auto;text-align:center;padding:1.15rem 1rem;background:linear-gradient(160deg,#153b67f7,#172144fa);border:2px solid #b3ffff;box-shadow:0 7px #37598055,0 12px 24px #253b7038;border-radius:20px;max-height:75%;overflow:auto}
+.kicker{letter-spacing:.16em;font-size:.72rem;color:#98f1e2}
+h1{font:italic 1000 clamp(1.75rem,8.2vw,3rem)/1 system-ui;letter-spacing:-.055em;margin:.42em 0;text-shadow:0 3px #36609d;overflow-wrap:anywhere}
+em{display:block;color:#ffcd62;font-size:1.25em;text-shadow:0 3px #c45249}
+p{font-size:.95rem}
+#play{background:#ffcf66;color:#202244;border:0;box-shadow:0 4px #e97f55;font-weight:900;width:90%}
+#notice:not(:empty){position:absolute;top:14%;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;background:#752650;color:#fff;border-radius:16px;padding:5px 12px;pointer-events:none;text-align:center}
+footer{font-size:.8rem;text-align:center;padding:9px 0;color:#c4e6ff}

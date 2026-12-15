@@ -1,0 +1,22 @@
+const {test,expect}=require('./fixtures');
+test('Snowbound steering, pause, collision, replay',async({page,isMobile})=>{
+  await page.setViewportSize({width:isMobile?320:960,height:780});
+  await page.goto('/minigame/snowbound/index.html');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.locator('#play').click();
+  const b=await page.locator('canvas').boundingBox();
+  await page.mouse.move(b.x+b.width*.9,b.y+100);
+  await page.mouse.down();
+  await page.waitForFunction(()=>run.x>190);
+  await page.mouse.up();
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForFunction(()=>run.x<180);
+  await page.keyboard.up('ArrowLeft');
+  await page.locator('#pause').click();
+  await expect(page.locator('#play')).toHaveText('Resume');
+  await page.evaluate(()=>Object.assign(run.rows[0],{at:run.travel,x:run.x,rock:true}));
+  await page.locator('#play').click();
+  await expect(page.locator('#title')).toHaveText('Rocky landing!');
+  await page.locator('#play').click();
+  expect(await page.evaluate(()=>!run.over&&run.travel<100)).toBe(true);
+});

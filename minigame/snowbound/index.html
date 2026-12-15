@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowbound Sprint · Retro Game Hub</title>
+<link rel="stylesheet" href="snow.css">
+<script defer src="/portfolio-analytics.js"></script>
+<script defer src="../../retro-arcade-header.js" data-game-id="snowbound" data-layout="scroll"></script>
+<script defer src="slope.js"></script><script defer src="snow.js"></script>
+</head><body>
+<main>
+<header><a href="../../retro-game-hub.html">← Arcade Hub</a><button id="pause" disabled>Pause</button></header>
+<section id="mountain" aria-label="Snowbound Sprint">
+<canvas width="720" height="1120" id="snow" aria-label="Downhill skiing. Drag across the snow or steer with left and right arrows."></canvas>
+<div class="hud"><div>Distance<b id="distance">0 m</b></div><div>Best<b id="best">0 m</b></div></div>
+<div id="notice" role="status"></div>
+<div id="panel">
+<div class="kicker">◆ &nbsp; ALPINE ARCADE &nbsp; ◆</div>
+<h1 id="title">Snowbound <em>Sprint</em></h1>
+<p id="info">Drag left or right, or use ← → to steer. Dodge pines and rocks. When the snow beast appears, weave to shake it off!</p>
+<button id="play" data-retro-perf-action>Start descent</button>
+</div>
+</section>
+<footer>Drag to steer · ← → or A / D · P to pause</footer>
+</main></body></html>

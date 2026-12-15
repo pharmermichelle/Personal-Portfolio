@@ -1,6 +1,6 @@
 const { expect, test } = require('./fixtures');
 
-const catalogSize = 36;
+const catalogSize = 37;
 const batchSize = 9;
 
 for (let start = 0; start < catalogSize; start += batchSize) {
