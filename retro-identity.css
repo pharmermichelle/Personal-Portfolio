@@ -32,3 +32,40 @@ dialog.quest::backdrop{background:#090523db}
 #card-options input{width:1.4rem;height:1.4rem;flex:none;accent-color:#60eed5}
 #card-art{width:min(100%,30rem);height:auto;margin:auto}
 #card-art:not([hidden]){display:block}
+
+/* Wardrobe mirror and collection trays */
+#wardrobe [hidden]{display:none!important}
+#studio .mirror{align-self:start;border:1px solid #8170ce;border-radius:18px;padding:.65rem;background:linear-gradient(150deg,#49337d,#151331);box-shadow:0 6px 20px #12092466}
+#studio #look{position:static}
+#look svg,#gear-preview svg{display:block;margin:auto;width:auto;height:clamp(8rem,28svh,16rem);max-width:100%}
+#studio .rack,#studio label,#studio select,#closet select{min-width:0;width:100%}
+#studio .actions,#style-gallery,#favorite-styles:has(button){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr));gap:.55rem;margin:.55rem 0}
+#studio .actions button{padding:.45rem .2rem}
+:is(#style-gallery,#favorite-styles) button{flex-direction:column;padding:.4rem;background:linear-gradient(155deg,#3a295f,#181438);overflow-wrap:anywhere}
+:is(#style-gallery,#favorite-styles) svg{width:100%;height:6.2rem}
+#style-gallery button[aria-pressed=true],#favorite-styles button[aria-pressed=true]{background:#62f3de;color:#151432}
+#style-page{flex:1;text-align:center}
+#studio .quest-row button{min-width:46px}
+#closet progress{width:100%;height:1.15rem;accent-color:#62f3de;margin-bottom:1rem}
+#closet button{margin-top:.6rem}
+#trial-label{display:flex;gap:.45rem;flex-wrap:wrap}
+@media(min-height:590px){
+  #studio .mirror{position:sticky;top:.5rem;z-index:2}
+}
+@media(max-width:759px){
+  #studio .mirror{display:grid;grid-template-columns:40% minmax(0,1fr);gap:.4rem;align-items:center}
+  #studio .actions{grid-template-columns:1fr;gap:.25rem;margin:0}
+  #studio .rack :is(select,button,a){scroll-margin-top:16rem}
+  #look svg{height:10rem}
+}
+@media(max-height:590px),(min-resolution:1dppx) and (max-width:280px){
+  #studio .mirror{position:static}
+}
+#swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:.5rem;margin-top:.6rem}
+#swatches button{border-radius:14px;border:2px solid #eee6ff;padding:0;font-size:1.35rem;color:#fff;text-shadow:0 1px 4px #000}
+#swatches button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+#swatches button:focus-visible{outline:4px solid gold}
+@media(max-width:759px){
+  #studio .mirror{max-height:45svh;overflow:auto}
+  #studio .actions button{overflow-wrap:anywhere}
+}

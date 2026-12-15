@@ -40,7 +40,7 @@
     ["Backyard Cornhole", "backyard-cornhole", "minigame/retro-classics/index.html?game=cornhole"]
   ];
   const studio=window.costumeStudio(renderAvatar);
-  const cards=window.cardPress(GAMES,()=>outfitAvatarSVG(selected));
+  const cards=window.cardPress([...GAMES,["Solitaire","solitaire"],["FreeCell","freecell"],["Snowbound Sprint","snowbound"]],()=>outfitAvatarSVG(selected));
   const identity=window.createIdentity(GAMES,studio,cards);
   const avatars = [
     {key:"chrome-byte", name:"Chrome Byte", type:"Friendly robot", color:"#b6e5fa", dark:"#5583b2", eyes:"#101b46"},
@@ -89,11 +89,11 @@
       + (!small?'<path d="M18 19l4-8 4 8 9 3-9 3-4 8-4-8-9-3ZM147 119l3-7 3 7 7 3-7 3-3 7-3-7-7-3Z" fill="#fff07b"/>':"")
       + '</svg>';
   }
-  function outfitAvatarSVG(a,size){
+  function outfitAvatarSVG(a,size,values,gear=gearEquipped){
     const base=avatarSVG(a,size);
     const wearable=window.RetroGearWearables;
-    const svg=wearable ? wearable.inject(base,gearEquipped) : base;
-    return studio.dress(svg,{...gearEquipped,hat:equippedHat||gearEquipped.hat,shirt:equippedShirt||gearEquipped.shirt});
+    const svg=wearable ? wearable.inject(base,gear) : base;
+    return studio.dress(svg,{...gear,hat:equippedHat||gear.hat,shirt:equippedShirt||gear.shirt},values,!!values||gear!==gearEquipped);
   }
   function status(message, kind="") {
     const el=byId("save-status");
@@ -108,8 +108,8 @@
     byId("avatar-preview").innerHTML=portrait;
     byId("look").innerHTML=byId("avatar-preview").innerHTML;
     byId("look").setAttribute("aria-label",selected.name+" in "+byId("costume-set").selectedOptions[0].text);
-    const collectibles=window.RetroGearWearables?.items||[];
-    byId("owned-count").textContent=user?(gearOwned.size+Number(hatOwned)+Number(shirtOwned))+" / "+(collectibles.length+2)+" account pieces collected":"Sign in to see account gear.";
+    studio.gallery(values=>outfitAvatarSVG(selected,"small",values));
+    updateCollection();
     byId("mini-portrait").innerHTML=outfitAvatarSVG(selected, "small");
     byId("avatar-preview").setAttribute("aria-label", selected.name+", full-body "+selected.type+(equippedHat?" wearing a cheese wedge hat":""));
     byId("avatar-name").textContent=selected.name;
@@ -371,6 +371,49 @@
       renderAvatar();
     }catch{if(user?.id===account)setRewardStatus("Rewards unavailable. Please retry.");}
   }
+  function filterGear(){
+    const filter=byId("gear-filter").value;
+    for(const card of document.querySelectorAll(".gear-reward-card,#acorn-shirt-card,#cheese-hat-card")){
+      const owned=card.matches(".is-owned,.unlocked");
+      card.hidden=filter!=="all" && (filter==="owned")!==owned;
+    }
+  }
+  function suggestions(){
+    return (window.RetroGearWearables?.items||[]).filter(item=>
+      gearOwned.has(item.id)&&!gearEquipped[item.kind]&&
+      !(item.kind==="hat"&&equippedHat)&&!(item.kind==="shirt"&&equippedShirt));
+  }
+  function updateCollection(){
+    const total=(window.RetroGearWearables?.items||[]).filter(item=>item.active||gearOwned.has(item.id)).length+2;
+    const count=gearOwned.size+Number(hatOwned)+Number(shirtOwned);
+    byId("owned-count").textContent=user?count+" / "+total+" account pieces collected":"Sign in to see account gear.";
+    byId("gear-progress").max=total;
+    byId("gear-progress").value=count;
+    byId("gear-progress").hidden=!user;
+    byId("shuffle-owned").disabled=!suggestions().length||gearPending;
+    byId("gear-trial").hidden=true;
+    byId("gear-preview").replaceChildren();
+    byId("trial-label").replaceChildren();
+    filterGear();
+  }
+  byId("gear-filter").onchange=()=>{renderGearWardrobe();filterGear();};
+  byId("dismiss-trial").onclick=()=>{byId("gear-trial").hidden=true;byId("shuffle-owned").focus();};
+  byId("shuffle-owned").onclick=()=>{
+    const trial={...gearEquipped},items=suggestions(),buttons=[];
+    for(const slot of new Set(items.map(item=>item.kind))){
+      const pool=items.filter(item=>item.kind===slot);
+      const item=pool[Math.floor(Math.random()*pool.length)];
+      trial[slot]=item.id;
+      const button=document.createElement("button");
+      button.textContent="Wear "+item.title;
+      button.onclick=()=>toggleGearWearable(item,button);
+      buttons.push(button);
+    }
+    if(!buttons.length)return;
+    byId("gear-preview").innerHTML=outfitAvatarSVG(selected,null,undefined,trial);
+    byId("trial-label").replaceChildren(...buttons);
+    byId("gear-trial").hidden=false;
+  };
   function renderGearWardrobe(){
     const catalog=window.RetroGearWearables?.items||[];
     const gameItems=catalog.filter(item=>item.category==="game"&&(item.active||gearOwned.has(item.id)));
@@ -410,13 +453,14 @@
     byId("level-outfits-summary").textContent=user
       ? "Player Level "+currentPlayerLevel+" • "+owned+" of 49 level shirts unlocked"
       : "Sign in to unlock new shirts with XP.";
-    const shown=levelShowAll?levelItems:levelItems.slice(0,Math.max(8,Math.min(49,currentPlayerLevel+3)));
+    const shown=levelShowAll||byId("gear-filter").value!=="all"?levelItems:levelItems.slice(0,Math.max(8,Math.min(49,currentPlayerLevel+3)));
     levels.replaceChildren(...shown.map(item=>card(item,"Account Level "+item.level+" • "+(50*(item.level-1)*(item.level-1)).toLocaleString()+" total XP")));
     const more=byId("level-wardrobe-more");
     more.hidden=levelShowAll?false:shown.length>=levelItems.length;
     more.textContent=levelShowAll?"Show Fewer Shirts":"Show All "+levelItems.length+" Level Shirts";
     events.replaceChildren(...eventItems.map(item=>card(item,
       item.kind==="hat"?"30 minutes on Thanksgiving":"Play on Thanksgiving")));
+    filterGear();
     const eventProgress=byId("thanksgiving-progress");
     const dateParts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const datePart=type=>dateParts.find(part=>part.type===type)?.value||"";
@@ -446,7 +490,7 @@
       setRewardStatus(item.title+" outfit updated.");
     }catch(error){
       if(user?.id===account)setRewardStatus("Could not update hockey outfit. Try again.");
-    }finally{gearPending=false;renderGearWardrobe();}
+    }finally{gearPending=false;renderGearWardrobe();updateCollection();}
   }
   async function equipAcornShirt() {
     if(!client||!user||!shirtOwned)return;

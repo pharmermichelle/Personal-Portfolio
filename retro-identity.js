@@ -164,10 +164,10 @@ window.createIdentity = (games,studio,cards) => {
       if(version!==revision)return;
       key='arcade.cabinet.v1.'+Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
       const saved=JSON.parse(localStorage.getItem(key)||'{}');
-      prefs={announced:Array.isArray(saved.announced)?saved.announced:[],seen:saved.seen===true,pins:Array.isArray(saved.pins)?saved.pins:[],title:saved.title,look:saved.look};
+      prefs={announced:Array.isArray(saved.announced)?saved.announced:[],seen:saved.seen===true,pins:Array.isArray(saved.pins)?saved.pins:[],title:saved.title,look:saved.look,favorites:saved.favorites};
     }catch{ $('vault-note').textContent='Local preferences unavailable.'; }
     showcase();render();
-    studio.restore(prefs.look,look=>{prefs.look=look;persist();});
+    studio.restore(prefs.look,(look,favorites)=>{prefs.look=look;prefs.favorites=favorites;persist();},prefs.favorites);
     celebrate();
     if(!prefs.seen)guide(0);
   }

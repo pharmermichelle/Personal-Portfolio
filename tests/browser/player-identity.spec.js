@@ -71,6 +71,7 @@ test('costumes fit every character and respect equipped account gear',async({pag
   await page.locator('#tour-skip').click();
   await expect(page.getByRole('combobox',{name:'Headwear'})).toBeDisabled();
   await page.locator('#costume-set').selectOption('mage');
+  await page.locator('#save-look').click();
   await expect(page.locator('#look svg')).toHaveCount(1);
   await page.reload();
   await expect(page.locator('#costume-set')).toHaveValue('mage');
@@ -105,6 +106,7 @@ test('card exports only opted fields, shares a PNG alone and never changes priva
   await page.locator('#card-level').check();
   await expect(art).toBeHidden();
   for(const height of [1080,1920,1440]){
+    await page.locator('#card-scene').selectOption(height===1080?'grove':height===1920?'dusk':'vault');
     await page.locator('#card-size').selectOption(String(height));
     await preview.press('Enter');
     await expect(art).toHaveAccessibleName(/Level 1 · 2 XP/);
@@ -269,4 +271,56 @@ test('secret title, reveal, announcement and featured badge clear with the sessi
   await expect(page.locator('#pins')).not.toContainText('Five to Glory');
   await expect(page.locator('#vault-title option')).toHaveCount(1);
   await expect(page.locator('#profile-public')).toBeDisabled();
+});
+
+test('studio previews, mixes and saves only local layers',async({page,isMobile})=>{
+  await page.setViewportSize({width:isMobile?320:390,height:760});
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('player_inventory: []',"player_inventory: [{cosmetic_id:'gear-rush-l01'}]");
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  const set=page.locator('#costume-set');
+  await page.locator('#style-gallery button').nth(1).click();
+  await expect(set).toHaveValue('mage');
+  await page.getByRole('button',{name:'Fox Scout palette'}).click();
+  await expect(page.locator('#look svg')).toHaveCount(1);
+  await page.locator('#favorite-look').click();
+  await page.locator('#revert-look').click();
+  await expect(set).toHaveValue('');
+  await page.reload();
+  await page.locator('#favorite-styles button').click();
+  await expect(page.locator('#costume-dye')).toHaveValue('wild');
+  await page.locator('#save-look').click();
+  await page.locator('#shuffle-look').click();
+  await page.reload();
+  await expect(set).toHaveValue('mage');
+  await expect(page.locator('#gear-progress')).toHaveJSProperty('value',1);
+  await page.locator('#gear-filter').selectOption('owned');
+  await expect(page.locator('.gear-reward-card.is-locked:not([hidden])')).toHaveCount(0);
+  await page.locator('#shuffle-owned').click();
+  await expect(page.locator('#trial-label')).toContainText('Wear Rookie Rink Cap');
+  await expect(page.getByRole('combobox',{name:'Headwear'})).toBeEnabled();
+  await page.locator('#dismiss-trial').click();
+  await expect(page.locator('#profile-public')).toBeDisabled();
+});
+
+test('manifest PNG layers embed in the private card with a selected favorite',async({page})=>{
+  const manifest=fs.readFileSync(path.join(__dirname,'../../retro-wardrobe-manifest.js'),'utf8')
+    .replace('const capsules=[]','const capsules=[{id:"test",name:"Test capsule"}]');
+  await page.route('**/retro-wardrobe-manifest.js*',r=>r.fulfill({contentType:'application/javascript',body:manifest}));
+  const png=await page.evaluate(()=>{
+    const c=document.createElement('canvas');
+    c.width=720;c.height=976;
+    return c.toDataURL().split(',')[1];
+  });
+  await page.route('**/assets/wardrobe/test-*.png',r=>r.fulfill({contentType:'image/png',body:Buffer.from(png,'base64')}));
+  await signedIn(page);
+  await page.locator('#costume-set').selectOption('test');
+  await expect(page.locator('#look image[href^="data:image/png"]')).toHaveCount(9);
+  await page.locator('#card-favorite').selectOption('freecell');
+  await page.locator('#card-create').press('Enter');
+  await expect(page.locator('#card-save')).toBeEnabled();
+  await expect(page.locator('#card-art')).toHaveAccessibleName(/FreeCell/);
 });
