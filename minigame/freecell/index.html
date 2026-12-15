@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeCell · Retro Game Hub</title>
+<link rel="stylesheet" href="game.css">
+<script defer src="/portfolio-analytics.js"></script>
+<script defer src="../../retro-arcade-header.js" data-game-id="freecell" data-layout="scroll"></script>
+<script defer src="rules.js"></script><script defer src="game.js"></script>
+</head>
+<body>
+<main>
+<header><a href="../../retro-game-hub.html">← Arcade Hub</a><button id="new">New game</button></header>
+<div class="title"><h1>FreeCell</h1><span id="stats"></span></div>
+<div class="tools">
+<button id="undo">Undo</button><button id="restart">Restart</button>
+<details><summary>How to play</summary>
+<p>Build each suit from ace to king on the right. Cards sent home stay there. Park one card in each free cell on the left.</p>
+<p>Tap a card, then a highlighted destination. Build down by alternating colors. Empty columns accept any card. You can move one card plus one for each open cell. Each spare empty column doubles that limit.</p>
+<p>Use Tab and Enter to play by keyboard. Escape cancels your selection.</p>
+</details></div>
+<p id="message" role="status"></p>
+<div class="labels"><span>Free cells</span><span>Foundations</span></div>
+<section id="table" aria-label="FreeCell card table"></section>
+<div id="won" hidden><h2>Four suits, perfectly sorted!</h2><button id="again">Play again</button></div>
+</main>
+<dialog aria-labelledby="ask"><h2 id="ask"></h2><form method="dialog"><button autofocus>Keep playing</button><button value="yes" id="confirm"></button></form></dialog>
+<div data-retro-arcade-header-slot></div>
+</body></html>
