@@ -317,7 +317,7 @@
       const bar=byId("xp-progress-fill");
       if(bar)bar.style.width=Math.min(100,100*earnedThisLevel/neededForNext)+"%";
       byId("badge-count").textContent=String(identity.rewards(badges.data||[],inventory.data||[],xp.data||[]));
-      byId("badge-note").textContent="Verified crests";
+      byId("badge-note").textContent="Account crests";
       cards.update({level:"Level "+level+" · "+total+" XP"});
       const earned=(badges.data||[]).some(x=>x.badge_id==="acorn-complete");
       gearOwned=new Set((inventory.data||[]).map(x=>x.cosmetic_id).filter(id=>window.RetroGearWearables?.get(id)));

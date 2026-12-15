@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="retro-player-profile.css?v=20261123-gear-categories2">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
   <script defer src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
-  <link rel="stylesheet" href="retro-identity.css?v=2">
-  <script defer src="retro-trophies.js?v=3"></script>
+  <link rel="stylesheet" href="retro-identity.css?v=3">
+  <script defer src="retro-trophies.js?v=4"></script>
   <script defer src="retro-wardrobe-manifest.js?v=1"></script>
   <script defer src="retro-costumes.js?v=2"></script>
   <script defer src="retro-player-card.js?v=2"></script>
-  <script defer src="retro-identity.js?v=4"></script>
-  <script defer src="retro-player-profile.js?v=wardrobe2"></script>
+  <script defer src="retro-identity.js?v=5"></script>
+  <script defer src="retro-player-profile.js?v=goals13"></script>
   <script defer src="/portfolio-analytics.js"></script>
   <meta name="theme-color" content="#120B2B">
   <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
@@ -55,7 +55,7 @@
 
     <section class="quest" aria-labelledby="identity-title">
       <small>PLAYER GUILD   /   PRIVATE</small>
-      <h2 id="identity-title">Arcade Adventurer</h2>
+      <h2 id="identity-title" tabindex="-1">Arcade Adventurer</h2>
       <div id="pins" class="quest-row"></div>
       <div id="unlock-news" role="status" aria-live="polite"></div>
       <p id="vault-note">Showcase choices stay in this browser for this player.</p>
@@ -177,7 +177,7 @@
       <p>Outfits belong to your account. Expand a collection to browse your unlocked looks, change your shirt, or equip a holiday accessory.</p></div><span class="ticket">CLOSET<br>PASS ✦</span></div>
 
       <div class="quest" id="closet">
-        <p id="owned-count"></p><progress id="gear-progress" aria-label="Account collection completion"></progress>
+        <a id="reward-trail" href="#trophy-room">Find gear &amp; titles in the Trophy Room</a><p id="owned-count"></p><progress id="gear-progress" aria-label="Account collection completion"></progress>
         <label>Browse rewards<select id="gear-filter"><option value="all">All rewards</option><option value="owned">Owned</option><option value="locked">Locked</option></select></label>
         <p>Shuffle owned pieces into empty slots. Choose an item to wear it.</p><button id="shuffle-owned" disabled>Try random owned gear</button>
         <div id="gear-trial" hidden><div id="gear-preview"></div><p id="trial-label"></p>
@@ -265,10 +265,16 @@
 
     <section class="quest" id="trophy-room" aria-labelledby="vault-heading">
       <small>COLLECTION   /   07</small><h2 id="vault-heading">Trophy Room</h2>
-      <p>Crests come from verified account records. Check each challenge for qualifying play. Unavailable challenges are previews.</p>
+      <p>Play signed in. Debut and Encore track qualifying account sessions. A timed session credit counts for participation only. Skill challenges require separate evidence.</p>
+      <div class="vault-banner">
+        <div><small>YOUR COLLECTION</small><h3 id="vault-summary"></h3>
+          <progress id="vault-meter" aria-label="Supported crests collected"></progress>
+          <p id="vault-next-goal"></p></div>
+        <div><small>RECENT UNLOCKS</small><div id="vault-history"></div></div>
+      </div>
       <div class="quest-row">
         <label>Title<select id="vault-title"></select></label>
-        <label>Collection<select id="vault-mode"><option value="all">All badges</option><option value="recent">Earned · latest first</option><option value="locked">Locked</option><option value="featured">Featured</option></select></label>
+        <label>Collection<select id="vault-mode"><option value="all">All badges</option><option value="goals">Earnable goals</option><option value="progress">In progress</option><option value="rewards">Gear &amp; titles</option><option value="recent">Earned · latest first</option><option value="locked">Locked</option><option value="featured">Featured</option></select></label>
         <label>Category<select id="vault-category"><option value="">All categories</option></select></label>
         <label>Rarity<select id="vault-rarity"><option value="">All rarities</option></select></label>
       </div>
