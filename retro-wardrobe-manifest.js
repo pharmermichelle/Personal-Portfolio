@@ -35,7 +35,8 @@ window.retroWardrobe = (() => {
    */
   const capsules=[
     {id:"aurora",name:"Aurora Courier"},
-    {id:"deepsea",name:"Deep Sea Adventurer"}
+    {id:"deepsea",name:"Deep Sea Adventurer"},
+    {id:"clockwork",name:"Clockwork Inventor"}
   ];
   return {sets,slots,capsules};
 })();

@@ -308,7 +308,8 @@ test('studio previews, mixes and saves only local layers',async({page,isMobile})
 
 for(const [capsule,name,accent] of [
   ['aurora','Aurora Courier',[118,232,197]],
-  ['deepsea','Deep Sea Adventurer',[99,232,232]]
+  ['deepsea','Deep Sea Adventurer',[99,232,232]],
+  ['clockwork','Clockwork Inventor',[215,166,75]]
 ]){
 test(name+' loads the production layers and exports the chosen look',async({page,isMobile})=>{
   if(isMobile)await page.setViewportSize({width:320,height:760});
@@ -349,9 +350,10 @@ test(name+' loads the production layers and exports the chosen look',async({page
   if(isMobile)await page.setViewportSize({width:390,height:800});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await expect(page.locator('#costume-set')).toHaveValue(capsule);
-  if(capsule==='deepsea'){
+  if(capsule==='deepsea'||capsule==='clockwork'){
     for(const slot of ['Cloak','Visor','Companion'])
-      await page.getByRole('combobox',{name:slot,exact:true}).selectOption('aurora');
+      await page.getByRole('combobox',{name:slot,exact:true}).selectOption(
+        capsule==='clockwork'&&slot==='Companion'?'deepsea':'aurora');
     await page.locator('#save-look').click();
     await page.reload();
     await expect(layers).toHaveCount(9);
