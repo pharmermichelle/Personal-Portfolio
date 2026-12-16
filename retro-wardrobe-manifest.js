@@ -33,6 +33,9 @@ window.retroWardrobe = (() => {
    * Strip metadata, losslessly optimize, target 40 KiB per layer, 96 KiB max.
    * One collection per delivery. Fixed PNG colors, SVG palettes only.
    */
-  const capsules=[{id:"aurora",name:"Aurora Courier"}];
+  const capsules=[
+    {id:"aurora",name:"Aurora Courier"},
+    {id:"deepsea",name:"Deep Sea Adventurer"}
+  ];
   return {sets,slots,capsules};
 })();

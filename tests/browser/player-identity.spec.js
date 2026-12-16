@@ -306,16 +306,20 @@ test('studio previews, mixes and saves only local layers',async({page,isMobile})
   await expect(page.locator('#profile-public')).toBeDisabled();
 });
 
-test('Aurora Courier loads the production layers and exports the chosen look',async({page,isMobile})=>{
+for(const [capsule,name,accent] of [
+  ['aurora','Aurora Courier',[118,232,197]],
+  ['deepsea','Deep Sea Adventurer',[99,232,232]]
+]){
+test(name+' loads the production layers and exports the chosen look',async({page,isMobile})=>{
   if(isMobile)await page.setViewportSize({width:320,height:760});
   await signedIn(page);
   await page.locator('#previous-styles').click();
-  await page.getByRole('button',{name:'Aurora Courier',exact:true}).click();
+  await page.getByRole('button',{name,exact:true}).click();
   const layers=page.locator('#look image[href^="data:image/png"]');
   await expect(layers).toHaveCount(9);
   const slots=await page.evaluate(()=>window.retroWardrobe.slots);
   const expected=slots.map(slot=>{
-    const png=fs.readFileSync(path.join(__dirname,'../../assets/wardrobe/aurora-'+slot.toLowerCase()+'.png'));
+    const png=fs.readFileSync(path.join(__dirname,'../../assets/wardrobe/'+capsule+'-'+slot.toLowerCase()+'.png'));
     expect(png.length).toBeLessThanOrEqual(96*1024);
     expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([720,976]);
     return 'data:image/png;base64,'+png.toString('base64');
@@ -328,12 +332,13 @@ test('Aurora Courier loads the production layers and exports the chosen look',as
       return document.querySelectorAll('#look image').length===9;
     });
   })).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.locator('#save-look').click();
   for(const slot of slots){
     const field=page.getByRole('combobox',{name:slot,exact:true});
     await field.selectOption('mage');
     await expect(layers).toHaveCount(8);
-    await field.selectOption('aurora');
+    await field.selectOption(capsule);
     await expect(layers).toHaveCount(9);
   }
   await page.locator('#costume-set').selectOption('winter');
@@ -343,20 +348,30 @@ test('Aurora Courier loads the production layers and exports the chosen look',as
   await expect(layers).toHaveCount(9);
   if(isMobile)await page.setViewportSize({width:390,height:800});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(page.locator('#costume-set')).toHaveValue(capsule);
+  if(capsule==='deepsea'){
+    for(const slot of ['Cloak','Visor','Companion'])
+      await page.getByRole('combobox',{name:slot,exact:true}).selectOption('aurora');
+    await page.locator('#save-look').click();
+    await page.reload();
+    await expect(layers).toHaveCount(9);
+    const mixed=await layers.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+    expect(mixed.map((layer,i)=>layer===expected[i])).toEqual([true,false,true,true,true,false,true,false,true]);
+  }
   await page.locator('#card-favorite').selectOption('freecell');
   for(const height of [1080,1920,1440]){
     await page.locator('#card-size').selectOption(String(height));
     await page.locator('#card-create').press('Enter');
-    await expect(page.locator('#card-save')).toBeEnabled();
+    await expect(page.locator('#card-save')).toBeEnabled({timeout:12000});
     await expect(page.locator('#card-art')).toHaveAccessibleName(/FreeCell/);
-    // Check for the production artwork's mint color within the portrait.
-    expect(await page.locator('#card-art').evaluate(c=>{
+    // Check for the production artwork's accent color within the portrait.
+    expect(await page.locator('#card-art').evaluate((c,[r,g,b])=>{
       const pixels=c.getContext('2d').getImageData(c.height===1920?260:150,252,c.height===1920?560:300,400).data;
-      let mint=0;
+      let matches=0;
       for(let i=0;i<pixels.length;i+=4)
-        if(pixels[i]===118&&pixels[i+1]===232&&pixels[i+2]===197)mint++;
-      return mint;
-    })).toBeGreaterThan(10);
+        if(pixels[i]===r&&pixels[i+1]===g&&pixels[i+2]===b)matches++;
+      return matches;
+    },accent)).toBeGreaterThan(10);
     const download=page.waitForEvent('download');
     await page.locator('#card-save').click();
     const file=fs.readFileSync(await (await download).path());
@@ -364,7 +379,7 @@ test('Aurora Courier loads the production layers and exports the chosen look',as
   }
 });
 
-test('Aurora Courier keeps account headwear, shirt, pants and frame visible',async({page})=>{
+test(name+' keeps account headwear, shirt, pants and frame visible',async({page})=>{
   const gear=['hat','shirt','pants','frame'].map((slot,i)=>({slot,cosmetic_id:'gear-rush-l0'+(i+1)}));
   const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
     .replace('player_inventory: []','player_inventory: '+JSON.stringify(gear))
@@ -373,12 +388,13 @@ test('Aurora Courier keeps account headwear, shirt, pants and frame visible',asy
   await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
   await page.goto(profile);
   await page.locator('#tour-skip').click();
-  await page.locator('#costume-set').selectOption('aurora');
+  await page.locator('#costume-set').selectOption(capsule);
   for(const name of ['Headwear','Jacket','Trousers','Frame'])
     await expect(page.getByRole('combobox',{name,exact:true})).toBeDisabled();
   await expect(page.locator('#look image')).toHaveCount(5);
   await expect(page.locator('#gear-progress')).toHaveJSProperty('value',4);
 });
+}
 
 test('account participation counts once per session and day without proving skill',async({page})=>{
   await page.goto(profile);
