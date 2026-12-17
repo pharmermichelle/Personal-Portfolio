@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
   <meta name="description" content="Create your original retro arcade avatar, customize your player profile, and see what's coming for game achievements and rewards.">
-  <title>My Arcade Profile | Michelle's Retro Game Hub</title>
+  <title>Player HQ | Michelle's Retro Game Hub</title>
   <link rel="stylesheet" href="retro-player-profile.css?v=20261123-gear-categories2">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
   <script defer src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
@@ -15,8 +15,8 @@
   <script defer src="retro-wardrobe-manifest.js?v=4"></script>
   <script defer src="retro-costumes.js?v=2"></script>
   <script defer src="retro-player-card.js?v=2"></script>
-  <script defer src="retro-identity.js?v=5"></script>
-  <script defer src="retro-player-profile.js?v=goals13"></script>
+  <script defer src="retro-identity.js?v=hq1"></script>
+  <script defer src="retro-player-profile.js?v=hq1"></script>
   <script defer src="/portfolio-analytics.js"></script>
   <meta name="theme-color" content="#120B2B">
   <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
@@ -26,127 +26,74 @@
 
   <link rel="stylesheet" href="/arcade-app/pwa.css">
   <script defer src="/arcade-app/install.js"></script>
+<link rel="stylesheet" href="retro-player-hq.css">
+<script defer src="retro-player-hq.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to profile</a>
-  <div class="top-stripe" aria-hidden="true"></div>
-  <header class="site-header">
-    <a class="brand" href="retro-game-hub.html" aria-label="Michelle's Retro Game Hub home">
-      <span class="brand-script">Michelle's <span aria-hidden="true">✦</span></span>
-      <span class="brand-sub">RETRO GAME HUB</span>
-    </a>
-    <nav aria-label="Main navigation" class="header-links">
-      <a href="retro-game-hub.html">🎮 <span>Games</span></a>
-      <a href="#game-stats">🏆 <span>Scores</span></a>
-      <a href="#wardrobe">✦ <span>Wardrobe</span></a>
-      <a class="active" href="#main" aria-current="page">◉ <span>My Profile</span></a>
-    </nav>
-  </header>
-
-  <main id="main" class="shell">
-    <div class="stage-heading">
-      <div>
-        <div class="eyebrow">PLAYER ONE / YOUR ARCADE PASSPORT</div>
-        <h1>Make your mark <span>in the arcade.</span></h1>
-        <p>Build a one-of-a-kind character, earn new looks by playing, and bring your avatar into a future walkable arcade room.</p>
-      </div>
-      <div class="style-stamp" aria-hidden="true">80s<br>COLOR<br>CLUB ★</div>
-    </div>
-
-    <section class="quest" aria-labelledby="identity-title">
-      <small>PLAYER GUILD   /   PRIVATE</small>
-      <h2 id="identity-title" tabindex="-1">Arcade Adventurer</h2>
-      <div id="pins" class="quest-row"></div>
-      <div id="unlock-news" role="status" aria-live="polite"></div>
-      <p id="vault-note">Showcase choices stay in this browser for this player.</p>
-      <div class="quest-row"><a class="shine" href="#trophy-room">Trophy Room</a><a href="#studio">Dress up</a><a href="#wardrobe">Wardrobe</a>
-        <a href="#card-press">Player card</a><a href="#privacy">Privacy</a><button id="replay-guide">Replay tutorial</button></div>
-    </section>
+  <div data-hub-nav="profile"></div>
+  <main id="main" class="hq">
+    <div class="hq-heading"><small>PLAYER HQ</small><h1 id="hq-title" tabindex="-1">My Profile</h1></div>
     <dialog id="guide" class="quest" aria-labelledby="tour-heading" aria-describedby="tour-copy">
       <p id="tour-count" aria-live="polite"></p><h2 tabindex="-1" id="tour-heading" aria-describedby="tour-copy"></h2>
       <p id="tour-copy"></p><div class="quest-row"><button id="tour-back">Back</button>
         <button id="tour-next" class="shine">Next</button><button id="tour-skip">Skip</button></div>
     </dialog>
-    <section id="privacy" class="quest">
-      <h2>Profile visibility</h2>
-      <p>Private by default. Public profiles are unavailable. Sharing a card sends only the image. Leaderboard consent is separate.</p>
-      <div class="quest-row"><button id="private-only" disabled>Save private setting</button>
-        <button id="profile-public" disabled>Public · Unavailable</button></div>
-      <p id="privacy-status" role="status">Sign in to check your saved preference.</p>
-    </section>
-    <div class="dashboard">
-      <section class="panel creator" aria-labelledby="creator-heading" id="character-creator">
-        <div class="panel-title magenta">
-          <span>01 / CHARACTER CREATOR</span>
-          <span class="title-detail">ORIGINAL CREATURE CREW</span>
+
+    <section data-page="profile" id="profile" aria-label="My Profile">
+      <div class="hero-id">
+        <a class="portrait" id="mini-portrait" href="#studio" aria-label="Customize your look"></a>
+        <div class="player-info">
+          <span id="account-status">Guest</span>
+          <h2 id="display-name">Guest Player</h2>
+          <strong id="identity-title" tabindex="-1">Arcade Adventurer</strong>
+          <div class="xp-caption"><b>LV <span id="player-level">—</span></b><span id="xp-text">Sign in for XP</span></div>
+          <div class="xp-meter" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="xp-progress-fill"></div></div>
+          <span id="xp-current-progress"></span>
         </div>
-        <p class="creator-intro">Your arcade identity, your way. Open only the station you want to edit.</p>
-        <details class="profile-editor" id="name-editor">
-          <summary><span class="editor-icon" aria-hidden="true">✎</span><span><strong>EDIT ARCADE NAME</strong><small>Username &amp; privacy</small></span><span class="editor-chevron" aria-hidden="true">⌄</span></summary>
-          <div class="editor-body">
-            <label class="field-label" for="username">Username <span>(3–24 letters, numbers, or underscores)</span></label>
-            <input id="username" class="text-input" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="YourArcadeName" autocomplete="nickname" autocapitalize="none" spellcheck="false">
-            <div class="creator-actions"><button id="save-name" class="button primary" type="button" disabled>Save Arcade Name <span aria-hidden="true">➜</span></button></div>
-          </div>
-        </details>
-        <details class="profile-editor" id="avatar-editor">
-          <summary><span class="editor-icon" aria-hidden="true">★</span><span><strong>CHANGE AVATAR</strong><small>Choose your character</small></span><span class="editor-chevron" aria-hidden="true">⌄</span></summary>
+      </div>
+      <div class="player-numbers">
+        <a href="#game-stats"><strong id="games-tracked">—</strong>Games tracked</a>
+        <a href="#game-stats"><strong id="total-time">—</strong>Playtime</a>
+        <a href="#trophy-room"><strong id="badge-count">—</strong>Crests</a>
+      </div>
+      <div class="quest" id="showcase">
+        <div class="hq-row"><h2>Featured crests</h2><a href="#trophy-room">Manage →</a></div>
+        <div id="pins" class="quest-row"></div>
+        <div id="unlock-news" role="status" aria-live="polite"></div>
+      </div>
+      <nav class="hq-destinations" aria-label="Player shortcuts">
+        <a href="#studio"><span aria-hidden="true">✦</span>Avatar Studio</a>
+        <a href="#card-press"><span aria-hidden="true">▣</span>Player Cards</a>
+        <a href="#game-stats"><span aria-hidden="true">▥</span>My Stats</a>
+        <a href="#privacy"><span aria-hidden="true">⚙</span>Settings &amp; Privacy</a>
+      </nav>
+    </section>
+    <nav id="studio-switch" aria-label="Avatar Studio" hidden>
+      <a href="#studio">Outfits</a><a href="#character-creator">Character</a><a href="#wardrobe">Gear</a>
+    </nav>
+    <section data-page="character-creator" hidden id="character-creator" class="quest">
+      <h2 id="avatar-editor">Choose your character</h2>
           <div class="editor-body">
             <div class="creator-layout">
               <div class="avatar-stage">
                 <div class="avatar-backdrop" aria-hidden="true"></div>
                 <div id="avatar-preview" class="avatar-preview" role="img" aria-label="Full-body avatar preview"></div>
-                <span class="avatar-footnote">FULL-BODY • SAME STARTER OUTFIT</span>
+
                 <span id="avatar-name" class="avatar-name">Chrome Byte</span>
                 <span id="avatar-type" class="avatar-type">Robot / Level 1 look</span>
               </div>
               <div class="creator-controls">
-                <p class="help-text">Every creature is an original design. Outfits layer onto these characters as rewards become available.</p>
+                <p class="help-text">Pick a character to preview your outfit. Save your avatar to update your account.</p>
                 <div id="avatar-grid" class="avatar-grid" role="group" aria-label="Choose your avatar"></div>
                 <div class="selected-character"><span>YOUR PICK</span><strong id="picked-label">Chrome Byte</strong></div>
                 <div class="creator-actions"><button id="save-profile" class="button primary" type="button" disabled>Save Avatar <span aria-hidden="true">➜</span></button></div>
               </div>
             </div>
           </div>
-        </details>
-        <div class="editor-footer"><a id="sign-in-link" class="button secondary" href="retro-game-hub.html?auth=login">Sign In to Save</a><p id="save-status" class="save-status" role="status" aria-live="polite">Sign in to save your arcade identity.</p></div>
-      </section>
+    </section>
+    <section id="studio" data-page="studio" hidden class="quest">
 
-      <aside class="profile-sidebar" aria-label="Player progress">
-        <section class="panel level-panel">
-          <div class="panel-title yellow"><span>02 / PLAYER CARD</span><span>★</span></div>
-          <div class="player-card-head">
-            <div class="mini-portrait" id="mini-portrait" aria-hidden="true"></div>
-            <div>
-              <div class="player-label">ARCADE ID</div>
-              <strong id="display-name" class="player-name">Guest Player</strong>
-              <div class="player-sub" id="account-status">Not signed in</div>
-            </div>
-          </div>
-          <div class="level-number"><span>LEVEL</span><strong id="player-level">—</strong></div>
-          <div class="xp-line"><span>XP PROGRESS</span><strong id="xp-text">Sign in for XP</strong></div>
-          <div class="progress-track" role="progressbar" aria-label="XP toward next overall player level" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="xp-progress-fill"></div></div>
-          <p class="fine-print" id="xp-current-progress">Loading overall XP progress…</p>
-        </section>
-        <section class="panel metrics">
-          <div class="panel-title cyan"><span>03 / ARCADE STATS</span><span>✦</span></div>
-          <div class="metric-grid">
-            <div><span>RECORDED GAME TIME</span><strong id="total-time">—</strong><small id="total-time-note">Recorded time starts with the new tracker</small></div>
-            <div><span>OVERALL XP RANK</span><strong id="overall-rank">—</strong><small>Board upcoming</small></div>
-            <div><span>BADGES EARNED</span><strong id="badge-count">—</strong><small id="badge-note">Official badges</small></div>
-            <div><span>GAMES TRACKED</span><strong id="games-tracked">—</strong><small id="games-tracked-note">Games with an account record</small></div>
-          </div>
-        </section>
-        <section class="help-card">
-          <div class="help-title">HOW DO UNLOCKS WORK? <span>↗</span></div>
-          <p><b>Complete</b> Acorn Ascent branches to earn 2–20 XP each. <b>Master all ten</b> for the Oakward Bound badge and Squirrel Summit Tee. Other games are coming soon.</p>
-          <p>Acorn Ascent rewards are available. Cut the Cheese awards signed-in level XP and a cheese hat for ten distinct clears; its knife and cheese-point economy is separate from arcade XP.</p>
-        </section>
-      </aside>
-    </div>
-
-    <section id="studio" class="quest">
-      <small>STYLE STUDIO / FREE COLLECTIONS</small><h2>Build your signature look</h2>
       <p>Preview any style. Save a look on this browser or keep up to six favorite presets. Equipped account gear always takes priority.</p>
       <div class="studio-layout">
         <div class="mirror">
@@ -167,15 +114,13 @@
           <h3>Mix &amp; match</h3>
           <label>Color palette<select id="costume-dye"></select></label>
           <div class="quest-grid" id="costume-parts"></div>
-          <a href="#wardrobe">Browse account gear ↓</a>
+
         </div>
       </div>
     </section>
-    <section id="wardrobe" class="panel wardrobe-section" aria-labelledby="wardrobe-heading">
-      <div class="panel-title blue"><span id="wardrobe-heading">04 / THE WARDROBE</span><span>LEVELS • GAMES • EVENTS</span></div>
-      <div class="wardrobe-intro"><div><h2>Earn it. Wear it. Show it off.</h2>
-      <p>Outfits belong to your account. Expand a collection to browse your unlocked looks, change your shirt, or equip a holiday accessory.</p></div><span class="ticket">CLOSET<br>PASS ✦</span></div>
-
+    <section id="wardrobe" data-page="wardrobe" hidden class="panel wardrobe-section" aria-labelledby="wardrobe-heading">
+      <div class="gear-head"><div id="gear-look" aria-hidden="true"></div><div><h2 id="wardrobe-heading">Account gear</h2><p>Equipped pieces take priority over free outfits.</p></div></div>
+      <p id="rewards-status" role="status">Sign in to view your rewards.</p>
       <div class="quest" id="closet">
         <a id="reward-trail" href="#trophy-room">Find gear &amp; titles in the Trophy Room</a><p id="owned-count"></p><progress id="gear-progress" aria-label="Account collection completion"></progress>
         <label>Browse rewards<select id="gear-filter"><option value="all">All rewards</option><option value="owned">Owned</option><option value="locked">Locked</option></select></label>
@@ -242,30 +187,10 @@
       <a class="wardrobe-leaderboard-link button secondary" href="retro-leaderboards.html">🏆 Leaderboards &amp; Rankings ↗</a>
     </section>
 
-    <section id="game-stats" class="panel game-stats" aria-labelledby="game-stats-heading">
-      <div class="panel-title teal"><span id="game-stats-heading">05 / GAME-BY-GAME RECORD</span><span>PERSONAL BESTS</span></div>
-      <div class="stats-heading"><div><h2>Your games. Your glory.</h2><p>Your account visits, estimated focused game-page time, saved games, and verified XP appear here. Earlier time cannot be recovered. Scores and ranks remain blank until verification systems launch.</p></div><a class="button secondary" href="retro-game-hub.html">Play a Game ↗</a></div>
-      <p id="game-stats-status" class="game-stats-status" role="status" aria-live="polite">Sign in to view your recorded game progress.</p>
-      <div class="table-scroll"><table><thead><tr><th scope="col">GAME</th><th scope="col">VISITS</th><th scope="col">RECORDED TIME</th><th scope="col">XP</th><th scope="col">SAVED PROGRESS</th><th scope="col">VERIFIED BEST</th><th scope="col">RANK</th></tr></thead><tbody id="game-records"></tbody></table></div>
-    </section>
-
-    <section class="panel badges-panel" id="badges" aria-labelledby="badge-heading">
-      <div class="panel-title magenta"><span id="badge-heading">06 / BADGE CABINET</span><span>COLLECT YOUR STORY</span></div>
-      <div class="badge-body">
-        <div class="badge-art" aria-hidden="true"><span>✦</span><span>★</span><span>✦</span></div>
-        <div><h2>Every arcade legend starts somewhere.</h2><p>Acorn Ascent now awards the Oakward Bound badge for completing all ten branches through your signed-in account. Cut the Cheese also awards Big Cheese for ten different signed-in level clears. More game badges are coming soon.</p><p class="badge-count-copy" id="badge-details">Earn Oakward Bound by completing all ten Acorn Ascent branches.</p>
-  <div id="acorn-earned-badge" hidden style="margin-top:12px;padding:12px 14px;border:2px solid #b9db98;border-radius:12px;background:#23382b;color:#fff5d5;font-size:18px;font-weight:800">
-   🏆 Oakward Bound — Acorn Ascent Master
-  </div>
-  <p id="cheese-badge-details">0 / 10 distinct signed-in level clears toward Big Cheese.</p>
-   <div id="cheese-earned-badge" hidden style="margin-top:12px;padding:12px 14px;border:2px solid #ffdf55;border-radius:12px;background:#50381b;color:#fff4c1;font-size:18px;font-weight:800">🧀 Big Cheese — Cut the Cheese Level Master</div>
-   <p id="rewards-status" role="status" aria-live="polite">Sign in to view your rewards</p></div>
-      </div>
-    </section>
-
-    <section class="quest" id="trophy-room" aria-labelledby="vault-heading">
-      <small>COLLECTION   /   07</small><h2 id="vault-heading">Trophy Room</h2>
+    <section class="quest" id="trophy-room" data-page="trophy-room" hidden aria-labelledby="vault-heading">
+      <h2 id="vault-heading">Your collection</h2>
       <p>Play signed in. Debut and Encore track qualifying account sessions. A timed session credit counts for participation only. Skill challenges require separate evidence.</p>
+      <p id="vault-note">Choose a title and feature up to six crests on this browser.</p>
       <div class="vault-banner">
         <div><small>YOUR COLLECTION</small><h3 id="vault-summary"></h3>
           <progress id="vault-meter" aria-label="Supported crests collected"></progress>
@@ -281,8 +206,14 @@
       <p id="vault-total" role="status" tabindex="-1"></p><div class="quest-grid" id="trophies"></div>
       <div class="quest-row"><button id="vault-prev">Previous</button><span id="vault-page"></span><button id="vault-next">Next</button></div>
     </section>
-    <section class="quest" id="card-press">
-      <small>GUILD PRESS   /   LOCAL PNG</small><h2>Forge your player card</h2>
+    <section id="game-stats" data-page="game-stats" hidden class="panel game-stats" aria-labelledby="game-stats-heading">
+      <div class="stats-heading"><h2 id="game-stats-heading">Game records</h2><a class="button secondary" href="retro-leaderboards.html">View rankings ↗</a></div>
+      <p id="game-stats-status" class="game-stats-status" role="status" aria-live="polite">Sign in to view your recorded game progress.</p>
+      <div class="table-scroll"><table><thead><tr><th scope="col">GAME</th><th scope="col">VISITS</th><th scope="col">RECORDED TIME</th><th scope="col">XP</th><th scope="col">SAVED PROGRESS</th><th scope="col">VERIFIED BEST</th></tr></thead><tbody id="game-records"></tbody></table></div>
+    </section>
+
+    <section class="quest" id="card-press" data-page="card-press" hidden>
+      <h2>Design your card</h2>
       <p>Your current character and outfit appear automatically. Choose any extras. A shared image can be copied by others. Your profile stays private.</p>
       <form id="card-options">
         <div class="quest-grid">
@@ -306,8 +237,29 @@
       <p id="card-status" role="status"></p>
       <canvas hidden id="card-art" role="img"></canvas>
     </section>
-    <div class="end-banner"><strong>READY, PLAYER YOU?</strong><span>Start a game, find a favorite, and make this arcade your own.</span><a href="retro-game-hub.html" class="button primary">Browse the Games ➜</a></div>
+    <div data-page="privacy" hidden>
+        <details class="profile-editor" id="name-editor">
+          <summary><span class="editor-icon" aria-hidden="true">✎</span><span><strong>EDIT ARCADE NAME</strong><small>Account username</small></span><span class="editor-chevron" aria-hidden="true">⌄</span></summary>
+          <div class="editor-body">
+            <label class="field-label" for="username">Username <span>(3–24 letters, numbers, or underscores)</span></label>
+            <input id="username" class="text-input" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="YourArcadeName" autocomplete="nickname" autocapitalize="none" spellcheck="false">
+            <div class="creator-actions"><button id="save-name" class="button primary" type="button" disabled>Save Arcade Name <span aria-hidden="true">➜</span></button></div>
+          </div>
+        </details>
+    <section id="privacy" class="quest">
+      <h2>Profile visibility</h2>
+      <p>Private by default. Public profiles are unavailable. Sharing a card sends only the image. Leaderboard consent is separate.</p>
+      <div class="quest-row"><button id="private-only" disabled>Save private setting</button>
+        <button id="profile-public" disabled>Public · Unavailable</button></div>
+      <p id="privacy-status" role="status">Sign in to check your saved preference.</p>
+    </section>
+      <section class="quest"><h2>Account &amp; help</h2>
+        <div class="quest-row"><a href="retro-leaderboards.html#privacy-title">Ranking preferences</a>
+        <button id="replay-guide">Replay tutorial</button></div>
+      </section>
+    </div>
+    <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+    <a id="sign-in-link" class="button secondary" href="retro-game-hub.html?auth=login">Sign In to Save</a>
   </main>
-  <footer class="site-footer"><span>© Michelle's Retro Game Hub • Original characters, original games.</span><a href="retro-game-hub.html">Back to Game Hub ↑</a></footer>
 </body>
 </html>

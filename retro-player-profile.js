@@ -36,11 +36,14 @@
     ["Higher or Lower", "higher-or-lower", "minigame/retro-classics/index.html?game=cards"],
     ["Rock Paper Scissors", "rock-paper-scissors", "minigame/retro-classics/index.html?game=rps"],
     ["Tic-Tac-Toe", "tic-tac-toe", "minigame/retro-classics/index.html?game=ttt"],
+    ["Solitaire","solitaire","minigame/solitaire/index.html"],
+    ["FreeCell","freecell","minigame/freecell/index.html"],
+    ["Snowbound Sprint","snowbound","minigame/snowbound/index.html"],
     ["Plinko", "plinko", "minigame/plinko/index.html"],
     ["Backyard Cornhole", "backyard-cornhole", "minigame/retro-classics/index.html?game=cornhole"]
   ];
   const studio=window.costumeStudio(renderAvatar);
-  const cards=window.cardPress([...GAMES,["Solitaire","solitaire"],["FreeCell","freecell"],["Snowbound Sprint","snowbound"]],()=>outfitAvatarSVG(selected));
+  const cards=window.cardPress(GAMES,()=>outfitAvatarSVG(selected));
   const identity=window.createIdentity(GAMES,studio,cards);
   const avatars = [
     {key:"chrome-byte", name:"Chrome Byte", type:"Friendly robot", color:"#b6e5fa", dark:"#5583b2", eyes:"#101b46"},
@@ -110,7 +113,7 @@
     byId("look").setAttribute("aria-label",selected.name+" in "+byId("costume-set").selectedOptions[0].text);
     studio.gallery(values=>outfitAvatarSVG(selected,"small",values));
     updateCollection();
-    byId("mini-portrait").innerHTML=outfitAvatarSVG(selected, "small");
+    byId("mini-portrait").innerHTML=byId("gear-look").innerHTML=portrait;
     byId("avatar-preview").setAttribute("aria-label", selected.name+", full-body "+selected.type+(equippedHat?" wearing a cheese wedge hat":""));
     byId("avatar-name").textContent=selected.name;
     byId("avatar-type").textContent=selected.type+" / Level "+currentPlayerLevel+" look";
@@ -132,7 +135,7 @@
   // Personal stats are read from account-scoped Supabase tables. An unverified save or
   // client-reported activity NEVER counts as a verified score or grants XP.
   let statsRequest=0;
-  const statLabels=["GAME","VISITS","RECORDED TIME","XP","SAVED PROGRESS","VERIFIED BEST","RANK"];
+  const statLabels=["GAME","VISITS","RECORDED TIME","XP","SAVED PROGRESS","VERIFIED BEST"];
   const formatTime=seconds=>{
     const mins=Math.floor(Math.max(0,Number(seconds)||0)/60);
     if(!mins)return seconds>0?"Under 1m":"—";
@@ -175,6 +178,7 @@
       const saved=saves.get(id);
       const score=scores.get(id);
       const gameXP=xp.get(id);
+      if(!a&&!saved&&score===undefined&&gameXP===undefined)continue;
       const tr=document.createElement("tr");
       const values=[
         title,
@@ -182,8 +186,7 @@
         a&&Number(a.active_seconds)>0?formatTime(a.active_seconds):"—",
         gameXP===undefined?"—":gameXP.toLocaleString()+" XP",
         describeSave(id,saved),
-        score===undefined?"—":score.toLocaleString(),
-        "Not live"
+        score===undefined?"—":score.toLocaleString()
       ];
       values.forEach((value,i)=>{
         const td=document.createElement("td");
@@ -199,6 +202,7 @@
       });
       body.append(tr);
     }
+    body.closest("table").hidden=!body.rows.length;
   }
   async function loadAccountXP(account, evidence=false) {
     const {readAccountXP}=await import("./retro-xp-ledger.js?v=2");
@@ -247,7 +251,8 @@
     byId("total-time").textContent=formatTime(seconds);
     if(marker)marker.textContent=errors.length
       ? "Some stats are unavailable ("+errors.join(", ")+"). Other available records are shown."
-      : "Visits and estimated visible game time begin with the new tracker. Existing saves and XP are preserved; earlier playtime cannot be recovered.";
+      : "Recorded visits and estimated playtime are shown for games with account activity. Only verified scores appear as bests.";
+    if(!ids.size&&!errors.length)marker.textContent="No game records yet. Play while signed in to start tracking.";
     const countNote=byId("games-tracked-note");
     if(countNote)countNote.textContent="Games with an account record";
     const timeNote=byId("total-time-note");
@@ -267,21 +272,22 @@
     byId("save-profile").disabled=!user;
     byId("save-name").disabled=!user;
     byId("sign-in-link").style.display=user?"none":"inline-flex";
-    byId("account-status").textContent=user?"Signed in • Account settings":"Not signed in";
+    byId("account-status").textContent=user?"Private · Signed in":"Private · Guest";
+    if(user)byId("display-name").textContent="Player";
     if(!user) {
       byId("display-name").textContent="Guest Player";
       byId("player-level").textContent="—";
       byId("xp-text").textContent="Sign in to see your saved XP";
       const progress=byId("xp-current-progress");
-      if(progress)progress.textContent="Account not connected. Your existing XP is saved on your account, not lost.";
+      if(progress)progress.textContent="";
       const bar=byId("xp-progress-fill");
-      if(bar)bar.style.width="0%";
-      for(const key of ["total-time","badge-count","games-tracked","overall-rank"]){
+      bar.style.width="0%";bar.parentElement.setAttribute("aria-valuenow","0");
+      for(const key of ["total-time","badge-count","games-tracked"]){
         const element=byId(key);if(element)element.textContent="—";
       }
       const stats=byId("game-stats-status");
       if(stats)stats.textContent="Sign in to load your saved game stats and XP.";
-      status("You are viewing the guest preview. Sign in to load your existing arcade XP and character.");
+      status("Sign in to save account changes.");
     }
   }
   function setRewardStatus(text) {
@@ -302,10 +308,6 @@
       if(thanksgiving.error)console.warn("Event progress unavailable:",thanksgiving.error.message);
       if(!user||user.id!==account)return;
       const total=(xp.data||[]).reduce((n,item)=>n+Number(item.amount||0),0);
-      const acornXP=(xp.data||[]).filter(item=>item.game_id==="acorn-ascent")
-        .reduce((n,item)=>n+Number(item.amount||0),0);
-      const cheeseXP=(xp.data||[]).filter(item=>item.game_id==="cut-the-cheese")
-        .reduce((n,item)=>n+Number(item.amount||0),0);
       const level=Math.floor(Math.sqrt(total/50))+1;
        currentPlayerLevel=level;
       const levelStart=50*(level-1)*(level-1),levelEnd=50*level*level;
@@ -313,13 +315,12 @@
       byId("player-level").textContent=String(level);
       byId("xp-text").textContent=total+" XP total";
       const progress=byId("xp-current-progress");
-      if(progress)progress.textContent=earnedThisLevel+" / "+neededForNext+" XP to next player level · "+acornXP+" Acorn XP · "+cheeseXP+" Cheese XP";
+      progress.textContent=(levelEnd-total)+" XP to level "+(level+1);
       const bar=byId("xp-progress-fill");
-      if(bar)bar.style.width=Math.min(100,100*earnedThisLevel/neededForNext)+"%";
+      const percent=Math.min(100,100*earnedThisLevel/neededForNext);
+      bar.style.width=percent+"%";bar.parentElement.setAttribute("aria-valuenow",String(Math.round(percent)));
       byId("badge-count").textContent=String(identity.rewards(badges.data||[],inventory.data||[],xp.data||[]));
-      byId("badge-note").textContent="Account crests";
       cards.update({level:"Level "+level+" · "+total+" XP"});
-      const earned=(badges.data||[]).some(x=>x.badge_id==="acorn-complete");
       gearOwned=new Set((inventory.data||[]).map(x=>x.cosmetic_id).filter(id=>window.RetroGearWearables?.get(id)));
       thanksgivingSeconds=Number(thanksgiving.data?.eligible_seconds||0);
       gearEquipped={};
@@ -342,12 +343,6 @@
        button.textContent=equippedShirt?"Equipped ✓":"Wear This Shirt";
        renderAvatar();
       }
-      const badge=byId("acorn-earned-badge");
-      if(badge){
-       badge.hidden=!earned;
-       byId("badge-details").textContent=earned?
-        "Oakward Bound unlocked! All ten branches mastered.":"Earn Oakward Bound by completing all ten Acorn Ascent branches.";
-      }
       const hasHat=(inventory.data||[]).some(x=>x.cosmetic_id==="hat-cheese-wedge");
       hatOwned=hasHat;
       equippedHat=hasHat&&(equipped.data||[]).some(x=>x.slot==="hat"&&x.cosmetic_id==="hat-cheese-wedge");
@@ -361,13 +356,7 @@
         button.textContent=equippedHat?"Remove Hat ✓":"Wear This Hat";
         renderAvatar();
       }
-      const cheeseBadge=(badges.data||[]).some(x=>x.badge_id==="cheese-ten-levels");
-      byId("cheese-earned-badge").hidden=!cheeseBadge;
-      const cheeseClears=(xp.data||[]).filter(item=>item.game_id==="cut-the-cheese").length;
-      byId("cheese-badge-details").textContent=cheeseBadge?
-        "Big Cheese earned! Your cheese wedge hat is now in the wardrobe.":
-        cheeseClears+" / 10 distinct signed-in level clears toward Big Cheese.";
-      setRewardStatus("Account rewards loaded • "+acornXP+" Acorn XP • "+cheeseXP+" Cheese XP • "+gearOwned.size+" progression cosmetics");
+      setRewardStatus("");
       renderAvatar();
     }catch{if(user?.id===account)setRewardStatus("Rewards unavailable. Please retry.");}
   }
@@ -544,7 +533,7 @@
       }
       byId("private-only").disabled=!savedProfile.is_public;
       byId("privacy-status").textContent=savedProfile.is_public?"An earlier public preference is saved. Clear it to stay private.":"Private preference saved.";
-      status("Your account is connected. Choose a character and save changes.");
+      status("");
     }else {byId("privacy-status").textContent="New profiles start private.";status("Welcome! Choose your character and arcade name, then save to finish setting up.");}
   }
   let savedProfile={username:null,avatar_key:null,is_public:false};
@@ -624,8 +613,6 @@
         byId("username").value="";
         selected=avatars[0];
         identity.account(next?.id);
-        byId("badge-details").textContent="Complete all ten Acorn Ascent branches.";
-        byId("cheese-badge-details").textContent="Clear ten distinct Cut the Cheese levels.";
         for(const [card,label] of [["acorn-shirt-card","acorn-shirt-state"],["cheese-hat-card","cheese-hat-state"]]){
           byId(card).classList.remove("unlocked");
           byId(card).classList.add("locked");
@@ -636,8 +623,6 @@
         byId("badge-count").textContent="—";setRewardStatus("Sign in to view your rewards");
         byId("equip-acorn-shirt").hidden=true;
         byId("equip-cheese-hat").hidden=true;
-        byId("cheese-earned-badge").hidden=true;
-        byId("acorn-earned-badge").hidden=true;
         user=next;updateAuthUI();
         if(user){void loadProfile().then(loadRewards);void loadGameStats(user.id);}
         },0);

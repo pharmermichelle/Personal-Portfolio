@@ -3,6 +3,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 const profile='/retro-player-profile.html';
 
+async function visit(page,route){
+  await page.evaluate(hash=>{location.hash=hash;},route);
+  await expect(page.locator('[data-page="'+route+'"]')).toBeVisible();
+}
+
 async function signedIn(page){
   await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
   const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
@@ -23,9 +28,11 @@ test('guide, private defaults and sealed challenges',async({page})=>{
   await expect(page.locator('#vault-total')).toContainText('0 / 159');
   await expect(page.locator('#guide')).not.toBeVisible();
   await expect(page.locator('#profile-public')).toBeDisabled();
+  await visit(page,'trophy-room');
   await page.locator('#vault-category').selectOption('Hidden');
   await expect(page.locator('#trophies article')).toHaveCount(4);
   await expect(page.locator('#trophies button')).toHaveCount(0);
+  await visit(page,'privacy');
   await page.locator('#replay-guide').click();
   await page.keyboard.press('Escape');
   await expect(page.locator('#replay-guide')).toBeFocused();
@@ -33,6 +40,7 @@ test('guide, private defaults and sealed challenges',async({page})=>{
 
 test('server badge, title and local pin survive reload and clear on sign out',async({page})=>{
   await signedIn(page);
+  await visit(page,'trophy-room');
   await page.locator('#vault-mode').selectOption('recent');
   await page.getByRole('button',{name:'Feature Oakward Bound',exact:true}).click();
   await page.locator('#vault-title').selectOption('acorn-complete');
@@ -69,6 +77,7 @@ test('costumes fit every character and respect equipped account gear',async({pag
   await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
   await page.goto(profile);
   await page.locator('#tour-skip').click();
+  await visit(page,'studio');
   await expect(page.getByRole('combobox',{name:'Headwear'})).toBeDisabled();
   await page.locator('#costume-set').selectOption('mage');
   await page.locator('#save-look').click();
@@ -87,15 +96,20 @@ test('costumes fit every character and respect equipped account gear',async({pag
 
 test('card exports only opted fields, shares a PNG alone and never changes privacy',async({page,isMobile})=>{
   await signedIn(page);
+  await visit(page,'card-press');
   await expect(page.locator('#card-level')).toBeEnabled();
   await expect(page.locator('#card-name')).toBeDisabled();
   await page.locator('#card-create').press('Enter');
   await expect(page.locator('#card-save')).toBeEnabled({timeout:12000});
   const art=page.locator('#card-art');
   await expect(art).toBeVisible();
+  await visit(page,'studio');
   await page.locator('#costume-set').selectOption('');
+  await visit(page,'card-press');
   await expect(art).toBeVisible();
+  await visit(page,'studio');
   await page.locator('#costume-set').selectOption('knight');
+  await visit(page,'card-press');
   await expect(art).toBeHidden();
   const preview=page.locator('#card-create');
   await preview.evaluate(b=>b.scrollIntoView({block:'center',behavior:'instant'}));
@@ -139,7 +153,7 @@ test('a legacy public flag can be cleared without publishing any field',async({p
     }
     let rows = table ===`);
   await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
-  await page.goto(profile+'?public=true');
+  await page.goto(profile+'?public=true#privacy');
   await page.locator('#tour-skip').click();
   await expect(page.locator('#profile-public')).toBeDisabled();
   await page.locator('#private-only').click();
@@ -257,6 +271,7 @@ test('secret title, reveal, announcement and featured badge clear with the sessi
   await page.goto(profile);
   await page.locator('#tour-skip').click();
   await expect(page.locator('#unlock-news')).toContainText('Five to Glory');
+  await visit(page,'trophy-room');
   await page.locator('#vault-category').selectOption('Hidden');
   await expect(page.locator('#trophies')).not.toContainText('Double Crown');
   await page.getByRole('button',{name:'Feature Five to Glory',exact:true}).click();
@@ -281,6 +296,7 @@ test('studio previews, mixes and saves only local layers',async({page,isMobile})
   await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
   await page.goto(profile);
   await page.locator('#tour-skip').click();
+  await visit(page,'studio');
   const set=page.locator('#costume-set');
   await page.locator('#style-gallery button').nth(1).click();
   await expect(set).toHaveValue('mage');
@@ -297,11 +313,12 @@ test('studio previews, mixes and saves only local layers',async({page,isMobile})
   await page.reload();
   await expect(set).toHaveValue('mage');
   await expect(page.locator('#gear-progress')).toHaveJSProperty('value',1);
+  await visit(page,'wardrobe');
   await page.locator('#gear-filter').selectOption('owned');
   await expect(page.locator('.gear-reward-card.is-locked:not([hidden])')).toHaveCount(0);
   await page.locator('#shuffle-owned').click();
   await expect(page.locator('#trial-label')).toContainText('Wear Rookie Rink Cap');
-  await expect(page.getByRole('combobox',{name:'Headwear'})).toBeEnabled();
+  await expect(page.locator('#costume-parts select').nth(2)).toBeEnabled();
   await page.locator('#dismiss-trial').click();
   await expect(page.locator('#profile-public')).toBeDisabled();
 });
@@ -314,6 +331,7 @@ for(const [capsule,name,accent] of [
 test(name+' loads the production layers and exports the chosen look',async({page,isMobile})=>{
   if(isMobile)await page.setViewportSize({width:320,height:760});
   await signedIn(page);
+  await visit(page,'studio');
   await page.locator('#previous-styles').click();
   await page.getByRole('button',{name,exact:true}).click();
   const layers=page.locator('#look image[href^="data:image/png"]');
@@ -360,6 +378,7 @@ test(name+' loads the production layers and exports the chosen look',async({page
     const mixed=await layers.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
     expect(mixed.map((layer,i)=>layer===expected[i])).toEqual([true,false,true,true,true,false,true,false,true]);
   }
+  await visit(page,'card-press');
   await page.locator('#card-favorite').selectOption('freecell');
   for(const height of [1080,1920,1440]){
     await page.locator('#card-size').selectOption(String(height));
@@ -390,6 +409,7 @@ test(name+' keeps account headwear, shirt, pants and frame visible',async({page}
   await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
   await page.goto(profile);
   await page.locator('#tour-skip').click();
+  await visit(page,'studio');
   await page.locator('#costume-set').selectOption(capsule);
   for(const name of ['Headwear','Jacket','Trousers','Frame'])
     await expect(page.getByRole('combobox',{name,exact:true})).toBeDisabled();
@@ -448,10 +468,12 @@ test('reward trail follows account inventory and clears on logout',async({page,i
   await expect(page.locator('#vault-history')).toContainText('Memory Match');
   await page.locator('#unlock-news').getByText('Dismiss').click();
   await expect(page.locator('#unlock-news')).toBeEmpty();
+  await visit(page,'trophy-room');
   await page.locator('#vault-mode').selectOption('progress');
   const trophies=page.locator('#trophies');
   await expect(trophies).toContainText('In progress · 1 / 2');
   await expect(trophies.getByRole('link',{name:'Play Memory Match'})).toHaveAttribute('href',/game=memory$/);
+  await visit(page,'wardrobe');
   await page.locator('#reward-trail').click();
   await page.locator('#vault-category').selectOption('Collection Completion');
   await expect(trophies).toContainText("Captain's Hockey Helmet · Owned");
