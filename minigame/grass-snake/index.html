@@ -101,6 +101,7 @@ ins.adsbygoogle.retro-compact-ad-unit{display:block;width:100%;max-width:320px;h
  <div class="reward" id="reward-status" role="status" aria-live="polite">First signed-in run: 1 XP each 10 seconds. Later: survive 60 seconds and beat your account survival time in new 10-second milestones. XP banks while you play.</div>
  <div class="ad-area" data-arcade-display-ad=""><p class="ad-label">Advertisement</p><ins class="adsbygoogle retro-compact-ad-unit" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins></div>
 </main>
+<script src="../verification-review.js"></script>
 <script>
 (function(){
 "use strict";
@@ -163,10 +164,60 @@ function drawSnake(){
  }
 }
 function paint(){drawField();drawBug();drawSnake();}
+// The server commits an empty-cell rank one pickup ahead. Never pause the
+// animation loop to wait for a reply. Fall back locally if the buffer runs out.
+let hunt;
+const check=window.reviewChallenge?.('grass-snake',el('reward-status'),()=>{
+ hunt=null;runIndex++;activeAccount=null;attempt=null;
+ state='idle';resetBoard();el('start').disabled=false;el('pause').disabled=true;
+ setOverlay('READY TO SLITHER?','Account changed. Start a new hunt.','▶ START HUNT','🐍');
+});
+async function openHunt(){
+ if(!check)return;
+ hunt=null;check.clear();check.status('Connecting to test challenge…');
+ try{
+  let start=await check.send();
+  if(start.sequence)start=await check.send(undefined,true);
+  hunt={view:start.view,path:'',queue:Promise.resolve()};
+  check.status('Test challenge active');
+ }catch{check.clear();}
+}
+function flushHunt(terminal){
+ const run=hunt;
+ if(!run)return;
+ const path=run.path,count=eaten,cell=food?food.y*N+food.x:null;
+ run.path='';
+ run.queue=run.queue.then(async()=>{
+  if(hunt!==run)return;
+  let result;
+  try{result=await check.send(path);}
+  catch{
+   if(hunt!==run)return;
+   result=await check.send(path);
+  }
+  if(hunt!==run)return;
+  if(result.completed!==terminal || result.view.bugs!==count ||
+     (!terminal && result.view.food!==cell))throw Error('Out of sync');
+  run.view=result.view;
+  if(terminal){
+   if(result.receipt.score!==count)throw Error('Score mismatch');
+   check.status('Verified in test · '+count+' bugs'+(result.receipt.personalBest?' · Personal best':''));
+  }
+ }).catch(()=>{if(hunt===run){hunt=null;check.clear();}});
+}
 function spawnBug(){
  const empty=[];const occupied=new Set(snake.map(p=>p.y*N+p.x));
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(!occupied.has(y*N+x))empty.push({x,y});
  if(!empty.length)return null;
+ if(hunt && eaten===0){
+  const i=hunt.view.food;
+  return {x:i%N,y:Math.floor(i/N),kind:Math.floor(Math.random()*4)};
+ }
+ if(hunt){
+  const {bugs,rank}=hunt.view;
+  if(bugs===eaten-1 && empty[rank])return {...empty[rank],kind:Math.floor(Math.random()*4)};
+  hunt=null;check.clear();
+ }
  return {...empty[Math.floor(Math.random()*empty.length)],kind:Math.floor(Math.random()*4)};
 }
 function chime(freq=480){window.RetroArcadeAudio?.tone({frequency:freq,duration:0.12,level:0.035,type:"square"});}
@@ -184,10 +235,12 @@ function step(){
  const head=snake[0],next={x:(head.x+heading.x+N)%N,y:(head.y+heading.y+N)%N};
  const isFood=food&&next.x===food.x&&next.y===food.y;
  const collision=snake.slice(0,isFood?undefined:-1).some(p=>p.x===next.x&&p.y===next.y);
- if(collision){end();return;}
+ if(hunt)hunt.path+=heading.x===1?'R':heading.x===-1?'L':heading.y===1?'D':'U';
+ if(collision){flushHunt(true);end();return;}
  snake.unshift(next);
  if(isFood){eaten++;food=spawnBug();chime(480+eaten%6*45);}
  else snake.pop();
+ if(hunt && (isFood||hunt.path.length===128))flushHunt(!food);
  if(!food){end(true);}
 }
 function resetBoard(){
@@ -229,6 +282,8 @@ async function begin(){
  if(state==="running"||state==="starting")return;
  state="starting";el("start").disabled=true;el("start").textContent="STARTING…";
  const currentRun=++runIndex;
+ if(check)await openHunt();
+ if(currentRun!==runIndex)return;
  activeAccount=null;attempt=null;confirmedXp=0;checkpointedSecond=0;checkpointTask=null;claiming=false;checkpointRetryAt=0;
  previousBest=saved.bestSeconds;previousRuns=saved.runs;
  try {

@@ -95,7 +95,7 @@ function land(x) {
 
 // Fixed substeps keep collisions consistent across display refresh rates.
 const step = 1 / 120;
-function advance(ball) {
+function advance(ball,kicks) {
   ball.vy += 880 * step;
   ball.x += ball.vx * step;
   ball.y += ball.vy * step;
@@ -117,12 +117,35 @@ function advance(ball) {
     ball.vx -= 1.54 * speed * nx;
     ball.vy -= 1.54 * speed * ny;
     // Break a perfectly balanced impact at the crown of a peg.
-    if (Math.abs(ball.vx) < 15) ball.vx = Math.random() < .5 ? -30 : 30;
+    if (Math.abs(ball.vx) < 15) ball.vx = kicks?.shift() ?? (Math.random() < .5 ? -30 : 30);
     if (speed < -65) tone(850 - peg.y * 1.6);
   }
 }
 
-function drop() {
+let generation=0, local=false;
+const review=window.reviewChallenge?.('plinko',statusLine,()=>{
+  generation++;local=true;active=false;total=drops=0;
+  document.querySelector('.hit')?.classList.remove('hit');
+  statusLine.textContent='Account changed. New local round.';
+  setAim(175);render();
+});
+async function loadChallenge(restart=false){
+  const token=++generation;
+  active=true;render();review.status('Connecting…');
+  try{
+    const r=await review.send(undefined,restart);
+    if(token!==generation)return;
+    total=r.view.total;drops=r.view.zones.length;
+    review.status('Test challenge active');
+    statusLine.textContent=drops?'Resumed test round.':'Aim for 100 points!';
+  }catch{
+    if(token!==generation)return;
+    local=true;review.clear();
+  }
+  active=false;render();
+}
+
+async function drop() {
   if (active || drops === rounds) return;
   active = true;
   if (sound.getAttribute('aria-pressed') === 'false') {
@@ -136,16 +159,39 @@ function drop() {
   statusLine.textContent = 'Round ' + (drops + 1) + ' · Ball in play';
   render();
   move(aim);
-  const ball = { x: aim, y: 22, vx: Math.random() * 24 - 12, vy: 0 };
+  const token=generation;
+  let response;
+  if(review&&!local){
+    try{
+      response=await review.send(aim);
+      if(token!==generation)return;
+    }catch{
+      if(token!==generation)return;
+      local=true;review.clear();
+    }
+  }
+  const replay=response?.view.replay;
+  const ball = { x: aim, y: 22, vx: replay?.launch ?? Math.random() * 24 - 12, vy: 0 };
+  let steps=0;
   let last = performance.now();
   let elapsed = 0;
   function frame(now) {
+    if(token!==generation)return;
     elapsed += Math.min(.05, (now - last) / 1000);
     last = now;
     while (elapsed >= step) {
-      advance(ball);
+      advance(ball,replay?.kicks);steps++;
       elapsed -= step;
-      if (ball.y >= 344) return land(ball.x);
+      if (ball.y >= 344) {
+        land(ball.x);
+        if(response){
+          if(steps!==replay.steps || replay.kicks.length || response.view.zones[drops-1]!==Math.floor(ball.x/50)
+              || total!==response.view.total || (response.completed && total!==response.receipt.score)){
+            local=true;review.clear();
+          }else if(response.completed)review.status('Verified in test · '+total+' points');
+        }
+        return;
+      }
     }
     move(ball.x, ball.y);
     requestAnimationFrame(frame);
@@ -166,10 +212,12 @@ board.onclick = event => {
 };
 
 action.onclick = () => {
+  if(active)return;
   if (drops !== rounds) return drop();
   total = drops = 0;
   document.querySelector('.hit').classList.remove('hit');
   setAim(175);
+  if(review&&!local)return loadChallenge(true);
   statusLine.textContent = 'Aim for 100 points!';
   render();
 };
@@ -188,4 +236,5 @@ document.addEventListener('keydown', event => {
 
 move(aim);
 render();
+if(review)void loadChallenge();
 performance.mark('retro-game-playable');
