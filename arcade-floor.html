@@ -15,13 +15,13 @@
  <meta property="og:description" content="Walk the arcade and choose a game from the retro cabinets.">
  <meta property="og:url" content="https://michellew.io/arcade-floor.html">
  <meta property="og:image" content="https://michellew.io/images/portfolio-icon.png">
- <link rel="stylesheet" href="arcade-floor.css?v=safety21">
+ <link rel="stylesheet" href="arcade-floor.css?v=emotes22">
  <script defer src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
  <script defer src="retro-player-avatar.js?v=20261123-gear15"></script>
  <script defer src="retro-arcade-header.js?v=20261127-shared-xp" data-game-id="arcade-lobby" data-layout="scroll"></script>
  <script defer src="arcade-floor-safety.js?v=safety21"></script>
  <script defer src="arcade-floor-friends.js?v=safety21"></script>
- <script defer src="arcade-floor-social.js?v=safety21"></script>
+ <script defer src="arcade-floor-social.js?v=emotes22"></script>
  <script defer src="arcade-floor.js?v=safety21"></script>
   <script defer src="/portfolio-analytics.js"></script>
 </head>
@@ -44,6 +44,19 @@
     <label><input type="checkbox" id="floor-share" autocomplete="off"> Beta · Share my username, avatar, outfit and movement on this floor and allow friend requests. Friends and pending requests keep my username visible to them between visits.</label>
     <span id="floor-connection" role="status">Private</span>
     <button id="floor-friends" type="button" hidden>Friends · Requests (0)</button>
+    <button id="emote-open" type="button" aria-haspopup="dialog" hidden>Emotes</button>
+    <span id="emote-live" role="status" aria-atomic="true"></span>
+    <dialog id="emote-sheet" aria-labelledby="emote-title">
+     <header><h2 id="emote-title">Emotes</h2><button type="button">Close</button></header>
+     <div>
+      <button type="button" data-preset="wave" autofocus><span aria-hidden="true">👋</span> Wave</button>
+      <button type="button" data-preset="thumbs_up"><span aria-hidden="true">👍</span> Thumbs Up</button>
+      <button type="button" data-preset="cheer"><span aria-hidden="true">🎉</span> Cheer</button>
+      <button type="button" data-preset="good_game"><span aria-hidden="true">★</span> Good Game</button>
+      <button type="button" data-preset="dance"><span aria-hidden="true">♫</span> Dance</button>
+     </div>
+     <p role="status">One every 3 seconds · 10 per minute</p>
+    </dialog>
     <dialog id="friends-sheet" aria-labelledby="friends-title">
      <header><h2 id="friends-title">Friends</h2><button type="button" autofocus>Close</button></header>
      <div role="tablist" aria-label="Connections">

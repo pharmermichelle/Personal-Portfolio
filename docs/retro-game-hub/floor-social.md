@@ -167,3 +167,23 @@ commit;
 ```
 
 Use `node tests/arcade-floor-safety.cjs` with the existing fixture dependencies for isolated Phase 3 checks.
+
+## Dependent Phase 4 candidate · Emotes
+
+The [emote migration](../../supabase/migrations/20261203000000_arcade_floor_emotes.sql) is staged separately after Phase 3. It leaves the adult beta allowlist, room switch and existing Realtime policies unchanged.
+
+While sharing, choose **Emotes** and select Wave, Thumbs Up, Cheer, Good Game or Dance. Use Tab and Enter or Space to choose, and Escape to close. Reactions last 2.4 seconds. Reduced motion removes the entrance animation.
+
+The server accepts only the caller’s active tab and a preset. It derives the temporary handle and broadcasts privately to visible, unblocked peers. The application stores no reaction content or history. A private unlogged table holds at most ten rate-limit deadlines per invited sender. Expired deadlines are ignored and pruned on subsequent sends. Unlogged state can reset after database crash recovery. Realtime transport retention follows the project configuration and needs hosted confirmation.
+
+The limits are one send per three seconds and ten per rolling minute across tabs. At eight players, each send produces at most seven private broadcasts. This is a design bound, not a usage measurement.
+
+Run `node tests/arcade-floor-emotes.cjs` using the existing fixture dependencies. Before removing parent schemas, stop the room and revert this frontend. With approval, remove Phase 4 first.
+
+```sql
+begin;
+drop function public.arcade_emote(uuid,text);
+drop table floor_private.emote_limits;
+notify pgrst, 'reload schema';
+commit;
+```

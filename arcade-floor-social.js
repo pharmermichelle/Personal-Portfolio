@@ -10,11 +10,67 @@ window.createFloorSocial = (player, avatar) => {
   let client, owner, room, retry, lastFrame, failures = 0;
   share.checked = false;
 
+  const emoteOpen = document.getElementById("emote-open");
+  const sheet = document.getElementById("emote-sheet");
+  const feedback = sheet.querySelector('[role="status"]');
+  const announcement = document.getElementById("emote-live");
+  const hint = feedback.textContent;
+  const presets = new Map();
+  const timers = new Map();
+
+  function dismiss(node) {
+    clearTimeout(timers.get(node));
+    timers.delete(node);
+    delete node.dataset.reaction;
+    if (!timers.size) announcement.textContent = "";
+  }
+  function react(node,code,name) {
+    if (!node || !presets.has(code)) return;
+    dismiss(node);
+    node.dataset.reaction = presets.get(code);
+    announcement.textContent = name + " · " + presets.get(code);
+    timers.set(node,setTimeout(() => dismiss(node),2400));
+  }
+  emoteOpen.onclick = () => {
+    feedback.textContent = hint;
+    sheet.showModal();
+  };
+  sheet.querySelector("header button").onclick = () => sheet.close();
+  for (const button of sheet.querySelectorAll("[data-preset]")) {
+    const code = button.dataset.preset;
+    presets.set(code,button.textContent.trim());
+    button.onclick = async () => {
+      const session = room;
+      if (!session || session.sendingEmote) return;
+      if (performance.now() < session.nextEmote) {
+        feedback.textContent = "Wait 3 seconds between emotes.";
+        return;
+      }
+      session.sendingEmote = true;
+      try {
+        const {error} = await client.rpc("arcade_emote",{tab_id:session.tab,preset:code});
+        if (session !== room) return;
+        if (error) throw error;
+        session.nextEmote = performance.now() + 3000;
+        sheet.close();
+        react(avatar,code,"You");
+      } catch (error) {
+        if (session !== room) return;
+        feedback.textContent = error?.message === "Minute limit" ? "10 emotes per minute. Try again shortly."
+          : error?.message === "Cooldown" ? "Wait 3 seconds between emotes."
+          : "Emote unavailable. Check that you’re still sharing.";
+      } finally {
+        session.sendingEmote = false;
+      }
+    };
+  }
+
   function count() {
     document.getElementById("floor-count").textContent = peers.size + 1;
   }
   function remove(id) {
     const peer = peers.get(id);
+    if (peer) dismiss(peer.node);
     peer?.node.remove();
     peer?.row.remove();
     peers.delete(id);
@@ -23,6 +79,11 @@ window.createFloorSocial = (player, avatar) => {
   }
   function receive(session, card) {
     if (session !== room || !card?.id || session.hidden.has(card.id)) return;
+    if (Object.hasOwn(card,"emote")) {
+      const peer = peers.get(card.id);
+      if (peer) react(peer.node,card.emote,peer.card.name);
+      return;
+    }
     if (card.left) return remove(card.id);
     if (!/^[a-z0-9_]{3,24}$/i.test(card.name) ||
         !Number.isInteger(card.x) || !Number.isInteger(card.y) ||
@@ -31,6 +92,7 @@ window.createFloorSocial = (player, avatar) => {
     let peer = peers.get(card.id);
     if (!peer) {
       const node = avatar.cloneNode(true);
+      delete node.dataset.reaction;
       node.removeAttribute("id");
       node.removeAttribute("aria-label");
       node.setAttribute("aria-hidden","true");
@@ -112,6 +174,9 @@ window.createFloorSocial = (player, avatar) => {
     clearTimeout(retry);
     const old = room;
     room = null;
+    sheet.close();
+    emoteOpen.hidden = true;
+    dismiss(avatar);
     friends?.clear();
     if (reconnect && ++failures > 4) {
       reconnect = false;
@@ -166,6 +231,7 @@ window.createFloorSocial = (player, avatar) => {
           }
           snapshot.forEach(card => receive(session,card));
           friends?.sync(client,session);
+          emoteOpen.hidden = false;
           details.hidden = false;
           status.textContent = "Sharing on this floor";
           document.querySelector(".floor-badge").textContent = "NEON ARCADE • SOCIAL";
