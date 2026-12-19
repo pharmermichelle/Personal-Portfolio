@@ -4,7 +4,8 @@ const { PGlite } = require('@electric-sql/pglite');
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const db = new PGlite();
+const { pgcrypto } = require('@electric-sql/pglite/contrib/pgcrypto');
+const db = new PGlite({extensions:{pgcrypto}});
 const alice = '10000000-0000-4000-8000-000000000001';
 const bob = '20000000-0000-4000-8000-000000000002';
 const pages = [];
@@ -17,11 +18,10 @@ async function setup() {
     create schema auth;
     create schema realtime;
     create table auth.users(id uuid primary key);
-    create table profiles(id uuid, username text, avatar_key text);
-    create table cosmetic_catalog(cosmetic_id text,kind text,is_active boolean);
-    insert into cosmetic_catalog values ('hat-cheese-wedge','hat',true);
-    create table player_inventory(user_id uuid,cosmetic_id text);
-    create table equipped_cosmetics(user_id uuid,cosmetic_id text,slot text);
+    create role service_role bypassrls;
+    create schema extensions;
+    create function public.rls_auto_enable() returns void language sql as $$select$$;
+    create extension pgcrypto with schema extensions;
     create table realtime.messages(topic text,extension text,payload jsonb);
     alter table realtime.messages enable row level security;
     grant usage on schema realtime, auth to authenticated,anon;
@@ -33,29 +33,77 @@ async function setup() {
       $$select current_setting('test.topic')$$;
     create function realtime.send(jsonb,text,text,boolean) returns void language sql as
       $$insert into realtime.messages values($3,'broadcast',$1)$$;
-    insert into auth.users values ('${alice}'),('${bob}');
-    insert into profiles values ('${alice}','Alice','neon-fin'),('${bob}','Bob','astro-moth');
-    insert into equipped_cosmetics values ('${alice}','hat-cheese-wedge','hat');
-    insert into player_inventory values ('${alice}','hat-cheese-wedge'),('${alice}','secret');
   `);
-  await db.exec(fs.readFileSync('supabase/migrations/20261130000000_arcade_floor_social.sql','utf8'));
+  for (const file of fs.readdirSync('supabase/migrations').filter(f=>f.endsWith('.sql')).sort()) {
+    try { await db.exec(fs.readFileSync('supabase/migrations/'+file,'utf8')); }
+    catch (error) { throw Error(file+' '+error.message); }
+  }
+  await db.exec(`
+    insert into auth.users values ('${alice}'),('${bob}');
+    update profiles set username='Alice',avatar_key='neon-fin' where id='${alice}';
+    update profiles set username='Bob',avatar_key='astro-moth' where id='${bob}';
+    insert into player_inventory(user_id,cosmetic_id,source_key)
+      values ('${alice}','hat-cheese-wedge','test'),('${alice}','shirt-acorn-ascent','secret');
+    insert into equipped_cosmetics(user_id,cosmetic_id,slot) values ('${alice}','hat-cheese-wedge','hat');
+  `);
   await db.exec(`set test.uid='${alice}'; set test.topic='floor:${alice}:test';
     insert into realtime.messages select 'floor:'||id||':test','broadcast','{}' from auth.users;
     create policy simulate_broad_write on realtime.messages for insert to authenticated with check(true);
     set role authenticated`);
-  assert.equal((await db.query('select * from realtime.messages')).rows.length,1);
+  assert.equal((await db.query('select * from realtime.messages')).rows.length,0);
   await assert.rejects(db.exec("insert into realtime.messages values('floor:fake','broadcast','{}')"),/row-level/);
   const join = "select arcade_floor(auth.uid(),'join',gen_random_uuid(),665,1115,'down',false)";
   await assert.rejects(db.exec(join),/Floor unavailable/);
   await db.exec('reset role; update floor_private.settings set enabled=true; set role anon');
   await assert.rejects(db.exec(join),/permission denied/);
   await db.exec('set role authenticated');
+  await assert.rejects(db.exec(join),/Floor unavailable/);
+  await assert.rejects(db.exec('insert into floor_private.beta values(auth.uid())'),/permission denied/);
+  assert.equal((await db.query('select * from realtime.messages')).rows.length,0);
+  await db.exec(`reset role; insert into floor_private.beta values ('${alice}'),('${bob}'); set role authenticated`);
+  assert.equal((await db.query('select * from realtime.messages')).rows.length,1);
   await assert.rejects(db.exec(join.replace('auth.uid()',"'"+bob+"'")),/Floor unavailable/);
   await assert.rejects(db.exec(join.replace('665','9999')),/Invalid pose/);
   await db.exec('reset role; truncate realtime.messages');
+  await db.transaction(async tx=>{
+    const ids = Array.from({length:9},()=>crypto.randomUUID());
+    const tab = crypto.randomUUID();
+    for (const [i,id] of ids.entries()) {
+      await tx.exec(`insert into auth.users values ('${id}');
+        update profiles set username='Tester${i}' where id='${id}';
+        insert into floor_private.beta values ('${id}');
+        set local test.uid='${id}';`);
+      if (i===8) {
+        await tx.exec('savepoint ninth');
+        await assert.rejects(tx.exec(join),/Room busy/);
+        await tx.exec('rollback to ninth');
+        break;
+      }
+      await tx.exec(join.replace('gen_random_uuid()',"'"+tab+"'"));
+    }
+    assert.equal((await tx.query('select * from floor_private.players')).rows.length,8);
+    await tx.exec(`set local test.uid='${ids[0]}'; truncate realtime.messages;
+      update floor_private.players set seen=statement_timestamp()-interval '500 milliseconds';`);
+    const move = `select arcade_floor(auth.uid(),'move','${tab}',680,1115,'right',true)`;
+    await tx.exec(move);
+    assert.equal((await tx.query('select * from realtime.messages')).rows.length,0);
+    await tx.exec("update floor_private.players set seen=statement_timestamp()-interval '1 second'");
+    await tx.exec(move);
+    assert.equal((await tx.query('select * from realtime.messages')).rows.length,7);
+    await tx.exec(`delete from floor_private.beta where account=auth.uid()`);
+    assert.equal((await tx.query('select * from floor_private.players')).rows.length,7);
+    assert.equal((await tx.query('select arcade_floor_eligible() as ok')).rows[0].ok,false);
+    await tx.exec(`delete from auth.users where id in ('${ids.join("','")}'); truncate realtime.messages`);
+  });
 }
 
 async function rpc(id,args) {
+  if (!args) {
+    return db.transaction(async tx=>{
+      await tx.exec(`set local test.uid='${id}'; set local role authenticated`);
+      return (await tx.query('select arcade_floor_eligible() as data')).rows[0];
+    });
+  }
   const {expected_user,action,tab_id,px,py,facing,walking,blocked_id} = args;
   try {
     const {data,events} = await db.transaction(async tx => {
@@ -67,15 +115,15 @@ async function rpc(id,args) {
       return {data:result.rows[0].data,events};
     });
     for (const event of events) {
-      assert(!JSON.stringify(event.payload).match(/secret|10000000-0000|20000000-0000/));
+      assert(!JSON.stringify(event.payload).match(/secret|shirt-acorn-ascent|10000000-0000|20000000-0000/));
       await Promise.all(pages.map(p => p.evaluate(e => {
         if (window.topic === e.topic) window.receive(e);
       },event)));
     }
     return {data};
   } catch (e) {
-    if (!/Floor unavailable|Session expired/.test(e.message)) errors.push(e.message);
-    return {error:e.message};
+    if (!/Floor unavailable|Room busy|Session expired/.test(e.message)) errors.push(e.message);
+    return {error:{message:e.message}};
   }
 }
 
@@ -87,7 +135,7 @@ async function open(browser,id,width) {
   await page.route('**/*',route => {
     const url = new URL(route.request().url());
     const file = url.pathname.slice(1);
-    if (url.origin === 'http://localhost' && /^(arcade-floor(-social)?|retro-gear-wearables|retro-player-avatar)\.(html|css|js)$/.test(file))
+    if (url.origin === 'https://michellew.io' && /^(arcade-floor(-social)?|retro-gear-wearables|retro-player-avatar)\.(html|css|js)$/.test(file))
       return route.fulfill({path:file});
     return route.abort();
   });
@@ -110,12 +158,16 @@ async function open(browser,id,width) {
       removeChannel:async()=>{window.topic=null;}
     };
   },id);
-  await page.goto('http://localhost/arcade-floor.html');
+  await page.goto('https://michellew.io/arcade-floor.html');
   return page;
 }
 
 async function run(browser) {
   await setup();
+  const outsider = await open(browser,'30000000-0000-4000-8000-000000000003',320);
+  await outsider.waitForTimeout(200);
+  assert(await outsider.locator('#floor-social').isHidden());
+  assert(!await outsider.evaluate(()=>window.topic));
   const a = await open(browser,alice,320);
   const b = await open(browser,bob,390);
   const guest = await open(browser,null,320);
@@ -191,17 +243,27 @@ async function run(browser) {
   await count(a,1);
   // Simulate an abrupt close with no leave RPC. Expired tabs cannot resume.
   const tab = await b.evaluate(()=>window.topic.split(':').pop());
-  await b.close();
   pages.splice(pages.indexOf(b),1);
+  await b.close();
   await db.exec(`update floor_private.players set seen=now()-interval '21 seconds' where owner='${bob}'`);
   assert.equal((await db.query('select * from floor_private.visible')).rows.length,1);
   const stale = await rpc(bob,{expected_user:bob,action:'move',tab_id:tab,
     px:665,py:1115,facing:'right',walking:true,blocked_id:null});
-  assert.match(stale.error,/Session expired/);
-  await a.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
-  await a.getByText('Private',{exact:true}).waitFor();
+  assert.match(stale.error.message,/Session expired/);
+  await db.exec('update floor_private.settings set enabled=false');
+  assert.equal((await db.query('select * from floor_private.players')).rows.length,0);
+  assert.equal((await rpc(alice)).data,false);
+  assert.equal((await db.query('select count(*)::int n from floor_private.blocks')).rows[0].n,1);
+  await a.locator('#floor-social').waitFor({state:'hidden',timeout:10000});
+  // Exercise the owner's exact rollback script against this disposable database.
+  const runbook = fs.readFileSync('docs/retro-game-hub/floor-social.md','utf8');
+  const rollback = runbook.split('## Rollback')[1].split('```sql')[1].split('```')[0];
+  await db.exec(rollback);
+  assert.equal((await db.query("select to_regnamespace('floor_private') as ns")).rows[0].ns,null);
+  assert.equal((await db.query('select * from profiles')).rows.length,2);
+  assert.equal((await db.query('select * from player_inventory')).rows.length,2);
   assert.deepEqual(errors,[]);
-  console.log('PASS floor SQL, consent, isolated tabs, avatars, movement, touch, reconnect, sign-out, block');
+  console.log('PASS migration chain, allowlist, cap, rate, kill switch, rollback, consent, isolated tabs, avatars, movement, touch, reconnect, sign-out, block');
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.RETRO_TEST_CHROMIUM || '/usr/bin/chromium'});

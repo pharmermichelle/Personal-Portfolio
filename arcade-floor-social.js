@@ -1,6 +1,5 @@
-/* Local acceptance only. The database has an independent activation gate. */
+/* Invite-only beta. The server checks access on every request. */
 window.createFloorSocial = (player, avatar) => {
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(location.hostname)) return;
   const panel = document.getElementById("floor-social");
   const share = panel.querySelector("input");
   const status = panel.querySelector("[role=status]");
@@ -112,11 +111,14 @@ window.createFloorSocial = (player, avatar) => {
   async function publish(session) {
     if (room !== session || session.pending) return;
     const now = performance.now();
+    // Each movement fans out to every visible peer.
+    if (now < session.nextSend) return;
     const position = pose();
     const key = JSON.stringify(position);
     const sync = !session.started || now - session.sync >= 7000;
     if (!sync && session.last === key) return;
     const action = !session.started ? "join" : sync ? "sync" : "move";
+    session.nextSend = now + (peers.size >= 4 ? 980 : 480);
     session.started = true;
     session.pending = true;
     if (sync) session.queue = [];
@@ -144,9 +146,12 @@ window.createFloorSocial = (player, avatar) => {
       }
       session.queue?.forEach(card => receive(session,card));
       session.queue = null;
-    } catch {
+    } catch (error) {
       if (room === session) {
-        if (failures || !navigator.onLine) stop("Reconnecting…",true);
+        if (error?.message === "Floor unavailable") {
+          stop("Private. Beta unavailable.");
+          panel.hidden = true;
+        } else if (failures || !navigator.onLine) stop("Reconnecting…",true);
         else stop("Private. Check your username, connection or other tabs.");
       }
     } finally {
@@ -163,7 +168,7 @@ window.createFloorSocial = (player, avatar) => {
       session.timer = setInterval(() => {
         if (performance.now() - session.ack > 16000) return stop("Private. Connection timed out.");
         if (session.ready) void publish(session);
-      },200);
+      },100);
       channel.on("broadcast",{event:"player"},({payload}) => {
         if (session.queue) session.queue.push(payload);
         else receive(session,payload);
@@ -195,13 +200,22 @@ window.createFloorSocial = (player, avatar) => {
       });
     }
     const next = user && !user.is_anonymous ? user.id : null;
-    if (owner !== next) stop();
+    if (owner === next) return;
+    stop();
     owner = next;
-    panel.hidden = !owner;
+    panel.hidden = true;
+    if (!next) return;
+    // Run outside Supabase's auth callback lock. Fail closed on missing SQL.
+    setTimeout(async () => {
+      try {
+        const {data,error} = await api.rpc("arcade_floor_eligible");
+        if (owner === next && !error && data === true) panel.hidden = false;
+      } catch { /* Solo stays available. */ }
+    },0);
   }
   function frame(now) {
     if (!room) return;
-    const fraction = 1 - Math.exp(-(now - (lastFrame || now))/85);
+    const fraction = 1 - Math.exp(-(now - (lastFrame || now))/(peers.size >= 4 ? 300 : 160));
     lastFrame = now;
     for (const [id,peer] of peers) {
       if (now - peer.updated > 21000) { remove(id); continue; }
