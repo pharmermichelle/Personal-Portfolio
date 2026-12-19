@@ -11,7 +11,7 @@ const bob = '20000000-0000-4000-8000-000000000002';
 const pages = [];
 const errors = [];
 
-async function setup({friends = false} = {}) {
+async function setup({friends = false,safety = false} = {}) {
   await db.exec(`
     create role authenticated;
     create role anon;
@@ -35,6 +35,7 @@ async function setup({friends = false} = {}) {
       $$insert into realtime.messages values($3,'broadcast',$1)$$;
   `);
   for (const file of fs.readdirSync('supabase/migrations').filter(f=>f.endsWith('.sql')).sort()) {
+    if (!safety && file.endsWith('_arcade_floor_safety.sql')) continue;
     if (!friends && file.endsWith('_arcade_floor_friends.sql')) continue;
     try { await db.exec(fs.readFileSync('supabase/migrations/'+file,'utf8')); }
     catch (error) { throw Error(file+' '+error.message); }
@@ -133,7 +134,7 @@ async function rpc(id,args) {
   }
 }
 
-async function open(browser,id,width,friendRpc) {
+async function open(browser,id,width,friendRpc,safetyRpc) {
   const page = await browser.newPage({viewport:{width,height:800},hasTouch:true,isMobile:true});
   pages.push(page);
   page.setDefaultTimeout(5000);
@@ -141,11 +142,12 @@ async function open(browser,id,width,friendRpc) {
   await page.route('**/*',route => {
     const url = new URL(route.request().url());
     const file = url.pathname.slice(1);
-    if (url.origin === 'https://michellew.io' && /^(arcade-floor(-social|-friends)?|retro-gear-wearables|retro-player-avatar)\.(html|css|js)$/.test(file))
+    if (url.origin === 'https://michellew.io' && /^(arcade-floor(-social|-friends|-safety)?|retro-gear-wearables|retro-player-avatar)\.(html|css|js)$/.test(file))
       return route.fulfill({path:file});
     return route.abort();
   });
   await page.exposeFunction('sendRpc',(name,args) => {
+    if (name === 'arcade_safety') return safetyRpc ? safetyRpc(id,args) : {error:{message:"Unavailable"}};
     if (name === 'arcade_friends') return friendRpc ? friendRpc(id,args) : {error:{message:"Unavailable"}};
     return rpc(id,args);
   });

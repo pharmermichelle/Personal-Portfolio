@@ -8,7 +8,9 @@ window.createFloorFriends = (peers,removePeer) => {
   const tabs = [...sheet.querySelectorAll('[role="tab"]')];
   let session, api, selected, tab = 0, links = [], revision = 0, saving = false;
 
+  const safety = window.createFloorSafety?.(() => ({api,session}),notice);
   function clear() {
+    safety?.clear();
     revision++;
     session = api = selected = null;
     links = [];
@@ -61,6 +63,7 @@ window.createFloorFriends = (peers,removePeer) => {
       action(row,"Send friend request","send",item.handle);
     }
     action(row,"Block","block",item.token,item.handle);
+    safety?.addReport(row,item,notice);
     content.append(row);
   }
   function render() {

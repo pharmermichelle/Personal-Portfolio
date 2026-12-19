@@ -146,7 +146,8 @@ async function mobile(browser) {
   console.log('PASS 320/390 touch sheets, keyboard, inbound count, second device, account switch and offline block');
 }
 
-(async()=>{
+module.exports = {friends};
+if (require.main === module) (async()=>{
   await setup({friends:true});
   await database();
   const browser=await chromium.launch({executablePath:process.env.RETRO_TEST_CHROMIUM || '/usr/bin/chromium'});

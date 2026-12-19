@@ -143,6 +143,11 @@ window.createFloorSocial = (player, avatar) => {
     session.nextSend = now + (peers.size >= 4 ? 980 : 480);
     session.started = true;
     session.pending = true;
+    // Only a fresh server snapshot may reintroduce an unblocked player.
+    if (sync && session.recheckBlocks) {
+      session.hidden.clear();
+      session.recheckBlocks = false;
+    }
     if (sync) session.queue = [];
     try {
       const snapshot = await request(session,action,null,position);
