@@ -15,11 +15,14 @@
  <meta property="og:description" content="Walk the arcade and choose a game from the retro cabinets.">
  <meta property="og:url" content="https://michellew.io/arcade-floor.html">
  <meta property="og:image" content="https://michellew.io/images/portfolio-icon.png">
- <link rel="stylesheet" href="arcade-floor.css?v=20261124-lounge7">
+ <link rel="stylesheet" href="arcade-floor.css?v=emotes22">
  <script defer src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
  <script defer src="retro-player-avatar.js?v=20261123-gear15"></script>
  <script defer src="retro-arcade-header.js?v=20261127-shared-xp" data-game-id="arcade-lobby" data-layout="scroll"></script>
- <script defer src="arcade-floor.js?v=20261124-lounge7"></script>
+ <script defer src="arcade-floor-safety.js?v=safety21"></script>
+ <script defer src="arcade-floor-friends.js?v=safety21"></script>
+ <script defer src="arcade-floor-social.js?v=emotes22"></script>
+ <script defer src="arcade-floor.js?v=safety21"></script>
   <script defer src="/portfolio-analytics.js"></script>
 </head>
 <body>
@@ -36,6 +39,61 @@
    <div class="room-topline">
     <div><strong>THE MAIN ARCADE</strong><span>20 playable cabinets</span></div>
     <span id="floor-location" aria-live="polite">Entrance</span>
+   </div>
+   <div id="floor-social" hidden>
+    <label><input type="checkbox" id="floor-share" autocomplete="off"> Beta · Share my username, avatar, outfit and movement on this floor and allow friend requests. Friends and pending requests keep my username visible to them between visits.</label>
+    <span id="floor-connection" role="status">Private</span>
+    <button id="floor-friends" type="button" hidden>Friends · Requests (0)</button>
+    <button id="emote-open" type="button" aria-haspopup="dialog" hidden>Emotes</button>
+    <span id="emote-live" role="status" aria-atomic="true"></span>
+    <dialog id="emote-sheet" aria-labelledby="emote-title">
+     <header><h2 id="emote-title">Emotes</h2><button type="button">Close</button></header>
+     <div>
+      <button type="button" data-preset="wave" autofocus><span aria-hidden="true">👋</span> Wave</button>
+      <button type="button" data-preset="thumbs_up"><span aria-hidden="true">👍</span> Thumbs Up</button>
+      <button type="button" data-preset="cheer"><span aria-hidden="true">🎉</span> Cheer</button>
+      <button type="button" data-preset="good_game"><span aria-hidden="true">★</span> Good Game</button>
+      <button type="button" data-preset="dance"><span aria-hidden="true">♫</span> Dance</button>
+     </div>
+     <p role="status">One every 3 seconds · 10 per minute</p>
+    </dialog>
+    <dialog id="friends-sheet" aria-labelledby="friends-title">
+     <header><h2 id="friends-title">Friends</h2><button type="button" autofocus>Close</button></header>
+     <div role="tablist" aria-label="Connections">
+      <button type="button" role="tab" id="friends-tab" aria-controls="friends-content">Friends</button>
+      <button type="button" role="tab" id="requests-tab" aria-controls="friends-content">Requests (0)</button>
+     </div>
+     <button id="blocked-open" type="button" hidden>Blocked players</button>
+     <div id="friends-content" tabindex="0"></div>
+     <p role="status"></p>
+    </dialog>
+    <dialog id="blocked-sheet" aria-labelledby="blocked-title">
+     <header><h2 id="blocked-title">Blocked players</h2><button type="button" autofocus>Close</button></header>
+     <p>Unblocking allows contact again. It won’t restore friends or requests.</p>
+     <div id="blocked-content"></div>
+     <p role="status"></p>
+    </dialog>
+    <dialog id="report-sheet" aria-labelledby="report-title">
+     <form>
+      <h2 id="report-title">Report player</h2>
+      <strong></strong>
+      <p>Only the arcade owner can review your report. Reporting doesn’t block this player.</p>
+      <label for="report-reason">Reason</label>
+      <select id="report-reason" required autofocus>
+       <option value="">Choose a reason</option>
+       <option value="username">Inappropriate username</option>
+       <option value="harassment">Harassment</option>
+       <option value="impersonation">Impersonation</option>
+       <option value="spam">Request spam</option>
+       <option value="exploit">Abuse of arcade features</option>
+      </select>
+      <p role="status"></p>
+      <footer><button type="button">Cancel</button><button type="submit">Send report</button></footer>
+     </form>
+    </dialog>
+    <details hidden><summary>Online (<span id="floor-count">0</span>)</summary>
+     <p>Includes you. Blocking hides you from each other on future visits too.</p><ul></ul>
+    </details>
    </div>
    <div class="room-window" id="room-window" role="region" aria-label="Tap the floor to walk or hop to that spot. Use keyboard arrow keys or WASD on desktop.">
     <div class="room-world" id="room-world">
@@ -81,7 +139,7 @@
     </div>
   </section>
   <section class="floor-ad-slot" aria-label="Advertising space"><span>ADVERTISEMENT</span><div>Arcade banner placement — awaiting approved ad unit</div></section>
-  <p class="floor-roadmap">This is an interactive 2.5D arcade-floor preview styled after the new concept art. The lounge tables are usable solo today; friend presence, parties, chat, and public multiplayer are not enabled yet; those features require account privacy, age-appropriate safeguards, blocking, reporting and moderation.</p>
+  <p class="floor-roadmap">Play solo by default. Invited beta players can choose to share on this floor for one visit. Uncheck sharing to leave. Chat, parties and public multiplayer are unavailable.</p>
  </main>
 </body>
 </html>

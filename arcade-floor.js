@@ -1,4 +1,4 @@
-/* Arcade Floor — neon 2.5D walkable social lobby; multiplayer not yet enabled. */
+/* Arcade Floor — neon 2.5D walkable social lobby. */
 (() => {
 "use strict";
 const GAMES=[{"name":"Brick Blitz","icon":"🧱","href":"minigame/brick-blitz/index.html"},{"name":"Neon Pong","icon":"🏓","href":"minigame/neon-pong/index.html"},{"name":"Grass Snake","icon":"🐍","href":"minigame/grass-snake/index.html"},{"name":"Claws vs. Paws","icon":"🐈","href":"minigame/claws-vs-paws/index.html"},{"name":"Cut the Cheese","icon":"🧀","href":"minigame/Cut-the-Cheese/index.html"},{"name":"Fallen Grid","icon":"🧩","href":"minigame/Tide-Tetris/index.html"},{"name":"Revive Nature","icon":"🌱","href":"minigame/Revive-nature/revive-index.html"},{"name":"Rink Putt","icon":"🏒","href":"minigame/hockey_shooter/index.html"},{"name":"Hockey Gear Rush","icon":"🥅","href":"minigame/hockey-gear-rush/index.html"},{"name":"Survive 2026","icon":"🌪️","href":"minigame/survive-2026/index.html"},{"name":"Acorn Ascent","icon":"🐿️","href":"minigame/acorn-ascent/index.html"},{"name":"Bugged Out!","icon":"🐞","href":"minigame/bugged-out/index.html"},{"name":"Coastline Cruiser","icon":"🚙","href":"minigame/coastline-cruiser/cruiser.html"},{"name":"Lemon Pound Cake","icon":"🍋","href":"minigame/pound_cake/index.html"},{"name":"Wizard's Mana Forge","icon":"🧙","href":"minigame/clickgame.html"},{"name":"Whack-a-Bug","icon":"🪲","href":"minigame/whackgame.html"},{"name":"Ferret Life (WIP)","icon":"🐾","href":"minigame/ferret-life/index.html"},{"name":"Inbox Hero","icon":"📥","href":"minigame/inbox-hero.html"},{"name":"Community Garden","icon":"🌻","href":"minigame/community-garden.html"}];
@@ -6,6 +6,7 @@ const $=id=>document.getElementById(id);
 const viewport=$("room-window"),world=$("room-world"),grid=$("cabinet-grid");
 const avatar=$("floor-player"),avatarArt=$("floor-player-art");
 const player={x:665,y:1115};
+const social=window.createFloorSocial?.(player,avatar);
 try{const saved=JSON.parse(sessionStorage.getItem("rgh-arcade-position")||"null");if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){player.x=clampStart(saved.x,45,1285);player.y=clampStart(saved.y,120,1155);}}catch(_){ }
 function clampStart(v,min,max){return Math.min(max,Math.max(min,v));}
 const bounds={w:1330,h:1200};
@@ -176,6 +177,7 @@ function keyDirection(key){
  return null;
 }
 window.addEventListener("keydown",event=>{
+ if(event.target.closest?.("#floor-social, .floor-peer"))return;
  if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement)return;
  const dir=keyDirection(event.key);
  if(dir){event.preventDefault();leaveSeat();keys.add(dir);autoTarget=null;return;}
@@ -209,6 +211,7 @@ function syncScene(){
 }
 let lastNear=false,lastSelected=null;
 function step(now){
+ social?.frame(now);
  const dt=clamp((now-last)/1000,0,.05);last=now;
  if(active){
    let x=0,y=0;
@@ -252,6 +255,8 @@ async function fetchAvatar(){
  const request=++lastAccountRequest;
  try{
    const {data:identity,error:authError}=await client.auth.getUser();
+   if(request!==lastAccountRequest)return;
+   social?.identify(client,authError?null:identity?.user);
    if(authError||!identity?.user){account=null;setAvatar("chrome-byte");return;}
    account=identity.user.id;
    const [profile,equipped,inventory]=await Promise.all([
@@ -296,7 +301,7 @@ for(const [tableId,x,y,label] of [["coffee-1",325,1083,"Coffee Table 1"],["coffe
  lounge.append(table);
 }
 viewport.addEventListener("pointerup",event=>{
- if(event.button!==0||event.target.closest("button,a"))return;
+ if(event.button!==0||event.target.closest("button,a,.floor-peer"))return;
  const rect=world.getBoundingClientRect();
  const scale=cameraScale();
  const x=clamp((event.clientX-rect.left)/scale,45,bounds.w-45);
