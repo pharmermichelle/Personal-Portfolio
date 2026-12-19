@@ -6,6 +6,7 @@ window.createFloorSocial = (player, avatar) => {
   const details = panel.querySelector("details");
   const list = panel.querySelector("ul");
   const peers = new Map();
+  const friends = window.createFloorFriends?.(peers,remove);
   let client, owner, room, retry, lastFrame, failures = 0;
   share.checked = false;
 
@@ -17,6 +18,7 @@ window.createFloorSocial = (player, avatar) => {
     peer?.node.remove();
     peer?.row.remove();
     peers.delete(id);
+    friends?.depart(id);
     count();
   }
   function receive(session, card) {
@@ -34,9 +36,26 @@ window.createFloorSocial = (player, avatar) => {
       node.setAttribute("aria-hidden","true");
       node.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
       node.className = "floor-player";
+      if (friends) {
+        node.classList.add("floor-peer");
+        node.removeAttribute("aria-hidden");
+        node.setAttribute("role","button");
+        node.tabIndex = 0;
+        node.onclick = () => friends.select(card.id);
+        node.onkeydown = event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            node.click();
+          }
+        };
+      }
       avatar.before(node);
       const row = document.createElement("li");
-      const name = document.createElement("span");
+      const name = document.createElement(friends ? "button" : "span");
+      if (friends) {
+        name.type = "button";
+        name.onclick = () => friends.select(card.id);
+      }
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = "Block";
@@ -45,6 +64,7 @@ window.createFloorSocial = (player, avatar) => {
         remove(card.id);
         try {
           await request(session,"block",card.id);
+          if (room === session) friends?.refresh();
         } catch {
           if (room === session) stop("Could not save block. Private.");
         }
@@ -67,6 +87,7 @@ window.createFloorSocial = (player, avatar) => {
         gearWearables:gear
       }) || "";
       peer.name.textContent = peer.node.lastElementChild.textContent = card.name;
+      if (friends) peer.node.setAttribute("aria-label","Interact with " + card.name);
       peer.button.setAttribute("aria-label","Block " + card.name);
       peer.appearance = appearance;
     }
@@ -91,6 +112,7 @@ window.createFloorSocial = (player, avatar) => {
     clearTimeout(retry);
     const old = room;
     room = null;
+    friends?.clear();
     if (reconnect && ++failures > 4) {
       reconnect = false;
       message = "Private. Could not reconnect.";
@@ -138,6 +160,7 @@ window.createFloorSocial = (player, avatar) => {
             if (!snapshot.some(card => card.id === id)) remove(id);
           }
           snapshot.forEach(card => receive(session,card));
+          friends?.sync(client,session);
           details.hidden = false;
           status.textContent = "Sharing on this floor";
           document.querySelector(".floor-badge").textContent = "NEON ARCADE • SOCIAL";

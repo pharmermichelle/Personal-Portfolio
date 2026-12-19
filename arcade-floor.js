@@ -177,7 +177,7 @@ function keyDirection(key){
  return null;
 }
 window.addEventListener("keydown",event=>{
- if(event.target.closest?.("#floor-social")&&event.key==="Enter")return;
+ if(event.target.closest?.("#floor-social, .floor-peer"))return;
  if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement)return;
  const dir=keyDirection(event.key);
  if(dir){event.preventDefault();leaveSeat();keys.add(dir);autoTarget=null;return;}
@@ -301,7 +301,7 @@ for(const [tableId,x,y,label] of [["coffee-1",325,1083,"Coffee Table 1"],["coffe
  lounge.append(table);
 }
 viewport.addEventListener("pointerup",event=>{
- if(event.button!==0||event.target.closest("button,a"))return;
+ if(event.button!==0||event.target.closest("button,a,.floor-peer"))return;
  const rect=world.getBoundingClientRect();
  const scale=cameraScale();
  const x=clamp((event.clientX-rect.left)/scale,45,bounds.w-45);
