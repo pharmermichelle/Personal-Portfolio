@@ -127,3 +127,43 @@ drop table floor_private.connections, floor_private.request_limits;
 notify pgrst, 'reload schema';
 commit;
 ```
+
+## Dependent Phase 3 candidate · Safety and moderation
+
+The [safety migration](../../supabase/migrations/20261202000000_arcade_floor_safety.sql) requires both preceding migrations and separate approval. It leaves the allowlist and switch unchanged. Continue to invite only consenting adults verified by the owner outside the app. Do not collect age data.
+
+While sharing, open a player, friend or request and choose **Report player**. Reports use fixed reasons. Each account can submit three reports per rolling hour and one per player and reason during that hour. Reporting does not block. To report after blocking, open **Friends → Blocked players**. Unblocking removes only your side of the block. A new friend request is required to reconnect.
+
+### Owner review in Supabase SQL Editor
+
+Use the database owner role in the correct project. Keep results private. Never put privileged credentials in the frontend. No browser role can read the queue or resolve cases. Review open cases oldest first during supervised sessions.
+
+```sql
+select ticket, submitted, reason, reported_player, still_invited
+from floor_private.report_queue order by submitted;
+```
+
+The name is the current username and may change or disappear. The ticket binds the decision to the original subject. Treat a report as an allegation. Review the context before taking action. The queue omits the reporter and account identifiers. No player receives a report notification or case details.
+
+For each reviewed ticket, replace the placeholder and choose exactly one decision. Use `dismiss` for no action, `resolve` when handled, or `revoke` to close the case and remove the subject's beta invitation and floor lease atomically. This leaves the account and solo play intact.
+
+```sql
+select floor_private.resolve_report('<TICKET_UUID>'::uuid, 'resolve');
+```
+
+Check the queue again. A resolved ticket cannot be processed twice. For an immediate room shutdown, use **Emergency stop** above. The switch also prevents new reports, list access and unblocking. The owner can still review cases. Resolution retains private records until owner deletion. Account deletion clears the corresponding account reference. Confirm a retention policy before installation.
+
+Before either parent migration is removed, stop the room, revert the Phase 3 frontend and preserve required reports privately. Only with approval to permanently delete case data, run the following first.
+
+```sql
+begin;
+drop function public.arcade_safety(uuid,text,uuid,text);
+drop function floor_private.resolve_report(uuid,text);
+drop view floor_private.report_queue;
+drop table floor_private.reports;
+alter table floor_private.blocks drop column block_token;
+notify pgrst, 'reload schema';
+commit;
+```
+
+Use `node tests/arcade-floor-safety.cjs` with the existing fixture dependencies for isolated Phase 3 checks.
