@@ -107,3 +107,23 @@ commit;
 One session per account, eight players maximum. Clients send changed poses roughly twice per second with up to four visible players and once per second above four. SQL enforces 450 ms and 900 ms minimum intervals respectively using room membership. Each accepted pose sends at most seven private broadcasts. These are design limits, not measured billing. Expired rows are invisible after 20 seconds and removed on the next join or shutdown. Blocks persist until account deletion or owner removal. Broadcast retention follows the hosted Realtime configuration.
 
 Run `node tests/arcade-floor-social.cjs` from the repository root with Playwright and @electric-sql/pglite 0.6.3 available on NODE_PATH. Set RETRO_TEST_CHROMIUM if needed. The test applies repository migrations in embedded PostgreSQL with synthetic platform functions and simulated Auth, PostgREST and broadcast delivery. Chromium intercepts all network requests. Hosted behavior and real Android acceptance remain separate checks.
+
+## Dependent Phase 2 candidate · Friends
+
+The separate [friends migration](../../supabase/migrations/20261201000000_arcade_floor_friends.sql) depends on Phase 1. It leaves the switch and invitations unchanged. Do not install it as part of #203. No public discovery is provided.
+
+Sharing allows requests from other visible players. An active beta session is required to use the sheet. The server stores account pairs and up to five recent send times per sender. A sender can make five successful requests in a rolling ten-minute window. Cancellation does not restore that allowance. A connection keeps usernames visible to the two participants across sessions. The in-arcade indicator requires current sharing. Closing the sheet does not opt out. Uncheck sharing to leave. Blocking ends both pending and accepted connections. Removing a friend does not block them.
+
+Run `node tests/arcade-floor-friends.cjs` with the Phase 1 fixture dependencies. Only the friends checks run. The test uses a disposable database and intercepted Chromium traffic.
+
+Before any full Phase 1 teardown, disable the room and revert the Phase 2 frontend. Preserve relationship records as required. Only with approval for permanent removal of the friends data, remove these dependencies first.
+
+```sql
+begin;
+drop function public.arcade_friends(uuid,text,uuid);
+drop trigger floor_block_disconnect on floor_private.blocks;
+drop function floor_private.disconnect_pair();
+drop table floor_private.connections, floor_private.request_limits;
+notify pgrst, 'reload schema';
+commit;
+```
