@@ -266,3 +266,18 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffe67a;outline-offset:3p
 #report-sheet footer{justify-content:space-between}
 #report-sheet button[type=submit]{color:#16132c;background:#81ebef}
 #floor-social dialog [role=status]:not(:empty){color:#ffe07a}
+
+#emote-sheet>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#emote-sheet [data-preset]{min-height:52px;padding:8px 4px}
+#emote-sheet [data-preset]:last-child{grid-column:1/-1}
+#emote-sheet [data-preset]:focus-visible,#emote-sheet [data-preset]:hover{background:#81ebef;color:#16132c}
+#emote-sheet p{color:#ffe07a;margin-bottom:0}
+#emote-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.floor-player[data-reaction]{z-index:32}
+.floor-player[data-reaction]::before{content:attr(data-reaction);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;border:2px solid #81ebef;border-radius:18px;background:#19142f;color:#fff;padding:6px 12px;box-shadow:0 3px 12px #05031099;font:700 20px/1.3 system-ui;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .floor-player[data-reaction]::before{animation:emote-rise .24s ease-out}
+ @keyframes emote-rise{from{opacity:0;transform:translate(-50%,10px)}}
+}
+/* Keep both reactions readable when players share the entrance. */
+.floor-peer[data-reaction] ~ #floor-player[data-reaction]::before{bottom:calc(100% + 62px)}

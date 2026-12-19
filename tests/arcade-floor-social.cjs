@@ -11,7 +11,7 @@ const bob = '20000000-0000-4000-8000-000000000002';
 const pages = [];
 const errors = [];
 
-async function setup({friends = false,safety = false} = {}) {
+async function setup({friends = false,safety = false,emotes = false} = {}) {
   await db.exec(`
     create role authenticated;
     create role anon;
@@ -35,6 +35,7 @@ async function setup({friends = false,safety = false} = {}) {
       $$insert into realtime.messages values($3,'broadcast',$1)$$;
   `);
   for (const file of fs.readdirSync('supabase/migrations').filter(f=>f.endsWith('.sql')).sort()) {
+    if (!emotes && file.endsWith('_arcade_floor_emotes.sql')) continue;
     if (!safety && file.endsWith('_arcade_floor_safety.sql')) continue;
     if (!friends && file.endsWith('_arcade_floor_friends.sql')) continue;
     try { await db.exec(fs.readFileSync('supabase/migrations/'+file,'utf8')); }
@@ -104,7 +105,7 @@ async function setup({friends = false,safety = false} = {}) {
   });
 }
 
-async function rpc(id,args) {
+async function rpc(id,args,name) {
   if (!args) {
     return db.transaction(async tx=>{
       await tx.exec(`set local test.uid='${id}'; set local role authenticated`);
@@ -115,7 +116,9 @@ async function rpc(id,args) {
   try {
     const {data,events} = await db.transaction(async tx => {
       await tx.exec(`set local test.uid='${id}'; set local role authenticated`);
-      const result = await tx.query('select arcade_floor($1,$2,$3,$4,$5,$6,$7,$8) as data',
+      const result = name === 'arcade_emote'
+        ? await tx.query('select arcade_emote($1,$2) as data',[tab_id,args.preset])
+        : await tx.query('select arcade_floor($1,$2,$3,$4,$5,$6,$7,$8) as data',
         [expected_user,action,tab_id,px,py,facing,walking,blocked_id]);
       await tx.exec('reset role');
       const events = (await tx.query('delete from realtime.messages returning *')).rows;
@@ -129,6 +132,7 @@ async function rpc(id,args) {
     }
     return {data};
   } catch (e) {
+    if (name === 'arcade_emote' && /^(Unavailable|Cooldown|Minute limit)$/.test(e.message)) return {error:{message:e.message}};
     if (!/Floor unavailable|Room busy|Session expired/.test(e.message)) errors.push(e.message);
     return {error:{message:e.message}};
   }
@@ -149,7 +153,7 @@ async function open(browser,id,width,friendRpc,safetyRpc) {
   await page.exposeFunction('sendRpc',(name,args) => {
     if (name === 'arcade_safety') return safetyRpc ? safetyRpc(id,args) : {error:{message:"Unavailable"}};
     if (name === 'arcade_friends') return friendRpc ? friendRpc(id,args) : {error:{message:"Unavailable"}};
-    return rpc(id,args);
+    return rpc(id,args,name);
   });
   await page.addInitScript(id => {
     const user = id ? {id} : null;
