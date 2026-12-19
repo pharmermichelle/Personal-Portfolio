@@ -13,12 +13,29 @@ create table floor_private.reports (
   submitted timestamptz not null default clock_timestamp(),
   resolution text check (resolution in ('dismiss','resolve','revoke')),
   resolved timestamptz,
+  investigation_ref text check (investigation_ref ~ '^[A-Za-z0-9_-]{1,64}$'),
   check (subject <> reporter),
   check ((resolution is null) = (resolved is null))
 );
 create index floor_report_window on floor_private.reports(reporter,submitted);
 alter table floor_private.reports enable row level security;
 revoke all on floor_private.reports from public, anon, authenticated, service_role;
+
+-- Daily owner-only housekeeping. Never remove open cases or a documented hold.
+create function floor_private.purge_resolved_reports() returns void
+language sql security invoker set search_path='' as $$
+  delete from floor_private.reports
+    where resolved <= now() - interval '90 days' and investigation_ref is null
+$$;
+revoke all on function floor_private.purge_resolved_reports() from public, anon, authenticated, service_role;
+do $$
+begin
+  if to_regprocedure('cron.schedule(text,text,text)') is null then
+    create extension if not exists pg_cron;
+  end if;
+end $$;
+select cron.schedule('arcade-floor-report-retention','17 3 * * *',
+  'select floor_private.purge_resolved_reports()');
 
 -- The review queue omits reporter identity and account IDs, even for the owner.
 create view floor_private.report_queue with (security_invoker=true) as

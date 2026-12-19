@@ -11,7 +11,7 @@ const bob = '20000000-0000-4000-8000-000000000002';
 const pages = [];
 const errors = [];
 
-async function setup({friends = false,safety = false,emotes = false} = {}) {
+async function setup({friends = false,safety = false,emotes = false,disabled = false} = {}) {
   await db.exec(`
     create role authenticated;
     create role anon;
@@ -19,6 +19,13 @@ async function setup({friends = false,safety = false,emotes = false} = {}) {
     create schema realtime;
     create table auth.users(id uuid primary key);
     create role service_role bypassrls;
+    -- Embedded Postgres has no background worker. Capture the scheduled command.
+    create schema cron;
+    create table cron.job(jobname text, schedule text, command text);
+    create function cron.schedule(text,text,text) returns bigint language sql as
+      $$insert into cron.job values ($1,$2,$3) returning 1::bigint$$;
+    create function cron.unschedule(text) returns boolean language sql as
+      $$delete from cron.job where jobname=$1 returning true$$;
     create schema extensions;
     create function public.rls_auto_enable() returns void language sql as $$select$$;
     create extension pgcrypto with schema extensions;
@@ -49,6 +56,7 @@ async function setup({friends = false,safety = false,emotes = false} = {}) {
       values ('${alice}','hat-cheese-wedge','test'),('${alice}','shirt-acorn-ascent','secret');
     insert into equipped_cosmetics(user_id,cosmetic_id,slot) values ('${alice}','hat-cheese-wedge','hat');
   `);
+  if (disabled) return;
   if (friends) {
     await db.exec(`insert into floor_private.beta values ('${alice}'),('${bob}');
       update floor_private.settings set enabled=true`);
