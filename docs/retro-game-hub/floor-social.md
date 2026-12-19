@@ -1,0 +1,109 @@
+# Social Arcade v1.1 controlled beta
+
+Owner review only. Nothing here authorizes a merge, production SQL or activation. This candidate is for two explicitly approved adult testers. Keep wider access closed pending age safeguards, reporting, moderation and owner acceptance.
+
+## Emergency stop
+
+After installation, run this in the Retro Game Hub Supabase SQL Editor as the project owner. It disables admission and publishing and deletes all floor leases in the same transaction. The allowlist and blocks remain.
+
+```sql
+begin;
+update floor_private.settings set enabled=false where singleton;
+commit;
+select enabled, (select count(*) from floor_private.players) as leases
+from floor_private.settings;
+```
+
+Expect one row, false and zero. Cached channel permissions cannot produce new server updates. In-flight messages may still arrive. Foreground clients normally clear on their next request (idle sync every seven seconds). Refresh suspended tabs. Leave disabled if anything is unexpected.
+
+## 1. Review before deployment
+
+1. Verify the approved PR #203 head SHA and the current Pages commit. Check the next unused hub minor version against main (candidate v1.3.0). Confirm a backup or recovery plan, remaining free quota and the two consenting testers' Auth user UUIDs. Keep UUIDs outside Git and PR comments. Use two distinct accounts with usernames. Agree on a private way to report issues and have the owner ready to stop the session.
+2. In Supabase confirm the Retro Game Hub project ref matches the header client (`dxemotgroklcjsbunspg`). Confirm the prior repository migrations through `20261129041102_cornhole_record_summary.sql` are accounted for. Do not replay them. The new file replaces the unapplied phase 1 draft. Stop if an earlier prototype was installed.
+3. After SQL approval, run these read-only checks in SQL Editor. Expect a null floor schema, both Realtime signatures, RLS true and no existing floor functions. Review existing policies for conflicts. Confirm private Broadcast is supported, `floor_private` and `realtime` are outside Data API exposed schemas, and the project retention settings are acceptable. Leave unrelated Realtime and publication settings unchanged.
+
+```sql
+select to_regnamespace('floor_private') as existing_floor,
+       to_regprocedure('realtime.send(jsonb,text,text,boolean)') as sender,
+       to_regprocedure('realtime.topic()') as topic,
+       relrowsecurity from pg_class where oid='realtime.messages'::regclass;
+select oid::regprocedure from pg_proc where pronamespace='public'::regnamespace
+and proname in ('arcade_floor','arcade_floor_eligible');
+select policyname, roles, cmd, qual, with_check from pg_policies
+where schemaname='realtime' and tablename='messages';
+```
+
+## 2. Install disabled, then publish only after approval
+
+1. From the approved commit, run **only** [20261130000000_arcade_floor_social.sql](../../supabase/migrations/20261130000000_arcade_floor_social.sql) once as a complete script in SQL Editor. It wraps DDL in a transaction and requests a PostgREST schema reload. Record the filename and SHA with the deployment. SQL Editor does not mark CLI migrations applied. Reconcile that version before any future CLI push. Never run a bulk push for this beta.
+2. Verify the following returns one row with false, zero, zero, false, true. Stop on mismatch.
+
+```sql
+select enabled, (select count(*) from floor_private.beta) as invited,
+       (select count(*) from floor_private.players) as leases,
+       has_function_privilege('anon','public.arcade_floor(uuid,text,uuid,integer,integer,text,boolean,uuid)','execute') as guest,
+       has_function_privilege('authenticated','public.arcade_floor(uuid,text,uuid,integer,integer,text,boolean,uuid)','execute') as signed_in
+from floor_private.settings;
+```
+
+3. Only after separate publication approval and required checks, merge the reviewed head of #203 into main. GitHub Pages publishes from main at `/`. Verify the Pages deployment for the resulting commit, the version at https://michellew.io/retro-game-hub.html and the `social11` script URLs at https://michellew.io/arcade-floor.html. Confirm solo movement and cabinet navigation with the switch off.
+
+## 3. Invite and enable for the supervised session
+
+Replace both placeholders locally in SQL Editor with the verified Auth UUIDs. The insert fails on duplicate or missing accounts. Run once with the switch off and an empty list.
+
+```sql
+begin;
+insert into floor_private.beta(account) values
+  ('<OWNER_UUID>'::uuid), ('<SECOND_UUID>'::uuid);
+commit;
+select account from floor_private.beta order by account;
+```
+
+Confirm exactly the intended two IDs. After owner activation approval run the following. Expect one true row. No public mode exists.
+
+```sql
+update floor_private.settings set enabled=true
+where singleton and not enabled and (select count(*) from floor_private.beta)=2
+returning enabled;
+```
+
+To revoke one account, run `delete from floor_private.beta where account='<REVOKED_UUID>'::uuid;`. Its lease is removed by foreign key. A previously received card can remain until peer reconciliation. Use the emergency stop for immediate room closure.
+
+## 4. Android acceptance
+
+1. Use separate Chrome profiles or devices for the owner and the second account on Android. Reload the floor after enabling. Confirm both start private. A guest and an uninvited signed-in player must have solo controls only.
+2. Opt in on one device, then both. Expect counts one and two. Verify usernames, outfits, simultaneous movement, tap navigation around furniture, keyboard movement and the list at 320 and 390 CSS pixels. Confirm no email or inventory appears.
+3. Open a second tab for one account. It must stay solo if it tries to join while the first is active. Opt out, sign out and enter a cabinet separately. Check peer removal. Interrupt Android networking and resume. Allow 20 seconds for abandoned leases plus a reconciliation interval. Rejoin if necessary.
+4. Test the emergency stop with both present. Verify zero leases and solo play on reload. Re-enable only with approval. Test blocking last because blocks persist across visits. Verify neither player sees the other even after reconnecting.
+5. Stop the room after testing. Compare Supabase Realtime usage with the pre-session baseline and verify existing account data, saves, XP, achievements and inventory remain intact. Stop early on any unexpected access, quota spike or account regression.
+
+## Rollback
+
+Run the emergency stop first. Leave the disabled migration installed for the safest rollback. To withdraw invitations after stopping, run `delete from floor_private.beta;`. For a frontend rollback revert the #203 merge through a reviewed revert PR on main, follow current release numbering and verify the Pages run. Avoid resetting main.
+
+Only if permanent removal is approved, preserve any required block records first. With the frontend reverted and the switch off, run this exact transaction. It removes only the named beta objects, including block data. Unexpected dependencies abort removal.
+
+```sql
+begin;
+drop policy floor_receive on realtime.messages;
+drop policy floor_isolate on realtime.messages;
+drop policy floor_no_guest on realtime.messages;
+drop policy floor_no_send on realtime.messages;
+drop function public.arcade_floor(uuid,text,uuid,integer,integer,text,boolean,uuid);
+drop function public.arcade_floor_eligible();
+drop view floor_private.visible;
+drop trigger floor_disabled on floor_private.settings;
+drop function floor_private.clear_room();
+drop table floor_private.players, floor_private.blocks;
+drop table floor_private.beta, floor_private.settings;
+drop schema floor_private;
+notify pgrst, 'reload schema';
+commit;
+```
+
+## Limits and evidence
+
+One session per account, eight players maximum. Clients send changed poses roughly twice per second with up to four visible players and once per second above four. SQL enforces 450 ms and 900 ms minimum intervals respectively using room membership. Each accepted pose sends at most seven private broadcasts. These are design limits, not measured billing. Expired rows are invisible after 20 seconds and removed on the next join or shutdown. Blocks persist until account deletion or owner removal. Broadcast retention follows the hosted Realtime configuration.
+
+Run `node tests/arcade-floor-social.cjs` from the repository root with Playwright and @electric-sql/pglite 0.6.3 available on NODE_PATH. Set RETRO_TEST_CHROMIUM if needed. The test applies repository migrations in embedded PostgreSQL with synthetic platform functions and simulated Auth, PostgREST and broadcast delivery. Chromium intercepts all network requests. Hosted behavior and real Android acceptance remain separate checks.

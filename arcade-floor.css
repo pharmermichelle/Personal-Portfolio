@@ -228,3 +228,11 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffe67a;outline-offset:3p
 .lounge-seat::after{content:"";position:absolute;inset:9px;border-radius:50%;border:2px solid #ffffff62;pointer-events:none}
 .lounge-seat.is-occupied{background:radial-gradient(circle at 30% 25%,#ffe3ae,#ff80c1 48%,#a73e8a)!important}
 @media(max-width:700px){.room-actionbar{padding:11px}.room-action-details{text-align:center}.floor-actions{justify-content:center}}
+
+#floor-social{padding:0 12px 8px;font:14px/1.4 system-ui;color:#fff}
+#floor-social label,#floor-social summary,#floor-social li{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+#floor-social summary{display:list-item;line-height:44px;color:#78e9ff}
+#floor-social input{flex:none;width:20px;height:20px}
+#floor-social ul{max-height:180px;overflow:auto;padding:0;margin:0}
+#floor-social li{justify-content:space-between;overflow-wrap:anywhere;cursor:auto}
+#floor-social button{min-height:44px;flex:none}
