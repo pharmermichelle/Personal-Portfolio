@@ -225,6 +225,9 @@ async function run(browser) {
     await p.waitForTimeout(760);
     await p.keyboard.up(key);
   };
+  // A phone and a desktop should still agree on the direction of travel.
+  await b.setViewportSize({width:1440,height:900});
+  await b.waitForSelector("#room-window:not(.hallway)");
   await Promise.all([move(a,'ArrowLeft'),move(b,'ArrowRight')]);
   for (const [p,sign] of [[a,1],[b,-1]]) {
     await p.waitForFunction(sign=>{
@@ -233,6 +236,8 @@ async function run(browser) {
         (new DOMMatrix(getComputedStyle(peer).transform).m41-(665-45))*sign>25;
     },sign);
   }
+  await b.setViewportSize({width:390,height:800});
+  await b.waitForSelector("#room-window.hallway");
   for (const p of [a,b,guest]) {
     await p.locator("#room-window").scrollIntoViewIfNeeded();
     const point=await p.evaluate(()=>{
