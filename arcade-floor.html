@@ -15,14 +15,14 @@
  <meta property="og:description" content="Walk the arcade and choose a game from the retro cabinets.">
  <meta property="og:url" content="https://michellew.io/arcade-floor.html">
  <meta property="og:image" content="https://michellew.io/images/portfolio-icon.png">
- <link rel="stylesheet" href="arcade-floor.css?v=club14b">
+ <link rel="stylesheet" href="arcade-floor.css?v=club141">
  <script defer src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
  <script defer src="retro-player-avatar.js?v=20261123-gear15"></script>
  <script defer src="retro-arcade-header.js?v=20261127-shared-xp" data-game-id="arcade-lobby" data-layout="clubhouse"></script>
  <script defer src="arcade-floor-safety.js?v=safety21"></script>
  <script defer src="arcade-floor-friends.js?v=club14"></script>
  <script defer src="arcade-floor-social.js?v=club14"></script>
- <script defer src="arcade-floor.js?v=club14b"></script>
+ <script defer src="arcade-floor.js?v=club141"></script>
   <script defer src="/portfolio-analytics.js"></script>
 </head>
 <body>
@@ -95,6 +95,7 @@
     </dialog>
    </div>
    <div class="room-window" id="room-window" role="region" aria-label="Tap the floor to walk. Use arrow keys or WASD to move. Select a cabinet to walk to its preview.">
+    <div id="room-track">
     <div class="room-world" id="room-world">
      <div class="tiles" aria-hidden="true">
       <div class="runway"><b class="pixel"></b></div><div class="lounge-rug"></div>
@@ -114,6 +115,7 @@
       <span id="floor-player-name">PLAYER 1</span>
      </div>
     </div>
+   </div>
    </div>
    <div class="hint idle">
     <span id="floor-status" role="status">Tap the floor to walk or a cabinet to play</span>
@@ -139,7 +141,7 @@
   </dialog>
   <dialog id="help" aria-labelledby="help-title">
    <header><h2 id="help-title">How to play</h2><button type="button" data-close>Close</button></header>
-   <p>Tap the floor or walk with the arrow keys or WASD. Tap a seat to rest.</p>
+   <p>Swipe vertically to explore on portrait phones. Tap the floor or walk with the arrow keys or WASD. Tap a seat to rest.</p>
    <p>Choose Games or select a cabinet to walk over. Press E near a game to preview it. Escape cancels walking or closes a preview.</p>
    <p>Use + and − to zoom. Reset with 0.</p>
    <a href="retro-player-profile.html">Edit avatar &amp; outfits</a>

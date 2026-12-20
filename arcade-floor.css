@@ -202,3 +202,25 @@ dialog a,#cabinet-number{color:var(--mint);font-weight:800}
  .zoom button{min-width:44px}
 }
 @media(max-height:500px){.dock button{min-height:44px;flex-direction:row}.dock{padding-block:4px}.hint:not(:has(button:not([hidden]))){display:none}}
+
+/* Portrait uses native vertical scrolling. Clip the unscaled transform bounds
+   inside the track so they cannot add horizontal or trailing scroll space. */
+.hallway{overflow:hidden auto;touch-action:pan-y pinch-zoom;overscroll-behavior:contain;scrollbar-width:none;scroll-padding:65px 0 76px}
+.hallway #room-track{position:relative;overflow:clip}
+.hallway .tiles{height:var(--length);transform:none;border-inline:13px solid #126179}
+.hallway .front{top:var(--length);padding:0 205px}
+.hallway .wall-sign{scale:1.24;transform-origin:left center}
+.hallway .poster{visibility:visible}
+.hallway .wall.left,.hallway .wall.right,.hallway .cabinet-pool{display:none}
+.hallway .runway{top:27%;bottom:20%}
+.hallway .runway b{width:185px;height:185px}
+.hallway .lounge-rug{width:94%;left:3%;bottom:4%;height:480px;border-radius:200px}
+.hallway .arcade-cabinet{--sprite:1.65;transform-origin:90px 218px;--angle:0deg;--side:0px;touch-action:pan-y pinch-zoom}
+.hallway .face .marquee{font-size:24px;line-height:.91}
+.hallway .face .long{font-size:21px;letter-spacing:-1px}
+.hallway .arcade-cabinet::before{content:"";position:absolute;inset:85% -10% -14%;background:radial-gradient(ellipse,var(--glow),transparent 70%);opacity:.55}
+.hallway .lounge-seat{--sprite:1.65;transform-origin:30px 48px}
+.hallway .lounge-seat::after{inset:-41px -31px}
+.hallway .lounge-table,.hallway .palm{--sprite:1.38}
+.hallway .sofa{--sprite:1.22;top:-105px}
+.hallway .floor-player>span{max-width:255px}

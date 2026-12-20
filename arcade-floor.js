@@ -165,25 +165,59 @@ function setDestination(target){
  return true;
 }
 // Ground remains 1330 × 1200. Only the view and its inverse know about perspective.
-const a=1,b=0,c=0,d=.89,det=a*d-b*c;
-const project=(x,y)=>({x:a*x+c*y,y:b*x+d*y});
+// Mirror the left half of the hallway around the centre aisle. These monotone
+// knots give the paired banks enough space without moving any collision boxes.
+const logicalX=[0,116,144,234,299,325,349,416,482,515,665];
+const hallwayX=[0,158,174,233,324,345,434,464,510,546,665];
+function interpolate(value,from,to){
+ const right=value>665;
+ const x=right?bounds.w-value:value;
+ let i=1;
+ while(i<from.length-1&&x>from[i])i++;
+ const t=(x-from[i-1])/(from[i]-from[i-1]);
+ const result=to[i-1]+t*(to[i]-to[i-1]);
+ return right?bounds.w-result:result;
+}
+let portrait=false,stretch=1;
+const track=$("room-track"),fixtures=[];
+// Stagger alternate rear cabinets into two rows. Each vertical line remains
+// continuous and strictly increasing, joining the straight aisle at y=320.
+function rearDepth(x){
+ return 660-230*Math.cos((x-116)*Math.PI/183);
+}
+function project(x,y){
+ if(!portrait)return {x,y:.89*y};
+ const rear=rearDepth(x);
+ const depth=y<=193?y*rear/193:y<320?rear+(y-193)*(1270-rear)/127:1270+(y-320)*3.1;
+ return {x:interpolate(x,logicalX,hallwayX),y:depth*stretch};
+}
+function unproject(px,py){
+ if(!portrait)return {x:px,y:py/.89};
+ const x=interpolate(px,hallwayX,logicalX),depth=py/stretch,rear=rearDepth(x);
+ const y=depth<=rear?193*depth/rear:depth<1270?193+127*(depth-rear)/(1270-rear):320+(depth-1270)/3.1;
+ return {x,y};
+}
+function fixture(...args){
+ fixtures.push(args);
+ place(...args);
+}
 const camera={x:0,y:0,scale:1};
 let zoom=1;
 function place(node,x,y,offsetX=0,offsetY=0,depth=0){
  const point=project(x,y);
- node.style.transform="translate3d("+(point.x-offsetX)+"px,"+(point.y-offsetY)+"px,0)";
+ node.style.transform="translate3d("+(point.x-offsetX)+"px,"+(point.y-offsetY)+"px,0)"+(portrait?" scale(var(--sprite,1))":"");
  node.style.zIndex=String(500+depth+Math.round(point.y));
 }
 function placeAvatar(node,x,y){place(node,x,y,45,116,90);}
 const social=window.createFloorSocial?.(player,avatar,placeAvatar);
-world.style.setProperty("--plane","matrix("+[a,b,c,d,0,0].join(",")+")");
+world.style.setProperty("--plane","matrix(1,0,0,.89,0,0)");
 
 function changeZoom(value){
  zoom=clamp(Math.round(value*10)/10,.7,1.8);
  $("fit").textContent=Math.round(zoom*100)+"%";
  $("in").disabled=zoom>=1.8;
  $("out").disabled=zoom<=.7;
- syncScene();
+ layoutScene();
 }
 $("in").onclick=()=>changeZoom(zoom+.2);
 $("out").onclick=()=>changeZoom(zoom-.2);
@@ -192,15 +226,40 @@ $("fit").onclick=()=>changeZoom(1);
 world.addEventListener("focusin",event=>{
  const node=event.target;
  if(!node.matches(":focus-visible")||autoTarget)return;
+ if(portrait){
+   node.scrollIntoView({block:"nearest",inline:"nearest"});
+   return;
+ }
  const item=node.getBoundingClientRect(),view=viewport.getBoundingClientRect();
  const shift=(lo,hi,min,max)=>lo<min?min-lo:hi>max?max-hi:0;
  camera.x+=shift(item.left,item.right,view.left+6,view.right-6);
  camera.y+=shift(item.top,item.bottom,view.top+62,view.bottom-56);
  renderCamera();
 });
-world.addEventListener("focusout",syncScene);
+world.addEventListener("focusout",()=>{if(!portrait)syncScene();});
 function renderCamera(){
  world.style.transform="translate3d("+camera.x+"px,"+camera.y+"px,0) scale("+camera.scale+")";
+}
+function layoutScene(){
+ const w=viewport.clientWidth;
+ portrait=matchMedia("(max-width: 600px) and (orientation: portrait)").matches;
+ viewport.classList.toggle("hallway",portrait);
+ if(portrait){
+   camera.x=0;
+   camera.scale=w/bounds.w;
+   camera.y=60+camera.scale*310;
+   stretch=zoom<1?1+(zoom-1)*.32:zoom;
+   const length=project(0,bounds.h).y;
+   world.style.setProperty("--length",length+"px");
+   world.style.setProperty("--actor",String(.72/camera.scale));
+   track.style.height=(camera.y+camera.scale*(length+160)+12)+"px";
+   renderCamera();
+ }else{
+   track.style.height="";
+   viewport.scrollTop=0;
+ }
+ for(const args of fixtures)place(...args);
+ syncScene();
 }
 function syncScene(){
  const now=performance.now();
@@ -211,6 +270,15 @@ function syncScene(){
  placeAvatar(avatar,player.x,player.y);
  const w=viewport.clientWidth,h=viewport.clientHeight;
  const focus=project(player.x,player.y);
+ if(portrait){
+   // Native scrolling browses freely when idle. Walking brings the avatar
+   // back into the clear band between the HUD and the movement controls.
+   const foot=camera.y+focus.y*camera.scale;
+   const margin=Math.min(h*.36,178);
+   const next=clamp(viewport.scrollTop,foot-h+margin,foot-margin);
+   if(Math.abs(next-viewport.scrollTop)>1)viewport.scrollTop=next;
+   return;
+ }
  const base=clamp(Math.min(w/(w<=600?902:1500),h/1590),.35,1);
  const scale=camera.scale=zoom*base;
  world.style.setProperty("--actor",String(Math.min(2,.78/base)));
@@ -223,8 +291,8 @@ function syncScene(){
 function floorPoint(event){
  const rect=viewport.getBoundingClientRect();
  const x=(event.clientX-rect.left-camera.x)/camera.scale;
- const y=(event.clientY-rect.top-camera.y)/camera.scale;
- return {x:(d*x-c*y)/det,y:(a*y-b*x)/det};
+ const y=(event.clientY-rect.top+viewport.scrollTop-camera.y)/camera.scale;
+ return unproject(x,y);
 }
 const preview=$("preview"),catalog=$("catalog");
 const hues=["#ff5786","#34f1fa","#97ff57","#ffb82f","#f966ff","#907aff","#38ffcf"];
@@ -256,7 +324,7 @@ const cabinets=GAMES.map((g,i)=>{
  title.textContent=lines.join("\n");
  if(lines.some(line=>line.length>=9))title.classList.add("long");
  button.querySelector("img").src=g.art;
- place(button,x,y,90,218);
+ fixture(button,x,y,90,218);
  const pool=document.createElement("i");pool.className="cabinet-pool";pool.style.setProperty("--glow",hues[i%hues.length]);pool.style.left=x+"px";pool.style.top=y+"px";world.querySelector(".tiles").append(pool);
  grid.append(button);
  const entry={...g,button,x,y,frontY:y+55};
@@ -371,7 +439,7 @@ window.addEventListener("keydown",event=>{
 window.addEventListener("keyup",event=>{const dir=keyDirection(event.key);if(dir)keys.delete(dir);});
 window.addEventListener("blur",()=>{keys.clear();active=false;last=performance.now();});
 window.addEventListener("focus",()=>{active=true;last=performance.now();});
-window.addEventListener("resize",syncScene,{passive:true});
+window.addEventListener("resize",layoutScene,{passive:true});
 document.addEventListener("visibilitychange",()=>{active=!document.hidden;keys.clear();last=performance.now();});
 function step(now){
  social?.frame(now);
@@ -455,7 +523,7 @@ function furnishing(kind,x,y,markup){
  node.className=kind;
  node.setAttribute("aria-hidden","true");
  node.innerHTML=markup;
- place(node,x,y);
+ fixture(node,x,y);
  lounge.append(node);
 }
 for(const x of [515,815]){
@@ -494,12 +562,12 @@ for(const [x,y] of [[48,270],[1282,270],[48,766],[1282,766],[123,1120],[1207,112
   </g></svg>`);
 }
 for(const [tableId,x,y,label] of [["coffee-1",325,1083,"Coffee Table 1"],["coffee-2",1010,1083,"Coffee Table 2"]]){
- const table=document.createElement("div");table.className="lounge-table";place(table,x,y);
+ const table=document.createElement("div");table.className="lounge-table";fixture(table,x,y);
  const top=document.createElement("div");top.className="lounge-tabletop";
  table.append(top);
  for(const [seatId,dx,dy] of [["west",-91,0],["east",91,0]]){
   const b=document.createElement("button");b.type="button";b.className="lounge-seat";
-  place(b,x+dx,y+dy,30,48);b.setAttribute("aria-label","Sit at "+label+", "+seatId+" seat");
+  fixture(b,x+dx,y+dy,30,48);b.setAttribute("aria-label","Sit at "+label+", "+seatId+" seat");
   const seat={id:tableId+"-"+seatId,tableId,tableName:label,button:b,x:x+dx,y:y+dy};
   seats.push(seat);
   b.addEventListener("click",event=>{event.stopPropagation();leaveSeat();cancelWalk();keys.clear();setDestination({x:seat.x,y:seat.y,seat});status("Walking to "+label+"…");});
@@ -519,6 +587,6 @@ viewport.addEventListener("pointerup",event=>{
 });
 
 setAvatar("chrome-byte");
-syncScene();
+layoutScene();
 requestAnimationFrame(step);
 })();
