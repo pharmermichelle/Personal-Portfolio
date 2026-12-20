@@ -15,14 +15,18 @@
  <meta property="og:description" content="Walk the arcade and choose a game from the retro cabinets.">
  <meta property="og:url" content="https://michellew.io/arcade-floor.html">
  <meta property="og:image" content="https://michellew.io/images/portfolio-icon.png">
- <link rel="stylesheet" href="arcade-floor.css?v=club141">
+ <link rel="stylesheet" href="arcade-floor.css?v=club150">
  <script defer src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
  <script defer src="retro-player-avatar.js?v=20261123-gear15"></script>
- <script defer src="retro-arcade-header.js?v=20261127-shared-xp" data-game-id="arcade-lobby" data-layout="clubhouse"></script>
+ <script defer src="retro-arcade-header.js?v=club150" data-game-id="arcade-lobby" data-layout="clubhouse"></script>
  <script defer src="arcade-floor-safety.js?v=safety21"></script>
  <script defer src="arcade-floor-friends.js?v=club14"></script>
  <script defer src="arcade-floor-social.js?v=club14"></script>
- <script defer src="arcade-floor.js?v=club141"></script>
+ <script defer src="retro-game-catalog.js?v=150"></script>
+ <script defer src="retro-personal-library.js?v=1"></script>
+ <script defer src="retro-daily-spotlight.js?v=1"></script>
+ <script defer src="arcade-directory.js?v=150"></script>
+ <script defer src="arcade-floor.js?v=club150"></script>
   <script defer src="/portfolio-analytics.js"></script>
 </head>
 <body>
@@ -124,18 +128,44 @@
    </div>
   </section>
   <nav class="dock" aria-label="Clubhouse">
-   <button type="button" id="games" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1.5 7q-1 4-4 2l-4-4h-5l-4 4q-3 2-4-2L3 10q1-5 4-5Z"/><path d="M6 10h5m-2.5-2.5v5M16 11h.3m2-2h.3"/></svg>Games <span id="cabinet-count"></span></button>
+   <button type="button" id="games" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1.5 7q-1 4-4 2l-4-4h-5l-4 4q-3 2-4-2L3 10q1-5 4-5Z"/><path d="M6 10h5m-2.5-2.5v5M16 11h.3m2-2h.3"/></svg>Games <span id="game-count"></span></button>
    <button type="button" id="friends" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20v-2q1-4 7-4t7 4v2M16 5a3 3 0 0 1 0 6m2 3q4 1 4 5"/></svg>Friends<span hidden id="pending"></span></button>
    <button type="button" id="emotes" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 10V9m8 1V9m-9 5q5 7 10 0"/></svg>Emotes</button>
   </nav>
   <dialog id="catalog" aria-labelledby="catalog-title">
    <header><h2 id="catalog-title">Games</h2><button type="button" data-close>Close</button></header>
-   <p>Choose a cabinet to walk to it.</p>
-   <div id="game-list"></div>
+   <div id="directory-tools" hidden>
+    <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="find-game" placeholder="Search" aria-label="Search games"></label>
+    <select id="game-view" aria-label="Collection">
+     <option value="all">All games</option><option value="favorites">Favorites</option>
+     <option value="recent">Recently played</option><option value="cabinets">Cabinets</option>
+    </select>
+    <select id="game-genre" aria-label="Genre"><option value="">All genres</option></select>
+    <select id="game-device" aria-label="Device"><option value="">Any device</option><option value="mobile">Mobile</option><option value="desktop">Desktop</option></select>
+   </div>
+   <div class="directory-body">
+    <div class="directory-results">
+     <button type="button" id="daily-pick" hidden></button>
+     <div class="directory-meta"><span role="status"><span id="result-count"></span> <span id="room-total">· <span id="cabinet-count"></span> cabinets</span></span><button type="button" id="clear-filters" hidden>Reset</button></div>
+     <div id="game-list"></div>
+     <p id="directory-note"></p>
+     <a href="retro-game-hub.html#browse-heading">Traditional game library →</a>
+    </div>
+    <aside hidden class="directory-ad" aria-label="Advertisement placeholder"><small>Advertisement</small><span>Reserved space</span></aside>
+   </div>
+  </dialog>
+  <dialog id="club-settings" aria-labelledby="settings-title">
+   <header><h2 id="settings-title">Settings</h2><button type="button" data-close>Close</button></header>
+   <button type="button" id="social-options">Social play &amp; consent</button>
+   <a href="retro-player-profile.html#privacy">Account privacy</a>
+   <button type="button" id="reset-view">Reset camera</button>
+   <p>Favorites and recently played games are shared with the traditional library on this browser.</p>
+   <button type="button" id="forget-games">Clear recently played</button>
+   <p id="settings-status" role="status"></p>
   </dialog>
   <dialog id="preview" aria-labelledby="game-title" aria-describedby="game-description">
    <header><span id="cabinet-number"></span><button type="button" data-close autofocus>Back</button></header>
-   <img alt="" id="game-image">
+   <img alt="" id="game-image"><div id="game-icon" aria-hidden="true" hidden></div>
    <h2 id="game-title"></h2><p id="game-description"></p>
    <button type="button" id="play-button">Play Now <span aria-hidden="true">▶</span></button>
   </dialog>
