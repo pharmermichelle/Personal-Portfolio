@@ -73,7 +73,11 @@ const seats=[];let seatedAt=null;const tapIndicator=$("floor-tap-indicator");
 let selected=null,autoTarget=null,last=performance.now(),active=true;
 let account=null,lastAccountRequest=0;
 let lastPositionSave=0;
-const status=message=>{$("floor-status").textContent=message;};
+const idleHint=$("floor-status").textContent;
+const status=message=>{
+ $("floor-status").textContent=message;
+ $("floor-status").parentElement.classList.toggle("idle",message===idleHint);
+};
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 
 /* Lightweight grid routing: avoid cabinet bases and lounge furniture.
@@ -161,7 +165,7 @@ function setDestination(target){
  return true;
 }
 // Ground remains 1330 × 1200. Only the view and its inverse know about perspective.
-const a=.97,b=.27,c=-.45,d=.69,det=a*d-b*c;
+const a=1,b=0,c=0,d=.89,det=a*d-b*c;
 const project=(x,y)=>({x:a*x+c*y,y:b*x+d*y});
 const camera={x:0,y:0,scale:1};
 let zoom=1;
@@ -207,13 +211,13 @@ function syncScene(){
  placeAvatar(avatar,player.x,player.y);
  const w=viewport.clientWidth,h=viewport.clientHeight;
  const focus=project(player.x,player.y);
- const base=w<=600?clamp(h/1430,.43,.58):clamp(Math.min(w/1500,h/1290),.48,1);
+ const base=clamp(Math.min(w/(w<=600?902:1500),h/1590),.35,1);
  const scale=camera.scale=zoom*base;
- world.style.setProperty("--actor",String(Math.min(1.8,.84/base)));
+ world.style.setProperty("--actor",String(Math.min(2,.78/base)));
  // Hold the wide view still until the player reaches the camera's safe margins.
  const marginX=Math.min(105,w*.205),marginY=Math.min(175,h*.39);
- camera.x=clamp(w/2-390*scale,marginX-focus.x*scale,w-marginX-focus.x*scale);
- camera.y=clamp(h/2-(w<=600?360:447)*scale,marginY-focus.y*scale,h-78-focus.y*scale);
+ camera.x=clamp(w/2-665*scale,marginX-focus.x*scale,w-marginX-focus.x*scale);
+ camera.y=clamp(h/2-(w<=600?420:463)*scale,marginY-focus.y*scale,h-78-focus.y*scale);
  renderCamera();
 }
 function floorPoint(event){
@@ -230,29 +234,29 @@ const cabinets=GAMES.map((g,i)=>{
  const y=i<7?193:432+Math.floor((i-7)/4)*240;
  const button=document.createElement("button");
  button.type="button";
- button.className="arcade-cabinet";
+ button.className="arcade-cabinet"+(i<7?"":x<665?" bank-left":" bank-right");
+ if(i>=7&&Math.abs(x-665)>450)button.classList.add("outer");
  button.style.setProperty("--glow",hues[i%hues.length]);
  button.setAttribute("aria-label","Walk to "+g.name);
  button.title=g.name;
  button.innerHTML=`
    <span class="cabinet-shadow"></span>
-   <svg class="case" viewBox="0 0 180 252" aria-hidden="true">
-     <path fill="#141231" stroke="#0b0c20" stroke-width="5" d="M3 58 36 6 169 43 169 212 131 247 3 211Z"/>
-     <path fill="#343157" d="M3 58 36 6 169 43 131 94Z"/>
-     <path fill="#181733" stroke="var(--glow)" stroke-width="3" d="M131 94 169 43 169 212 131 247V207L142 189 132 180 143 140 131 127Z"/>
-     <path fill="var(--glow)" opacity=".75" d="M136 105 165 66V94L136 133ZM146 142 165 116V128L142 159ZM140 212 165 181V203L140 232Z"/>
-     <path stroke="#8a85bd" stroke-width="2" d="M150 158 164 140M150 164 164 146M150 170 164 152"/>
-     <path stroke="var(--glow)" stroke-width="3" fill="none" d="M11 54 39 12 162 46"/>
-   </svg>
+   <span class="case"></span>
    <span class="face">
     <span class="marquee"></span>
     <span class="crt"><img alt="" draggable="false"></span>
     <span class="controls"><i></i><b></b></span>
     <span class="coin"></span>
    </span>`;
- button.querySelector(".marquee").textContent=g.name;
+ const title=button.querySelector(".marquee");
+ // Balance two-line labels without changing the accessible name or preview.
+ const breaks=Array.from(g.name.matchAll(/ /g),m=>m.index);
+ const split=breaks.sort((a,b)=>Math.abs(a-g.name.length/2)-Math.abs(b-g.name.length/2))[0];
+ const lines=split?[g.name.slice(0,split),g.name.slice(split+1)]:[g.name];
+ title.textContent=lines.join("\n");
+ if(lines.some(line=>line.length>=9))title.classList.add("long");
  button.querySelector("img").src=g.art;
- place(button,x,y,67,229);
+ place(button,x,y,90,218);
  const pool=document.createElement("i");pool.className="cabinet-pool";pool.style.setProperty("--glow",hues[i%hues.length]);pool.style.left=x+"px";pool.style.top=y+"px";world.querySelector(".tiles").append(pool);
  grid.append(button);
  const entry={...g,button,x,y,frontY:y+55};
@@ -280,7 +284,7 @@ function cancelWalk(){
  selected?.button.classList.remove("is-selected");
  selected=null;
  $("cancel-walk").hidden=true;
- status("Tap the floor to walk or a cabinet to play");
+ status(idleHint);
 }
 function approach(cab){
  leaveSeat();
@@ -455,26 +459,27 @@ function furnishing(kind,x,y,markup){
  lounge.append(node);
 }
 for(const x of [515,815]){
- furnishing("sofa",x,1085,`<svg viewBox="0 0 224 172">
+ furnishing(x<665?"sofa reverse":"sofa",x,1085,`<svg viewBox="0 0 224 172">
   <path d="M5 77L34 32 219 82 189 136Z" fill="#100c28" stroke="#100c28" stroke-width="10"/>
-  <g transform="matrix(1 .278 0 1 6 2)" stroke="#361537" stroke-width="3" stroke-linejoin="round">
-   <path d="M0 63 188 63 215 20V65L188 109H0Z" fill="#821965"/>
-   <path d="M0 63 188 63V109H0Z" fill="#381336"/>
-   <path d="M8 100H181" stroke="#ff68d3" stroke-width="4"/>
-   <rect x="29" y="0" width="182" height="58" rx="12" fill="#ff65ab"/>
-   <path d="M39 8H202Q209 8 209 15V51H28V17Q28 8 39 8Z" fill="#c52c79"/>
-   <path d="M88 9V54M149 9V54" stroke="#76204d"/>
-   <path d="M34 44H206L184 79H11Z" fill="#ff7498"/>
-   <path d="M11 79H184V92H11Z" fill="#c52c66"/>
-   <path d="M92 44 70 79V92M149 44 127 79V92" stroke="#992451"/>
-   <path d="M1 56 24 23H41L18 56ZM167 56 190 23H210L186 56Z" fill="#ff84c8"/>
-   <path d="M1 56H18V94H1ZM167 56H186V94H167Z" fill="#e54995"/>
-   <path d="M186 56 210 23V62L186 94Z" fill="#8b215b"/>
-   <path d="M43 22 69 28 63 53 38 48Z" fill="#ffbb48"/>
-   <path d="M137 27 162 19 170 43 146 52Z" fill="#56e7eb"/>
+  <g transform="matrix(.95 .17 0 1.23 6 2)" stroke="#30134e" stroke-width="3" stroke-linejoin="round">
+   <path d="M0 63 188 63 215 20V65L188 109H0Z" fill="#58228b"/>
+   <path d="M0 63 188 63V109H0Z" fill="#2a1749"/>
+   <path d="M8 100H181" stroke="#8964fa" stroke-width="4"/>
+   <rect x="29" y="0" width="182" height="58" rx="12" fill="#d586ff"/>
+   <path d="M39 8H202Q209 8 209 15V51H28V17Q28 8 39 8Z" fill="#9248cf"/>
+   <path d="M88 9V54M149 9V54" stroke="#58268b"/>
+   <path d="M34 44H206L184 79H11Z" fill="#b65eee"/>
+   <path d="M11 79H184V92H11Z" fill="#7836af"/>
+   <path d="M92 44 70 79V92M149 44 127 79V92" stroke="#672989"/>
+   <path d="M1 56 24 23H41L18 56ZM167 56 190 23H210L186 56Z" fill="#ca7bff"/>
+   <path d="M1 56H18V94H1ZM167 56H186V94H167Z" fill="#9841db"/>
+   <path d="M186 56 210 23V62L186 94Z" fill="#582784"/>
+   <path d="M43 17 78 24 73 53 36 47Z" fill="#ff64c0"/>
+   <path d="M132 22 163 15 172 45 140 52Z" fill="#56e7eb"/>
+   <path d="M47 29h6v-4h5v4h5v6h-5v5h-5v-5h-6ZM142 30h6v-5h8v5h6v9h-5v-4h-9v4h-6Z" fill="#3e2069" stroke="none"/>
   </g></svg>`);
 }
-for(const [x,y] of [[65,371],[1260,386],[70,830],[1253,830],[110,1120],[1210,1110]]){
+for(const [x,y] of [[48,270],[1282,270],[48,766],[1282,766],[123,1120],[1207,1120],[458,1190],[872,1190]]){
  furnishing("palm",x,y,`<svg viewBox="0 0 124 165">
   <ellipse cx="62" cy="149" rx="54" ry="14" fill="#120b30" opacity=".55"/>
   <path d="M31 102H93L84 146Q62 161 40 146Z" fill="#7e4bb0" stroke="#272045" stroke-width="5"/>

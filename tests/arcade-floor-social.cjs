@@ -230,7 +230,7 @@ async function run(browser) {
     await p.waitForFunction(sign=>{
       const peer=document.querySelector('.floor-player:not(#floor-player)');
       return peer.dataset.facing===(sign===1?'right':'left') &&
-        (new DOMMatrix(getComputedStyle(peer).transform).m41-(.97*665-.45*1115-45))*sign>25;
+        (new DOMMatrix(getComputedStyle(peer).transform).m41-(665-45))*sign>25;
     },sign);
   }
   for (const p of [a,b,guest]) {
