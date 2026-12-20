@@ -7,42 +7,44 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <meta name="theme-color" content="#100d26">
- <meta name="description" content="Explore a retro arcade room, roam between classic CRT cabinets, and play twenty free browser games.">
- <title>The Arcade Floor — Retro Games Hub</title>
+ <meta name="description" content="Explore a retro arcade room, roam between classic CRT cabinets, and play free browser games.">
+ <title>Arcade Clubhouse — Retro Games Hub</title>
  <link rel="canonical" href="https://michellew.io/arcade-floor.html">
  <meta property="og:type" content="website">
- <meta property="og:title" content="The Arcade Floor | Retro Games Hub">
+ <meta property="og:title" content="Arcade Clubhouse | Retro Games Hub">
  <meta property="og:description" content="Walk the arcade and choose a game from the retro cabinets.">
  <meta property="og:url" content="https://michellew.io/arcade-floor.html">
  <meta property="og:image" content="https://michellew.io/images/portfolio-icon.png">
- <link rel="stylesheet" href="arcade-floor.css?v=emotes22">
+ <link rel="stylesheet" href="arcade-floor.css?v=club14">
  <script defer src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
  <script defer src="retro-player-avatar.js?v=20261123-gear15"></script>
- <script defer src="retro-arcade-header.js?v=20261127-shared-xp" data-game-id="arcade-lobby" data-layout="scroll"></script>
+ <script defer src="retro-arcade-header.js?v=20261127-shared-xp" data-game-id="arcade-lobby" data-layout="clubhouse"></script>
  <script defer src="arcade-floor-safety.js?v=safety21"></script>
- <script defer src="arcade-floor-friends.js?v=safety21"></script>
- <script defer src="arcade-floor-social.js?v=emotes22"></script>
- <script defer src="arcade-floor.js?v=safety21"></script>
+ <script defer src="arcade-floor-friends.js?v=club14"></script>
+ <script defer src="arcade-floor-social.js?v=club14"></script>
+ <script defer src="arcade-floor.js?v=club14"></script>
   <script defer src="/portfolio-analytics.js"></script>
 </head>
 <body>
  <main class="floor-shell">
-  <section class="floor-heading">
-   <div>
-    <p class="floor-eyebrow">✦ RETRO GAME HUB / FLOOR ONE</p>
-    <h1>Welcome to the Arcade</h1>
-    <p>Tap anywhere to roam, play a cabinet, or relax in the lounge.</p>
+  <h1 class="sr-only">Arcade Clubhouse</h1>
+  <section class="room-shell" aria-label="Arcade floor">
+   <div class="hud">
+    <button id="mode" type="button" aria-haspopup="dialog"><i></i><span class="floor-badge">Solo</span></button>
+    <div class="zoom"><button id="out" type="button" aria-label="Zoom out">−</button><button id="fit" type="button" aria-label="Reset camera">100%</button><button id="in" type="button" aria-label="Zoom in">+</button></div>
    </div>
-   <span class="floor-badge">NEON ARCADE • SOLO PREVIEW</span>
-  </section>
-  <section class="room-shell" aria-label="Interactive retro arcade floor">
-   <div class="room-topline">
-    <div><strong>THE MAIN ARCADE</strong><span>20 playable cabinets</span></div>
-    <span id="floor-location" aria-live="polite">Entrance</span>
-   </div>
+   <dialog id="privacy" aria-labelledby="privacy-title">
+    <header><h2 id="privacy-title">Social play</h2><button type="button" data-close>Close</button></header>
+    <p id="privacy-help">Friends and emotes are available to invited players during the adult beta. You can explore and play every cabinet solo.</p>
    <div id="floor-social" hidden>
     <label><input type="checkbox" id="floor-share" autocomplete="off"> Beta · Share my username, avatar, outfit and movement on this floor and allow friend requests. Friends and pending requests keep my username visible to them between visits.</label>
     <span id="floor-connection" role="status">Private</span>
+    <details hidden><summary>Online (<span id="floor-count">0</span>)</summary>
+     <p>Includes you. Blocking hides you from each other on future visits too.</p><ul></ul>
+    </details>
+   </div>
+   </dialog>
+   <div id="social-tools">
     <button id="floor-friends" type="button" hidden>Friends · Requests (0)</button>
     <button id="emote-open" type="button" aria-haspopup="dialog" hidden>Emotes</button>
     <span id="emote-live" role="status" aria-atomic="true"></span>
@@ -91,55 +93,55 @@
       <footer><button type="button">Cancel</button><button type="submit">Send report</button></footer>
      </form>
     </dialog>
-    <details hidden><summary>Online (<span id="floor-count">0</span>)</summary>
-     <p>Includes you. Blocking hides you from each other on future visits too.</p><ul></ul>
-    </details>
    </div>
-   <div class="room-window" id="room-window" role="region" aria-label="Tap the floor to walk or hop to that spot. Use keyboard arrow keys or WASD on desktop.">
+   <div class="room-window" id="room-window" role="region" aria-label="Tap the floor to walk. Use arrow keys or WASD to move. Select a cabinet to walk to its preview.">
     <div class="room-world" id="room-world">
-     <div class="room-architecture" aria-hidden="true"><div class="neon-portal"><span class="portal-sunset"></span><span class="portal-skyline"></span></div><div class="ceiling-ring"></div><div class="architecture-light architecture-light--left"></div><div class="architecture-light architecture-light--right"></div><div class="room-plant room-plant--left">🌿</div><div class="room-plant room-plant--right">🌿</div></div><div class="rear-sign" aria-hidden="true">✦ RETRO GAME HUB ✦</div>
-     <div class="floor-decor floor-decor--left" aria-hidden="true">★ PLAYER 1</div>
-     <div class="floor-decor floor-decor--right" aria-hidden="true">HIGH SCORES AHEAD ★</div>
+     <div class="tiles" aria-hidden="true">
+      <div class="runway"><b>✦</b></div><div class="lounge-rug"></div>
+     </div>
+     <div class="wall back" aria-hidden="true">
+      <div class="wall-sign"><b>★</b> ARCADE <b>★</b><small>CLUBHOUSE</small></div>
+      <div class="bolt">ϟ</div><div class="bolt">ϟ</div>
+     </div>
+     <div class="wall left" aria-hidden="true"></div>
      <div class="cabinet-grid" id="cabinet-grid"></div>
-     <div class="ad-wall ad-wall--left" aria-label="Future advertising location"><small>ADVERTISEMENT</small><strong>YOUR AD HERE</strong></div>
-     <div class="ad-wall ad-wall--right" aria-label="Future advertising location"><small>ADVERTISEMENT</small><strong>YOUR AD HERE</strong></div>
-     <div class="lounge-carpet" aria-hidden="true"></div><div class="lounge-label" aria-hidden="true">☕ THE HANGOUT</div><div class="lounge-couch lounge-couch--left" aria-hidden="true"></div><div class="lounge-couch lounge-couch--right" aria-hidden="true"></div><div class="lounge-plant lounge-plant--one" aria-hidden="true"></div><div class="lounge-plant lounge-plant--two" aria-hidden="true"></div>
-     <div id="lounge-tables" class="lounge-tables" aria-label="Coffee table seating"></div>
+     <div id="lounge-tables" class="lounge-tables" aria-label="Lounge seating"></div>
      <div id="floor-tap-indicator" class="floor-tap-indicator" aria-hidden="true"></div>
      <div id="floor-player" class="floor-player" aria-label="Your arcade avatar">
       <div id="floor-player-art" class="floor-player-art" aria-hidden="true"><img src="assets/arcade-neon-robot.svg" alt="" width="75" height="91"></div>
       <span id="floor-player-name">PLAYER 1</span>
      </div>
     </div>
-    <div class="room-crosshair" aria-hidden="true"></div>
    </div>
-   <div class="room-actionbar">
-    <div class="room-action-details">
-      <label class="cabinet-picker-label" for="cabinet-picker">Find a game cabinet</label>
-      <select id="cabinet-picker" aria-label="Choose an arcade game to walk toward"><option value="">Choose a game…</option></select>
-      <p id="floor-status" role="status" aria-live="polite">Tap the floor to move, a cabinet to play, or a chair to sit.</p>
-      <div class="floor-actions">
-       <button id="approach-button" type="button">Walk to Cabinet</button>
-       <button id="stand-button" type="button" hidden>Stand Up</button>
-       <button id="play-button" class="play-button" type="button" disabled>PLAY GAME ↗</button>
-      </div>
-    </div>
+   <div class="hint">
+    <span id="floor-status" role="status">Tap the floor to walk or a cabinet to play</span>
+    <button type="button" id="cancel-walk" hidden>Cancel</button>
+    <button type="button" id="stand-button" hidden>Stand up</button>
    </div>
   </section>
-  <section class="floor-guide">
-    <div>
-      <h2>How to explore</h2>
-      <p><strong>Mobile:</strong> Tap open space to move, a chair to sit, or a cabinet to approach it.</p>
-      <p><strong>Desktop:</strong> Move with arrow keys or WASD. Press E or Enter near a cabinet to open it.</p>
-    </div>
-    <div class="floor-legend">
-      <strong>Your Arcade Identity</strong>
-      <p>Signed-in players use their saved avatar and compatible equipped wearables. Guest players get a starter character. Your game XP is awarded inside the games, not by walking around.</p>
-      <a href="retro-player-profile.html">Edit Avatar &amp; Outfits ↗</a>
-    </div>
-  </section>
-  <section class="floor-ad-slot" aria-label="Advertising space"><span>ADVERTISEMENT</span><div>Arcade banner placement — awaiting approved ad unit</div></section>
-  <p class="floor-roadmap">Play solo by default. Invited beta players can choose to share on this floor for one visit. Uncheck sharing to leave. Chat, parties and public multiplayer are unavailable.</p>
+  <nav class="dock" aria-label="Clubhouse">
+   <button type="button" id="games" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1.5 7q-1 4-4 2l-4-4h-5l-4 4q-3 2-4-2L3 10q1-5 4-5Z"/><path d="M6 10h5m-2.5-2.5v5M16 11h.3m2-2h.3"/></svg>Games <span id="cabinet-count"></span></button>
+   <button type="button" id="friends" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20v-2q1-4 7-4t7 4v2M16 5a3 3 0 0 1 0 6m2 3q4 1 4 5"/></svg>Friends<span hidden id="pending"></span></button>
+   <button type="button" id="emotes" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 10V9m8 1V9m-9 5q5 7 10 0"/></svg>Emotes</button>
+  </nav>
+  <dialog id="catalog" aria-labelledby="catalog-title">
+   <header><h2 id="catalog-title">Games</h2><button type="button" data-close>Close</button></header>
+   <p>Choose a cabinet to walk to it.</p>
+   <div id="game-list"></div>
+  </dialog>
+  <dialog id="preview" aria-labelledby="game-title" aria-describedby="game-description">
+   <header><span id="cabinet-number"></span><button type="button" data-close autofocus>Back</button></header>
+   <img alt="" id="game-image">
+   <h2 id="game-title"></h2><p id="game-description"></p>
+   <button type="button" id="play-button">Play Now <span aria-hidden="true">▶</span></button>
+  </dialog>
+  <dialog id="help" aria-labelledby="help-title">
+   <header><h2 id="help-title">How to play</h2><button type="button" data-close>Close</button></header>
+   <p>Tap the floor or walk with the arrow keys or WASD. Tap a seat to rest.</p>
+   <p>Choose Games or select a cabinet to walk over. Press E near a game to preview it. Escape cancels walking or closes a preview.</p>
+   <p>Use + and − to zoom. Reset with 0.</p>
+   <a href="retro-player-profile.html">Edit avatar &amp; outfits</a>
+  </dialog>
  </main>
 </body>
 </html>

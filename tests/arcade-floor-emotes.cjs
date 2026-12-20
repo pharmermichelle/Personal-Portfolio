@@ -88,8 +88,10 @@ async function mobile(browser) {
   await b.emulateMedia({reducedMotion:'reduce'});
   const button=(p,name)=>p.getByRole('button',{name,exact:true});
   for(const p of [a,b]){
-    assert(await p.locator('#emote-open').isHidden());
+    assert(await p.locator('#emote-open').evaluate(el=>el.hidden));
+    await p.locator('#mode').tap();
     await p.locator('#floor-share').tap();
+    await p.locator('#privacy [data-close]').tap();
     await button(p,'Emotes').waitFor();
   }
   for(const p of [a,b]){
@@ -119,7 +121,7 @@ async function mobile(browser) {
   await a.keyboard.press('Escape');
   await b.evaluate(()=>window.connection('CHANNEL_ERROR'));
   assert.equal(await b.locator('[data-reaction]').count(),0);
-  assert(await b.locator('#emote-open').isHidden());
+  assert(await b.locator('#emote-open').evaluate(el=>el.hidden));
   await a.locator('#floor-player[data-reaction]').waitFor({state:'detached'});
   await a.evaluate(()=>{
     const id=crypto.randomUUID();

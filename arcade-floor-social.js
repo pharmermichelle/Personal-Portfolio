@@ -1,5 +1,5 @@
 /* Invite-only beta. The server checks access on every request. */
-window.createFloorSocial = (player, avatar) => {
+window.createFloorSocial = (player, avatar, placeAvatar) => {
   const panel = document.getElementById("floor-social");
   const share = panel.querySelector("input");
   const status = panel.querySelector("[role=status]");
@@ -186,7 +186,7 @@ window.createFloorSocial = (player, avatar) => {
     status.textContent = message;
     details.hidden = true;
     details.open = false;
-    document.querySelector(".floor-badge").textContent = "NEON ARCADE • SOLO PREVIEW";
+    document.querySelector(".floor-badge").textContent = "Solo";
     for (const id of peers.keys()) remove(id);
     if (old) {
       clearInterval(old.timer);
@@ -234,7 +234,7 @@ window.createFloorSocial = (player, avatar) => {
           emoteOpen.hidden = false;
           details.hidden = false;
           status.textContent = "Sharing on this floor";
-          document.querySelector(".floor-badge").textContent = "NEON ARCADE • SOCIAL";
+          document.querySelector(".floor-badge").textContent = "Social";
           count();
         }
       }
@@ -315,7 +315,7 @@ window.createFloorSocial = (player, avatar) => {
       if (now - peer.updated > 21000) { remove(id); continue; }
       peer.x += (peer.card.x-peer.x)*fraction;
       peer.y += (peer.card.y-peer.y)*fraction;
-      peer.node.style.transform = 'translate3d('+(peer.x-45)+'px,'+(peer.y-116)+'px,0)';
+      placeAvatar(peer.node,peer.x,peer.y);
     }
   }
   return {identify,frame};

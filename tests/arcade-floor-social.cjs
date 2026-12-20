@@ -189,15 +189,18 @@ async function run(browser) {
   await setup();
   const outsider = await open(browser,'30000000-0000-4000-8000-000000000003',320);
   await outsider.waitForTimeout(200);
-  assert(await outsider.locator('#floor-social').isHidden());
+  assert(await outsider.locator('#floor-social').evaluate(el=>el.hidden));
   assert(!await outsider.evaluate(()=>window.topic));
   const a = await open(browser,alice,320);
   const b = await open(browser,bob,390);
   const guest = await open(browser,null,320);
-  const share = p => p.locator('#floor-share').tap();
+  const share = async p => {
+    if (!await p.locator('#privacy').isVisible()) await p.locator('#mode').tap();
+    await p.locator('#floor-share').tap();
+  };
   const count = (p,n) => p.waitForFunction(n => !document.querySelector('#floor-social details').hidden &&
     document.querySelector('#floor-count').textContent === String(n),n);
-  assert(await guest.locator('#floor-social').isHidden());
+  assert(await guest.locator('#floor-social').evaluate(el=>el.hidden));
   assert.equal((await db.query('select * from floor_private.players')).rows.length,0);
   await share(a);
   await count(a,1);
@@ -209,7 +212,8 @@ async function run(browser) {
   for (const p of [a,b]) {
     await p.locator('#floor-social summary').tap();
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    assert(await p.locator('#floor-social button').isVisible());
+    assert(await p.locator('#floor-social button[aria-label^=Block]').isVisible());
+    await p.locator('#privacy [data-close]').tap();
   }
   assert(await b.evaluate(()=>{
     const expected=document.createElement("div");
@@ -226,7 +230,7 @@ async function run(browser) {
     await p.waitForFunction(sign=>{
       const peer=document.querySelector('.floor-player:not(#floor-player)');
       return peer.dataset.facing===(sign===1?'right':'left') &&
-        (new DOMMatrix(getComputedStyle(peer).transform).m41-620)*sign>25;
+        (new DOMMatrix(getComputedStyle(peer).transform).m41-(.97*665-.45*1115-45))*sign>25;
     },sign);
   }
   for (const p of [a,b,guest]) {
@@ -234,7 +238,7 @@ async function run(browser) {
     const point=await p.evaluate(()=>{
       const room=document.getElementById("room-window");
       const rect=room.getBoundingClientRect();
-      for(let y=rect.top+60;y<rect.bottom-30;y+=30) for(let x=rect.left+40;x<rect.right-30;x+=30){
+      for(let y=rect.top+rect.height*0.58;y<rect.bottom-30;y+=30) for(let x=rect.left+40;x<rect.right-30;x+=30){
         const el=document.elementFromPoint(x,y);
         if(room.contains(el) && [-20,0,20].every(dx=>[-20,0,20].every(dy=>!document.elementFromPoint(x+dx,y+dy)?.closest("button,a")))) return {x,y};
       }
@@ -277,7 +281,7 @@ async function run(browser) {
   assert.equal((await db.query('select * from floor_private.players')).rows.length,0);
   assert.equal((await rpc(alice)).data,false);
   assert.equal((await db.query('select count(*)::int n from floor_private.blocks')).rows[0].n,1);
-  await a.locator('#floor-social').waitFor({state:'hidden',timeout:10000});
+  await a.waitForFunction(()=>document.querySelector('#floor-social').hidden,null,{timeout:10000});
   // Exercise the owner's exact rollback script against this disposable database.
   const runbook = fs.readFileSync('docs/retro-game-hub/floor-social.md','utf8');
   const rollback = runbook.split('## Rollback')[1].split('```sql')[1].split('```')[0];

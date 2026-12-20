@@ -26,6 +26,9 @@ window.createFloorFriends = (peers,removePeer) => {
   }
   function counts() {
     const incoming = links.filter(item => item.state === "received").length;
+    const badge = document.getElementById("pending");
+    badge.hidden = !incoming;
+    badge.textContent = incoming;
     tabs[1].textContent = "Requests (" + incoming + ")";
     launch.textContent = "Friends · " + tabs[1].textContent;
   }

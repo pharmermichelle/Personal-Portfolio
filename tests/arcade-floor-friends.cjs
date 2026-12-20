@@ -90,14 +90,16 @@ async function mobile(browser) {
   const page=(id,width)=>open(browser,id,width,friends);
   for (const id of [null,crypto.randomUUID()]) {
     const solo=await page(id,320);
-    assert(await solo.locator('#floor-friends').isHidden());
+    assert(await solo.locator('#floor-friends').evaluate(el=>el.hidden));
     assert(await solo.locator('#friends-sheet').isHidden());
     assert.equal(await solo.locator('.floor-peer').count(),0);
   }
   const a=await page(alice,320), b=await page(bob,390);
   const share=async p=>{
+    await p.locator('#mode').tap();
     await p.locator('#floor-share').tap();
-    await p.locator('#floor-friends').waitFor();
+    await p.locator('#privacy [data-close]').tap();
+    await p.waitForFunction(()=>!document.querySelector('#floor-friends').hidden);
   };
   const button=(p,name)=>p.getByRole('button',{name,exact:true});
   const sheet=p=>p.locator('#friends-sheet');
@@ -114,7 +116,7 @@ async function mobile(browser) {
   await button(a,'Send friend request').tap();
   await button(a,'Cancel request').waitFor();
   await a.keyboard.press('Escape');
-  await b.locator('#floor-friends').tap();
+  await b.locator('#friends').tap();
   await b.getByRole('tab',{name:'Requests (1)'}).waitFor();
   await b.getByRole('tab',{name:'Friends'}).focus();
   await b.keyboard.press('ArrowRight');
@@ -122,16 +124,17 @@ async function mobile(browser) {
   await button(b,'Accept').tap();
   await b.getByText('Friend added.').waitFor();
   await button(b,'Close').tap();
+  await a.locator('#mode').tap();
   await a.locator('#floor-social summary').tap();
   await button(a,'Bob').tap();
   await button(a,'Remove friend').waitFor();
-  await button(a,'Close').tap();
+  await button(sheet(a),'Close').tap();
   await a.locator('#floor-share').tap();
-  await b.locator('#floor-friends').tap();
+  await b.locator('#friends').tap();
   await b.getByText(/Not sharing here/).waitFor();
   const next=await page(alice,320);
   await share(next);
-  await next.locator('#floor-friends').tap();
+  await next.locator('#friends').tap();
   await button(next,'Remove friend').waitFor();
   await layout(next);
   await next.evaluate(id=>window.authChange('SIGNED_IN',{user:{id}}),bob);
