@@ -107,8 +107,10 @@ async function mobile(browser) {
     el.scrollWidth<=el.clientWidth && el.getBoundingClientRect().right<=innerWidth &&
     [...el.querySelectorAll('button,select')].every(node=>node.getBoundingClientRect().height>=44)));
   for (const p of [a,b]) {
+    await p.locator('#mode').tap();
     await p.locator('#floor-share').tap();
-    await p.locator('#floor-friends').waitFor();
+    await p.locator('#privacy [data-close]').tap();
+    await p.waitForFunction(()=>!document.querySelector('#floor-friends').hidden);
   }
   for (const [p,name] of [[a,'Bob'],[b,'Alice']]) {
     await button(p,'Interact with '+name).tap();
@@ -133,7 +135,7 @@ async function mobile(browser) {
   }
   assert(!await b.evaluate(()=>document.body.innerText.includes('Report sent')));
   await button(a,'Block').tap();
-  await a.locator('#floor-friends').tap();
+  await a.locator('#friends').tap();
   await button(a,'Blocked players').tap();
   const blocked=a.locator('#blocked-sheet');
   await blocked.getByText('Bob',{exact:true}).waitFor();
@@ -145,7 +147,7 @@ async function mobile(browser) {
   await a.locator('.floor-peer').waitFor({timeout:12000});
   await button(b,'Interact with Alice').tap();
   await button(b,'Block').tap();
-  await b.locator('#floor-friends').tap();
+  await b.locator('#friends').tap();
   await button(b,'Blocked players').tap();
   await b.locator('#blocked-sheet strong').waitFor();
   await layout(b.locator('#blocked-sheet'));
