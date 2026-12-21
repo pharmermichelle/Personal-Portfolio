@@ -154,7 +154,7 @@ async function open(browser,id,width,friendRpc,safetyRpc) {
   await page.route('**/*',route => {
     const url = new URL(route.request().url());
     const file = url.pathname.slice(1);
-    if (url.origin === 'https://michellew.io' && /^(arcade-floor(-social|-friends|-safety)?|retro-gear-wearables|retro-player-avatar)\.(html|css|js)$/.test(file))
+    if (url.origin === 'https://michellew.io' && /^(arcade-floor(-social|-friends|-safety)?|arcade-directory|retro-(game-catalog|daily-spotlight|personal-library)|retro-gear-wearables|retro-player-avatar)\.(html|css|js)$/.test(file))
       return route.fulfill({path:file});
     return route.abort();
   });

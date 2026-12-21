@@ -35,7 +35,22 @@ if(header){
  menu.innerHTML='<summary aria-label="Clubhouse menu">☰</summary><div class="choices"><button type="button">How to play</button></div>';
  const choices=menu.querySelector(".choices");
  choices.querySelector("button").onclick=()=>showSheet("help");
- choices.append(header.querySelector(".coffee"));
+ const profile=links.querySelector(".profile-link");
+ profile.textContent="Player HQ";
+ const library=links.querySelector(".home-link");
+ library.textContent="Traditional library";
+ const settings=document.createElement("button");
+ settings.type="button";
+ settings.textContent="Settings";
+ settings.onclick=()=>{$("settings-status").textContent="";showSheet("club-settings");};
+ choices.prepend(profile);
+ for(const [title,href] of [["Trophy Room","retro-player-profile.html#trophy-room"],["Leaderboards","retro-leaderboards.html"]]){
+   const link=document.createElement("a");
+   link.href=href;link.textContent=title;
+   choices.append(link);
+ }
+ choices.append(settings,library,header.querySelector(".coffee"));
+ links.querySelector(".share").textContent="Share";
  links.querySelectorAll(".nav-link,.share").forEach(el=>choices.append(el));
  choices.addEventListener("click",()=>{menu.open=false;});
  menu.onkeydown=e=>{if(e.key==="Escape"){menu.open=false;menu.querySelector("summary").focus();}};
@@ -57,7 +72,7 @@ if(header){
  .club-menu summary{list-style:none;font-size:21px;cursor:pointer;color:white}
  .club-menu summary::-webkit-details-marker{display:none}
  .choices{position:absolute;right:10px;top:100%;padding:12px;display:grid;gap:6px;width:min(260px,95vw);max-height:80dvh;overflow:auto;background:#11132c;border:1px solid #53547a;border-radius:16px}
- .choices :is(button,a){display:flex;justify-content:center;align-items:center;background:#29294b;color:white;font:700 14px system-ui;min-height:44px;border:0;border-radius:10px;grid-area:auto;justify-self:stretch;cursor:pointer}
+ .choices :is(button,a){text-decoration:none;max-width:none;width:100%;display:flex;justify-content:center;align-items:center;background:#29294b;color:white;font:700 14px system-ui;min-height:44px;border:0;border-radius:10px;grid-area:auto;justify-self:stretch;cursor:pointer}
  :focus-visible{outline:3px solid #ffdc75;outline-offset:2px}
  @media(max-width:690px){.brand b{display:none}.bar{gap:6px;padding:8px}.brand{margin:0}.player{flex:1;gap:6px}.level{display:none}.name{font-size:13px}.details{overflow:hidden}#xp-total{overflow:hidden;text-overflow:ellipsis}.links :is(.login,.logout){padding:0 9px;font-size:13px}}
  `;
@@ -329,16 +344,26 @@ const cabinets=GAMES.map((g,i)=>{
  grid.append(button);
  const entry={...g,button,x,y,frontY:y+55};
  button.onclick=()=>approach(entry);
- const item=document.createElement("button");
- const thumb=document.createElement("img");
- thumb.alt="";thumb.src=g.art;
- item.append(thumb,g.name);
- item.onclick=()=>{catalog.close();approach(entry);};
- $("game-list").append(item);
  return entry;
 });
 $("cabinet-count").textContent=cabinets.length;
-$("catalog-title").textContent="Games · "+cabinets.length+" cabinets";
+const directory=window.createArcadeDirectory?.(cabinets,entry=>{
+ if(entry.button){catalog.close();approach(entry);}
+ else openPreview(entry);
+});
+if(!directory){
+ // Keep cabinet navigation available if the optional catalog failed to load.
+ $("game-count").textContent=cabinets.length;
+ $("room-total").hidden=true;
+ $("forget-games").hidden=true;
+ $("catalog-title").textContent="Games · "+cabinets.length+" cabinets";
+ for(const entry of cabinets){
+   const button=document.createElement("button");
+   button.textContent=entry.name;
+   button.onclick=()=>{catalog.close();approach(entry);};
+   $("game-list").append(button);
+ }
+}
 if(blocked(player.x,player.y)){
  const open=nearestOpen(player.x,player.y);
  player.x=open.x;player.y=open.y;
@@ -367,18 +392,26 @@ function approach(cab){
 let previewGame=null;
 function showPreview(cab){
  if(!cab||distance(player,cab)>INTERACT_DISTANCE||document.querySelector("dialog[open]"))return;
+ openPreview(cab);
+}
+function openPreview(cab){
  cancelWalk();
  keys.clear();
  previewGame=cab;
  $("game-title").textContent=cab.name;
  $("game-description").textContent=cab.desc;
- $("game-image").src=cab.art;
- $("cabinet-number").textContent="CABINET "+String(cabinets.indexOf(cab)+1).padStart(2,"0");
+ $("game-image").hidden=!cab.art;
+ if(cab.art)$("game-image").src=cab.art;
+ $("game-icon").hidden=!!cab.art;
+ $("game-icon").textContent=cab.icon||"";
+ $("cabinet-number").textContent=cab.button?"CABINET "+String(cabinets.indexOf(cab)+1).padStart(2,"0"):"GAME PREVIEW";
  preview.showModal();
 }
 preview.onclose=()=>{if(!preview.open)previewGame=null;};
 $("play-button").onclick=()=>{
- if(preview.open&&previewGame)location.assign(new URL(previewGame.href,location.href));
+ if(!preview.open||!previewGame)return;
+ directory?.opened(previewGame.href);
+ location.assign(new URL(previewGame.href,location.href));
 };
 function leaveSeat(){
  if(!seatedAt)return;
@@ -396,7 +429,9 @@ function showSheet(id){
  $(id).showModal();
 }
 for(const button of document.querySelectorAll("[data-close]"))button.onclick=()=>button.closest("dialog").close();
-$("games").onclick=()=>showSheet("catalog");
+$("games").onclick=()=>{showSheet("catalog");directory?.refresh();};
+$("social-options").onclick=()=>{$("club-settings").close();showSheet("privacy");};
+$("reset-view").onclick=()=>{changeZoom(1);$("club-settings").close();};
 $("mode").onclick=()=>showSheet("privacy");
 for(const [id,control] of [["friends","floor-friends"],["emotes","emote-open"]]){
  $(id).onclick=()=>{
