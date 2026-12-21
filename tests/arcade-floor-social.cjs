@@ -11,7 +11,7 @@ const bob = '20000000-0000-4000-8000-000000000002';
 const pages = [];
 const errors = [];
 
-async function setup({friends = false,safety = false,emotes = false,disabled = false} = {}) {
+async function setup({invitations = false,friends = false,safety = false,emotes = false,disabled = false} = {}) {
   await db.exec(`
     create role authenticated;
     create role anon;
@@ -42,6 +42,7 @@ async function setup({friends = false,safety = false,emotes = false,disabled = f
       $$insert into realtime.messages values($3,'broadcast',$1)$$;
   `);
   for (const file of fs.readdirSync('supabase/migrations').filter(f=>f.endsWith('.sql')).sort()) {
+    if (!invitations && file.endsWith("_arcade_floor_invitations.sql")) continue;
     if (!emotes && file.endsWith('_arcade_floor_emotes.sql')) continue;
     if (!safety && file.endsWith('_arcade_floor_safety.sql')) continue;
     if (!friends && file.endsWith('_arcade_floor_friends.sql')) continue;
@@ -146,7 +147,7 @@ async function rpc(id,args,name) {
   }
 }
 
-async function open(browser,id,width,friendRpc,safetyRpc) {
+async function open(browser,id,width,friendRpc,safetyRpc,inviteRpc) {
   const page = await browser.newPage({viewport:{width,height:800},hasTouch:true,isMobile:true});
   pages.push(page);
   page.setDefaultTimeout(5000);
@@ -154,11 +155,15 @@ async function open(browser,id,width,friendRpc,safetyRpc) {
   await page.route('**/*',route => {
     const url = new URL(route.request().url());
     const file = url.pathname.slice(1);
+    if (inviteRpc && url.origin==='https://michellew.io' && /^(assets\/clubhouse|images)\/[a-z0-9-]+\.(webp|svg|png)$/.test(file))
+      return route.fulfill({path:file});
     if (url.origin === 'https://michellew.io' && /^(arcade-floor(-social|-friends|-safety)?|arcade-directory|retro-(game-catalog|daily-spotlight|personal-library)|retro-gear-wearables|retro-player-avatar)\.(html|css|js)$/.test(file))
       return route.fulfill({path:file});
     return route.abort();
   });
   await page.exposeFunction('sendRpc',(name,args) => {
+    if (name === 'arcade_game_invites' || name === 'arcade_game_status')
+      return inviteRpc ? inviteRpc(id,args,name) : {error:{code:"PGRST202"}};
     if (name === 'arcade_safety') return safetyRpc ? safetyRpc(id,args) : {error:{message:"Unavailable"}};
     if (name === 'arcade_friends') return friendRpc ? friendRpc(id,args) : {error:{message:"Unavailable"}};
     return rpc(id,args,name);

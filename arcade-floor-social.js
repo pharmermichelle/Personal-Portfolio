@@ -1,12 +1,12 @@
 /* Invite-only beta. The server checks access on every request. */
-window.createFloorSocial = (player, avatar, placeAvatar) => {
+window.createFloorSocial = (player, avatar, placeAvatar, games) => {
   const panel = document.getElementById("floor-social");
   const share = panel.querySelector("input");
   const status = panel.querySelector("[role=status]");
   const details = panel.querySelector("details");
   const list = panel.querySelector("ul");
   const peers = new Map();
-  const friends = window.createFloorFriends?.(peers,remove);
+  const friends = window.createFloorFriends?.(peers,remove,games);
   let client, owner, room, retry, lastFrame, failures = 0;
   share.checked = false;
 
@@ -178,6 +178,7 @@ window.createFloorSocial = (player, avatar, placeAvatar) => {
     emoteOpen.hidden = true;
     dismiss(avatar);
     friends?.clear();
+    document.getElementById("playing-choice").hidden=true;
     if (reconnect && ++failures > 4) {
       reconnect = false;
       message = "Private. Could not reconnect.";
@@ -318,5 +319,15 @@ window.createFloorSocial = (player, avatar, placeAvatar) => {
       placeAvatar(peer.node,peer.x,peer.y);
     }
   }
-  return {identify,frame};
+  async function preparePlaying(){
+    const current=room;
+    try{
+      const result=await Promise.race([
+        client.rpc("arcade_game_status",{tab_id:current.tab,operation:"prepare"}),
+        new Promise(resolve=>setTimeout(resolve,1800))
+      ]);
+      if(current===room)return result?.data;
+    }catch{ /* Optional sharing must never prevent game launch. */ }
+  }
+  return {identify,frame,preparePlaying,sharing:()=>!!room?.ready&&friends?.enabled()};
 };

@@ -192,9 +192,52 @@
    xpFill.style.width="0%";
    xpTrack.setAttribute("aria-valuenow","0");
  }
+ // The opt-in handoff is independent of account playtime tracking. A friend
+ // sees only a generic flag while this page is visible, never the game title.
+ let stopSharing;
+ function startSharing(){
+   if(!location.pathname.includes("/minigame/")||!player||!client||stopSharing)return;
+   let handoff;
+   try{
+     handoff=JSON.parse(sessionStorage.getItem("clubhouse-playing"));
+     sessionStorage.removeItem("clubhouse-playing");
+   }catch{return;}
+   if(!handoff?.token||handoff.url!==location.pathname+location.search||document.hidden)return;
+   const control=document.createElement("button");
+   control.type="button";
+   control.className="nav-link";
+   control.textContent="Stop sharing status";
+   const send=operation=>client.rpc("arcade_game_status",{tab_id:handoff.token,operation});
+   let timer;
+   function stop(){
+     if(stopSharing!==stop)return;
+     stopSharing=null;
+     clearTimeout(timer);
+     control.remove();
+     window.removeEventListener("pagehide",stop);
+     document.removeEventListener("visibilitychange",stop);
+     send("stop").then(()=>{},()=>{});
+   }
+   async function pulse(){
+     try{
+       const result=await send("playing");
+       if(stopSharing!==stop)return;
+       if(result.error||result.data!==handoff.token)return stop();
+       timer=setTimeout(pulse,20000);
+     }catch{stop();}
+   }
+   stopSharing=stop;
+   shadow.querySelector(".links").append(control);
+   control.onclick=stop;
+   window.addEventListener("pagehide",stop);
+   document.addEventListener("visibilitychange",stop);
+   void pulse();
+ }
  function setAccount(user){
    const oldId=player?.id||null;
    player=user||null;
+   if(oldId!==player?.id)stopSharing?.();
+   startSharing();
    if(oldId!==player?.id){profileRequest++;displayedUserId=null;clearPlayerStatus();}
    login.hidden=!!player;
    logout.hidden=!player;

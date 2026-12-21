@@ -277,3 +277,17 @@ dialog a,#cabinet-number{color:var(--mint);font-weight:800}
 .hallway .lounge-table,.hallway .palm{--sprite:1.38}
 .hallway .sofa{--sprite:1.22;top:-105px}
 .hallway .floor-player>span{max-width:255px}
+
+/* Private game suggestions use the existing friends sheet and preview artwork. */
+#invite-sheet label{flex-wrap:wrap}
+#invite-game,#invite-send{width:100%;min-height:48px;padding:10px;font:600 16px system-ui;border-radius:12px}
+#invite-game{background:#141931;border:1px solid #8581ba;color:white}
+#social-tools #invite-send{background:var(--mint);color:#102535}
+.invite-card{width:100%;display:flex;align-items:center;gap:12px;margin:8px 0;padding:12px;border:1px solid #8067ba;background:linear-gradient(115deg,#39255d,#1c2649);border-radius:16px;color:#dccafa;font-size:14px;overflow-wrap:anywhere}
+.invite-card strong{display:block;color:#fff;font-size:18px;margin-top:4px}
+#friends-content .invite-card .game-art,.invite-card .game-art{width:68px;height:60px;font-size:33px}
+#friends-content small{width:100%;font-size:14px;color:#cfc2ed}
+#playing-choice{display:flex;align-items:center;gap:12px;margin:16px 0;min-height:44px;font-size:15px}
+#playing-choice input{flex:none;width:22px;height:22px}
+.invite-actions{width:100%;display:flex;gap:8px;padding-bottom:12px;border-bottom:1px solid #474461}
+#social-tools .invite-actions button{flex:1}

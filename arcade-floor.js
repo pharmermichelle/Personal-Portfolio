@@ -224,7 +224,13 @@ function place(node,x,y,offsetX=0,offsetY=0,depth=0){
  node.style.zIndex=String(500+depth+Math.round(point.y));
 }
 function placeAvatar(node,x,y){place(node,x,y,45,116,90);}
-const social=window.createFloorSocial?.(player,avatar,placeAvatar);
+const social=window.createFloorSocial?.(player,avatar,placeAvatar,{
+ artwork:game=>directory.artwork(game),
+ choose:game=>{
+   $("privacy").close();
+   directory.choose(game);
+ }
+});
 world.style.setProperty("--plane","matrix(1,0,0,.89,0,0)");
 
 function changeZoom(value){
@@ -405,13 +411,27 @@ function openPreview(cab){
  $("game-icon").hidden=!!cab.art;
  $("game-icon").textContent=cab.icon||"";
  $("cabinet-number").textContent=cab.button?"CABINET "+String(cabinets.indexOf(cab)+1).padStart(2,"0"):"GAME PREVIEW";
+ $("playing-choice").hidden=!social?.sharing();
+ $("playing-choice").querySelector("input").checked=false;
  preview.showModal();
 }
 preview.onclose=()=>{if(!preview.open)previewGame=null;};
-$("play-button").onclick=()=>{
+$("play-button").onclick=async()=>{
  if(!preview.open||!previewGame)return;
- directory?.opened(previewGame.href);
- location.assign(new URL(previewGame.href,location.href));
+ const game=previewGame;
+ const button=$("play-button");
+ const url=new URL(game.href,location.href);
+ if($("playing-choice").querySelector("input").checked&&social?.sharing()){
+   button.disabled=true;
+   const token=await social.preparePlaying();
+   button.disabled=false;
+   if(!preview.open||previewGame!==game)return;
+   if(token){
+     try{sessionStorage.setItem("clubhouse-playing",JSON.stringify({token,url:url.pathname+url.search}));}catch{}
+   }
+ }
+ directory?.opened(game.href);
+ location.assign(url);
 };
 function leaveSeat(){
  if(!seatedAt)return;
