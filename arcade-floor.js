@@ -253,6 +253,9 @@ world.addEventListener("focusin",event=>{
 });
 world.addEventListener("focusout",()=>{if(!portrait)syncScene();});
 function renderCamera(){
+ // Leave a gap beyond both outer walls, even when zooming or following the player.
+ const gutter=Math.min(camera.x-110*camera.scale,viewport.clientWidth-camera.x-1440*camera.scale);
+ viewport.classList.toggle("board-space",!portrait&&gutter>=310&&viewport.clientHeight>=420);
  world.style.transform="translate3d("+camera.x+"px,"+camera.y+"px,0) scale("+camera.scale+")";
 }
 function layoutScene(){
@@ -262,12 +265,13 @@ function layoutScene(){
  if(portrait){
    camera.x=0;
    camera.scale=w/bounds.w;
-   camera.y=60+camera.scale*310;
+   const boardSpace=104;
+   camera.y=60+boardSpace+camera.scale*310;
    stretch=zoom<1?1+(zoom-1)*.32:zoom;
    const length=project(0,bounds.h).y;
    world.style.setProperty("--length",length+"px");
    world.style.setProperty("--actor",String(.72/camera.scale));
-   track.style.height=(camera.y+camera.scale*(length+160)+12)+"px";
+   track.style.height=(camera.y+camera.scale*(length+160)+24+boardSpace)+"px";
    renderCamera();
  }else{
    track.style.height="";
