@@ -4,7 +4,7 @@
 
 ## Decision and owner actions
 
-Choose **Workers Static Assets on Free**. Both products offer free static hosting and Git integration. Pages has convenient branch previews but redirects HTML paths to clean URLs and can fall back to the root SPA without a 404 file. That risks exact pathname checks, scoped workers and callbacks here. Workers supports explicit HTML handling, static rewrites and real misses without application server code. The extra packaging step also keeps tracked tooling out of hosting. Use no compute, paid add-ons or new database. Recheck [Free limits](https://developers.cloudflare.com/workers/platform/limits/) and remaining build minutes before use. Stop at quota, use local builds if needed.
+Choose **Workers Static Assets on Free**. Both products offer free static hosting and Git integration. Pages has convenient branch previews but redirects HTML paths to clean URLs and can fall back to the root SPA without a 404 file. That risks exact pathname checks, scoped workers and callbacks here. Workers supports explicit HTML handling, static rewrites and real misses without application server code. The extra packaging step also keeps tracked tooling out of hosting. Only temporary staging needs Worker compute for authentication. Use Free with no add-ons or database. Recheck [Free limits](https://developers.cloudflare.com/workers/platform/limits/) and remaining build minutes before use. Stop at quota, use local builds if needed.
 
 1. Review [the route register](routes.md), exclusions, download permissions and private project map. Confirm actual Supabase settings and current DNS export privately. The Cloudflare project and account settings have not been verified.
 2. Approve an isolated test plan first. The original PR build at 2d6d987 still points at production APIs. Use only the reviewed guest build below. **Do not click Deploy on the connection screen.** Authenticating to GitHub alone does not require a release.
@@ -19,20 +19,53 @@ Choose **Workers Static Assets on Free**. Both products offer free static hostin
 | Root | Repository root (/) |
 | Branch | audit/cloudflare-prep for a separately approved staging build. Production source later is main |
 | Build command | `node tools/cloudflare-build.mjs` in a fresh Linux checkout with Git and Node 22+ |
-| Deploy command | `npx wrangler@4 deploy` only after staging approval |
-| Local preview | After build, `npx wrangler@4 dev --local`. Use HTTP probes or isolated browser only |
+| Deploy command | See the one-step code and secret upload below, only after deployment approval |
+| Local preview | Run `python3 tests/cloudflare-staging.py` for disposable local HTTPS tests |
 | Output | cloudflare-guest via wrangler.jsonc assets.directory. No dashboard output field needed |
 | Automatic builds | No connected build trigger. Preview builds off. Version preview URLs disabled in config |
-| Variables and secrets | None required by assets. Use managed Git integration or interactive Wrangler login. No privileged keys in frontend, logs or Git |
+| Variables and secrets | Required Worker secret STAGING_PASSWORD only. Keep it outside the checkout, frontend, shell history, logs and Git |
 | Host | Staging workers.dev only, no routes or custom domains. Require restricted access before exposing tests |
 
-Never promote the guest artifact to production. Production requires a separate parity build and configuration review. Never attach production to the staging branch. No deployment workflow is included. For manual staging use the approved SHA in a fresh checkout, run the build, review every output path and run `npx wrangler@4 deploy --dry-run` before the authorized deploy command. Existing output deliberately stops the build. Run locally with mocks if private staging cannot be guaranteed for free.
+Never promote the guest artifact to production. Production requires a separate parity build and configuration review. Never attach production to the staging branch. No deployment workflow is included. For manual staging use the approved SHA in a fresh checkout, run the build, review every output path and run `npx wrangler@4.176.0 deploy --dry-run` before the authorized deploy command. Existing output deliberately stops the build. Run locally with mocks if private staging cannot be guaranteed for free.
 
 [Cloudflare branch controls](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) run build and deploy commands on every selected branch push. Selecting audit/cloudflare-prep as the staging Worker’s production branch and unchecking Enable Preview Builds only filters other branches. Leave dashboard commands unset for manual use. The commands above run locally. If a trigger already exists, verify its settings before pushing. Disconnect only the staging integration with owner authorization. The guest builder rejects Workers CI.
 
 Use a fresh staging hostname, dedicated browser profile and no real user data. Confirm free restricted access and absence of routes, production bindings, alternate URLs or prior workers before publishing. Verify headers again on the actual host with HTTP probes before opening it. Do not proceed if access would be public. Guest builds replace backend URLs and JWTs, disable hub credential inputs, exclude all five service worker scripts and block remote connections, external scripts, forms, frames and workers via _headers. Browser storage remains origin-local. CSP does not block ordinary link navigation. Stay on the staging origin. External integrations, PWA install, sign-in, sync and offline play are deliberately unavailable. Recheck every build because new external URLs or credentials require fresh review.
 
 Local evidence with Wrangler 4.176.0 and Chromium: dry run passed, 107 responses carried the isolation policy, nine representative routes made no external requests in an intercepted context, and a synthetic external fetch and worker registration failed. No registrations appeared. No hosted or account-level verification.
+
+### Temporary owner authentication
+
+Use HTTP Basic over HTTPS with a unique random 256-bit password. The browser supplies the native prompt. This is a single shared gate with no MFA, individual revocation, lockout or reliable logout. Signed HttpOnly cookies allow expiry and logout but require a login endpoint, signing key, session validation and CSRF handling. A URL token leaks into history and logs. Client-side prompts and noindex cannot protect files. IP lists are fragile on mobile. Zero Trust enrollment is excluded because it asks this owner for billing authorization.
+
+[Worker-first routing](https://developers.cloudflare.com/workers/static-assets/binding/) is mandatory on every path. The staging script denies plaintext HTTP, fails closed without a valid secret, checks credentials before ASSETS.fetch and passes only range and validator headers. Responses are private, no-store and vary by Authorization. Never use public static uploads, alternate asset hosts, cache overrides, preview URLs or fail-open routes. The public Git repository remains readable. This gate protects only the staging host. Never place sensitive material in the artifact.
+
+[Workers Free limits](https://developers.cloudflare.com/workers/platform/limits/) apply to every asset and rejected request. The account shares 100,000 requests/day resetting at midnight UTC. Excess traffic can exhaust availability. Keep Free, refuse billing prompts and stop if unavailable. Never disable the gate to recover capacity.
+
+### Manual procedure after separate owner approval
+
+1. Leave Workers & Pages empty now. Later verify the account is on Free, reserve a free workers.dev subdomain if prompted and confirm no conflicting Worker. Skip Git import, templates, Zero Trust, payment details, DNS, custom routes and automatic builds. Use a fresh checkout of the approved PR SHA on Linux with Git, Node 22+, npm and Python 3. Run the following from repository root.
+
+```sh
+node tools/cloudflare-build.mjs
+python3 tests/cloudflare-staging.py
+npx wrangler@4.176.0 deploy --dry-run
+```
+
+2. Check the generated guest files and _headers. The test creates an ephemeral local secret. For hosted staging use a password manager to generate and store 64 random lowercase hexadecimal characters from 32 random bytes. Use a new credential only for this site. Create a temporary JSON file outside the repository with permission 600 in a private directory. Set its single string property STAGING_PASSWORD to that value. Do not paste credentials in chat, Git, command arguments or dashboard build settings.
+3. With deployment approval only, run the following in Bash. Enter the absolute JSON file path when asked. Verify the account and Free plan before the last command. The [secrets file](https://developers.cloudflare.com/workers/configuration/secrets/) uploads the secret together with code on the first release. Do not pre-create an unprotected project. Delete the temporary file securely after use.
+
+```sh
+npx wrangler@4.176.0 login
+npx wrangler@4.176.0 whoami
+read -r -p "Private JSON file path " secret_file
+npx wrangler@4.176.0 deploy --secrets-file "$secret_file"
+```
+
+4. In Workers & Pages → michellew-portfolio-staging → Settings, verify only workers.dev is active, previews disabled, no Git builds and STAGING_PASSWORD listed as a secret. Probe the returned HTTPS URL anonymously at /, /index.js, /daycurrent-192.png and /retro-game-hub.html. Require empty 401 challenges and no-store even after an authenticated visit. Stop and disable the staging endpoint if any asset is exposed. Test a wrong password, then in a private Android Chrome tab enter username `staging` and the saved password only at the expected HTTPS origin. Verify navigation, screen rotation and direct game URLs. Check CSP, zero remote API traffic, disabled account inputs and no registered workers. Avoid embedded webviews. Close all private tabs after use. Do not save the credential in a shared browser.
+5. Rotate by generating a fresh value and running `npx wrangler@4.176.0 secret put STAGING_PASSWORD` in the approved checkout after authorization. This immediately releases a new version. Enter the value only at the protected prompt. Verify the old password fails and the new one works. Disable the staging hostname immediately on suspected exposure. Never restore an older version carrying a revoked secret. At teardown, with approval, delete only michellew-portfolio-staging under Worker Settings, verify the URL no longer serves assets and remove stored credentials and staging browser data. Never remove authentication while assets remain online.
+
+Local verification covered 539 files before and after authenticated access, 124 routing rules, conditional and range requests, wrong credentials, an invalid secret, method restrictions and excluded scripts. Chromium Pixel 5 emulation loaded four authenticated routes with no outside requests. Physical Android, native prompt interaction and edge behavior still require owner acceptance. Do not run the local test harness against a hosted URL.
 
 ## Current system and risks
 

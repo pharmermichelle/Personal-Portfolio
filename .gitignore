@@ -22,3 +22,5 @@
 /.wrangler/
 /cloudflare-guest/
 /cloudflare-dist.partial/
+
+.dev.vars*
