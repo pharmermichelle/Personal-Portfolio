@@ -7,7 +7,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lemon Pound Cake Double Take</title>
-    <link rel="stylesheet" href="style.css?v=20261203-art-recovery" />
+    <link rel="stylesheet" href="style.css?v=1.1" />
     <script
       async
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826"
@@ -29,11 +29,16 @@
   <script defer src="/portfolio-analytics.js"></script>
 </head>
   <body>
+    <div data-retro-arcade-header-slot></div>
     <div class="game-shell">
       <header class="topbar">
-        <div>
+        <div class="title-row">
           <h1>Lemon Pound Cake</h1>
-          <p class="subtitle">Build the ultimate cake display.</p>
+          <button id="help" aria-haspopup="dialog">Help</button>
+        </div>
+        <div class="chance">
+          <label for="chanceMeter" id="chanceSummary">Double-take chance</label>
+          <progress id="chanceMeter" max="100" value="20"></progress>
         </div>
         <div class="stats">
           <div class="stat-box">
@@ -67,7 +72,7 @@
                 </div>
               </div>
 
-              <div class="scene-status" id="statusText">
+              <div class="scene-status" id="statusText" role="status">
                 A few people are walking by...
               </div>
             </div>
@@ -78,7 +83,6 @@
             <p id="buildSummary">
               Plain table, one simple slice, no display case flair yet.
             </p>
-            <p id="chanceSummary">Current double-take chance: 12%</p>
             <p id="goalSummary">
               Goal: Reach 100% double-take chance with the fewest uninterested
               passers.
@@ -106,16 +110,16 @@
           <div class="card upgrade-card-shell">
             <div class="upgrade-header-row">
               <h2>Quick Upgrades</h2>
-              <p class="upgrade-mini-help">
-                Spend points to boost double-takes faster.
+              <p id="tip" role="status" class="upgrade-mini-help">
+                Buy tiers from left to right. Each bonus replaces the previous one.
               </p>
             </div>
 
             <div class="upgrade-grid">
               <section class="upgrade-group compact-group">
                 <div class="upgrade-group-top">
-                  <h3>Add More Cake</h3>
-                  <span class="upgrade-bonus-line">+10% • +22% • +36%</span>
+                  <h3>Cake</h3>
+                  <span class="level"></span>
                 </div>
                 <div class="upgrade-btn-row">
                   <button class="upgrade-btn compact-btn" id="cake15">
@@ -132,8 +136,8 @@
 
               <section class="upgrade-group compact-group">
                 <div class="upgrade-group-top">
-                  <h3>Fancier Cake Display</h3>
-                  <span class="upgrade-bonus-line">+7% • +15% • +24%</span>
+                  <h3>Display Case</h3>
+                  <span class="level"></span>
                 </div>
                 <div class="upgrade-btn-row">
                   <button class="upgrade-btn compact-btn" id="case15">
@@ -150,8 +154,8 @@
 
               <section class="upgrade-group compact-group">
                 <div class="upgrade-group-top">
-                  <h3>Decorate Table</h3>
-                  <span class="upgrade-bonus-line">+5% • +11% • +20%</span>
+                  <h3>Table</h3>
+                  <span class="level"></span>
                 </div>
                 <div class="upgrade-btn-row">
                   <button class="upgrade-btn compact-btn" id="table15">
@@ -171,37 +175,23 @@
       </main>
     </div>
 
-    <div class="start-modal" id="startModal" data-arcade-gameplay="">
-      <div class="start-modal-backdrop"></div>
-
-      <div class="start-modal-card">
-        <h2>Lemon Pound Cake</h2>
-
-        <p class="start-lead">
-          Make your cake so good people can't help but double-take.
-        </p>
-
-        <ul class="start-instructions">
-          <li>People walk by your table automatically</li>
-          <li>If they double-take, you earn points</li>
-          <li>Upgrade your cake, display, and table to increase chances</li>
-          <li>
-            <strong>Tap the Sheriff</strong> for a guaranteed +2 double-take
-          </li>
-          <li>Reach <strong>100%</strong> double-take chance</li>
-        </ul>
-
-        <button id="startGameBtn" class="upgrade-btn start-btn">
-          Start Game
-        </button>
+    <dialog id="startModal" aria-labelledby="guideTitle" aria-describedby="guideText" data-arcade-gameplay="">
+      <strong id="step"></strong>
+      <h2 id="guideTitle" tabindex="-1"></h2>
+      <p id="guideText"></p>
+      <strong id="suggestion" hidden></strong>
+      <div class="guide-actions">
+        <button id="startGameBtn">Skip</button>
+        <button id="back">Back</button>
+        <button id="next">Next</button>
       </div>
-    </div>
+    </dialog>
 
-    <div class="win-modal hidden" id="winModal">
+    <dialog class="win-modal" id="winModal" aria-labelledby="winTitle">
       <div class="win-modal-backdrop" id="winBackdrop"></div>
 
       <div class="win-modal-card" id="winCard">
-        <h2>Perfect Display!</h2>
+        <h2 id="winTitle" tabindex="-1">Perfect Display!</h2>
         <p class="win-lead">
           You reached <strong>100% double-take chance</strong>.
         </p>
@@ -239,7 +229,7 @@
           <button class="upgrade-btn" id="restartBtn">Beat Your Score</button>
         </div>
       </div>
-    </div>
-    <script src="main.js"></script>
+    </dialog>
+    <script src="main.js?v=1.1"></script>
   </body>
 </html>
