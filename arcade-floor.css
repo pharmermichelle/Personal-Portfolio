@@ -277,3 +277,27 @@ dialog a,#cabinet-number{color:var(--mint);font-weight:800}
 .hallway .lounge-table,.hallway .palm{--sprite:1.38}
 .hallway .sofa{--sprite:1.22;top:-105px}
 .hallway .floor-player>span{max-width:255px}
+
+/* Decorative proposals only. Keep these siblings outside the scaled world. */
+.billboard{
+ position:absolute;width:260px;height:76px;pointer-events:none;user-select:none;
+ display:grid;align-content:center;justify-items:center;gap:5px;
+ border:2px solid #75fff4;border-radius:9px;
+ background:repeating-linear-gradient(transparent 0 3px,#10062b55 3px 4px),linear-gradient(115deg,#25104b,#401960,#132345);
+ box-shadow:0 0 0 4px #181335,0 0 0 6px #ae72ff,0 0 22px #8850ff99,inset 0 0 16px #31fbea44;
+ color:#fff;font:900 16px/1.2 system-ui;letter-spacing:1px;text-transform:uppercase;
+ text-shadow:0 0 8px #ff80ed;
+}
+.billboard small{color:#80fff2;font:700 11px monospace;letter-spacing:3px;text-shadow:none}
+.billboard::before,.billboard::after{
+ content:"";position:absolute;top:24px;width:5px;height:25px;
+ background:repeating-linear-gradient(#ff99ed 0 5px,transparent 5px 10px);
+}
+.billboard::before{left:10px}
+.billboard::after{right:10px}
+.cabinets-board{left:24px;top:26%}
+.lounge-board{right:24px;bottom:15%}
+.room-window:not(.hallway,.board-space) .billboard{display:none}
+.hallway .billboard{inset-inline:0;margin:auto}
+.hallway .cabinets-board{top:70px}
+.hallway .lounge-board{bottom:28px}
