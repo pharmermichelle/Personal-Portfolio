@@ -129,6 +129,8 @@ window.createArcadeDirectory = (cabinets,select)=>{
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&catalog.open)spotlight();});
  return {
    refresh:render,
+   artwork,
+   choose,
    opened(href){
      const game=games.find(g=>g.href===href);
      if(game)library.opened(game.id);
