@@ -1,8 +1,9 @@
 {
   "name": "michellew-portfolio-staging",
+  "preview_urls": false,
   "compatibility_date": "2025-06-01",
   "assets": {
-    "directory": "./cloudflare-dist",
+    "directory": "./cloudflare-guest",
     "html_handling": "none",
     "not_found_handling": "none"
   }

@@ -7,26 +7,32 @@
 Choose **Workers Static Assets on Free**. Both products offer free static hosting and Git integration. Pages has convenient branch previews but redirects HTML paths to clean URLs and can fall back to the root SPA without a 404 file. That risks exact pathname checks, scoped workers and callbacks here. Workers supports explicit HTML handling, static rewrites and real misses without application server code. The extra packaging step also keeps tracked tooling out of hosting. Use no compute, paid add-ons or new database. Recheck [Free limits](https://developers.cloudflare.com/workers/platform/limits/) and remaining build minutes before use. Stop at quota, use local builds if needed.
 
 1. Review [the route register](routes.md), exclusions, download permissions and private project map. Confirm actual Supabase settings and current DNS export privately. The Cloudflare project and account settings have not been verified.
-2. Approve an isolated test plan first. The current output still points at production APIs. **Do not click Deploy on the connection screen.** Authenticating to GitHub alone does not require a release.
+2. Approve an isolated test plan first. The original PR build at 2d6d987 still points at production APIs. Use only the reviewed guest build below. **Do not click Deploy on the connection screen.** Authenticating to GitHub alone does not require a release.
 3. Require the evidence below and a tested fallback before authorizing any production change. Freeze concurrent releases through the rollback window.
 
-## Future dashboard values
+## Manual staging only
 
-| Workers & Pages → Create Worker → Import repository | Value |
+| Setting | Value |
 |---|---|
-| GitHub app | Only pharmermichelle/Personal-Portfolio. Keep branch protection and PR review |
+| GitHub app | Keep GitHub as source. Leave Workers Builds disconnected |
 | Worker name | michellew-portfolio-staging, matching wrangler.jsonc |
 | Root | Repository root (/) |
 | Branch | audit/cloudflare-prep for a separately approved staging build. Production source later is main |
 | Build command | `node tools/cloudflare-build.mjs` in a fresh Linux checkout with Git and Node 22+ |
 | Deploy command | `npx wrangler@4 deploy` only after staging approval |
 | Local preview | After build, `npx wrangler@4 dev --local`. Use HTTP probes or isolated browser only |
-| Output | cloudflare-dist via wrangler.jsonc assets.directory. No dashboard output field needed |
-| Automatic builds | Off for other branches and previews. Leave integration setup unfinished if saving starts deployment. Use manual approved releases only |
+| Output | cloudflare-guest via wrangler.jsonc assets.directory. No dashboard output field needed |
+| Automatic builds | No connected build trigger. Preview builds off. Version preview URLs disabled in config |
 | Variables and secrets | None required by assets. Use managed Git integration or interactive Wrangler login. No privileged keys in frontend, logs or Git |
 | Host | Staging workers.dev only, no routes or custom domains. Require restricted access before exposing tests |
 
-For production use a separate Worker named michellew-portfolio with a reviewed matching config name and main branch. Never attach production to the staging branch. No deployment workflow is included. For manual staging use the approved SHA in a fresh checkout, run the build, review every output path and run `npx wrangler@4 deploy --dry-run` before the authorized deploy command. Existing output deliberately stops the build. Run locally with mocks if private staging cannot be guaranteed for free.
+Never promote the guest artifact to production. Production requires a separate parity build and configuration review. Never attach production to the staging branch. No deployment workflow is included. For manual staging use the approved SHA in a fresh checkout, run the build, review every output path and run `npx wrangler@4 deploy --dry-run` before the authorized deploy command. Existing output deliberately stops the build. Run locally with mocks if private staging cannot be guaranteed for free.
+
+[Cloudflare branch controls](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) run build and deploy commands on every selected branch push. Selecting audit/cloudflare-prep as the staging Worker’s production branch and unchecking Enable Preview Builds only filters other branches. Leave dashboard commands unset for manual use. The commands above run locally. If a trigger already exists, verify its settings before pushing. Disconnect only the staging integration with owner authorization. The guest builder rejects Workers CI.
+
+Use a fresh staging hostname, dedicated browser profile and no real user data. Confirm free restricted access and absence of routes, production bindings, alternate URLs or prior workers before publishing. Verify headers again on the actual host with HTTP probes before opening it. Do not proceed if access would be public. Guest builds replace backend URLs and JWTs, disable hub credential inputs, exclude all five service worker scripts and block remote connections, external scripts, forms, frames and workers via _headers. Browser storage remains origin-local. CSP does not block ordinary link navigation. Stay on the staging origin. External integrations, PWA install, sign-in, sync and offline play are deliberately unavailable. Recheck every build because new external URLs or credentials require fresh review.
+
+Local evidence with Wrangler 4.176.0 and Chromium: dry run passed, 107 responses carried the isolation policy, nine representative routes made no external requests in an intercepted context, and a synthetic external fetch and worker registration failed. No registrations appeared. No hosted or account-level verification.
 
 ## Current system and risks
 

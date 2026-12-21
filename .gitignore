@@ -20,3 +20,5 @@
 # Local Cloudflare staging output
 /cloudflare-dist/
 /.wrangler/
+/cloudflare-guest/
+/cloudflare-dist.partial/
