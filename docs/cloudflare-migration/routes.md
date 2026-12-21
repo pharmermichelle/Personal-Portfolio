@@ -1,0 +1,113 @@
+# Route acceptance log
+
+Run the handoff checks on each row. Record device, SHA, result and evidence privately.
+
+## Game launches
+
+- [ ] Simon Says `/minigame/retro-classics/index.html?game=simon`
+- [ ] 2048 `/minigame/retro-classics/index.html?game=2048`
+- [ ] Minesweeper `/minigame/retro-classics/index.html?game=mines`
+- [ ] Word Scramble `/minigame/retro-classics/index.html?game=scramble`
+- [ ] Hangman `/minigame/retro-classics/index.html?game=hangman`
+- [ ] Reaction Time `/minigame/retro-classics/index.html?game=reaction`
+- [ ] Five Dice Challenge `/minigame/retro-classics/index.html?game=dice`
+- [ ] Memory Match `/minigame/retro-classics/index.html?game=memory`
+- [ ] Four in a Row `/minigame/retro-classics/index.html?game=four`
+- [ ] Heads or Tails `/minigame/retro-classics/index.html?game=coin`
+- [ ] FreeCell `/minigame/freecell/index.html`
+- [ ] Snowbound Sprint `/minigame/snowbound/index.html`
+- [ ] Solitaire `/minigame/solitaire/index.html`
+- [ ] Higher or Lower `/minigame/retro-classics/index.html?game=cards`
+- [ ] Rock Paper Scissors `/minigame/retro-classics/index.html?game=rps`
+- [ ] Tic-Tac-Toe `/minigame/retro-classics/index.html?game=ttt`
+- [ ] Backyard Cornhole `/minigame/retro-classics/index.html?game=cornhole`
+- [ ] Brick Blitz `/minigame/brick-blitz/index.html`
+- [ ] Neon Pong `/minigame/neon-pong/index.html`
+- [ ] Grass Snake: Bug Hunt `/minigame/grass-snake/index.html`
+- [ ] Claws vs. Paws: Castle Clash `/minigame/claws-vs-paws/index.html`
+- [ ] Cut the Cheese `/minigame/Cut-the-Cheese/index.html`
+- [ ] Fallen Grid `/minigame/Tide-Tetris/index.html`
+- [ ] Revive Nature `/minigame/Revive-nature/revive-index.html`
+- [ ] Rink Putt `/minigame/hockey_shooter/index.html`
+- [ ] Hockey Gear Rush `/minigame/hockey-gear-rush/index.html`
+- [ ] Survive 2026 `/minigame/survive-2026/index.html`
+- [ ] Acorn Ascent `/minigame/acorn-ascent/index.html`
+- [ ] Bugged Out! `/minigame/bugged-out/index.html`
+- [ ] Coastline Cruiser `/minigame/coastline-cruiser/cruiser.html`
+- [ ] Lemon Pound Cake Double Take `/minigame/pound_cake/index.html`
+- [ ] Wizard's Mana Forge `/minigame/clickgame.html`
+- [ ] Whack‑a‑Bug `/minigame/whackgame.html`
+- [ ] Ferret Life (WIP) `/minigame/ferret-life/index.html`
+- [ ] Inbox Hero `/minigame/inbox-hero.html`
+- [ ] Community Garden `/minigame/community-garden.html`
+- [ ] Plinko `/minigame/plinko/index.html`
+
+## Static pages, including shared shells and legacy entries
+
+- [ ] `/ai-blog.html`
+- [ ] `/ai-hockey-trip.html`
+- [ ] `/arcade-app/offline.html`
+- [ ] `/arcade-floor.html`
+- [ ] `/arcade-soundtrack-preview.html`
+- [ ] `/connect.html`
+- [ ] `/contact-connect.html`
+- [ ] `/contact.html`
+- [ ] `/conversation.html`
+- [ ] `/daycurrent.html`
+- [ ] `/gaming/client-sites/boomwave/index.html`
+- [ ] `/gaming/client-sites/wastelens/index.html`
+- [ ] `/gaming/projects.html`
+- [ ] `/hobbies.html`
+- [ ] `/index.html`
+- [ ] `/live-ops.html`
+- [ ] `/live-ops/banana.html`
+- [ ] `/live-ops/coffee.html`
+- [ ] `/live-ops/daily.html`
+- [ ] `/minigame/Adulting%20-%20Low%20Battery%20Mode/index.html`
+- [ ] `/minigame/Cut-the-Cheese/index.html`
+- [ ] `/minigame/Revive-nature/revive-index.html`
+- [ ] `/minigame/Tide-Tetris/index.html`
+- [ ] `/minigame/acorn-ascent/index.html`
+- [ ] `/minigame/brick-blitz/index.html`
+- [ ] `/minigame/bugged-out/index.html`
+- [ ] `/minigame/claws-vs-paws/index.html`
+- [ ] `/minigame/clickgame.html`
+- [ ] `/minigame/coastline-cruiser/cruiser.html`
+- [ ] `/minigame/community-garden.html`
+- [ ] `/minigame/connect.html`
+- [ ] `/minigame/ferret-life/index.html`
+- [ ] `/minigame/freecell/index.html`
+- [ ] `/minigame/game.html`
+- [ ] `/minigame/grass-snake/index.html`
+- [ ] `/minigame/hockey-gear-rush/index.html`
+- [ ] `/minigame/hockey_shooter/index.html`
+- [ ] `/minigame/inbox-hero.html`
+- [ ] `/minigame/neon-pong/index.html`
+- [ ] `/minigame/plinko/index.html`
+- [ ] `/minigame/pound_cake/index.html`
+- [ ] `/minigame/retro-classics/index.html`
+- [ ] `/minigame/revive-nature/Index.html`
+- [ ] `/minigame/snowbound/index.html`
+- [ ] `/minigame/solitaire/index.html`
+- [ ] `/minigame/survive-2026/index.html`
+- [ ] `/minigame/whackgame.html`
+- [ ] `/mod-toolkit/ai-mod-toolkit.html`
+- [ ] `/privacy-policies-apps/rambling-privacy.html`
+- [ ] `/projects.html`
+- [ ] `/projects/captains-book/index.html`
+- [ ] `/projects/clearledger/app/import-guide.html`
+- [ ] `/projects/clearledger/app/index.html`
+- [ ] `/projects/clearledger/index.html`
+- [ ] `/projects/community-operations-console/case-study.html`
+- [ ] `/projects/community-operations-console/index.html`
+- [ ] `/projects/patient-care-journey/case-study.html`
+- [ ] `/projects/patient-care-journey/index.html`
+- [ ] `/projects/safety-incident-management/case-study.html`
+- [ ] `/projects/safety-incident-management/index.html`
+- [ ] `/resume.html`
+- [ ] `/retro-arcade-feedback.html`
+- [ ] `/retro-game-hub.html`
+- [ ] `/retro-leaderboards.html`
+- [ ] `/retro-player-profile.html`
+- [ ] `/sharktoothify/index.html`
+- [ ] `/socials.html`
