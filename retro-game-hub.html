@@ -29,6 +29,7 @@
     <!-- Google tag (gtag.js) -->
     <script defer src="/portfolio-analytics.js"></script>
     <script src="retro-trophies.js?v=4"></script>
+    <script src="retro-game-catalog.js?v=180"></script>
     <script src="retro-personal-library.js?v=1"></script>
     <script src="retro-daily-spotlight.js?v=1"></script>
     <meta charset="UTF-8" />
@@ -893,12 +894,15 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
 
 
     </style>
-  </head>
+  <link rel="stylesheet" href="retro-player-hq.css">
+<script defer src="retro-player-hq.js"></script>
+</head>
   <body>
     <div class="page">
+      <div data-hub-nav="games"></div>
       <header class="hub-player-header">
         <div class="brand">
-          <div class="crt"><span class="arcade-brand-title">RETRO GAMES HUB</span><span class="arcade-release-version" id="arcade-release-version" aria-label="Arcade version 1.2.2">v1.2.2</span></div>
+          <div class="crt"><span class="arcade-brand-title">RETRO GAMES HUB</span><span class="arcade-release-version" id="arcade-release-version" aria-label="Arcade version 1.10.0">v1.10.0</span></div>
           <nav class="hub-feedback-actions" aria-label="Developer support and feedback">
             <a id="hub-coffee-link" href="https://venmo.com/pharmermichelle" target="_blank" rel="noopener noreferrer" title="Support the independent developer via Venmo (opens in a new tab)"><span class="coffee-icon" aria-hidden="true">☕</span><span>Buy the Dev a Coffee</span></a>
             <a href="retro-arcade-feedback.html?type=bug&amp;game=Game%20Hub">Report a Bug</a>
@@ -1134,234 +1138,7 @@ function reportSessionStorage(user){
  if(!notice.hidden)notice.textContent=available?"Your login is active, but the browser has not saved the session. Try opening the arcade in your regular browser.":"Browser storage is unavailable. Sign-in may not survive a reload. Use a regular browser with site storage enabled.";
 }
 
-    // --- Data (pulled from projects.html) ---
-      const GAMES = [
-        {"id":"simon-says","icon":"🎵","title":"Simon Says","href":"minigame/retro-classics/index.html?game=simon","img":"","desc":"Repeat growing color sequences.","genre":["memory","puzzle","classics"],"platform":["desktop","mobile"]},
-        {"id":"2048","icon":"🔢","title":"2048","href":"minigame/retro-classics/index.html?game=2048","img":"","desc":"Merge numbered tiles to reach 2048.","genre":["puzzle","classics"],"platform":["desktop","mobile"]},
-        {"id":"minesweeper","icon":"💣","title":"Minesweeper","href":"minigame/retro-classics/index.html?game=mines","img":"","desc":"Clear the safe squares and flag mines.","genre":["puzzle","classics"],"platform":["desktop","mobile"]},
-        {"id":"word-scramble","icon":"🔤","title":"Word Scramble","href":"minigame/retro-classics/index.html?game=scramble","img":"","desc":"Unscramble five words.","genre":["word","puzzle"],"platform":["desktop","mobile"]},
-        {"id":"hangman","icon":"✏️","title":"Hangman","href":"minigame/retro-classics/index.html?game=hangman","img":"","desc":"Guess the hidden word one letter at a time.","genre":["word","classics"],"platform":["desktop","mobile"]},
-        {"id":"reaction-time","icon":"⚡","title":"Reaction Time","href":"minigame/retro-classics/index.html?game=reaction","img":"","desc":"Tap when green across five attempts.","genre":["reflex","arcade"],"platform":["desktop","mobile"]},
-        {"id":"five-dice-challenge","icon":"🎲","title":"Five Dice Challenge","desc":"Roll, hold and choose five scoring categories.","genre":["dice","classics","puzzle"],"href":"minigame/retro-classics/index.html?game=dice","img":"","platform":["desktop","mobile"]},
-        {"id":"memory-match","icon":"🧠","title":"Memory Match","desc":"Match eight hidden pairs in the fewest attempts.","genre":["puzzle","cards","classics"],"href":"minigame/retro-classics/index.html?game=memory","img":"","platform":["desktop","mobile"]},
-        {"id":"four-in-a-row","icon":"🔴","title":"Four in a Row","desc":"Drop discs and connect four against the computer.","genre":["board","classics"],"href":"minigame/retro-classics/index.html?game=four","img":"","platform":["desktop","mobile"]},
-        {"id":"heads-or-tails","icon":"🪙","title":"Heads or Tails","href":"minigame/retro-classics/index.html?game=coin","img":"","desc":"Predict ten independent coin flips.","genre":["chance","classics"],"platform":["desktop","mobile"]},
-        {"id": "freecell", "icon": "♦️", "title": "FreeCell", "href": "minigame/freecell/index.html", "img": "", "desc": "Use four free cells to sort a face-up deal into suits, from ace to king.", "genre": ["cards", "classics"], "platform": ["desktop", "mobile"]},
-        {"id": "snowbound", "icon": "🎿", "title": "Snowbound Sprint", "href": "minigame/snowbound/index.html", "img": "", "desc": "Carve through a mountain forest, dodge rocks and escape the snow beast.", "genre": ["arcade"], "platform": ["desktop", "mobile"]},
-        {
-          id: "solitaire",
-          icon: "♠️",
-          title: "Solitaire",
-          href: "minigame/solitaire/index.html",
-          img: "",
-          desc: "Play draw-one Klondike. Build alternating runs and complete all four suits.",
-          genre: ["cards", "classics"],
-          platform: ["desktop", "mobile"],
-        },
-        {"id":"higher-or-lower","icon":"🃏","title":"Higher or Lower","href":"minigame/retro-classics/index.html?game=cards","img":"","desc":"Guess the next card from a shuffled 52-card deck.","genre":["cards","classics"],"platform":["desktop","mobile"]},
-        {"id":"rock-paper-scissors","icon":"✊","title":"Rock Paper Scissors","href":"minigame/retro-classics/index.html?game=rps","img":"","desc":"Play ten rounds against a random computer opponent.","genre":["classics"],"platform":["desktop","mobile"]},
-        {"id":"tic-tac-toe","icon":"❌","title":"Tic-Tac-Toe","href":"minigame/retro-classics/index.html?game=ttt","img":"","desc":"Play five boards against the computer.","genre":["board","classics"],"platform":["desktop","mobile"]},
-        {"id":"backyard-cornhole","icon":"🌽","title":"Backyard Cornhole","href":"minigame/retro-classics/index.html?game=cornhole","img":"","desc":"Aim and time your throws to win the backyard tournament.","genre":["sports","classics"],"platform":["desktop","mobile"]},
-        {
-          id: "brick-blitz",
-          icon: "🧱",
-          title: "Brick Blitz",
-          href: "minigame/brick-blitz/index.html",
-          img: "",
-          desc: "Bounce the ball through 12 brick-breaking levels.",
-          genre: ["arcade", "puzzle"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "neon-pong",
-          icon: "🏓",
-          title: "Neon Pong",
-          href: "minigame/neon-pong/index.html",
-          img: "",
-          desc: "Classic glowing paddle duel against an AI opponent. First to seven wins; touch, keyboard and mouse controls.",
-          genre: ["arcade", "sports"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "grass-snake",
-          icon: "🐍",
-          title: "Grass Snake: Bug Hunt",
-          href: "minigame/grass-snake/index.html",
-          img: "",
-          desc: "Eat bugs, grow longer and avoid your tail.",
-          genre: ["arcade"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "claws-vs-paws",
-          icon: "🐈",
-          title: "Claws vs. Paws: Castle Clash",
-          href: "minigame/claws-vs-paws/index.html",
-          img: "images/retro-hub-claws-vs-paws.svg",
-          desc: "Lead a cat army against dog defenders. Unlock cat fighters, train your team, upgrade your squad, and battle bosses on the way to the castle.",
-          genre: ["arcade", "sim"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "cut-the-cheese",
-          icon: "🧀",
-          title: "Cut the Cheese",
-          href: "minigame/Cut-the-Cheese/index.html",
-          img: "images/retro-hub-cut-the-cheese.svg",
-          desc: "Aim your cheese knife, bank shots off the walls, and match cheeses to clear the puzzle board. Watch for Parm Wheel power-ups!",
-          genre: ["arcade", "puzzle"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "fallen-grid",
-          icon: "🧩",
-          title: "Fallen Grid",
-          href: "minigame/Tide-Tetris/index.html",
-          img: "images/retro-hub-fallen-grid.svg",
-          desc: "Clear corrupted rows in a crumbling cyber grid and survive a 30-level falling-block challenge.",
-          genre: ["arcade", "puzzle"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "revive-nature",
-          icon: "🌱",
-          title: "Revive Nature",
-          href: "minigame/Revive-nature/revive-index.html",
-          img: "images/retro-hub-revive-nature.svg",
-          desc: "Reclaim damaged land, restore plants, manage resources, and expand your thriving ecosystem across different biomes.",
-          genre: ["sim", "puzzle"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "rink-putt",
-          icon: "🏒",
-          title: "Rink Putt",
-          href: "minigame/hockey_shooter/index.html",
-          img: "images/hockey-thumb.png",
-          desc: "Bank the puck into the goal on a mini rink.",
-          genre: ["arcade"],
-          platform: ["desktop", "mobile"],
-        },
-{
-  id: "hockey-gear-rush",
-          icon: "🥅",
-  title: "Hockey Gear Rush",
-  href: "minigame/hockey-gear-rush/index.html",
-  img: "images/1000017382.jpg",
-  desc: "Dig through a chaotic bedroom pile to find hockey gear before practice starts. Beat the clock or clean the room.",
-  genre: ["arcade", "puzzle"],
-  platform: ["desktop", "mobile"],
-},
-                {
-          id: "survive-2026",
-          icon: "🌪️",
-          title: "Survive 2026",
-          href: "minigame/survive-2026/index.html",
-          img: "images/survive-thumb.png",
-          desc: "Navigate the chaos of 2026. HTML5 Canvas.",
-          genre: ["arcade"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "acorn-ascent",
-          icon: "🐿️",
-          title: "Acorn Ascent",
-          href: "minigame/acorn-ascent/index.html",
-          img: "images/acorn-ascent-gameplay-thumb.webp",
-          desc: "Grid-based shape puzzles • 10 levels.",
-          genre: ["puzzle"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "bugged-out",
-          icon: "🐞",
-          title: "Bugged Out!",
-          href: "minigame/bugged-out/index.html",
-          img: "images/bugged-thumb.png",
-          desc: "Pastel tower defense vs. waves of desert bugs.",
-          genre: ["arcade"],
-          platform: ["desktop"],
-        },
-        {
-          id: "coastline-cruiser",
-          icon: "🚙",
-          title: "Coastline Cruiser",
-          href: "minigame/coastline-cruiser/cruiser.html",
-          img: "images/cruiser-thumbnail.png",
-          desc: "Drive the coast, dodge obstacles, grab points.",
-          genre: ["arcade"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "lemon-pound-cake",
-          icon: "🍋",
-          title: "Lemon Pound Cake Double Take",
-          href: "minigame/pound_cake/index.html",
-          img: "images/lemon-pound-cake-thumb.png",
-          desc: "Build the lemon pound cake display until everybody double-takes. Reach 100% with the fewest uninterested passers.",
-          genre: ["arcade", "clicker", "pop-culture"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "wizards-mana",
-          icon: "🧙",
-          title: "Wizard's Mana Forge",
-          href: "minigame/clickgame.html",
-          img: "images/wizard-thumb.png",
-          desc: "Fantasy clicker about channeling mana & upgrades.",
-          genre: ["clicker"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "whack-a-bug",
-          icon: "🪲",
-          title: "Whack‑a‑Bug",
-          href: "minigame/whackgame.html",
-          img: "images/whack-thumb.png",
-          desc: "Tap bugs to score in a 20-second round.",
-          genre: ["arcade"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "ferret-life",
-          icon: "🐾",
-          title: "Ferret Life (WIP)",
-          href: "minigame/ferret-life/index.html",
-          img: "images/ferret-thumb.png",
-          desc: "Collect items and unlock rooms as a ferret.",
-          genre: ["sim"],
-          platform: ["desktop"],
-        },
-        {
-          id: "inbox-hero",
-          icon: "📥",
-          title: "Inbox Hero",
-          href: "minigame/inbox-hero.html",
-          img: "images/inbox-thumb.png",
-          desc: "Approve, moderate, or trash messages — be the mod.",
-          genre: ["sim", "puzzle"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "community-garden",
-          icon: "🌻",
-          title: "Community Garden",
-          href: "minigame/community-garden.html",
-          img: "images/garden-thumb.png",
-          desc: "Grow a garden by making positive choices.",
-          genre: ["sim"],
-          platform: ["desktop", "mobile"],
-        },
-        {
-          id: "plinko",
-          icon: "🟡",
-          title: "Plinko",
-          href: "minigame/plinko/index.html",
-          desc: "Aim five drops through neon pegs and chase a new personal best.",
-          genre: ["arcade"],
-          platform: ["desktop", "mobile"],
-        },
-      ];
+      const GAMES = window.RetroGameCatalog;
 
       // Daily discovery uses a fixed UTC rotation and the existing mobile-ready catalog.
       let spotlightTimer;
@@ -1410,22 +1187,22 @@ function reportSessionStorage(user){
         const {rules}=window.arcadeEvidence([],[],[]);
         const mastery={'acorn-complete':'acorn-ascent','cheese-ten-levels':'cut-the-cheese'};
         for(const badge of catalog){
-          if(!rules.has(badge.id))continue;
+          if(!rules.has(badge.id)||badge.id.startsWith('secret-'))continue;
           const id=mastery[badge.id]||badge.id.match(/^(?:debut|return|trial|best)-(.+)$/)?.[1];
           if(!id)continue;
-          if(!gameGoals.has(id))gameGoals.set(id,[]);
-          gameGoals.get(id).push(badge.id);
+          if(!gameGoals.has(id))gameGoals.set(id,{keys:[],kinds:new Set()});
+          const {keys,kinds}=gameGoals.get(id);
+          keys.push(badge.id);
+          if(mastery[badge.id])kinds.add('mastery');
+          else if(/^(trial|best)-/.test(badge.id))kinds.add('verified skill');
+          else kinds.add(rules.get(badge.id).participation?'Participation':'Qualifying play');
         }
         $("#goal-filter").hidden=false;
       }
       function goalLabel(id){
-        const goals=gameGoals.get(id);
-        const count=earnedGoals ? goals.filter(key=>earnedGoals.has(key)).length+' / '+goals.length : goals.length;
-        const skill=goals.filter(key=>/^(trial|best)-/.test(key)).length;
-        const kinds=['Participation'];
-        if(skill)kinds.push('verified skill');
-        if(goals.length>2+skill)kinds.push('mastery');
-        return '<span aria-hidden="true">🏆</span> '+count+' achievements<small>'+kinds.join(' + ')+'</small>';
+        const {keys,kinds}=gameGoals.get(id);
+        const count=earnedGoals ? keys.filter(key=>earnedGoals.has(key)).length+' / '+keys.length : keys.length;
+        return '<span aria-hidden="true">🏆</span> '+count+' achievements<small>'+[...kinds].join(' + ')+'</small>';
       }
       function showProgress(earned,player){
         earnedGoals=earned;
@@ -1436,6 +1213,13 @@ function reportSessionStorage(user){
         for(const label of $$(".game-goals"))label.innerHTML=goalLabel(label.dataset.game);
       }
       showProgress(null,null);
+      // A restored history entry must wait for a fresh session before showing progress.
+      window.addEventListener("pagehide",event=>{
+        if(event.persisted){
+          ++headerProfileRequest;
+          showProgress(null,null);
+        }
+      });
       function passFilters(game) {
         if(state.goals && !gameGoals.has(game.id))return false;
         const { platform, genre } = state.filters;

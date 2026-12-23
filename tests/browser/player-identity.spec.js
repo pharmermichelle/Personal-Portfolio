@@ -3,6 +3,11 @@ const fs=require('node:fs');
 const path=require('node:path');
 const profile='/retro-player-profile.html';
 
+async function visit(page,route){
+  await page.evaluate(hash=>{location.hash=hash;},route);
+  await expect(page.locator('[data-page="'+route+'"]')).toBeVisible();
+}
+
 async function signedIn(page){
   await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
   const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
@@ -23,9 +28,11 @@ test('guide, private defaults and sealed challenges',async({page})=>{
   await expect(page.locator('#vault-total')).toContainText('0 / 159');
   await expect(page.locator('#guide')).not.toBeVisible();
   await expect(page.locator('#profile-public')).toBeDisabled();
+  await visit(page,'trophy-room');
   await page.locator('#vault-category').selectOption('Hidden');
   await expect(page.locator('#trophies article')).toHaveCount(4);
   await expect(page.locator('#trophies button')).toHaveCount(0);
+  await visit(page,'privacy');
   await page.locator('#replay-guide').click();
   await page.keyboard.press('Escape');
   await expect(page.locator('#replay-guide')).toBeFocused();
@@ -33,6 +40,7 @@ test('guide, private defaults and sealed challenges',async({page})=>{
 
 test('server badge, title and local pin survive reload and clear on sign out',async({page})=>{
   await signedIn(page);
+  await visit(page,'trophy-room');
   await page.locator('#vault-mode').selectOption('recent');
   await page.getByRole('button',{name:'Feature Oakward Bound',exact:true}).click();
   await page.locator('#vault-title').selectOption('acorn-complete');
@@ -69,6 +77,7 @@ test('costumes fit every character and respect equipped account gear',async({pag
   await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
   await page.goto(profile);
   await page.locator('#tour-skip').click();
+  await visit(page,'studio');
   await expect(page.getByRole('combobox',{name:'Headwear'})).toBeDisabled();
   await page.locator('#costume-set').selectOption('mage');
   await page.locator('#save-look').click();
@@ -87,15 +96,20 @@ test('costumes fit every character and respect equipped account gear',async({pag
 
 test('card exports only opted fields, shares a PNG alone and never changes privacy',async({page,isMobile})=>{
   await signedIn(page);
+  await visit(page,'card-press');
   await expect(page.locator('#card-level')).toBeEnabled();
   await expect(page.locator('#card-name')).toBeDisabled();
   await page.locator('#card-create').press('Enter');
   await expect(page.locator('#card-save')).toBeEnabled({timeout:12000});
   const art=page.locator('#card-art');
   await expect(art).toBeVisible();
+  await visit(page,'studio');
   await page.locator('#costume-set').selectOption('');
+  await visit(page,'card-press');
   await expect(art).toBeVisible();
+  await visit(page,'studio');
   await page.locator('#costume-set').selectOption('knight');
+  await visit(page,'card-press');
   await expect(art).toBeHidden();
   const preview=page.locator('#card-create');
   await preview.evaluate(b=>b.scrollIntoView({block:'center',behavior:'instant'}));
@@ -139,7 +153,7 @@ test('a legacy public flag can be cleared without publishing any field',async({p
     }
     let rows = table ===`);
   await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
-  await page.goto(profile+'?public=true');
+  await page.goto(profile+'?public=true#privacy');
   await page.locator('#tour-skip').click();
   await expect(page.locator('#profile-public')).toBeDisabled();
   await page.locator('#private-only').click();
@@ -257,6 +271,7 @@ test('secret title, reveal, announcement and featured badge clear with the sessi
   await page.goto(profile);
   await page.locator('#tour-skip').click();
   await expect(page.locator('#unlock-news')).toContainText('Five to Glory');
+  await visit(page,'trophy-room');
   await page.locator('#vault-category').selectOption('Hidden');
   await expect(page.locator('#trophies')).not.toContainText('Double Crown');
   await page.getByRole('button',{name:'Feature Five to Glory',exact:true}).click();
@@ -281,6 +296,7 @@ test('studio previews, mixes and saves only local layers',async({page,isMobile})
   await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
   await page.goto(profile);
   await page.locator('#tour-skip').click();
+  await visit(page,'studio');
   const set=page.locator('#costume-set');
   await page.locator('#style-gallery button').nth(1).click();
   await expect(set).toHaveValue('mage');
@@ -297,33 +313,110 @@ test('studio previews, mixes and saves only local layers',async({page,isMobile})
   await page.reload();
   await expect(set).toHaveValue('mage');
   await expect(page.locator('#gear-progress')).toHaveJSProperty('value',1);
+  await visit(page,'wardrobe');
   await page.locator('#gear-filter').selectOption('owned');
   await expect(page.locator('.gear-reward-card.is-locked:not([hidden])')).toHaveCount(0);
   await page.locator('#shuffle-owned').click();
   await expect(page.locator('#trial-label')).toContainText('Wear Rookie Rink Cap');
-  await expect(page.getByRole('combobox',{name:'Headwear'})).toBeEnabled();
+  await expect(page.locator('#costume-parts select').nth(2)).toBeEnabled();
   await page.locator('#dismiss-trial').click();
   await expect(page.locator('#profile-public')).toBeDisabled();
 });
 
-test('manifest PNG layers embed in the private card with a selected favorite',async({page})=>{
-  const manifest=fs.readFileSync(path.join(__dirname,'../../retro-wardrobe-manifest.js'),'utf8')
-    .replace('const capsules=[]','const capsules=[{id:"test",name:"Test capsule"}]');
-  await page.route('**/retro-wardrobe-manifest.js*',r=>r.fulfill({contentType:'application/javascript',body:manifest}));
-  const png=await page.evaluate(()=>{
-    const c=document.createElement('canvas');
-    c.width=720;c.height=976;
-    return c.toDataURL().split(',')[1];
-  });
-  await page.route('**/assets/wardrobe/test-*.png',r=>r.fulfill({contentType:'image/png',body:Buffer.from(png,'base64')}));
+for(const [capsule,name,accent] of [
+  ['aurora','Aurora Courier',[118,232,197]],
+  ['deepsea','Deep Sea Adventurer',[99,232,232]],
+  ['clockwork','Clockwork Inventor',[215,166,75]]
+]){
+test(name+' loads the production layers and exports the chosen look',async({page,isMobile})=>{
+  if(isMobile)await page.setViewportSize({width:320,height:760});
   await signedIn(page);
-  await page.locator('#costume-set').selectOption('test');
-  await expect(page.locator('#look image[href^="data:image/png"]')).toHaveCount(9);
+  await visit(page,'studio');
+  await page.locator('#previous-styles').click();
+  await page.getByRole('button',{name,exact:true}).click();
+  const layers=page.locator('#look image[href^="data:image/png"]');
+  await expect(layers).toHaveCount(9);
+  const slots=await page.evaluate(()=>window.retroWardrobe.slots);
+  const expected=slots.map(slot=>{
+    const png=fs.readFileSync(path.join(__dirname,'../../assets/wardrobe/'+capsule+'-'+slot.toLowerCase()+'.png'));
+    expect(png.length).toBeLessThanOrEqual(96*1024);
+    expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([720,976]);
+    return 'data:image/png;base64,'+png.toString('base64');
+  });
+  expect(await layers.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')))).toEqual(expected);
+  expect(await page.evaluate(()=>{
+    const buttons=[...document.querySelectorAll('.avatar-option')];
+    return buttons.length===9&&buttons.every(button=>{
+      button.click();
+      return document.querySelectorAll('#look image').length===9;
+    });
+  })).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.locator('#save-look').click();
+  for(const slot of slots){
+    const field=page.getByRole('combobox',{name:slot,exact:true});
+    await field.selectOption('mage');
+    await expect(layers).toHaveCount(8);
+    await field.selectOption(capsule);
+    await expect(layers).toHaveCount(9);
+  }
+  await page.locator('#costume-set').selectOption('winter');
+  await page.locator('#revert-look').click();
+  await expect(layers).toHaveCount(9);
+  await page.reload();
+  await expect(layers).toHaveCount(9);
+  if(isMobile)await page.setViewportSize({width:390,height:800});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await expect(page.locator('#costume-set')).toHaveValue(capsule);
+  if(capsule==='deepsea'||capsule==='clockwork'){
+    for(const slot of ['Cloak','Visor','Companion'])
+      await page.getByRole('combobox',{name:slot,exact:true}).selectOption(
+        capsule==='clockwork'&&slot==='Companion'?'deepsea':'aurora');
+    await page.locator('#save-look').click();
+    await page.reload();
+    await expect(layers).toHaveCount(9);
+    const mixed=await layers.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));
+    expect(mixed.map((layer,i)=>layer===expected[i])).toEqual([true,false,true,true,true,false,true,false,true]);
+  }
+  await visit(page,'card-press');
   await page.locator('#card-favorite').selectOption('freecell');
-  await page.locator('#card-create').press('Enter');
-  await expect(page.locator('#card-save')).toBeEnabled();
-  await expect(page.locator('#card-art')).toHaveAccessibleName(/FreeCell/);
+  for(const height of [1080,1920,1440]){
+    await page.locator('#card-size').selectOption(String(height));
+    await page.locator('#card-create').press('Enter');
+    await expect(page.locator('#card-save')).toBeEnabled({timeout:12000});
+    await expect(page.locator('#card-art')).toHaveAccessibleName(/FreeCell/);
+    // Check for the production artwork's accent color within the portrait.
+    expect(await page.locator('#card-art').evaluate((c,[r,g,b])=>{
+      const pixels=c.getContext('2d').getImageData(c.height===1920?260:150,252,c.height===1920?560:300,400).data;
+      let matches=0;
+      for(let i=0;i<pixels.length;i+=4)
+        if(pixels[i]===r&&pixels[i+1]===g&&pixels[i+2]===b)matches++;
+      return matches;
+    },accent)).toBeGreaterThan(10);
+    const download=page.waitForEvent('download');
+    await page.locator('#card-save').click();
+    const file=fs.readFileSync(await (await download).path());
+    expect([file.readUInt32BE(16),file.readUInt32BE(20)]).toEqual([1080,height]);
+  }
 });
+
+test(name+' keeps account headwear, shirt, pants and frame visible',async({page})=>{
+  const gear=['hat','shirt','pants','frame'].map((slot,i)=>({slot,cosmetic_id:'gear-rush-l0'+(i+1)}));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('player_inventory: []','player_inventory: '+JSON.stringify(gear))
+    .replace('equipped_cosmetics: []','equipped_cosmetics: '+JSON.stringify(gear));
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await visit(page,'studio');
+  await page.locator('#costume-set').selectOption(capsule);
+  for(const name of ['Headwear','Jacket','Trousers','Frame'])
+    await expect(page.getByRole('combobox',{name,exact:true})).toBeDisabled();
+  await expect(page.locator('#look image')).toHaveCount(5);
+  await expect(page.locator('#gear-progress')).toHaveJSProperty('value',4);
+});
+}
 
 test('account participation counts once per session and day without proving skill',async({page})=>{
   await page.goto(profile);
@@ -375,10 +468,12 @@ test('reward trail follows account inventory and clears on logout',async({page,i
   await expect(page.locator('#vault-history')).toContainText('Memory Match');
   await page.locator('#unlock-news').getByText('Dismiss').click();
   await expect(page.locator('#unlock-news')).toBeEmpty();
+  await visit(page,'trophy-room');
   await page.locator('#vault-mode').selectOption('progress');
   const trophies=page.locator('#trophies');
   await expect(trophies).toContainText('In progress · 1 / 2');
   await expect(trophies.getByRole('link',{name:'Play Memory Match'})).toHaveAttribute('href',/game=memory$/);
+  await visit(page,'wardrobe');
   await page.locator('#reward-trail').click();
   await page.locator('#vault-category').selectOption('Collection Completion');
   await expect(trophies).toContainText("Captain's Hockey Helmet · Owned");

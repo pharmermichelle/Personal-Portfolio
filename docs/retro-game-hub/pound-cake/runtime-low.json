@@ -1,0 +1,53 @@
+{
+  "profile": "low",
+  "seconds": 8,
+  "browser": "156.0.8078.79",
+  "instrumented": false,
+  "settled": false,
+  "games": [
+    {
+      "game": "Lemon Pound Cake Double Take",
+      "route": "/minigame/pound_cake/index.html",
+      "desktopOnly": false,
+      "firstActionCompletedMs": 4848.199999999953,
+      "durationMs": 9568.5,
+      "rafFps": 17.035062967027226,
+      "p95FrameMs": 216.59999999999945,
+      "intervalsOver33Ms": 56,
+      "longTaskCount": 35,
+      "longTaskMs": 5535,
+      "inputSamples": 1,
+      "p95InputToCallbackMs": 75.60000000000036,
+      "layoutShift": 0.00304890625,
+      "canvasCount": 0,
+      "before": {
+        "heap": 1483032,
+        "scriptMs": 241.103,
+        "documents": 4,
+        "nodes": 475,
+        "jsEventListeners": 40
+      },
+      "after": {
+        "heap": 2631184,
+        "scriptMs": 1964.501,
+        "documents": 4,
+        "nodes": 619,
+        "jsEventListeners": 54
+      },
+      "gameplayRequests": [
+        {
+          "asset": "/arcade-app/favicon-mascot-v3.ico",
+          "type": "Other",
+          "bytes": 9099
+        }
+      ],
+      "afterReturn": {
+        "heap": 1189744,
+        "scriptMs": 245.07999999999998,
+        "documents": 1,
+        "nodes": 1489,
+        "jsEventListeners": 57
+      }
+    }
+  ]
+}

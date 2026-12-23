@@ -265,7 +265,14 @@
    }catch(_error){}
  }
  shadow.getElementById("site-brand").addEventListener("click",noteReturn);
- shadow.getElementById("arcade-link").addEventListener("click",noteReturn);
+ const hubLink=shadow.getElementById("arcade-link");
+ // Only games entered from the clubhouse get a contextual back link.
+ // The brand and sign-in flow always keep their original Hub destination.
+ if(location.pathname.includes("/minigame/") &&
+    document.referrer.split(/[?#]/)[0]===url("arcade-floor.html")){
+   hubLink.href=url("arcade-floor.html");
+   hubLink.textContent="← Clubhouse";
+ }else hubLink.addEventListener("click",noteReturn);
  logout.addEventListener("click",async function(){
    if(!client)return;
    logout.disabled=true;

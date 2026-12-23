@@ -1,0 +1,53 @@
+{
+  "profile": "low",
+  "seconds": 8,
+  "browser": "156.0.8078.79",
+  "instrumented": false,
+  "settled": false,
+  "games": [
+    {
+      "game": "Hangman",
+      "route": "/minigame/retro-classics/index.html?game=hangman",
+      "desktopOnly": false,
+      "firstActionCompletedMs": 3782.9000000003725,
+      "durationMs": 10971.10000000149,
+      "rafFps": 46.21232146274586,
+      "p95FrameMs": 33.399999999999636,
+      "intervalsOver33Ms": 24,
+      "longTaskCount": 11,
+      "longTaskMs": 1400,
+      "inputSamples": 4,
+      "p95InputToCallbackMs": 30.30000000037262,
+      "layoutShift": 0,
+      "canvasCount": 0,
+      "before": {
+        "heap": 1471716,
+        "scriptMs": 141.54500000000002,
+        "documents": 4,
+        "nodes": 283,
+        "jsEventListeners": 41
+      },
+      "after": {
+        "heap": 2674368,
+        "scriptMs": 1151.8919999999998,
+        "documents": 4,
+        "nodes": 424,
+        "jsEventListeners": 70
+      },
+      "gameplayRequests": [
+        {
+          "asset": "/arcade-app/favicon-mascot-v3.ico",
+          "type": "Other",
+          "bytes": 9099
+        }
+      ],
+      "afterReturn": {
+        "heap": 1167452,
+        "scriptMs": 44.072,
+        "documents": 1,
+        "nodes": 1489,
+        "jsEventListeners": 57
+      }
+    }
+  ]
+}
