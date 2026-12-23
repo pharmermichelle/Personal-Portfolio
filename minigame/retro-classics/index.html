@@ -147,8 +147,82 @@ body[data-classic-theme="mines"] .stats strong{font-family:ui-monospace,Consolas
 body[data-classic-theme="2048"]{--cabinet-halo:#8b5b72;--cabinet-bg:#3b293c;--cabinet-edge:#efbc9c;--cabinet-ink:#ffe7bb;--cabinet-glow:#ffcc8d;--cabinet-button:#79516a;--cabinet-button-edge:#efbc9c;}
 body[data-classic-theme="2048"] .tile2048{border-radius:14px;box-shadow:inset 0 -4px 0 #0002;transition:background-color .12s;}
 body[data-classic-theme="hangman"]{--cabinet-halo:#6b4d30;--cabinet-bg:#35251d;--cabinet-edge:#c6a476;--cabinet-ink:#ffe3a0;--cabinet-glow:#e9c28c;--cabinet-button:#64422d;--cabinet-button-edge:#d0ac7a;}
-body[data-classic-theme="hangman"] h1{font-family:Georgia,serif;letter-spacing:.07em;}
-body[data-classic-theme="hangman"] .letters button{border-radius:5px;font-family:Georgia,serif;}
+/* Hangman cabinet */
+body[data-classic-theme="hangman"] {
+  background: radial-gradient(ellipse at top, #744b30, #321e17 65%);
+  color: #fff1d1;
+}
+[data-classic-theme="hangman"] main { padding: 10px; max-width: 680px; }
+[data-classic-theme="hangman"] main a { color: #ffdf9b; }
+[data-classic-theme="hangman"] main header { align-items: center; font-size: 15px; }
+[data-classic-theme="hangman"] header summary { cursor: pointer; padding: 11px 0; }
+[data-classic-theme="hangman"] header details[open] { width: 100%; }
+[data-classic-theme="hangman"] header nav a { padding: 10px 0; }
+[data-classic-theme="hangman"] #rules { display: none; }
+[data-classic-theme="hangman"] .hm-title {
+  display: flex; justify-content: space-between; align-items: center;
+  border-block: 3px double #cca875; padding: 8px 0;
+}
+[data-classic-theme="hangman"] h1 { margin: 0; font: bold clamp(28px,8vw,38px) Georgia,serif; letter-spacing: .07em; }
+[data-classic-theme="hangman"] .stats { padding: 0; border: none; box-shadow: none; margin: 10px 0; gap: 4px; }
+[data-classic-theme="hangman"] .stats div { padding: 4px 0; }
+[data-classic-theme="hangman"] .stats small { font-size: .75rem; letter-spacing: .04em; }
+[data-classic-theme="hangman"] .stats strong { font: bold 1.4rem Georgia,serif; }
+[data-classic-theme="hangman"] #arena {
+  padding: clamp(6px,2vw,16px); gap: 12px; margin: 0;
+  border: 2px solid #b98a51; box-shadow: 0 5px #21120e;
+}
+[data-classic-theme="hangman"] .hm-sheet {
+  display: flex; align-items: center; justify-content: space-evenly;
+  background: linear-gradient(115deg,#fff2cb,#eec588); color: #482915;
+  border-radius: 10px; outline: 1px solid #9f723c; outline-offset: -5px;
+  padding: 10px; gap: 6px;
+}
+[data-classic-theme="hangman"] .hm-sheet svg { width: 38%; max-height: 146px; }
+[data-classic-theme="hangman"] .hm-counts { text-align: left; font-size: clamp(.88rem,4vw,1.1rem); }
+[data-classic-theme="hangman"] .hm-counts strong { font: bold 1.4em Georgia,serif; display: block; margin-bottom: 5px; }
+[data-classic-theme="hangman"] .hm-word { display: flex; gap: clamp(3px,1vw,8px); justify-content: center; }
+[data-classic-theme="hangman"] .hm-word span {
+  flex: 1; max-width: 62px; display: grid; place-items: center; height: clamp(48px,13vw,70px);
+  background: linear-gradient(#fff6d8,#f5d298); color: #452513; border-radius: 6px;
+  border-bottom: 4px solid #ad7843; font: bold clamp(24px,7vw,38px) Georgia,serif;
+}
+[data-classic-theme="hangman"] #status { font-size: 1rem; min-height: 1.5em; margin: 0; }
+[data-classic-theme="hangman"] .letters { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 4px; }
+[data-classic-theme="hangman"] #arena .letters button {
+  position: relative; min-height: 46px; padding: 0; font: bold 1.22rem Georgia,serif;
+  color: #fff4d8; background: linear-gradient(#825334,#603a26);
+  border: 1px solid #d9ad70; border-bottom-width: 3px; border-radius: 8px;
+}
+[data-classic-theme="hangman"] #arena .letters button:disabled { opacity: 1; }
+[data-classic-theme="hangman"] #arena .letters .hit { background: #245849; border-color: #9cd6ad; }
+[data-classic-theme="hangman"] #arena .letters .miss { background: #752f24; border-color: #f59f83; }
+[data-classic-theme="hangman"] .letters small { position: absolute; right: 2px; bottom: 0; font: bold 13px system-ui; }
+[data-classic-theme="hangman"] #reset,
+[data-classic-theme="hangman"] #arena button.primary,
+[data-classic-theme="hangman"] #hm-play { background: #ffda89; color: #392012; border-color: #e9bc72; }
+[data-classic-theme="hangman"] #reset { margin-top: 14px; }
+[data-classic-theme="hangman"] #hm-guide {
+  max-width: min(92vw,410px); padding: 22px; border-radius: 18px;
+  color: #452513; background: #ffedc6; border: 4px double #9e6b35;
+}
+[data-classic-theme="hangman"] #hm-guide::backdrop { background: #190f0bd9; }
+[data-classic-theme="hangman"] #hm-guide h2 { font: bold 1.7rem Georgia,serif; margin: 0; }
+[data-classic-theme="hangman"] #hm-guide ol { padding-left: 1.4em; }
+[data-classic-theme="hangman"] #hm-guide li { margin: .6em 0; }
+[data-classic-theme="hangman"] #hm-guide button:focus-visible { outline-color: #462511; }
+[data-classic-theme="hangman"] #arena button:focus-visible { outline: 3px solid white; outline-offset: 0; }
+[data-classic-theme="hangman"] .hm-result { font: bold 1.5rem Georgia,serif; color: #ffda89; }
+@media (max-width: 330px) {
+  [data-classic-theme="hangman"] #arena { padding: 6px; }
+}
+@media (min-width: 374px) {
+  [data-classic-theme="hangman"] .letters { grid-template-columns: repeat(7,minmax(0,1fr)); }
+}
+@media (min-width: 550px) {
+  [data-classic-theme="hangman"] .letters { grid-template-columns: repeat(9,minmax(0,1fr)); gap: 7px; }
+}
+
 body[data-classic-theme="cornhole"]{--cabinet-halo:#335b45;--cabinet-bg:#1b382e;--cabinet-edge:#9bc3a2;--cabinet-ink:#ffdf7c;--cabinet-glow:#b1ebd3;--cabinet-button:#315d46;--cabinet-button-edge:#b1d0a7;}
 body[data-classic-theme="memory"]{--cabinet-halo:#4b4b9b;--cabinet-bg:#20254e;--cabinet-edge:#a6a9f6;--cabinet-ink:#f6e1ff;--cabinet-glow:#91e5ff;--cabinet-button:#3e4c8d;--cabinet-button-edge:#b3c4ff;}
 body[data-classic-theme="reaction"]{--cabinet-halo:#7b3044;--cabinet-bg:#371c2c;--cabinet-edge:#e7a0aa;--cabinet-ink:#ffe0a3;--cabinet-glow:#ffb1c8;--cabinet-button:#7a3850;--cabinet-button-edge:#eaa7ae;}
@@ -648,9 +722,153 @@ function renderMines() {
 function nextWord(){word=words[round];guesses=0;lettersUsed=new Set();wrong=0;scrambled=word;for(let i=0;i<20&&scrambled===word;i++)scrambled=shuffle([...word]).join("");if(scrambled===word)scrambled=word.slice(1)+word[0]}
 function finishWord(ok,msg,render){add(Number(ok),msg+" Word: "+word+".");if(round<max)nextWord();render()}
 function renderScramble(){arena.replaceChildren();face(round===max?"✓":scrambled,"word");if(round>=max)return;const input=document.createElement("input");input.type="text";input.maxLength=20;input.autocomplete="off";input.setAttribute("aria-label","Your unscrambled word");input.placeholder="Type your answer";arena.append(input);const submit=()=>{if(round>=max)return;const v=input.value.trim().toUpperCase();if(!v){say("Enter a word first.");return}if(v===word){finishWord(true,"Correct!",renderScramble);return}guesses++;if(guesses>=3)finishWord(false,"No guesses left.",renderScramble);else{say("Try again. "+(3-guesses)+" guesses left.");input.value="";input.focus()}};input.addEventListener("keydown",e=>{if(e.key==="Enter")submit()});actions([["Submit",submit],["Skip",()=>finishWord(false,"Skipped.",renderScramble)]])}
-function renderHangman(){arena.replaceChildren();face(round===max?"✓":[...word].map(v=>lettersUsed.has(v)?v:"_").join(" "),"word");if(round>=max)return;const d=document.createElement("div");d.textContent="Incorrect: "+wrong+"/6";arena.append(d);const grid=document.createElement("div");grid.className="letters";for(const v of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){grid.append(button(v,()=>{if(lettersUsed.has(v))return;lettersUsed.add(v);if(!word.includes(v))wrong++;if([...word].every(ch=>lettersUsed.has(ch)))finishWord(true,"Solved!",renderHangman);else if(wrong>=6)finishWord(false,"Out of guesses.",renderHangman);else{say(word.includes(v)?"Correct letter.":"Incorrect letter.");renderHangman()}},lettersUsed.has(v)))}arena.append(grid)}
+function setupHangman(){
+  const help = button("Help", () => guide.showModal());
+  help.setAttribute("aria-haspopup","dialog");
+  const heading = document.createElement("div");
+  heading.className = "hm-title";
+  $("title").before(heading);
+  heading.append($("title"), help);
+  const menu = document.createElement("details");
+  menu.innerHTML = "<summary>Retro Classics</summary>";
+  document.querySelector("main header span").replaceWith(menu);
+  menu.append(document.querySelector("main .nav"));
+  $("round").previousElementSibling.textContent = "PLAYED";
+
+  const guide = document.createElement("dialog");
+  guide.id = "hm-guide";
+  guide.setAttribute("aria-labelledby","hm-intro");
+  guide.innerHTML = `
+    <h2 id="hm-intro">How to play Hangman</h2>
+    <ol>
+      <li>Tap a letter or type A–Z. Every match fills a tile.</li>
+      <li>Each miss adds a line to the figure. Six mistakes end the word.</li>
+      <li>Play five words. Earn one point for each word you solve.</li>
+    </ol>
+    <div class="actions"><button>Skip</button><button id="hm-play" autofocus>Play</button></div>`;
+  $("arcade-gameplay").append(guide);
+  const tutorialKey = "retro-hangman-guide-v1";
+  function dismiss(){
+    try { localStorage.setItem(tutorialKey,"seen"); } catch (_) { /* Session only. */ }
+    guide.close();
+    help.focus({preventScroll:true});
+  }
+  guide.querySelectorAll("button").forEach(control => control.addEventListener("click",dismiss));
+  guide.addEventListener("cancel", event => { event.preventDefault(); dismiss(); });
+  let seen = false;
+  try { seen = localStorage.getItem(tutorialKey) === "seen"; } catch (_) {}
+  if(!seen) guide.showModal();
+
+  document.addEventListener("keydown", event => {
+    if(event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+       event.isComposing || guide.open || !/^[a-z]$/i.test(event.key) ||
+       event.target.closest("input,textarea,select,[contenteditable],dialog") ||
+       event.target.closest("#retro-arcade-header")) return;
+    arena.querySelector('[data-letter="' + event.key.toUpperCase() + '"]')?.click();
+  });
+}
+
+function renderHangman(){
+  const parts = [
+    '<circle cx="93" cy="40" r="12"/>', '<path d="M93 52v37"/>',
+    '<path d="M93 59L73 74"/>', '<path d="M93 59l20 15"/>',
+    '<path d="M93 89l-18 28"/>', '<path d="M93 89l18 28"/>'
+  ];
+  const status = $("status");
+  arena.innerHTML = `
+    <div class="hm-sheet">
+      <svg viewBox="0 0 135 140" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 130h119M26 130V10h67M26 40L56 10M12 130l14-20 14 20" stroke="#754524" stroke-width="7"/>
+        <path d="M93 10v18" stroke="#9d6828" stroke-width="4"/>
+        <g id="hm-figure" stroke="#3b2014" stroke-width="5"></g>
+      </svg>
+      <div class="hm-counts">
+        <strong>Word ${round+1} of ${max}</strong>
+        Incorrect <b id="hm-misses">0</b> / 6<br>
+        Attempts left <b id="hm-left">6</b>
+      </div>
+    </div>
+    <div class="hm-word" role="img"></div>`;
+  const tiles = arena.querySelector(".hm-word");
+  const grid = document.createElement("div");
+  grid.className = "letters";
+  grid.setAttribute("role","group");
+  grid.setAttribute("aria-label","Choose a letter");
+  arena.append(status,grid);
+  function reveal(finished){
+    const values = [...word].map(ch => finished || lettersUsed.has(ch) ? ch : "");
+    tiles.replaceChildren(...values.map(value => {
+      const tile = document.createElement("span");
+      tile.textContent = value || "_";
+      return tile;
+    }));
+    tiles.setAttribute("aria-live","polite");
+    tiles.setAttribute("aria-label",values.map(value => value || "blank").join(", "));
+  }
+  reveal(false);
+
+  function guess(letter,key){
+    if(!grid.isConnected || $("hm-guide")?.open || lettersUsed.has(letter)) return;
+    lettersUsed.add(letter);
+    const correct = word.includes(letter);
+    if(!correct){
+      $("hm-figure").insertAdjacentHTML("beforeend",parts[wrong++]);
+      $("hm-misses").textContent = wrong;
+      $("hm-left").textContent = 6-wrong;
+    }
+    const focused = document.activeElement === key;
+    key.disabled = true;
+    key.className = correct ? "hit" : "miss";
+    key.setAttribute("aria-label",letter + (correct ? ", correct" : ", incorrect"));
+    const mark = document.createElement("small");
+    mark.setAttribute("aria-hidden","true");
+    mark.textContent = correct ? "✓" : "×";
+    key.append(mark);
+    const solved = [...word].every(ch => lettersUsed.has(ch));
+    const finished = solved || wrong === 6;
+    reveal(finished);
+    if(!finished){
+      say(letter + (correct ? " is correct!" :
+        " is incorrect. " + (6-wrong) + " attempts left."));
+      if(focused) {
+        const keys = [...grid.children];
+        const next = keys.slice(keys.indexOf(key)+1).find(b => !b.disabled) || grid.querySelector(":enabled");
+        next.focus({preventScroll:true});
+      }
+      return;
+    }
+
+    add(Number(solved),(solved ? "Solved!" : "Out of guesses.") + " Word: " + word + ".");
+    grid.remove();
+    const result = document.createElement("div");
+    result.className = "hm-result";
+    result.textContent = round === max ? "Session complete · " + score + " of " + max + " solved" :
+      solved ? "Well played! +1 point" : "Six misses · No point";
+    arena.append(result);
+    if(round === max){
+      $("reset").focus();
+      return;
+    }
+    const advance = button("Next word",() => {
+      if(!advance.isConnected || $("hm-guide").open) return;
+      nextWord();
+      say("Choose a letter.");
+      renderHangman();
+      arena.querySelector(".letters button").focus();
+    });
+    advance.className = "primary";
+    arena.append(advance);
+    advance.focus();
+  }
+
+  for(const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){
+    const key = button(letter,() => guess(letter,key));
+    key.dataset.letter = letter;
+    grid.append(key);
+  }
+}
 function renderReaction(){arena.replaceChildren();const label=round>=max?"Finished":reactionPhase==="wait"?"WAIT…":reactionPhase==="ready"?"TAP NOW!":"Start attempt";const b=button(label,()=>{if(round>=max)return;if(reactionPhase==="idle"){reactionPhase="wait";renderReaction();say("Wait for green.");const token=epoch;reactionTimer=setTimeout(()=>{if(token!==epoch||reactionPhase!=="wait")return;reactionPhase="ready";renderReaction();reactionStart=performance.now();say("Tap now!")},1200+randomInt(2801))}else if(reactionPhase==="wait"){clearTimeout(reactionTimer);reactionPhase="idle";add(0,"Too early!");renderReaction()}else{const ms=Math.max(0,Math.round(performance.now()-reactionStart));reactionPhase="idle";add(Math.max(0,1000-ms),ms+" ms.");renderReaction()}},round>=max);b.className="reaction "+reactionPhase;arena.append(b)}
 document.addEventListener("keydown",e=>{if(game!=="2048"||done)return;const dir={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"}[e.key];if(dir){e.preventDefault();moveTile(dir)}});
 function reset(){if(game==='cornhole')resetToss();beginReward();epoch++;clearTimeout(reactionTimer);tiles=Array(16).fill(0);mineSet=new Set();revealed=new Set();flags=new Set();flagMode=false;words=[];reactionPhase="idle";if(game==="2048"){tileMoved=false;tileRunId=crypto.randomUUID();spawnTile();spawnTile()}if(game==="scramble"||game==="hangman"){words=shuffle(wordBank.slice()).slice(0,5);word=words[0];} round=0;score=0;done=false;landing=null;aim=0;power=50;board=Array(9).fill("");fourBoard=Array(42).fill("");resetDiceRound();used={};memoryCards=game==="memory"?shuffle([...symbols,...symbols]):[];flipped=[];matched=[];moves=0;if(game==="scramble"||game==="hangman")nextWord();if(game==="cards"){deck=shuffle(Array.from({length:52},(_,i)=>({rank:i%13+2,suit:["♠","♥","♦","♣"][Math.floor(i/13)]})));current=deck.pop()}hud();say((game==="ttt"||game==="four")?"Your turn.":"Ready to play.");({coin:renderCoin,cards:renderCards,rps:renderRps,ttt:renderBoard,cornhole:renderCornhole,dice:renderDice,memory:renderMemory,four:renderFour,simon:renderSimon,"2048":render2048,mines:renderMines,scramble:renderScramble,hangman:renderHangman,reaction:renderReaction})[game]()}
-$("reset").addEventListener("click",()=>{if(game==="cornhole"){if(!cornAuthInitialized||cornLoading)return;if(cornRunOwner==="guest")try{localStorage.removeItem("retro-cornhole-guest-v2")}catch(_){}const wasGuest=cornRunOwner==="guest";reset();if(wasGuest){cornRunOwner="guest";cornGuestSave()}return}reset()});try{if(!globalThis.crypto?.getRandomValues)throw Error("Secure randomness unavailable.");reset();initTileSave();if(game==="cornhole"){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else setTimeout(()=>{if(!cornAuthInitialized&&!cornLoading){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else{cornAuthInitialized=true;cornRunOwner="guest";xpMessage("Account connection unavailable. Playing as guest; reload to reconnect.");renderCornhole()}}},5000)}}catch(e){say("Game could not start: "+e.message);$("reset").disabled=true}
+$("reset").addEventListener("click",()=>{if(game==="cornhole"){if(!cornAuthInitialized||cornLoading)return;if(cornRunOwner==="guest")try{localStorage.removeItem("retro-cornhole-guest-v2")}catch(_){}const wasGuest=cornRunOwner==="guest";reset();if(wasGuest){cornRunOwner="guest";cornGuestSave()}return}reset()});try{if(!globalThis.crypto?.getRandomValues)throw Error("Secure randomness unavailable.");reset();if(game==="hangman")setupHangman();initTileSave();if(game==="cornhole"){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else setTimeout(()=>{if(!cornAuthInitialized&&!cornLoading){if(window.retroArcadeSupabaseClient)void cornLoadAccount();else{cornAuthInitialized=true;cornRunOwner="guest";xpMessage("Account connection unavailable. Playing as guest; reload to reconnect.");renderCornhole()}}},5000)}}catch(e){say("Game could not start: "+e.message);$("reset").disabled=true}
 </script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script><script>try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(_){}</script></body></html>
