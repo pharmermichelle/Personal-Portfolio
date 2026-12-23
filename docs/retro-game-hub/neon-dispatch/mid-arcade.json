@@ -14,29 +14,22 @@
       "name": "Neon Dispatch",
       "path": "/minigame/neon-dispatch/index.html",
       "cold": {
-        "loadedAt": 1017.1999999992549,
-        "playableMs": 948.1999999992549,
-        "lcpMs": 696,
+        "loadedAt": 930.4000000003725,
+        "playableMs": 891.7000000001863,
+        "lcpMs": 668,
         "layoutShift": 0,
-        "idleRafFps": 59.633678830059786,
+        "idleRafFps": 59.84690327070285,
         "viewportWidthPx": 390,
         "horizontalOverflowPx": 0,
         "navigationVisible": true,
         "timedOut": false,
-        "initialBytes": 57962,
+        "initialBytes": 77002,
         "imageBytes": 0,
         "audioBytes": 0,
-        "scriptMs": 163.942,
-        "jsHeapBytes": 1679756,
+        "scriptMs": 64.665,
+        "jsHeapBytes": 1690928,
         "incomplete": [],
-        "failed": [
-          {
-            "path": "/favicon.ico",
-            "type": "Other",
-            "status": 404,
-            "bytes": 521
-          }
-        ],
+        "failed": [],
         "largest": [
           {
             "path": "/retro-arcade-header.js",
@@ -45,10 +38,22 @@
             "bytes": 23931
           },
           {
+            "path": "/portfolio-analytics.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 10221
+          },
+          {
             "path": "/retro-player-avatar.js",
             "type": "Script",
             "status": 200,
             "bytes": 9687
+          },
+          {
+            "path": "/arcade-app/favicon-mascot-v3.ico",
+            "type": "Other",
+            "status": 200,
+            "bytes": 9099
           },
           {
             "path": "/minigame/neon-dispatch/game.js",
@@ -66,19 +71,13 @@
             "path": "/minigame/neon-dispatch/index.html",
             "type": "Document",
             "status": 200,
-            "bytes": 5127
+            "bytes": 5368
           },
           {
             "path": "/minigame/neon-dispatch/game.css",
             "type": "Stylesheet",
             "status": 200,
             "bytes": 3689
-          },
-          {
-            "path": "/favicon.ico",
-            "type": "Other",
-            "status": 404,
-            "bytes": 521
           }
         ],
         "blockedHosts": [
@@ -87,11 +86,11 @@
         "pageErrors": []
       },
       "warm": {
-        "loadedAt": 760.3999999994412,
-        "playableMs": 710.2999999998137,
-        "lcpMs": 776,
+        "loadedAt": 1084.3999999994412,
+        "playableMs": 510.09999999962747,
+        "lcpMs": 872,
         "layoutShift": 0,
-        "idleRafFps": 61.49545772187282,
+        "idleRafFps": 60.02233389164942,
         "viewportWidthPx": 390,
         "horizontalOverflowPx": 0,
         "navigationVisible": true,
@@ -99,8 +98,8 @@
         "initialBytes": 0,
         "imageBytes": 0,
         "audioBytes": 0,
-        "scriptMs": 166.781,
-        "jsHeapBytes": 1677204,
+        "scriptMs": 93.891,
+        "jsHeapBytes": 1691864,
         "incomplete": [],
         "failed": [],
         "largest": [],

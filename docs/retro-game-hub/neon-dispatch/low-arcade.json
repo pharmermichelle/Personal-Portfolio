@@ -14,29 +14,22 @@
       "name": "Neon Dispatch",
       "path": "/minigame/neon-dispatch/index.html",
       "cold": {
-        "loadedAt": 1203,
-        "playableMs": 1089.5999999996275,
-        "lcpMs": 840,
+        "loadedAt": 1323.4000000003725,
+        "playableMs": 849.8000000007451,
+        "lcpMs": 844,
         "layoutShift": 0,
-        "idleRafFps": 60.20722486696834,
+        "idleRafFps": 59.49851253723367,
         "viewportWidthPx": 360,
         "horizontalOverflowPx": 0,
         "navigationVisible": true,
         "timedOut": false,
-        "initialBytes": 57962,
+        "initialBytes": 77002,
         "imageBytes": 0,
         "audioBytes": 0,
-        "scriptMs": 114.541,
-        "jsHeapBytes": 1679296,
+        "scriptMs": 142.994,
+        "jsHeapBytes": 1691748,
         "incomplete": [],
-        "failed": [
-          {
-            "path": "/favicon.ico",
-            "type": "Other",
-            "status": 404,
-            "bytes": 521
-          }
-        ],
+        "failed": [],
         "largest": [
           {
             "path": "/retro-arcade-header.js",
@@ -45,10 +38,22 @@
             "bytes": 23931
           },
           {
+            "path": "/portfolio-analytics.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 10221
+          },
+          {
             "path": "/retro-player-avatar.js",
             "type": "Script",
             "status": 200,
             "bytes": 9687
+          },
+          {
+            "path": "/arcade-app/favicon-mascot-v3.ico",
+            "type": "Other",
+            "status": 200,
+            "bytes": 9099
           },
           {
             "path": "/minigame/neon-dispatch/game.js",
@@ -66,19 +71,13 @@
             "path": "/minigame/neon-dispatch/index.html",
             "type": "Document",
             "status": 200,
-            "bytes": 5127
+            "bytes": 5368
           },
           {
             "path": "/minigame/neon-dispatch/game.css",
             "type": "Stylesheet",
             "status": 200,
             "bytes": 3689
-          },
-          {
-            "path": "/favicon.ico",
-            "type": "Other",
-            "status": 404,
-            "bytes": 521
           }
         ],
         "blockedHosts": [
@@ -87,36 +86,23 @@
         "pageErrors": []
       },
       "warm": {
-        "loadedAt": 1065.5,
-        "playableMs": 952.8000000007451,
-        "lcpMs": 732,
+        "loadedAt": 1035.800000000745,
+        "playableMs": 959,
+        "lcpMs": 680,
         "layoutShift": 0,
-        "idleRafFps": 59.72696245732207,
+        "idleRafFps": 61.23869171885873,
         "viewportWidthPx": 360,
         "horizontalOverflowPx": 0,
         "navigationVisible": true,
         "timedOut": false,
-        "initialBytes": 210,
+        "initialBytes": 0,
         "imageBytes": 0,
         "audioBytes": 0,
-        "scriptMs": 102.05,
-        "jsHeapBytes": 1679756,
+        "scriptMs": 184.79899999999998,
+        "jsHeapBytes": 1690700,
         "incomplete": [],
         "failed": [],
-        "largest": [
-          {
-            "path": "/minigame/neon-dispatch/index.html",
-            "type": "Document",
-            "status": 200,
-            "bytes": 105
-          },
-          {
-            "path": "/minigame/neon-dispatch/game.js",
-            "type": "Script",
-            "status": 200,
-            "bytes": 105
-          }
-        ],
+        "largest": [],
         "blockedHosts": [
           "cdn.jsdelivr.net"
         ],
