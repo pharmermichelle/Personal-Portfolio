@@ -28,6 +28,7 @@
     <meta name="twitter:card" content="summary">
     <!-- Google tag (gtag.js) -->
     <script defer src="/portfolio-analytics.js"></script>
+    <script src="retro-trophies.js?v=4"></script>
     <script src="retro-game-catalog.js?v=180"></script>
     <script src="retro-personal-library.js?v=1"></script>
     <script src="retro-daily-spotlight.js?v=1"></script>
@@ -709,6 +710,11 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 12px;
 }
+#trophy-link{display:inline-flex;align-items:center;min-height:44px;color:#ffe889;font-weight:700;padding:5px 8px;text-underline-offset:4px}
+#trophy-link:focus-visible{outline:3px solid #4eeaff;outline-offset:2px}
+.game-goals{margin:0 6px 9px;padding:6px 4px;border-radius:9px;background:#231944;color:#ffdf83;text-align:center;font:700 .94rem/1.35 system-ui;overflow-wrap:anywhere}
+.game-goals small{display:block;font:600 .875rem/1.35 system-ui;color:#aaf8ed}
+#goal-filter{overflow-wrap:anywhere;max-width:100%}
 .card.game-tile {
   min-width: 0;
   transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
@@ -896,7 +902,7 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
       <div data-hub-nav="games"></div>
       <header class="hub-player-header">
         <div class="brand">
-          <div class="crt"><span class="arcade-brand-title">RETRO GAMES HUB</span><span class="arcade-release-version" id="arcade-release-version" aria-label="Arcade version 1.9.0">v1.9.0</span></div>
+          <div class="crt"><span class="arcade-brand-title">RETRO GAMES HUB</span><span class="arcade-release-version" id="arcade-release-version" aria-label="Arcade version 1.10.0">v1.10.0</span></div>
           <nav class="hub-feedback-actions" aria-label="Developer support and feedback">
             <a id="hub-coffee-link" href="https://venmo.com/pharmermichelle" target="_blank" rel="noopener noreferrer" title="Support the independent developer via Venmo (opens in a new tab)"><span class="coffee-icon" aria-hidden="true">☕</span><span>Buy the Dev a Coffee</span></a>
             <a href="retro-arcade-feedback.html?type=bug&amp;game=Game%20Hub">Report a Bug</a>
@@ -1076,8 +1082,11 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
             <button type="button" data-library-view="favorites" aria-pressed="false">★ Favorites</button>
             <button type="button" data-library-view="recent" aria-pressed="false">Recently opened</button>
             <button type="button" id="clear-recent-games" hidden>Clear recent games</button>
+            <button type="button" id="goal-filter" aria-pressed="false" aria-controls="gallery" hidden>Achievements</button>
+            <a id="trophy-link" href="retro-player-profile.html#trophy-room">Trophy Room ↗</a>
           </div>
           <p class="library-note" id="library-note" role="status" aria-live="polite">Favorites and recently opened games are saved in this browser.</p>
+          <p class="library-note" id="goal-note" hidden></p>
           <div id="gallery" class="grid compact-game-grid" aria-label="Browse games"></div>
           <div id="game-empty-state" class="game-empty-state" hidden>
             <span aria-hidden="true">🕹️</span>
@@ -1157,7 +1166,7 @@ function reportSessionStorage(user){
       document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshSpotlight();});
 
       // --- Modern library browse: live title search + combinable tag filters. ---
-      const state = { filters: { platform: new Set(), genre: new Set() }, query: "", view:"all" };
+      const state = { filters: { platform: new Set(), genre: new Set() }, query: "", view:"all", goals:false };
       const library=window.RetroPersonalLibrary?.createLibrary(GAMES.map(g=>g.id));
       document.getElementById("daily-spotlight-play").addEventListener("click",event=>{
         // Record the game actually displayed and linked, even if UTC midnight
@@ -1169,7 +1178,50 @@ function reportSessionStorage(user){
       const $$ = (q, el = document) => Array.from(el.querySelectorAll(q));
       const normalizeSearch = text => String(text || "").normalize("NFKD").toLocaleLowerCase().trim();
 
+      // Count public, game-specific goals only. A shared or secret crest
+      // should neither inflate a tile nor reveal a hidden challenge.
+      const gameGoals=new Map();
+      let earnedGoals=null;
+      if(window.arcadeCatalog && window.arcadeEvidence){
+        const catalog=window.arcadeCatalog(GAMES.map(g=>[g.title,g.id]));
+        const {rules}=window.arcadeEvidence([],[],[]);
+        const mastery={'acorn-complete':'acorn-ascent','cheese-ten-levels':'cut-the-cheese'};
+        for(const badge of catalog){
+          if(!rules.has(badge.id)||badge.id.startsWith('secret-'))continue;
+          const id=mastery[badge.id]||badge.id.match(/^(?:debut|return|trial|best)-(.+)$/)?.[1];
+          if(!id)continue;
+          if(!gameGoals.has(id))gameGoals.set(id,{keys:[],kinds:new Set()});
+          const {keys,kinds}=gameGoals.get(id);
+          keys.push(badge.id);
+          if(mastery[badge.id])kinds.add('mastery');
+          else if(/^(trial|best)-/.test(badge.id))kinds.add('verified skill');
+          else kinds.add(rules.get(badge.id).participation?'Participation':'Qualifying play');
+        }
+        $("#goal-filter").hidden=false;
+      }
+      function goalLabel(id){
+        const {keys,kinds}=gameGoals.get(id);
+        const count=earnedGoals ? keys.filter(key=>earnedGoals.has(key)).length+' / '+keys.length : keys.length;
+        return '<span aria-hidden="true">🏆</span> '+count+' achievements<small>'+[...kinds].join(' + ')+'</small>';
+      }
+      function showProgress(earned,player){
+        earnedGoals=earned;
+        const note=$("#goal-note");
+        note.hidden=!gameGoals.size;
+        note.textContent=(earned?'Showing earned / supported goals. ':player?'Showing supported goals. ':'Sign in to earn achievements. Guest play does not save achievement progress. ')+
+          'Participation counts qualifying sessions. Verified skill requires a confirmed result.';
+        for(const label of $$(".game-goals"))label.innerHTML=goalLabel(label.dataset.game);
+      }
+      showProgress(null,null);
+      // A restored history entry must wait for a fresh session before showing progress.
+      window.addEventListener("pagehide",event=>{
+        if(event.persisted){
+          ++headerProfileRequest;
+          showProgress(null,null);
+        }
+      });
       function passFilters(game) {
+        if(state.goals && !gameGoals.has(game.id))return false;
         const { platform, genre } = state.filters;
         if (state.query && !normalizeSearch(game.title).includes(state.query)) return false;
         if (platform.size && !game.platform.some(p => platform.has(p))) return false;
@@ -1178,6 +1230,7 @@ function reportSessionStorage(user){
       }
 
       function updateBrowseControls(count) {
+        $("#goal-filter").setAttribute("aria-pressed",String(state.goals));
         const num = $("#game-result-count");
         num.textContent = count + " of " + GAMES.length + " games";
         const active = state.filters.platform.size + state.filters.genre.size;
@@ -1201,13 +1254,14 @@ function reportSessionStorage(user){
         visibleGames.forEach((g) => {
           wrap.insertAdjacentHTML("beforeend", `
             <article class="card game-tile" id="${g.id}">
-              <a class="game-tile-link" href="${g.href}" target="_blank" rel="noopener noreferrer" aria-label="Play ${g.title}">
+              <a class="game-tile-link" href="${g.href}" target="_blank" rel="noopener noreferrer" aria-label="Play ${g.title}" ${gameGoals.has(g.id)?'aria-describedby="goals-'+g.id+'"':''}>
                 <span class="game-tile-icon" aria-hidden="true">${g.icon}</span>
                 <h3>${g.title}</h3>
                 <span class="game-tile-category">${g.genre[0]}</span>
                 <p class="game-tile-description">${g.desc}</p>
                 <span class="game-tile-play" aria-hidden="true">PLAY ↗</span>
               </a>
+              ${gameGoals.has(g.id)?'<div class="game-goals" id="goals-'+g.id+'" data-game="'+g.id+'">'+goalLabel(g.id)+'</div>':''}
               <button type="button" class="game-favorite" data-favorite-id="${g.id}" aria-label="${saved.favorites.includes(g.id)?"Remove":"Add"} ${g.title} ${saved.favorites.includes(g.id)?"from":"to"} favorites" aria-pressed="${saved.favorites.includes(g.id)}">${saved.favorites.includes(g.id)?"★ Favorited":"☆ Favorite"}</button>
             </article>
           `);
@@ -1216,6 +1270,7 @@ function reportSessionStorage(user){
       }
 
       function bindFilters() {
+        $("#goal-filter").onclick=()=>{state.goals=!state.goals;renderGallery();};
         $$("[data-library-view]").forEach(btn=>btn.addEventListener("click",()=>{
           state.view=btn.dataset.libraryView;
           renderGallery();
@@ -1275,7 +1330,7 @@ function reportSessionStorage(user){
           renderGallery();
         });
         $("#reset-game-browse").addEventListener("click",() => {
-          state.view="all";
+          state.view="all";state.goals=false;
           clearTags();
           search.value = "";
           state.query = "";
@@ -1397,6 +1452,7 @@ function showRecoveryForm() {
 let headerProfileRequest=0;
 async function refreshPlayerHeader(player){
  const request=++headerProfileRequest;
+ showProgress(null,player);
  const card=document.getElementById("player-header-card"),guest=document.getElementById("guest-header-copy");
  card.hidden=!player;guest.hidden=!!player;
  if(!player)return;
@@ -1406,10 +1462,10 @@ async function refreshPlayerHeader(player){
  document.getElementById("player-header-level").textContent="★ Level —";
  xpText.textContent="Loading XP…";fill.style.width="0%";track.setAttribute("aria-valuenow","0");
  const fetchPlayerData=async()=>{
-  const {readAccountXP}=await import("./retro-xp-ledger.js?v=1");
+  const {readAccountXP}=await import("./retro-xp-ledger.js?v=2");
   return Promise.all([
   supabaseClient.from("profiles").select("username,avatar_key").eq("id",player.id).maybeSingle(),
-  readAccountXP(supabaseClient,player.id,()=>request===headerProfileRequest),
+  readAccountXP(supabaseClient,player.id,()=>request===headerProfileRequest,true),
    supabaseClient.from("equipped_cosmetics").select("cosmetic_id,slot").eq("user_id",player.id),
   supabaseClient.from("player_inventory").select("cosmetic_id").eq("user_id",player.id)
   ]);
@@ -1442,6 +1498,16 @@ async function refreshPlayerHeader(player){
    catch(avatarError){console.warn("Avatar display failed:",avatarError);avatar.textContent="🎮";}
   }
   if(xp.error)throw xp.error;
+  if(gameGoals.size){
+    // Badge loading must not delay the header or make XP unavailable.
+    void (async()=>{
+      try{
+        const badges=await supabaseClient.from("earned_badges").select("badge_id,earned_at").eq("user_id",player.id);
+        if(request!==headerProfileRequest||badges.error||!Array.isArray(badges.data))return;
+        showProgress(window.arcadeEvidence(badges.data,[],xp.data).earned,player);
+      }catch{ /* Keep supported totals when account evidence is unavailable. */ }
+    })();
+  }
   const total=(xp.data||[]).reduce((n,row)=>n+Number(row.amount||0),0);
   const level=Math.floor(Math.sqrt(total/50))+1;
   const start=50*(level-1)*(level-1),next=50*level*level;
