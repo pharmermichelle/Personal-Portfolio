@@ -1,25 +1,4 @@
 "use strict";
-// Move the pieces directly below the puzzle board on phones, before the tools.
-// Restore the desktop sidebar when the viewport grows; no pieces are recreated.
-function arrangeMobilePuzzleLayout(){
- const wrapper=document.getElementById("game-wrapper");
- const board=document.querySelector(".board-column");
- const sidebar=document.getElementById("sidebar");
- const tools=board?.querySelector(".board-tools");
- if(!wrapper||!board||!sidebar||!tools)return;
- const mobile=window.matchMedia("(max-width: 750px)").matches;
- if(mobile){
-   if(sidebar.parentElement!==board)board.insertBefore(sidebar,tools);
-   sidebar.classList.add("mobile-piece-tray");
- }else{
-   if(sidebar.parentElement!==wrapper)wrapper.appendChild(sidebar);
-   sidebar.classList.remove("mobile-piece-tray");
- }
-}
-arrangeMobilePuzzleLayout();
-window.addEventListener("resize",arrangeMobilePuzzleLayout);
-
-
 // Acorn Ascent v2 — solvable puzzles, pointer drag/drop, rotations, undo, hints.
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -359,31 +338,14 @@ function makeProgressSteps() {
     wrapper.appendChild(step);
   }
 }
-function updateProgressRail() {
-  const ratio = Math.min(1, (currentLevel + (completed ? 1 : 0)) / 10);
-  const narrow = window.matchMedia("(max-width: 750px)").matches;
-  const fill = $("climb-fill"), chip = $("chip");
-  if (narrow) {
-    fill.style.width = `${ratio * 100}%`;
-    fill.style.height = "10px";
-    chip.style.left = `${8 + ratio * 84}%`;
-    chip.style.bottom = "";
-  } else {
-    fill.style.height = `${ratio * 85}%`;
-    fill.style.width = "12px";
-    chip.style.left = "50%";
-    chip.style.bottom = `${8 + ratio * 72}%`;
-  }
-}
 function updateUI() {
   const level = levelData();
   $("level").textContent = String(currentLevel + 1);
-  $("rail-level").textContent = String(currentLevel + 1);
   $("acorns").textContent = String(acornCount);
   $("board-title").textContent = level.label;
   $("difficulty").textContent = level.difficulty;
   $("pieces-count").textContent = `${placedPieces.length} / ${level.shapes.length}`;
-  $("pieces-remaining").textContent = `${level.shapes.length - placedPieces.length} left`;
+  for (const id of ["pause-btn", "help-btn", "restart-button"]) $(id).disabled = levelLocked || hintBusy;
   const adsConfigured=!!(window.RetroRewardedAds && window.RetroRewardedAds.isConfigured());
   $("hint-count").textContent=hintUsed?"0":"1";
   $("hint-action").textContent="✧ Free Hint";
@@ -401,7 +363,7 @@ function updateUI() {
   [...$("progress-steps").children].forEach((step, i) => {
     step.className = `progress-step ${i < currentLevel ? "done" : i === currentLevel ? "current" : ""}`;
   });
-  updateProgressRail();
+
 }
 
 // Visuals: walnut-bark puzzle board, subtle carved grid, and highlighted placement.
@@ -420,7 +382,7 @@ function drawBoard() {
     ctx.stroke();
   }
   ctx.restore();
-  ctx.strokeStyle = "rgba(242, 215, 155, .29)"; ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(255, 224, 170, .64)"; ctx.lineWidth = 2.5;
   for (let n = 1; n < size; n++) {
     const p = n * cs;
     ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, BOARD_SIZE); ctx.moveTo(0, p); ctx.lineTo(BOARD_SIZE, p); ctx.stroke();
@@ -456,6 +418,14 @@ function draw() {
     }
     ctx.restore();
   }
+  if (keyboardCell) {
+    const cs = cellSize();
+    ctx.save();
+    ctx.strokeStyle = "#fff4b5";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(keyboardCell.col*cs+5, keyboardCell.row*cs+5, cs-10, cs-10);
+    ctx.restore();
+  }
   if (selection && hoverPlacement) {
     const valid = canPlace(selection.blocks, hoverPlacement.row, hoverPlacement.col);
     paintBlocks(selection.blocks, hoverPlacement.row, hoverPlacement.col,
@@ -476,6 +446,9 @@ function candidateFromPoint(x, y) {
   if (!selection) return null;
   const cell = inBoard(x, y);
   if (!cell) return null;
+  return centeredPlacement(cell);
+}
+function centeredPlacement(cell) {
   const maxR = Math.max(...selection.blocks.map(([r]) => r));
   const maxC = Math.max(...selection.blocks.map(([, c]) => c));
   return { row: cell.row - Math.floor(maxR / 2), col: cell.col - Math.floor(maxC / 2) };
@@ -495,7 +468,7 @@ function occupiedAt(cell) {
 }
 function clearDragGhost() { dragPreview.classList.remove("active"); dragPreview.replaceChildren(); }
 function updateDragGhost(clientX, clientY) {
-  if (!pointerDrag || !selection || !pointerDrag.moved) { clearDragGhost(); return; }
+  if (hoverPlacement || !pointerDrag || !selection || !pointerDrag.moved) { clearDragGhost(); return; }
   const blocks = selection.blocks;
   const rows = Math.max(...blocks.map(([r]) => r)) + 1;
   const cols = Math.max(...blocks.map(([, c]) => c)) + 1;
@@ -602,7 +575,7 @@ function revealHint(sourceNote="") {
   hintTarget=target;
   updateUI();draw();
   message((sourceNote?sourceNote+" ":"")+`The golden outline shows where piece ${next.id+1} belongs. You may need to rotate it.`);
-  window.setTimeout(()=>{if(hintTarget===target){hintTarget=null;draw();}},4200);
+  startHintTimer(4200);
   return true;
 }
 // Only genuine ad unavailability grants the no-ad fallback. Explicit skips,
@@ -638,6 +611,7 @@ async function showHint() {
 
 function renderPieceTray() {
   const panel = $("pieces-panel");
+  const focused = panel.contains(document.activeElement) && document.activeElement.dataset.shapeId;
   panel.replaceChildren();
   const remaining = levelData().shapes.filter(shape =>
     !placedPieces.some(placed => placed.shape.id === shape.id) &&
@@ -654,6 +628,7 @@ function renderPieceTray() {
     const preview = document.createElement("canvas");
     preview.width = 80; preview.height = 68;
     const blocks = isSelected ? selection.blocks : shape.initialBlocks;
+    button.setAttribute("aria-description", describeShape(blocks));
     const rows = Math.max(...blocks.map(([r]) => r)) + 1;
     const cols = Math.max(...blocks.map(([, c]) => c)) + 1;
     const scale = Math.min(17, 58 / Math.max(rows, cols));
@@ -667,28 +642,34 @@ function renderPieceTray() {
     button.append(preview);
     const label = document.createElement("small"); label.textContent = `PIECE ${shape.id + 1}`;
     button.append(label);
-button.addEventListener("pointerdown", (e) => {
-  if (levelLocked || (e.pointerType === "mouse" && e.button !== 0)) return;
-  e.preventDefault();
+    button.addEventListener("pointerdown", (e) => {
+      if (levelLocked || pointerDrag || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+      e.preventDefault();
+      keyboardCell = null;
 
-  // Preserve the rotation if this piece is already selected.
-  if (!selection || selection.shape.id !== shape.id) {
-    selectShape(shape);
-  }
+      // Preserve the rotation if this piece is already selected.
+      if (!selection || selection.shape.id !== shape.id) {
+        selectShape(shape);
+      }
 
-  pointerDrag = {
-    id: e.pointerId,
-    source: "tray",
-    x: e.clientX,
-    y: e.clientY,
-    moved: false
-  };
-});
+      pointerDrag = {
+        id: e.pointerId,
+        source: "tray",
+        x: e.clientX,
+        y: e.clientY,
+        moved: false
+      };
+    });
     button.addEventListener("click", (e) => {
-      if (e.detail === 0) selectShape(shape); // keyboard activation
+      if (e.detail !== 0 || levelLocked) return;
+      if (!$("lesson").hidden) dismissLesson();
+      selectShape(shape);
+      canvas.focus();
+      moveCursor(0, 0);
     });
     panel.appendChild(button);
   }
+  if (focused) panel.querySelector('[data-shape-id="'+focused+'"]')?.focus({preventScroll:true});
   if (!remaining.length) {
     const empty = document.createElement("div"); empty.className = "tray-empty";
     empty.textContent = "All pieces on the board! 🌿";
@@ -697,8 +678,9 @@ button.addEventListener("pointerdown", (e) => {
 }
 
 canvas.addEventListener("pointerdown", e => {
-  if (levelLocked || (e.pointerType === "mouse" && e.button !== 0)) return;
+  if (levelLocked || pointerDrag || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
   e.preventDefault();
+  keyboardCell = null;
   const cell = inBoard(e.clientX, e.clientY);
   if (!selection) {
     const existing = occupiedAt(cell);
@@ -712,12 +694,12 @@ canvas.addEventListener("pointerdown", e => {
   draw();
 });
 canvas.addEventListener("pointermove", e => {
-  if (pointerDrag || !selection) return;
+  if (pointerDrag || !selection || keyboardCell) return;
   hoverPlacement = candidateFromPoint(e.clientX, e.clientY);
   draw();
 });
 canvas.addEventListener("pointerleave", () => {
-  if (!pointerDrag) { hoverPlacement = null; draw(); }
+  if (!pointerDrag && !keyboardCell) { hoverPlacement = null; draw(); }
 });
 window.addEventListener("pointermove", e => {
   if (!pointerDrag || e.pointerId !== pointerDrag.id) return;
@@ -733,6 +715,7 @@ function finishDrag(e) {
   pointerDrag = null;
   clearDragGhost();
   // Tap on a tray piece selects; tap on board places; dragging does both.
+  if (source === "tray" && !$("lesson").hidden) dismissLesson();
   if ((source === "board" || moved) && candidate) placeSelected(candidate);
   else if (source === "boardPickup" && !moved) {
     message("Piece picked up. Tap the board to reposition it, or press Cancel.");
@@ -749,19 +732,132 @@ window.addEventListener("pointercancel", e => {
   if (!pointerDrag || pointerDrag.id !== e.pointerId) return;
   pointerDrag = null; clearDragGhost(); hoverPlacement = null; draw();
 });
+// Keyboard and pointer controls share the same center anchor and placement checks.
+let keyboardCell = null;
+function describeShape(blocks) {
+  const rows = [];
+  for (const [r,c] of blocks) (rows[r] ??= []).push(c+1);
+  return rows.map((cols,i) => "Row "+(i+1)+", columns "+cols.sort().join(", ")).join(". ");
+}
+function moveCursor(dr, dc) {
+  const last = levelData().size - 1;
+  const clamp = n => Math.max(0, Math.min(last,n));
+  const {row,col} = keyboardCell || {row:0,col:0};
+  keyboardCell = {row:clamp(row+dr),col:clamp(col+dc)};
+  hoverPlacement = selection ? centeredPlacement(keyboardCell) : null;
+  const placed = occupiedAt(keyboardCell);
+  const position = `Row ${keyboardCell.row+1}, column ${keyboardCell.col+1}.`;
+  const status = selection
+    ? (canPlace(selection.blocks,hoverPlacement.row,hoverPlacement.col) ? "Fits. Enter to place." : "Does not fit.")
+    : (placed ? "Piece "+(placed.shape.id+1)+". Enter to pick up." : "Empty.");
+  message(position+" "+status);
+  draw();
+}
+canvas.addEventListener("blur", () => {
+  if (keyboardCell) { keyboardCell = null; hoverPlacement = null; draw(); }
+});
+canvas.addEventListener("keydown", e => {
+  if (levelLocked || pointerDrag || acornSaveInitializing || e.altKey || e.ctrlKey || e.metaKey) return;
+  const arrows = {ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1]};
+  if (Object.hasOwn(arrows,e.key)) {
+    e.preventDefault();
+    moveCursor(...arrows[e.key]);
+  } else if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (!keyboardCell) moveCursor(0,0);
+    if (selection) placeSelected(centeredPlacement(keyboardCell));
+    else {
+      const placed = occupiedAt(keyboardCell);
+      if (placed) { selectShape(placed.shape,placed); moveCursor(0,0); }
+    }
+  }
+});
+
+const modal = $("break");
+let hintTimer, hintUntil, remainingHint;
+function startHintTimer(ms) {
+  clearTimeout(hintTimer);
+  hintUntil = performance.now()+ms;
+  hintTimer = setTimeout(() => { hintTarget = null; draw(); },ms);
+}
+function openPanel(mode) {
+  if (modal.open || completed || levelLocked || hintBusy) return;
+  pointerDrag = null;
+  clearDragGhost();
+  hoverPlacement = null;
+  draw();
+  if (hintTarget) {
+    remainingHint = Math.max(0,hintUntil-performance.now());
+    clearTimeout(hintTimer);
+  }
+  $("break-title").textContent = {help:"How to play", pause:"Climb paused", restart:"Restart this branch?"}[mode];
+  $("guide").hidden = mode !== "help";
+  $("confirm-restart").hidden = mode !== "restart";
+  $("resume-btn").textContent = mode === "restart" ? "Keep playing" : "Resume";
+  $("break-copy").textContent = mode === "restart"
+    ? "Clear this board and its undo history. Your acorns and used hints stay the same."
+    : "Branch "+(currentLevel+1)+" · "+levelData().label;
+  modal.showModal();
+}
+modal.addEventListener("close", () => {
+  if (hintTarget && !modal.open) startHintTimer(remainingHint);
+});
+$("resume-btn").onclick = () => modal.close();
+$("confirm-restart").onclick = () => { modal.close(); restartLevel(); };
+$("pause-btn").onclick = () => openPanel("pause");
+$("help-btn").onclick = () => openPanel("help");
+$("restart-button").onclick = () => openPanel("restart");
 window.addEventListener("keydown", e => {
-  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
-  if (e.key.toLowerCase() === "r" && selection) { e.preventDefault(); rotateSelection(); }
+  if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  if (!modal.open && !document.querySelector("main").contains(e.target) && e.target !== document.body) return;
+  if (e.key.toLowerCase()==="p") {
+    if (!modal.open) openPanel("pause");
+    else if (!$("confirm-restart").hidden || !$("guide").hidden) return;
+    else modal.close();
+    return;
+  }
+  if (modal.open || levelLocked || pointerDrag) return;
+  if (e.key.toLowerCase() === "r" && selection) {
+    e.preventDefault();
+    rotateSelection();
+    if (keyboardCell && currentLevel >= 2) moveCursor(0,0);
+  }
   if (e.key === "Escape" && selection) { e.preventDefault(); cancelSelection(); }
 });
+
+const tutorialKey = "acorn-ascent-guide-v1";
+function dismissLesson() {
+  $("lesson").hidden = true;
+  try { localStorage.setItem(tutorialKey,"done"); } catch {}
+}
+function firstPlay() {
+  if (completed) $("lesson").hidden = true;
+  if ($("lesson").hidden) return;
+  const steps = $("steps").children;
+  let index = 0;
+  function showStep() {
+    $("lesson-text").textContent = (index+1)+" / "+steps.length+" · "+steps[index].textContent;
+    $("lesson-next").textContent = index===steps.length-1 ? "Play" : "Next";
+  }
+  function finish() {
+    dismissLesson();
+    $("pieces-panel").querySelector("button")?.focus({preventScroll:true});
+    $("game-wrapper").scrollIntoView({block:"nearest"});
+  }
+  $("lesson-next").onclick = () => ++index===steps.length ? finish() : showStep();
+  $("lesson-skip").onclick = finish;
+  showStep();
+  $("lesson").hidden = false;
+}
 $("rotate-btn").addEventListener("click", rotateSelection);
 $("undo-btn").addEventListener("click", undoPlacement);
 $("hint-btn").addEventListener("click", showHint);
 $("hint-ad-btn").addEventListener("click", showHint);
 $("cancel-btn").addEventListener("click", () => cancelSelection());
-$("restart-button").addEventListener("click", restartLevel);
+
 $("play-again-btn").addEventListener("click", restartGame);
-window.addEventListener("resize", updateProgressRail);
+
 
 function checkWin() {
   if (levelLocked || placedPieces.length !== levelData().shapes.length) return;
@@ -794,6 +890,9 @@ function checkWin() {
   }
 }
 function resetLevel() {
+  if (modal.open) modal.close();
+  clearTimeout(hintTimer);
+  keyboardCell = null;
   ++acornProgressionRun;
   acornProgression?.resetRun();
   window.clearTimeout(transitionTimer);
@@ -815,7 +914,7 @@ function restartLevel() {
 }
 function showFinal() {
   $("final-screen").hidden = false;
-  updateProgressRail();
+
   trackEvent("game_complete", { acorns: acornCount });
 }
 function restartGame() {
@@ -833,6 +932,8 @@ function restartGame() {
 makeProgressSteps();
 loadProgress();
 resetLevel();
+firstPlay();
+requestAnimationFrame(() => performance.mark("retro-game-playable"));
 if (completed) $("final-screen").hidden=false;
 window.addEventListener("retro-arcade-auth-ready",()=>{void startAcornCloud();});
 if(window.retroArcadeSupabaseClient)void startAcornCloud();
