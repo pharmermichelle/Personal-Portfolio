@@ -169,6 +169,7 @@ async function interact(page, route, mode, desktopOnly) {
     await canvas.tap({ position, timeout: 2500 });
     return;
   }
+  if (mode === "hangman") await tap(page, "#hm-play", desktopOnly);
   const selector = mode ? '#arena ' + (classics[mode] || 'button') + ':enabled' : controls[route] || '[data-retro-perf-action]';
   await tap(page, selector, desktopOnly);
 }
