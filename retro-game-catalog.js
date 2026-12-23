@@ -225,4 +225,13 @@ window.RetroGameCatalog = [
     genre: ["arcade"],
     platform: ["desktop", "mobile"],
   },
+  {
+    id: "neon-dispatch",
+    icon: "📦",
+    title: "Neon Dispatch",
+    href: "minigame/neon-dispatch/index.html",
+    desc: "Route parcels by symbol and build a combo as the belts speed up.",
+    genre: ["arcade", "reflex"],
+    platform: ["desktop", "mobile"],
+  },
 ];

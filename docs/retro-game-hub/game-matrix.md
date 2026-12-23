@@ -1,5 +1,7 @@
 # Arcade catalog and game feature matrix
 
+**Neon Dispatch** · `neon-dispatch` · Mobile and desktop. Match the incoming symbol before the junction. Wrong or late deliveries cost one of three lives and break the combo. Each consecutive delivery earns 10 more points up to 100. Belts accelerate every five deliveries to level 10. Personal bests stay on this browser, separate for guests and each account. Shared navigation and library history only. No cloud save, tracked time, XP, standings, unlocks or ad inventory.
+
 > [December 11 release sprint](./december-11-infrastructure-release-sprint.md) contains current release sequencing and preview details. See the [release-readiness inventory](./release-readiness-2026-12-11.md) and [title verification grid](./score-save-verification-2026-12-11.md).
 
 > [Evening infrastructure verification](./evening-infrastructure-sprint-2026-12-11.md) and the [platform completion matrix](./platform-completion-matrix-2026-12-11.md) record the latest shared work and release gates.

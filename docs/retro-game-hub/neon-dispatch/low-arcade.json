@@ -1,0 +1,127 @@
+{
+  "profileName": "low",
+  "profile": {
+    "width": 360,
+    "height": 800,
+    "cpu": 6,
+    "latency": 180,
+    "down": 160000,
+    "up": 75000
+  },
+  "browserVersion": "156.0.8078.79",
+  "games": [
+    {
+      "name": "Neon Dispatch",
+      "path": "/minigame/neon-dispatch/index.html",
+      "cold": {
+        "loadedAt": 1203,
+        "playableMs": 1089.5999999996275,
+        "lcpMs": 840,
+        "layoutShift": 0,
+        "idleRafFps": 60.20722486696834,
+        "viewportWidthPx": 360,
+        "horizontalOverflowPx": 0,
+        "navigationVisible": true,
+        "timedOut": false,
+        "initialBytes": 57962,
+        "imageBytes": 0,
+        "audioBytes": 0,
+        "scriptMs": 114.541,
+        "jsHeapBytes": 1679296,
+        "incomplete": [],
+        "failed": [
+          {
+            "path": "/favicon.ico",
+            "type": "Other",
+            "status": 404,
+            "bytes": 521
+          }
+        ],
+        "largest": [
+          {
+            "path": "/retro-arcade-header.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 23931
+          },
+          {
+            "path": "/retro-player-avatar.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 9687
+          },
+          {
+            "path": "/minigame/neon-dispatch/game.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 7885
+          },
+          {
+            "path": "/retro-gear-wearables.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 7122
+          },
+          {
+            "path": "/minigame/neon-dispatch/index.html",
+            "type": "Document",
+            "status": 200,
+            "bytes": 5127
+          },
+          {
+            "path": "/minigame/neon-dispatch/game.css",
+            "type": "Stylesheet",
+            "status": 200,
+            "bytes": 3689
+          },
+          {
+            "path": "/favicon.ico",
+            "type": "Other",
+            "status": 404,
+            "bytes": 521
+          }
+        ],
+        "blockedHosts": [
+          "cdn.jsdelivr.net"
+        ],
+        "pageErrors": []
+      },
+      "warm": {
+        "loadedAt": 1065.5,
+        "playableMs": 952.8000000007451,
+        "lcpMs": 732,
+        "layoutShift": 0,
+        "idleRafFps": 59.72696245732207,
+        "viewportWidthPx": 360,
+        "horizontalOverflowPx": 0,
+        "navigationVisible": true,
+        "timedOut": false,
+        "initialBytes": 210,
+        "imageBytes": 0,
+        "audioBytes": 0,
+        "scriptMs": 102.05,
+        "jsHeapBytes": 1679756,
+        "incomplete": [],
+        "failed": [],
+        "largest": [
+          {
+            "path": "/minigame/neon-dispatch/index.html",
+            "type": "Document",
+            "status": 200,
+            "bytes": 105
+          },
+          {
+            "path": "/minigame/neon-dispatch/game.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 105
+          }
+        ],
+        "blockedHosts": [
+          "cdn.jsdelivr.net"
+        ],
+        "pageErrors": []
+      }
+    }
+  ]
+}
