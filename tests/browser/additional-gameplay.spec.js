@@ -7,12 +7,21 @@ async function activate(button, isMobile) {
 
 test('Hangman completes five puzzles with a solved and a lost word, then replays', async ({ page, openClassic, isMobile }) => {
   await openClassic('hangman', [0]);
+  await activate(page.locator('#hm-play'), isMobile);
+  const advance = () => activate(page.getByRole('button', {name:'Next word'}), isMobile);
   const letter = name => page.getByRole('button', { name, exact: true });
   for (const name of 'PLANET') await activate(letter(name), isMobile);
   await expect(page.locator('#status')).toContainText('Solved!');
-  for (const name of 'JQVWXK') await activate(letter(name), isMobile);
+  await expect(page.locator('.hm-word')).toHaveText('PLANET');
+  await advance();
+  for (const [i,name] of [...'JQVWXK'].entries()) {
+    await activate(letter(name), isMobile);
+    await expect(page.locator('#hm-figure > *')).toHaveCount(i+1);
+    await expect(page.locator('#hm-left')).toHaveText(String(5-i));
+  }
   await expect(page.locator('#status')).toContainText('Out of guesses.');
   for (const answer of ['ROCKET', 'BAN', 'GARDEN']) {
+    await advance();
     for (const name of answer) await activate(letter(name), isMobile);
   }
   await expect(page.locator('#round')).toHaveText('5/5');
@@ -21,6 +30,9 @@ test('Hangman completes five puzzles with a solved and a lost word, then replays
   await activate(page.getByRole('button', { name: 'New game' }), isMobile);
   await expect(page.locator('#round')).toHaveText('0/5');
   await expect(letter('A')).toBeEnabled();
+  await expect(page.locator('#hm-left')).toHaveText('6');
+  await expect(page.locator('#best')).toHaveText('4');
+  await expect(page.locator('#hm-guide')).toBeHidden();
 });
 
 test('Minesweeper reaches a loss and a legitimate board clear, then resets', async ({ page, openClassic, isMobile }) => {

@@ -40,6 +40,7 @@
     ["FreeCell","freecell","minigame/freecell/index.html"],
     ["Snowbound Sprint","snowbound","minigame/snowbound/index.html"],
     ["Plinko", "plinko", "minigame/plinko/index.html"],
+    ["Neon Dispatch", "neon-dispatch", "minigame/neon-dispatch/index.html"],
     ["Backyard Cornhole", "backyard-cornhole", "minigame/retro-classics/index.html?game=cornhole"]
   ];
   const studio=window.costumeStudio(renderAvatar);

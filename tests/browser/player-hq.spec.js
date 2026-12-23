@@ -12,10 +12,15 @@ test('HQ menu, legacy links and browser history',async({page,isMobile})=>{
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
   }
+  const games=await page.evaluate(()=>window.RetroGameCatalog.map(game=>game.id).sort());
+  expect(new Set(games).size).toBe(38);
   await page.locator('.hq-bar button').click();
   await page.locator('#hq-menu [data-destination="profile"]').click();
   await page.locator('#tour-skip').click();
   await expect(page.locator('#profile')).toBeVisible();
+  const favorites=await page.locator('#card-favorite option').evaluateAll(options=>
+    options.map(option=>option.value).filter(Boolean).sort());
+  expect(favorites).toEqual(games);
   await page.locator('.portrait').click();
   await expect(page.locator('#studio')).toBeVisible();
   await page.locator('#studio-switch a[href="#character-creator"]').click();
