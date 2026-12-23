@@ -1,0 +1,56 @@
+{
+  "profile": "low",
+  "seconds": 8,
+  "browser": "156.0.8078.79",
+  "instrumented": false,
+  "settled": false,
+  "games": [
+    {
+      "game": "Neon Dispatch",
+      "route": "/minigame/neon-dispatch/index.html",
+      "desktopOnly": false,
+      "firstActionCompletedMs": 1718.7999999998137,
+      "durationMs": 8542.799999999814,
+      "rafFps": 57.47530083813395,
+      "p95FrameMs": 16.799999999999272,
+      "intervalsOver33Ms": 3,
+      "longTaskCount": 1,
+      "longTaskMs": 184,
+      "inputSamples": 1,
+      "p95InputToCallbackMs": 32.5,
+      "layoutShift": 0,
+      "canvasCount": 0,
+      "before": {
+        "heap": 1578160,
+        "scriptMs": 65.69500000000001,
+        "documents": 4,
+        "nodes": 416,
+        "jsEventListeners": 34
+      },
+      "after": {
+        "heap": 2858452,
+        "scriptMs": 593.097,
+        "documents": 4,
+        "nodes": 471,
+        "jsEventListeners": 47
+      },
+      "gameplayRequests": [
+        {
+          "asset": "/favicon.ico",
+          "type": "Other"
+        },
+        {
+          "asset": "/favicon.ico",
+          "type": "Other"
+        }
+      ],
+      "afterReturn": {
+        "heap": 1219008,
+        "scriptMs": 73.95400000000001,
+        "documents": 1,
+        "nodes": 1514,
+        "jsEventListeners": 52
+      }
+    }
+  ]
+}

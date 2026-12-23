@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neon Dispatch · Retro Game Hub</title>
+  <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/arcade-app/favicon-mascot-v3.png">
+  <link rel="stylesheet" href="game.css">
+  <script defer src="/portfolio-analytics.js"></script>
+  <script defer src="game.js"></script>
+  <script defer src="../../retro-arcade-header.js" data-game-id="neon-dispatch" data-layout="scroll"></script>
+</head>
+<body>
+<main>
+  <div class="brand"><h1>NEON <span>DISPATCH</span></h1><button id="sound" aria-pressed="false">Mute</button></div>
+  <div class="stats">
+    <div>Score<b id="score">00000</b></div><div>Combo<b id="combo">×0</b></div>
+    <div>Lives<b id="lives">♥♥♥</b></div><div>Best<b id="best">00000</b></div>
+  </div>
+  <div class="machine">
+    <svg viewBox="0 0 600 390" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#20164f"/><stop offset=".6" stop-color="#713ba5"/><stop offset="1" stop-color="#ff728e"/></linearGradient>
+        <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe67c"/><stop offset="1" stop-color="#ff418f"/></linearGradient>
+        <pattern id="windows" width="18" height="17" patternUnits="userSpaceOnUse"><path fill="#9a61f4" d="M2 3h6v4H2z"/><path fill="#fca699" d="M12 11h4v3h-4z"/></pattern>
+        <pattern id="deck" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M0 0H36V36" fill="none" stroke="#332455" stroke-width="2"/></pattern>
+        <path id="track" d="M300 -12V214H100V405 M300 214V405 M300 214H500V405"/>
+        <g id="rail"><path d="M0 0h80v14H0z" fill="#595493"/><path d="M5 7h70" stroke="#ffa64a" stroke-width="6" stroke-dasharray="10 6"/></g>
+      </defs>
+      <path fill="url(#sky)" d="M0 0H600V180H0z"/>
+      <circle cx="473" cy="98" r="74" fill="url(#sun)"/>
+      <path d="M399 86h148M399 96h148M400 108h145M404 122h137M410 139h126" stroke="#ad499d" stroke-width="5"/>
+      <g id="city"></g>
+      <path fill="#191636" d="M0 154H600V390H0z"/>
+      <path fill="url(#deck)" d="M0 154H600V390H0z"/>
+      <path stroke="#fe6be4" stroke-width="4" d="M0 154H600"/>
+      <g fill="none" stroke-linejoin="round">
+        <use href="#track" stroke="#0c0b22" stroke-width="108"/>
+        <use href="#track" stroke="#827bbd" stroke-width="98"/>
+        <use href="#track" stroke="#252644" stroke-width="88"/>
+        <use id="rollers" href="#track" stroke="#464872" stroke-width="76" stroke-dasharray="6 15"/>
+      </g>
+      <use href="#rail" x="60" y="370"/><use href="#rail" x="260" y="370"/><use href="#rail" x="460" y="370"/>
+      <path d="M250 176v-12h100v12m0 76v12H250v-12" stroke="#67fff1" fill="none" stroke-width="5"/>
+      <g id="parcel">
+        <path fill="#100c2a" d="M-43-33h86v83h-86z"/>
+        <path fill="#c57747" stroke="#291634" stroke-width="5" d="M-40-39h80v80h-80z"/>
+        <path fill="#ffd18b" d="M-37-36h74v57h-74z"/>
+        <path fill="#e29150" d="M-37-23h74v53h-74z"/>
+        <path fill="#fff1bb" d="M-9-36H9v70H-9z"/>
+        <rect id="label" x="-27" y="-24" width="54" height="54" rx="6" stroke="#261835" stroke-width="5"/>
+        <text id="mark" y="16" text-anchor="middle" font-size="40" fill="#14132d"></text>
+      </g>
+    </svg>
+    <div class="level">LV <span id="level">01</span></div>
+    <div class="next">NEXT <span id="next"></span></div>
+    <div class="meter"><div id="time"></div></div>
+  </div>
+  <div class="stations" aria-label="Delivery stations">
+    <button aria-label="Circle, 1"><strong>●</strong>1 · Circle</button>
+    <button aria-label="Triangle, 2"><strong>▲</strong>2 · Triangle</button>
+    <button aria-label="Star, 3"><strong>★</strong>3 · Star</button>
+  </div>
+  <div id="status" role="status">Tap the matching shape or press 1–3.</div>
+  <div class="controls">
+    <button id="start" data-retro-perf-action>Start shift</button>
+    <button id="help">Help</button><button id="restart">Restart</button>
+  </div>
+  <section id="guide">
+    <h2>First shift</h2>
+    Beat the timer. The NEXT sign previews the following box. Three misses end the shift. Start with the circle!
+    <button id="skip">Skip tutorial</button>
+  </section>
+  <dialog aria-labelledby="instructions">
+    <h2 id="instructions">How to dispatch</h2>
+    <p>Watch the box on the middle belt. Tap its matching symbol or press 1 (circle), 2 (triangle) or 3 (star) before the timer drains. NEXT previews the following parcel.</p>
+    <p>Wrong or late deliveries break your combo and cost a heart. Three misses end your shift. Earn 10 more points per match up to 100. Belts speed up every five deliveries to level 10.</p>
+    <p>P pauses or resumes. Restart clears the shift. Your best stays on this browser for the current player.</p>
+    <form method="dialog"><button>Close help</button></form>
+  </dialog>
+  <footer><a href="../../retro-player-profile.html">Player profile</a> · <a href="../../retro-leaderboards.html">Hub standings</a></footer>
+</main>
+</body>
+</html>

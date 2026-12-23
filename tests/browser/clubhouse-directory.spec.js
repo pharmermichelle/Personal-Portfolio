@@ -5,12 +5,12 @@ test('clubhouse directory fits, filters, shares favorites and returns from a gam
   test.setTimeout(60000);
   await page.goto(floor);
   const menu=page.locator('#games');
-  await expect(menu).toContainText('37');
+  await expect(menu).toContainText('38');
   await menu.click();
   const cards=page.locator('#game-list [data-game]');
-  await expect(cards).toHaveCount(37);
+  await expect(cards).toHaveCount(38);
   const games=await page.evaluate(()=>window.RetroGameCatalog);
-  expect(new Set(games.map(g=>g.href)).size).toBe(37);
+  expect(new Set(games.map(g=>g.href)).size).toBe(38);
   expect(await cards.evaluateAll(nodes=>nodes.map(el=>el.dataset.game).sort())).toEqual(games.map(g=>g.id).sort());
   const daily=await page.evaluate(()=>RetroDailySpotlight.pick(RetroGameCatalog).game.title);
   await expect(page.locator('#daily-pick')).toContainText(daily);
@@ -79,7 +79,7 @@ test('all directory-only previews launch the exact catalog URL',async({page,base
   await page.route('**/minigame/**',route=>route.fulfill({status:204}));
   const games=await page.evaluate(()=>RetroGameCatalog.filter(g=>
     document.querySelector('[data-game="'+g.id+'"] small').textContent==='Preview game'));
-  expect(games).toHaveLength(18);
+  expect(games).toHaveLength(19);
   for(const game of games){
     await page.locator('[data-game="'+game.id+'"]').click();
     await expect(page.locator('#game-title')).toHaveText(game.title);
