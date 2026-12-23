@@ -12,7 +12,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="style.css?v=20261119-moon-sync-1" />
+    <link rel="preload" href="main.js?v=branch-1" as="script">
+    <link rel="stylesheet" href="style.css?v=branch-1" />
     <style>
       .daily-progression{margin-top:12px;padding:12px;border:1px solid currentColor;border-radius:12px}
       .daily-progression dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
@@ -48,29 +49,64 @@
   </style>
 </head>
   <body>
+    <div data-retro-arcade-header-slot aria-hidden="true"></div>
     <main class="page-shell">
-      <header class="game-header">
-        <div class="header-deco" aria-hidden="true">
-          <span class="star star-a">✧</span><span class="star star-b">✦</span>
-          <picture style="display:contents"><source type="image/webp" srcset="assets/moon.webp"><img src="assets/moon.png" id="moon" alt="" /></picture>
+      <header class="game-header" data-arcade-gameplay>
+        <div class="brand"><picture style="display:contents"><source type="image/webp" srcset="assets/moon.webp"><img src="assets/moon.png" id="moon" fetchpriority="low" style="aspect-ratio:223/254" alt="" /></picture><h1>Acorn <em>Ascent</em></h1></div>
+        <div class="actions">
+          <button id="help-btn" aria-haspopup="dialog">Help</button>
+          <button id="pause-btn" aria-haspopup="dialog">Pause</button>
+          <button id="restart-button" aria-haspopup="dialog">Restart</button>
         </div>
-        <p class="eyebrow"><span aria-hidden="true">✦</span> A COZY PUZZLE ADVENTURE</p>
-        <h1>Acorn <em>Ascent</em></h1>
-        <p class="tagline">One little chipmunk. One very tall tree. Ten branches to climb.</p>
-        <div class="progress-steps" id="progress-steps" aria-label="Climb progress"></div>
       </header>
-
-      <section class="hud-card" id="hud" aria-label="Game status" data-arcade-gameplay="">
-        <div class="hud-stat"><span class="stat-label">BRANCH</span><strong><span id="level">1</span><span class="stat-sub"> / 10</span></strong></div>
-        <div class="hud-stat"><span class="stat-label">ACORNS COLLECTED</span><strong class="acorn-stat"><picture style="display:contents"><source type="image/webp" srcset="assets/acorn.webp"><img src="assets/acorn.png" id="acorn" alt="" /></picture><span id="acorns">0</span></strong></div>
-        <div class="hud-stat"><span class="stat-label">PIECES PLACED</span><strong id="pieces-count">0 / 3</strong></div>
-        <button type="button" class="restart-button" id="restart-button">↺ Restart branch</button>
-      </section>
       <!-- Save hooks remain available when a conflict requires player action. -->
       <div class="acorn-save-status" hidden role="status" aria-live="polite" data-arcade-gameplay="">
         <span id="save-status">Guest • saved on this device</span>
         <button type="button" id="save-options" hidden>Sync Options</button>
       </div>
+
+
+      <section class="game-stage" aria-label="Puzzle game" data-arcade-gameplay>
+        <div id="hud">
+          <picture style="display:contents"><source type="image/webp" srcset="assets/chip.webp"><img src="assets/chip.png" id="chip" fetchpriority="low" style="aspect-ratio:348/384" alt="Chip the chipmunk" /></picture>
+          <div class="branch">
+            <div class="eyebrow">Branch <span id="level">1</span> / 10 <span id="difficulty"></span></div>
+            <h2 id="board-title">The First Branch</h2>
+            <div id="progress-steps" aria-hidden="true"></div>
+          </div>
+          <div class="acorn-stat"><picture style="display:contents"><source type="image/webp" srcset="assets/acorn.webp"><img src="assets/acorn.png" id="acorn" fetchpriority="low" style="aspect-ratio:128/128" alt="" /></picture><strong id="acorns">0</strong> <span>Acorns</span></div>
+        </div>
+        <div id="lesson">
+          <p id="lesson-text" aria-live="polite">1 / 3 · Fill every square. Tap a numbered piece, then tap where its center should land. You can also drag it onto the board.</p>
+          <button id="lesson-skip">Skip</button><button id="lesson-next">Next</button>
+        </div>
+        <script>
+          try {
+            if (localStorage.getItem("acorn-ascent-guide-v1")) document.getElementById("lesson").hidden = true;
+          } catch {}
+        </script>
+        <div id="game-wrapper">
+            <div class="board-frame">
+              <canvas id="gameCanvas" width="480" height="480" aria-label="Square tiling puzzle board. Drag or tap the pieces to fill every square." tabindex="0" aria-describedby="board-keys"></canvas>
+            </div>
+
+          <aside id="sidebar" aria-label="Puzzle pieces and controls">
+            <div class="tray-top"><h2>Pieces</h2><span><strong id="pieces-count"></strong> placed</span></div>
+            <div id="pieces-panel"></div>
+            <p class="game-message" id="game-message" role="status" aria-live="polite"></p>
+            <div class="board-tools" aria-label="Puzzle controls">
+              <button id="rotate-btn" type="button" title="Rotate selected piece clockwise (R)">Rotate</button>
+              <button id="undo-btn" type="button" title="Undo last placement">Undo</button>
+              <button id="hint-btn" type="button" title="One free hint per branch. Further hints come from optional rewarded ads, or are free when an ad is unavailable."><span id="hint-action">✧ Free Hint</span> <span id="hint-count">1</span></button>
+              <button id="cancel-btn" type="button" title="Unselect current piece">Cancel</button>
+            </div>
+            <button id="hint-ad-btn" type="button" hidden disabled style="width:100%;min-height:52px;margin:10px 0 12px;padding:10px 14px;border:2px solid #b8d69e;border-radius:12px;background:#345540;color:#fff5cf;font:800 17px/1.35 system-ui,sans-serif;">Free Extra Hint (No Ad Available)</button>
+
+          </aside>
+        </div>
+      </section>
+      <p id="board-keys" class="visually-hidden">Select a piece, then use arrow keys and Enter on the board. R rotates from branch three. Escape cancels.</p>
+      <p class="hint-reward-note" style="font:600 15px/1.45 system-ui,sans-serif;color:#b9dbc5;margin:6px 0 0;">Your first hint is free. For more hints, you can choose a rewarded ad when one is available; if no ad can be shown, the extra hint is free. Skipped ads don't grant hints.</p>
 
       <section aria-label="Acorn Ascent rewards" style="padding:12px 16px;margin:0 0 14px;border:2px solid #92b58d;border-radius:12px;background:#213a2d;color:#fff6df;font:700 16px/1.5 system-ui,sans-serif">
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
@@ -80,59 +116,31 @@
         <p id="reward-status" role="status" aria-live="polite" style="margin:8px 0 0">Sign in before playing to earn account XP. 110 XP available across 10 branches.</p>
         <p id="acorn-prize-notice" hidden style="margin:8px 0 0;color:#ffed91"></p>
       </section>
-      <section class="instructions-card" aria-labelledby="instructions-heading">
-        <div>
-          <p class="eyebrow">HOW TO PLAY</p>
-          <h2 id="instructions-heading">Fit the pieces. Climb the oak.</h2>
-        </div>
-        <p><strong>Drag</strong> a piece onto the bark puzzle, or <strong>tap</strong> a piece and then tap the board. Rotate pieces as you climb higher. Fill every square to reach the next branch.</p>
-      </section>
-
-      <section class="game-stage" aria-label="Puzzle game" data-arcade-gameplay="">
-        <div id="game-wrapper">
-          <aside class="climb-rail" aria-label="Chip's climb progress">
-            <p class="rail-title">CHIP'S CLIMB</p>
-            <div class="climb-track" id="climb-track">
-              <div class="climb-line"></div><div class="climb-fill" id="climb-fill"></div>
-              <span class="branch-mark mark-one">✦</span><span class="branch-mark mark-two">✦</span><span class="branch-mark mark-three">✦</span>
-              <picture style="display:contents"><source type="image/webp" srcset="assets/chip.webp"><img src="assets/chip.png" id="chip" alt="Chip the chipmunk" /></picture>
-            </div>
-            <p class="rail-level">Branch <span id="rail-level">1</span> of 10</p>
-          </aside>
-
-          <div class="board-column">
-            <div class="board-heading"><div><p class="eyebrow">THE OAK'S HOLLOW</p><h2 id="board-title">The First Branch</h2></div><span class="difficulty" id="difficulty">EASY</span></div>
-            <div class="board-frame">
-              <canvas id="gameCanvas" width="480" height="480" aria-label="Square tiling puzzle board. Drag or tap the pieces to fill every square." tabindex="0"></canvas>
-            </div>
-            <div class="board-tools" aria-label="Puzzle controls">
-              <button id="rotate-btn" type="button" title="Rotate selected piece clockwise (R)">↻ Rotate <span class="key-hint">R</span></button>
-              <button id="undo-btn" type="button" title="Undo last placement">↶ Undo</button>
-              <button id="hint-btn" type="button" title="One free hint per branch. Further hints come from optional rewarded ads, or are free when an ad is unavailable."><span id="hint-action">✧ Free Hint</span> <span id="hint-count">1</span></button>
-              <button id="cancel-btn" type="button" title="Unselect current piece">✕ Cancel</button>
-            </div>
-            <button id="hint-ad-btn" type="button" hidden disabled style="width:100%;min-height:52px;margin:10px 0 12px;padding:10px 14px;border:2px solid #b8d69e;border-radius:12px;background:#345540;color:#fff5cf;font:800 17px/1.35 system-ui,sans-serif;">Free Extra Hint (No Ad Available)</button>
-            <p class="game-message" id="game-message" role="status" aria-live="polite">Choose a piece to begin.</p>
-            <p class="hint-reward-note" style="font:600 15px/1.45 system-ui,sans-serif;color:#b9dbc5;margin:6px 0 0;">Your first hint is free. For more hints, you can choose a rewarded ad when one is available; if no ad can be shown, the extra hint is free. Skipped ads don't grant hints.</p>
-          </div>
-
-          <aside id="sidebar" aria-label="Puzzle pieces">
-            <div class="tray-top"><div><p class="eyebrow">YOUR PIECES</p><h2>Forest shapes</h2></div><span id="pieces-remaining">3 left</span></div>
-            <p class="tray-hint">Drag onto the board, or tap to select.</p>
-            <div id="pieces-panel"></div>
-            <div class="tray-foot"><span aria-hidden="true">🌿</span> The higher you climb, the trickier the shapes.</div>
-          </aside>
-        </div>
-      </section>
 
       <!-- One in-page ad only, well separated from game controls. Auto ads are managed in AdSense. -->
       <section class="ad-section" aria-label="Advertisement" data-arcade-display-ad="">
         <p class="ad-label">Advertisement</p>
         <ins class="adsbygoogle retro-compact-ad-unit" style="display:block" data-ad-client="ca-pub-9258275639543826" data-ad-slot="4366267404"></ins>
       </section>
-      <footer class="site-footer">A little climb goes a long way. <a href="../../index.html">← Back to games</a></footer>
+      <footer class="site-footer">A little climb goes a long way. <a href="../../retro-game-hub.html">← Back to games</a></footer>
     </main>
 
+    <dialog id="break" aria-labelledby="break-title">
+      <h2 id="break-title"></h2>
+      <div id="guide" hidden>
+        <ol id="steps">
+          <li>Fill every square. Tap a numbered piece, then tap where its center should land. You can also drag it onto the board.</li>
+          <li>Tap a placed piece to move it. Cancel puts it back. Undo reverses the last placement.</li>
+          <li>Rotate turns a piece clockwise from branch 3. A free hint outlines one piece’s home in gold.</li>
+        </ol>
+        <p>Tab to a piece and press Enter. Move with the arrows and press Enter to place or pick up. R rotates, Escape cancels and P pauses.</p>
+      </div>
+      <p id="break-copy"></p>
+      <div class="actions">
+        <button id="resume-btn" autofocus>Resume</button>
+        <button id="confirm-restart" hidden>Restart branch</button>
+      </div>
+    </dialog>
     <div id="drag-preview" aria-hidden="true"></div>
     <div id="final-screen" hidden data-arcade-gameplay="">
       <div class="final-card">
@@ -156,6 +164,6 @@
     <script src="../../retro-rewarded-ads.js?v=20261118-2"></script>
     <script src="../../retro-save-service.js?v=20261127-auth-transition"></script>
     <script src="../../retro-rewards.js?v=20261118-1"></script>
-    <script src="main.js?v=acorn-progression-1"></script>
+    <script src="main.js?v=branch-1"></script>
   </body>
 </html>
