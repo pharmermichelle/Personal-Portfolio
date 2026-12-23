@@ -7,10 +7,10 @@ window.createIdentity = (games,studio,cards) => {
   const option = (select, text, value = text) => $(select).add(new Option(text,value));
   const node = (tag,text) => Object.assign(document.createElement(tag),{textContent:text});
   const steps = [
-    ['Choose your hero','Meet the cast in Character Creator. Preview any character before saving it.'],
-    ['Dress for the quest','Try a look in the wardrobe. Locked gear stays locked until your account earns it.'],
+    ['Choose your hero','Choose Character in Avatar Studio to meet the cast. Preview any character before saving it.'],
+    ['Dress for the quest','Use Outfits for free looks and Gear for account rewards.'],
     ['Collect your crests','Earn official badges in supported games. Sealed challenges await verification.'],
-    ['Follow your progress','Your level comes from account XP. Check Scores for recorded games and personal bests.'],
+    ['Follow your progress','Your level comes from account XP. Open My Stats for game records and personal bests.'],
     ['Build a Trophy Room','Filter your collection, pick a title and feature up to six earned badges.'],
     ['Make a player card','Choose the details you want on your card. Sharing an image never publishes your profile.'],
     ['Keep control','Profiles are private by default. Public profiles are unavailable. Leaderboard participation is a separate choice.']
@@ -34,7 +34,7 @@ window.createIdentity = (games,studio,cards) => {
     prefs.seen=true;
     persist();
     $('guide').close();
-    $('replay-guide').focus({preventScroll:true});
+    ($('replay-guide').getClientRects().length?$('replay-guide'):$('hq-title')).focus({preventScroll:true});
   }
   $('tour-skip').onclick=finish;
   $('guide').oncancel=e=>{e.preventDefault();finish();};
@@ -132,6 +132,7 @@ window.createIdentity = (games,studio,cards) => {
     persist();
     const b=fresh[0], view=node('button','View in Trophy Room');
     view.onclick=()=>{
+      location.hash='trophy-room';
       showMode('recent');
       $('unlock-news').replaceChildren();
     };
@@ -145,7 +146,7 @@ window.createIdentity = (games,studio,cards) => {
     overview();
     const pins=featured();
     $('pins').replaceChildren(...pins.map(b=>node('span',b.glyph+' '+b.name)));
-    if(!pins.length) $('pins').textContent='Feature up to six earned crests here.';
+    if(!pins.length) $('pins').textContent='Choose up to six in the Trophy Room.';
     $('vault-title').replaceChildren();
     option('vault-title','Arcade Adventurer','');
     for(const b of titled()) option('vault-title',reward(b),b.id);
