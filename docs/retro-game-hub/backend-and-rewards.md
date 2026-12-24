@@ -1,5 +1,7 @@
 # Backend, XP, and security
 
+See the [38-game XP integrity matrix](xp-integrity.md) for current fixture coverage and remaining release checks.
+
 Baseline reviewed: `main` at `f804a0a6` (November 26, 2026). Status here is based on repository source and migration history. The November 22 [RLS audit](SPRINT_A_RLS_AUDIT_2026-11-22.md) and November 23 [release notes](RELEASE_2026-11-23_MOBILE_WARDROBE_THANKSGIVING_LEADERBOARDS.md) record earlier live checks. Treat those as dated evidence. Current live schema, account behavior, data, and deployment were outside this audit.
 
 ## Account data and feature status
@@ -13,7 +15,7 @@ Baseline reviewed: `main` at `f804a0a6` (November 26, 2026). Status here is base
 | Leaderboards | [Leaderboard UI](../../retro-leaderboards.js) reads the opt-in preferences and calls `arcade_leaderboard`. Checked-in SQL returns an alias and bounded metrics for overall/per-game XP and time, per-game eligible level, and Snake survival. It labels timing-based proof. | Partial. Treat standings as metric-specific. Full verified score competition and game-specific coverage are unverified. Test opt-out and anonymous visibility, and check the query plan on representative staging data. |
 | Avatars and cosmetics | Avatar UI, inventory and equipped cosmetics, owner-scoped equip policies, and server-triggered wardrobe grants are checked in. | Implemented for listed rewards. Test ownership, slot compatibility, reload, and rendering on another device. |
 
-The checked-in migrations are incremental and reference existing tables such as `profiles`, `game_saves`, and `earned_badges` without a reproducible base schema. The Classic reward RPCs also lack checked-in definitions. The archived Cut the Cheese and catalog claim migrations omit a statement terminator before their privilege statements. Validate migration replay on a disposable database once the baseline is recovered. Recover the authoritative schema and function definitions into a reviewed, sanitized development baseline before running local integration tests or proposing reward migrations.
+The checked-in migrations are incremental and reference existing tables such as `profiles`, `game_saves`, and `earned_badges` without a reproducible base schema. The [isolated SQL tests](../../tests/xp-integrity.cjs) exercise selected reward functions on synthetic supporting tables. Validate migration replay on a disposable database once the baseline is recovered. Recover the authoritative schema and function definitions into a reviewed, sanitized development baseline before running local integration tests or proposing reward migrations.
 
 The onboarding branch adds account-epoch guards to the five pilot games and makes Sync Options preserve pending saves when the cloud read fails. Local regression checks cover those cases. Cross-device staging checks remain pending.
 
@@ -31,10 +33,11 @@ The server ledger is the source for account XP. Client storage, cloud-save paylo
 | Brick Blitz | First clear through level 12. Starts at 3 XP, increases by 1 per level, caps at 12 XP, with a 12-second minimum. | Catalog and timed claim SQL. |
 | Grass Snake | First attempt can earn milestones from 10 seconds. Later attempts must reach at least 60 seconds and exceed the account best in 10-second steps. Each new eligible step grants 1 XP. | Checkpoint SQL, row locks, unique lifetime milestones. This rule uses the lifetime record. |
 | Neon Pong | Completed matches grant +1 at three points, +1 at five points, +3 for a win, and +1 for improving the lifetime rally best. One grant per eligible event per attempt. | Match claim SQL (timed). |
-| Heads or Tails | Client promises 2 XP for the first complete 10-flip game per UTC day and 1 XP per point above the daily best on later games. Account flips and completion go through `retro_coin_daily_xp`. | Client contract only. Server sequencing, day rollover, reward persistence, and concurrent claims require verification. |
-| Backyard Cornhole | Client uses server-reported point and placement XP, match eligibility for the UTC day, and wearable unlocks. | Client contract only. Recover the Cornhole start/throw/resume RPC definitions to verify stage dedupe, replays, resume, and exact amounts. |
-| Other 12 Classics | Client promises 2 XP for the first completion each UTC day after the minimum play time. Score does not change the completion payout. | Client contract only for `retro_classic_daily_xp`. |
-| Remaining catalog games | Disabled or pending verifier in checked-in catalog. | No active reward verifier established by this audit. |
+| Heads or Tails | 2 XP for ten flips once daily, then 1 per point above the prior daily best. | `retro_coin_daily_xp`, migration 20261126141935. |
+| Backyard Cornhole | Net points on eligible daily matches and incremental placement bonuses. | `cornhole_xp_throw`, migration 20261126021925. |
+| Simon Says | 2 at round ten, then 1 for each new daily round through 40. | `retro_simon_progress`, migration 20261129034809. |
+| Other 11 Classics | 2 XP on first completion each UTC day after ten seconds. | `retro_classic_daily_xp`, migration 20261129034809. |
+| Remaining 16 games | Eleven pending verifiers and five without identified earning paths. | No account reward enabled by GH-189. |
 
 Overall account level is `floor(sqrt(total_xp / 50)) + 1`. Inventory shirts are granted from ledger-derived levels 2–50. The seasonal presence path has its own event rules and should remain independent of XP.
 

@@ -54,7 +54,14 @@
    if(!identity||requested!==level)return;
    if(active===level&&beginTask)return beginTask;
    active=level;
-   beginTask=rewards.begin(level);
+   // RetroRewards coalesces concurrent starts even for different levels.
+   // Publish the queued task immediately so a quick clear awaits its own start.
+   const previous=beginTask;
+   const owner=identity;
+   beginTask=(async()=>{
+     if(previous)await previous;
+     if(identity===owner&&active===level&&requested===level)return rewards.begin(level);
+   })();
    return beginTask;
  }
  async function complete(level){

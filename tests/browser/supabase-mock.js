@@ -113,6 +113,9 @@
             },
             then(resolve, reject) {
               let rows = table === 'game_saves' ? [] : data[table];
+              if (table === 'xp_ledger' && localStorage.getItem('retro-test-ledger')) {
+                rows = JSON.parse(localStorage.getItem('retro-test-ledger'));
+              }
               const ledgerSize = Number(localStorage.getItem('retro-test-ledger-size'));
               if (table === 'xp_ledger' && ledgerSize > 0) {
                 rows = Array.from({length: ledgerSize}, (_, i) => ({
