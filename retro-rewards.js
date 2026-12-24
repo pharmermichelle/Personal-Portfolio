@@ -12,10 +12,10 @@
   }
   static key(user,game) {return "retro:reward-pending:"+user+":"+game+":v1";}
   async request(action,body) {
-   const client=this.client;
+   const client=this.client,epoch=this.epoch;
    if(!client)throw new Error("Account service unavailable");
    const {data:{session}}=await client.auth.getSession();
-   if(!session||session.user.id!==this.userId)throw new Error("Sign in to earn account XP");
+   if(epoch!==this.epoch||!session||session.user.id!==this.userId)throw new Error("Sign in to earn account XP");
    const res=await fetch(endpoint,{method:"POST",headers:{
     authorization:"Bearer "+session.access_token,
     apikey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4ZW1vdGdyb2tsY2pzYnVuc3BnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczMjcyMjgsImV4cCI6MjA5MjkwMzIyOH0.3129v6Uc_XFv-XPfJv99jlQ9mYTuj492hM07TZdpnDo",
@@ -32,9 +32,14 @@
    if(id)void this.retryPending();
   }
   async begin(level) {
-   if(!this.userId||this.active===level&&this.attempt)return;
+   if(!this.userId)return;
    const epoch=this.epoch;
-   if(this.starting)return this.starting;
+   // Wait for a different level's request, then recheck identity and level.
+   while(this.starting){
+    await this.starting;
+    if(epoch!==this.epoch)return;
+   }
+   if(this.active===level&&this.attempt)return;
    this.starting=(async()=>{
     try{
      const result=await this.request("start",{level});
@@ -46,14 +51,26 @@
    })();
    return this.starting;
   }
+  clearReceipt(id,claim) {
+   // A delayed response can arrive after another clear (including in another tab).
+   const key=Rewards.key(id,this.gameId);
+   try{
+    const saved=JSON.parse(localStorage.getItem(key)||"null");
+    if(saved?.attempt_id===claim.attempt_id)localStorage.removeItem(key);
+   }catch(_){}
+  }
   async completed(level,placements) {
    if(!this.userId)return {type:"guest"};
-   if(this.starting)await this.starting;
+   const epoch=this.epoch;
+   while(this.starting){
+    await this.starting;
+    if(epoch!==this.epoch)return {type:"unverified"};
+   }
    if(this.active!==level||!this.attempt) {
     this.onError("No verified challenge started for this branch. Progress saved, but XP not awarded.");
     return {type:"unverified"};
    }
-   const attempt=this.attempt,id=this.userId,epoch=this.epoch;
+   const attempt=this.attempt,id=this.userId;
    this.attempt=null;this.active=null;
    const claim={level,attempt_id:attempt,placements};
    this.pending=claim;
@@ -61,15 +78,15 @@
    try {
     const result=await this.request("complete",claim);
     if(epoch!==this.epoch)return result;
-    this.pending=null;
-    try{localStorage.removeItem(Rewards.key(id,this.gameId));}catch(_){}
+    if(this.pending===claim)this.pending=null;
+    this.clearReceipt(id,claim);
     this.onUpdate({type:"award",level,...result});
     return result;
    }catch(e){
     if(epoch===this.epoch){
      if(e.status===409||e.status===422||e.status===400){
-      this.pending=null;
-      try{localStorage.removeItem(Rewards.key(id,this.gameId));}catch(_){}
+      if(this.pending===claim)this.pending=null;
+      this.clearReceipt(id,claim);
      }
      this.onError("Branch saved. XP "+(this.pending?"awaiting connection":"requires a fresh verified play")+".");
     }
@@ -85,12 +102,12 @@
    try{
     const result=await this.request("complete",pending);
     if(epoch!==this.epoch)return;
-    localStorage.removeItem(Rewards.key(id,this.gameId));
+    this.clearReceipt(id,pending);
     this.onUpdate({type:"award",level:pending.level,...result,restored:true});
    }catch(e){
     if(epoch!==this.epoch)return;
     if(e.status===409||e.status===422||e.status===400){
-     try{localStorage.removeItem(Rewards.key(id,this.gameId));}catch(_){}
+     this.clearReceipt(id,pending);
     }
    }
   }
