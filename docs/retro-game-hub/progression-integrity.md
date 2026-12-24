@@ -1,6 +1,14 @@
 # GH-189 · XP and progression integrity
 
-Based on main `8d67c5b` (v1.10.0). Candidate v1.10.1. No open PRs appeared in the initial GitHub search. All new evidence comes from isolated fixtures.
+Based on main `8d67c5b` (v1.10.0). Candidate v1.10.1. GitHub search returned no matches before editing. Direct enumeration after opening #219 identified 28 earlier open PRs. All new evidence comes from isolated fixtures.
+
+## Open PR coordination
+
+Reviewed the 28 titles and file lists, then checked descriptions for relevant integrations. Results apply to main alone.
+
+- Reconcile the Hub release label and Acorn script version with #218 (candidate v1.11.0). Check Hub shell changes in #212, #177, #163, #162 and #150 before merging.
+- Preserve both sets of changes when resolving overlapping game HTML in #193, #161, #160, #155, #146 and #43. Check the shared reward client against #39 and browser mocks against #114 and #55.
+- Keep pending proof, history and reward work in #193, #182, #148, #147, #114, #85, #55, #43 and #42 separate from current eligibility. GH-154 remains open. No other branch was integrated.
 
 ## Findings
 
