@@ -50,3 +50,19 @@ For daily personal-best rewards, compute the award in a transaction from the ser
 - Derive identity server-side from authenticated context. Keep reward writes in narrow server-controlled operations. Review RPC privileges, fixed search paths, input bounds, and transaction behavior. Use explicitly scoped caller permissions and minimal output for public metrics.
 - Preserve player data, ledger entries, saves, and existing configuration. Test additive schema changes against representative sanitized staging data. Production data changes and migrations require explicit owner approval.
 - Recover the missing baseline first. Then verify auth redirects and recovery, save revision conflicts, reward dedupe, public opt-in behavior, and query plans. Use [historical cloud-save QA notes](SPRINT_B_CLOUD_SAVES_SHARING_2026-11-22.md) for the original pilot scenarios.
+
+## GH-189 Phase 2A · Five games without a confirmed award path
+
+All five routes pass a game ID to the shared header. That enables account display, but the header does not issue game rewards. None has a matching enabled rule, a branch in [retro-rewards](../../supabase/functions/retro-rewards/index.ts), or membership in the [daily completion allowlist](../../supabase/migrations/20261129034809_simon_daily_progression.sql). No dedicated claim was found. The historical zero counts alone would not establish this gap.
+
+The following options require owner approval of eligibility, verification strength, repeat limits and payout. No policy or code is enabled here.
+
+| Game | Current terminal state | Proposed integration |
+|---|---|---|
+| Solitaire | [render](../../minigame/solitaire/game.js) checks 52 foundation cards and shows moves. Redrawing is repeatable. | Start on the first legal move. Use a server-issued deal and replay legal moves including undo and stock recycling. Settle once upon verified completion, outside render. |
+| FreeCell | [finished](../../minigame/freecell/rules.js) checks four full foundations. The client displays the win and history length. | Reuse a deal-bound claim with FreeCell-specific move and capacity validation. Account for undo. Abandon the old attempt on redeal. |
+| Snowbound Sprint | [snow.js](../../minigame/snowbound/snow.js) writes a device distance best on run end. | Use the Snake attempt pattern with active-time validation, a reproducible slope and validated movement. Settle approved distance milestones only after a terminal run. Exclude pauses and resets. |
+| Plinko | [land](../../minigame/plinko/game.js) updates a local best after each drop, including partial boards. | Follow Coin's ordered server-run pattern. Bind each release to its sequence and authoritative outcome. Require all five landings before a completion claim. Never reward the stored best. |
+| Neon Dispatch | [game.js](../../minigame/neon-dispatch/game.js) saves a player-keyed browser best during the run. Lives exhausted ends play. | Follow Simon's issued sequence model. Check timed station choices and misses on the server, derive lives and score, then settle once at game over. |
+
+For all proposals, keep guest play local and never import prior scores as XP. Bind attempts to the authenticated owner and game. Use a transactional claim with a stable source reference and the existing ledger uniqueness constraint. Reuse the same receipt on retry. If a daily limit is approved, enforce it across attempts by UTC day. Refresh the header and HQ from confirmed ledger data. Do not substitute generic level claims or client-only completion flags for missing verification.

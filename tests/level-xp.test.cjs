@@ -30,6 +30,8 @@ for (const gameId of ['brick-blitz','fallen-grid','hockey-gear-rush','rink-putt'
     const xp = window.RetroLevelXP;
     const first = xp.begin(1);
     const second = xp.begin(2);
+    await new Promise(setImmediate);
+    assert.equal(requests[1]?.level, 2);
     release();
     await Promise.all([first,second]);
     await xp.complete(2);

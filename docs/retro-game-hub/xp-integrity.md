@@ -19,11 +19,11 @@ Each PASS covers the fixture described below. No row certifies production. FAIL 
 | [Cut the Cheese](../../minigame/Cut-the-Cheese/index.html) | claim_cheese_level · first clears 1,10,11,200, min(25,4+2L) | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
 | [Grass Snake: Bug Hunt](../../minigame/grass-snake/index.html) | claim_snake_checkpoint · first run 20s, two milestones | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
 | [Neon Pong](../../minigame/neon-pong/index.html) | claim_pong_match · 7–4 win with new rally record, 6 | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
-| [Brick Blitz](../../minigame/brick-blitz/index.html) | Level · 12 levels, 3/+1/12 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
-| [Fallen Grid](../../minigame/Tide-Tetris/index.html) | Level · 30 sectors, 4/+1/18 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
+| [Brick Blitz](../../minigame/brick-blitz/index.html) | Level · 12 levels, 3/+1/12 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Fallen Grid](../../minigame/Tide-Tetris/index.html) | Level · 30 sectors, 4/+1/18 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Revive Nature](../../minigame/Revive-nature/revive-index.html) | Disabled · pending verifier | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
 | [Rink Putt](../../minigame/hockey_shooter/index.html) | Level · 10 goals, 5/+1/15 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Hockey Gear Rush](../../minigame/hockey-gear-rush/index.html) | Level · 15 Rush rooms, unassisted ≥6s, 5/+2/15 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
+| [Hockey Gear Rush](../../minigame/hockey-gear-rush/index.html) | Level · 15 Rush rooms, unassisted ≥6s, 5/+2/15 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED |
 | [Survive 2026](../../minigame/survive-2026/index.html) | Disabled · pending verifier | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
 | [Acorn Ascent](../../minigame/acorn-ascent/index.html) | claim_verified_level · v2 first clears 1–10, 2 × level | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Bugged Out!](../../minigame/bugged-out/index.html) | Disabled · pending verifier | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
@@ -47,18 +47,18 @@ Each PASS covers the fixture described below. No row certifies production. FAIL 
 | [Higher or Lower](../../minigame/retro-classics/index.html?game=cards) | Daily · 10 guesses | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
 | [Rock Paper Scissors](../../minigame/retro-classics/index.html?game=rps) | Daily · 10 throws | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
 | [Tic-Tac-Toe](../../minigame/retro-classics/index.html?game=ttt) | Daily · 5 boards | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
-| [Solitaire](../../minigame/solitaire/index.html) | No award hook found | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
-| [FreeCell](../../minigame/freecell/index.html) | No award hook found | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
-| [Snowbound Sprint](../../minigame/snowbound/index.html) | No award hook found | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
-| [Plinko](../../minigame/plinko/index.html) | No award hook found | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
-| [Neon Dispatch](../../minigame/neon-dispatch/index.html) | No award hook found | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
+| [Solitaire](../../minigame/solitaire/index.html) | [No award hook](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
+| [FreeCell](../../minigame/freecell/index.html) | [No award hook](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
+| [Snowbound Sprint](../../minigame/snowbound/index.html) | [No award hook](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
+| [Plinko](../../minigame/plinko/index.html) | [No award hook](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
+| [Neon Dispatch](../../minigame/neon-dispatch/index.html) | [No award hook](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
 | [Backyard Cornhole](../../minigame/retro-classics/index.html?game=cornhole) | cornhole_xp_throw · first eligible end, 12 net points | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED |
 
 ## Evidence and reproduction
 
 - **Daily** uses `add` or `finishSingle` → `completeReward` in [Classics](../../minigame/retro-classics/index.html) → `retro_classic_daily_xp` in migration 20261129034809. Each of 11 games returned start-required, then too-soon, then 2 XP after the ten-second gate, then zero. No points were granted for starting alone.
 - **Level** uses [RetroLevelXP](../../retro-level-xp.js) → [RetroRewards](../../retro-rewards.js) → [Edge handler](../../supabase/functions/retro-rewards/index.ts) → `claim_catalog_level`. Numbers show base, step and cap. The SQL fixture covered every level, rejected redeemed attempts and gave zero for a second attempt on the same clear. Migrations 20261121185312, 20261122211700 and 20261123175457 supply the rules.
-- **Regression** — the client previously coalesced a new level start into the previous level's in-flight request. All four [adapter cases](../../tests/level-xp.test.cjs) failed before the change and passed after serialization. The [Rink browser case](../../tests/browser/level-checkpoints.spec.js) delays hole 1, skips it and triggers the hole 2 goal twice. Only one completion was sent. The header and HQ showed the mocked 6 XP on desktop and mobile. This does not establish why the historical snapshot was empty.
+- **Regression** — the client previously coalesced a new level start into the previous level's in-flight request. All four [adapter cases](../../tests/level-xp.test.cjs) failed before the change and passed after the initial fix. Phase 2A below supersedes the initial queue. The [Rink browser case](../../tests/browser/level-checkpoints.spec.js) delays hole 1, skips it and triggers the hole 2 goal twice. Only one completion was sent. The header and HQ showed the mocked 6 XP on desktop and mobile. This does not establish why the historical snapshot was empty.
 - The remaining seven active rows name the RPC exercised directly. Acorn checks the completion badge, Cheese samples the cap boundary, Snake checks a repeated live milestone and Pong checks one redeemed win. Coin uses a first run only. Simon submits every round twice. Cornhole uses four hole shots against deterministic CPU misses. Record improvements, later tournaments and placement bonuses need wider coverage.
 - The disabled rows use `pending_verifier` in migration 20261121185312. The five unmatched game directories lack a confirmed account award path. Keep device records separate. See [GH-154](https://michellew-team.atlassian.net/browse/GH-154) for the separate Inbox and Cake release gate.
 
@@ -81,7 +81,7 @@ The artwork check passed for 68 WebPs and 14 loaders. Save/auth passed 8 cases, 
 
 The [runtime harness](../../tools/performance/runtime.cjs) uses the catalog links and blocks external requests. Guest PASS covers a successful first control action at 390 × 844 with guest storage. Bugged Out and Ferret Life use desktop inputs in that harness. The [catalog tests](../../tests/browser/catalog.spec.js) also visited all 38 routes on both browser projects.
 
-Mobile PASS requires a gameplay interaction and a game-specific account display test on the mobile project. See [Coin](../../tests/browser/arcade.spec.js), [Simon](../../tests/browser/simon-progression.spec.js), [Memory](../../tests/browser/memory-progression.spec.js), [Acorn](../../tests/browser/acorn-progression.spec.js), [Rink](../../tests/browser/level-checkpoints.spec.js) and [Cornhole](../../tests/browser/cornhole-progression.spec.js). The Rink and Acorn tests trigger completion callbacks directly. Cornhole checks the confirmed account panel. Other games still need mobile reward confirmation even when their mobile controls and HQ cells passed.
+Mobile PASS requires a gameplay interaction and a game-specific account display test on the mobile project. See [level game fixtures](../../tests/browser/level-xp.spec.js), [Coin](../../tests/browser/arcade.spec.js), [Simon](../../tests/browser/simon-progression.spec.js), [Memory](../../tests/browser/memory-progression.spec.js), [Acorn](../../tests/browser/acorn-progression.spec.js), [Rink](../../tests/browser/level-checkpoints.spec.js) and [Cornhole](../../tests/browser/cornhole-progression.spec.js). The Rink and Acorn tests trigger completion callbacks directly. Cornhole checks the confirmed account panel. Other games still need mobile reward confirmation even when their mobile controls and HQ cells passed.
 
 Keep PASS is limited to the following sampled records in `tests/browser/*.spec.js`. No complete inventory migration or production reconciliation was performed.
 
@@ -95,3 +95,36 @@ Keep PASS is limited to the following sampled records in `tests/browser/*.spec.j
 The initial 458-case browser run started before the new specs were added. It passed 410, skipped 38 and failed 10. All ten passed with `--last-failed --workers=1` and unchanged assertions. The retries covered DayCurrent, Ferret Life, Plinko, two avatar exports on both projects and Simon guest play. The new cases passed separately in four project runs. This was not a clean single run.
 
 Guest actions passed on 34 routes initially. Five Dice, Cornhole and Survive 2026 passed in an isolated rerun. Rink Putt's current scoreboard clears legacy canvas hit targets. The harness now taps the visible Slapshot button and verifies its pressed state. It passed on mid and low profiles. Retain the existing release gates, including physical Android acceptance and full CI.
+
+## Phase 2A · PR #220
+
+All five hosted workflows passed at `44ce8baa22cabfeb3e44c67862f3e089a0702036`, including [regression](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/51606450538), [performance](https://github.com/pharmermichelle/Personal-Portfolio/actions/runs/51606450566), analytics, personal library and spotlight. Refer to the [PR checks](https://github.com/pharmermichelle/Personal-Portfolio/pull/220/checks) for subsequent commits.
+
+### Ten original local failures
+
+The same ten passed serially with unchanged assertions. No shared-account leakage or gameplay regression was demonstrated. CPU contention is plausible because the first run overlapped a throttled performance run. The logs cannot establish it as the sole cause.
+
+| Cases | Evidence from initial run | Disposition |
+|---|---|---|
+| DayCurrent desktop (1) | 30-second test deadline during reload at line 36 | Likely load-sensitive. No app change. |
+| Aurora Courier and Deep Sea Adventurer, both projects (4) | Avatar export cases at player-identity line 331 exceeded the 30-second test budget | Likely load-sensitive. No assertion or timeout change. |
+| Ferret chapter desktop and mobile touch routes (2) | Clock advanced past the target between reading browser time and pausing it | Test race. Install and pause before navigation. |
+| Plinko desktop landings and keyboard (2) | No hit after seven seconds or next round after five. Each frame advances at most 50 ms and launch velocity varies. | Timing and random trajectory sensitivity. A controlled four-second trial also missed a landing. Use fixed launch randomness and five seconds of simulated frames per release. |
+| Simon mobile guest (1) | Expected Watch carefully, already at Repeat the sequence | Transient state race. Freeze time before loading and drive existing sequence timers manually. |
+
+Focused two-worker reruns passed five Ferret/Simon cases and four Plinko cases across both profiles. One desktop case was skipped by the existing touch-only guard. The five whole-test timeouts retain their serial and hosted passing evidence.
+
+### Four affected games
+
+The initial queue delayed the current server start behind an abandoned request. Fallen Grid advanced again before that queue drained, invalidating the just-cleared sector on both browser projects. The adapter now starts a replacement immediately and ignores superseded responses. Same-level starts still coalesce. Minimum durations and server dedupe remain unchanged.
+
+[Adapter tests](../../tests/level-xp.test.cjs) passed 4/4. [Three page fixtures](../../tests/browser/level-xp.spec.js) and the [Rink skip fixture](../../tests/browser/level-checkpoints.spec.js) passed 8/8 across Chromium desktop and Pixel 7 emulation. Each checked one completion for the intended attempt and matching header and HQ values.
+
+| Game | Delayed start and qualifying action | Mock receipt using the existing rule |
+|---|---|---|
+| Brick Blitz | Hold level 3, start saved level 4, invoke its clear handler | 6 XP |
+| Fallen Grid | Hold sector 1, move and drop the final piece of a prepared sector 2 board, auto-advance | 5 XP |
+| Hockey Gear Rush | Hold room 2, start Rush room 1, wait past six seconds and select checklist items | 5 XP |
+| Rink Putt | Skip pending hole 1, invoke hole 2 goal twice | 6 XP |
+
+These tests use simulated starts, controlled game state and mock receipts. They do not verify deployed timing, physical devices or live account writes. The [five missing paths and proposed integrations](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) remain approval decisions.
