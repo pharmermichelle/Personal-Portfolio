@@ -548,7 +548,8 @@ function harvestPlant(index) {
   state.totalHarvests++;
   let milestoneBonus = 0;
 
-  if (!tile.restored) {
+  const firstRestoration = !tile.restored;
+  if (firstRestoration) {
     tile.restored = true;
     biomeState.restoredCount += 1;
     if (biomeState.restoredCount % 5 === 0) {
@@ -564,13 +565,12 @@ function harvestPlant(index) {
   tile.plant = null;
   tile.hydroDays = 0;
 
+  const completedNow = firstRestoration && biomeState.restoredCount === 25;
+  if (completedNow) state.money += 500;
   saveGame();
   renderEverything();
 
-  if (biomeState.restoredCount === 25) {
-    state.money += 500;
-    saveGame();
-    renderEverything();
+  if (completedNow) {
     openCompletionModal();
     return;
   }

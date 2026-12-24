@@ -15,19 +15,19 @@ Each PASS covers the fixture described below. No row certifies production. FAIL 
 
 | Game | Eligibility and evidence | History | Award | Math | Session | HQ | Duplicate | Abandon | Guest | Mobile | Keep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| [Claws vs. Paws](../../minigame/claws-vs-paws/index.html) | Disabled · pending verifier | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
+| [Claws vs. Paws](../../minigame/claws-vs-paws/index.html) | [Disabled · campaign proof](#phase-2c-batch-2) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
 | [Cut the Cheese](../../minigame/Cut-the-Cheese/index.html) | claim_cheese_level · first clears 1,10,11,200, min(25,4+2L) | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
 | [Grass Snake: Bug Hunt](../../minigame/grass-snake/index.html) | claim_snake_checkpoint · first run 20s, two milestones | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
 | [Neon Pong](../../minigame/neon-pong/index.html) | claim_pong_match · 7–4 win with new rally record, 6 | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
 | [Brick Blitz](../../minigame/brick-blitz/index.html) | Level · 12 levels, 3/+1/12 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Fallen Grid](../../minigame/Tide-Tetris/index.html) | Level · 30 sectors, 4/+1/18 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Revive Nature](../../minigame/Revive-nature/revive-index.html) | Disabled · pending verifier | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
+| [Revive Nature](../../minigame/Revive-nature/revive-index.html) | [Disabled · restoration proof](#phase-2c-batch-2) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
 | [Rink Putt](../../minigame/hockey_shooter/index.html) | Level · 10 goals, 5/+1/15 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Hockey Gear Rush](../../minigame/hockey-gear-rush/index.html) | Level · 15 Rush rooms, unassisted ≥6s, 5/+2/15 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED |
-| [Survive 2026](../../minigame/survive-2026/index.html) | Disabled · pending verifier | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
+| [Survive 2026](../../minigame/survive-2026/index.html) | [Disabled · survival proof](#phase-2c-batch-2) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
 | [Acorn Ascent](../../minigame/acorn-ascent/index.html) | claim_verified_level · v2 first clears 1–10, 2 × level | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Bugged Out!](../../minigame/bugged-out/index.html) | Disabled · pending verifier | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
-| [Coastline Cruiser](../../minigame/coastline-cruiser/cruiser.html) | Disabled · pending verifier | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
+| [Bugged Out!](../../minigame/bugged-out/index.html) | [Disabled · wave proof](#phase-2c-batch-2) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
+| [Coastline Cruiser](../../minigame/coastline-cruiser/cruiser.html) | [Disabled · traffic proof](#phase-2c-batch-2) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
 | [Lemon Pound Cake](../../minigame/pound_cake/index.html) | [12 XP daily · 100% display](#phase-2c-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Wizard's Mana Forge](../../minigame/clickgame.html) | [Disabled · mana replay and policy](#phase-2c-batch-1) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
 | [Whack-a-Bug](../../minigame/whackgame.html) | [Disabled · hit schedule and payout](#phase-2c-batch-1) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
@@ -172,3 +172,21 @@ Candidate v1.11.0 started from `a471f9b` with 27 award paths and 11 disabled row
 Run `node --test tests/batch-one.test.cjs tests/verified-runs.test.cjs tests/inbox-hero-checkpoint.test.cjs` and `npm run test:browser -- --workers=2 daily-runs pound-cake wizard-checkpoints garden-ferret-checkpoints ferret-chapter`. Whack account import and guest score isolation are in `arcade.spec.js`. Hosted CI results are tracked on [draft #220](https://github.com/pharmermichelle/Personal-Portfolio/pull/220). No live account or deployed gateway was exercised.
 
 Local results across unique cases were 44 browser passes and two expected desktop skips for touch-only Ferret tests. The initial run had 40 passes, two skips and four fixture failures. A paused clock blocked Whack header refresh on both profiles, and two mobile workers loaded the previous fixture without the rule catalog during a SQL edit. After resuming the clock and loading the complete catalog in fresh workers, all six cases in `daily-runs` passed. Inbox checkpoints, prior replay regressions, Batch 1 negative controls and Deno type checking passed.
+
+## Phase 2C Batch 2
+
+Candidate v1.11.0 continues from `1e0823d`. Coverage remains **29/38**. All five catalog rows have zero base and cap, disabled status and `pending_verifier`. No approved game-specific payout or trusted completion issuer was found. [Nine policy decisions](xp-policy-decisions.md) remain open. No XP rules changed.
+
+| Game | Evidence on desktop and Pixel 7 emulation | Why account XP remains blocked |
+|---|---|---|
+| [Claws vs. Paws](../../tests/browser/claws-campaign.spec.js) | Advance normal combat steps through a first win, retain coins and level after reload, repeat in practice with an unchanged save. | Optional cloud saves and campaign flags cannot prove a castle victory. Separate practice, bonus and campaign outcomes. |
+| [Revive Nature](../../tests/browser/revive-finale.spec.js) | With seeded mature plants, harvest 100 plots across four biomes. Verify every milestone and reload. Before the fix, a replanted crop worth 74 paid 574. Now only the first transition to 25 restored plots pays the 500 cash bonus, saved with the harvest. | Cash is local currency. Device maturity, ownership and restoration counters lack trusted provenance. No prior balance was reduced. Coordinate the overlapping bonus fix with [#155](https://github.com/pharmermichelle/Personal-Portfolio/pull/155), which supplied the campaign fixture patterns. |
+| [Survive 2026](../../tests/browser/batch-two.spec.js) | Start from the UI, advance seeded simulation through death, replay and reload. Best score and survival duration persist. | Final device records do not prove active survival, effects or an unassisted run. |
+| [Bugged Out!](../../tests/browser/bugged-out-campaign.spec.js) | Lose without defenses, retry, place four towers and earn a persisted wave 2 checkpoint. | The original premature-spawn concern is addressed locally by checking pending spawns and live bugs. A build checkpoint cannot certify the wave or boss outcome to the server. |
+| [Coastline Cruiser](../../tests/browser/coastline-score.spec.js) | Earn a traffic point, collide, save initials and replay. Check the delayed initials prompt on desktop. | The local table mixes hazards passed (+1) with teeth (+10). It cannot establish distance or active steering. |
+
+[Database tests](../../tests/batch-two.test.cjs) deny forged saves, repeated completions and an attempt issued for a different game under two synthetic identities. Both retain only their own existing marker after database reopen. [Browser checks](../../tests/browser/batch-two.spec.js) verify signed-in launches and an unchanged unrelated HQ total after reload. Original HQ display fixtures still cover the five IDs. Positive award, calculation, earned persistence, mobile XP and duplicate settlement remain unverified because no eligible claim exists. Keep covers the specific device records above, not every achievement or live cloud synchronization.
+
+Run `node --test tests/batch-two.test.cjs` and `npm run test:browser -- --workers=2 claws-campaign revive-finale batch-two bugged-out-campaign coastline-score`.
+
+Local results across focused runs were 15 passes and one mobile skip for Coastline's keyboard shortcut. Two Survive assertions initially targeted the narrative instead of the final stats panel. The Claws desktop jump bar intercepted the pointer on the previous level. Desktop keyboard and mobile touch replay passed, but desktop pointer access remains an open UI concern. All three adjusted cases passed on rerun. The two-account database test passed.

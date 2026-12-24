@@ -1,5 +1,7 @@
 # XP and replayability audit
 
+For the nine disabled games, the [consolidated owner decisions](xp-policy-decisions.md) supersede earlier proposals below. No payouts are authorized by this document.
+
 See the [38-game XP integrity matrix](xp-integrity.md) for current fixture coverage and remaining release checks.
 
 Baseline `875e99a1`. See the [game matrix](game-matrix.md) for routes and device support and the [backend audit](backend-and-rewards.md) for the existing trust tiers. This review covers the 34 catalog entries. Existing account awards and local records are preserved. The rules in the last column are proposals unless explicitly marked implemented or verified.
