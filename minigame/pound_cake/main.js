@@ -220,7 +220,16 @@ function hideWinModal() {
   winModal.close();
 }
 
+let run = null;
+const replay = globalThis.verifiedRun?.('lemon-pound-cake', ({seed}) => {
+  if (!points && !doubleTakes && !uninterestedPassers && !gameWon && !Object.values(purchased).some(Boolean)) {
+    run = {random:retroRunRandom(seed), tick:0, serial:0, actions:[seed]};
+  }
+});
+
 function restartGame() {
+  run = null;
+  const ready = replay?.prepare();
   resetClock();
   gameStarted = true;
   document.getElementById("tip").textContent = defaultTip;
@@ -243,7 +252,8 @@ function restartGame() {
   updateUI();
   hideWinModal();
   help.focus();
-  resumeClock();
+  if (ready) ready.finally(resumeClock);
+  else resumeClock();
 }
 
 function tryBuy(id, category, newLevel) {
@@ -259,6 +269,7 @@ function tryBuy(id, category, newLevel) {
 
   document.querySelector(".suggested")?.classList.remove("suggested");
   const previous = getDoubleTakeChance();
+  run?.actions.push([run.tick, "buy", category]);
   points -= costs[id];
   purchased[id] = true;
   upgrades[category] = newLevel;
@@ -286,7 +297,9 @@ function createPasser() {
 
   const passer = document.createElement("div");
   passer.className = "passer";
-  const isSheriff = Math.random() < 0.08;
+  const spec = run ? cakePasser(run.random) : null;
+  const serial = run ? ++run.serial : null;
+  const isSheriff = spec ? spec.sheriff : Math.random() < 0.08;
 
   if (isSheriff) {
     passer.classList.add("sheriff");
@@ -321,10 +334,10 @@ function createPasser() {
   passerLane.appendChild(passer);
 
   let x = -60;
-  const speed = 1.6 + Math.random() * 1.4;
+  const speed = spec?.speed ?? 1.6 + Math.random() * 1.4;
   let reacted = false;
 
-  const randomModifier = Math.floor(Math.random() * 15) - 6;
+  const randomModifier = spec?.modifier ?? Math.floor(Math.random() * 15) - 6;
   const chance = Math.max(
     3,
     Math.min(getDoubleTakeChance() + randomModifier, 98),
@@ -401,6 +414,7 @@ function createPasser() {
       event.preventDefault();
       event.stopPropagation();
       if (reacted || !playing() || !passer.isConnected) return;
+      run?.actions.push([run.tick, "tap", serial]);
       rewardDoubleTake("tap");
     };
 
@@ -415,7 +429,7 @@ function createPasser() {
     passer.style.translate = `${x}px`;
 
     if (!reacted && x > 220) {
-      const roll = Math.random() * 100;
+      const roll = spec?.roll ?? Math.random() * 100;
 
       if (roll < chance) {
         rewardDoubleTake("normal");
@@ -429,6 +443,7 @@ function createPasser() {
       passer.remove();
     }
   });
+  return spec?.delay;
 }
 
 // One active-time clock. Keep the partial movement tick and spawn countdown
@@ -451,11 +466,12 @@ function tick() {
   lastTime = now;
   while (playing() && (pending.length || elapsed >= 16)) {
     if (!pending.length) {
+      replay?.begin();
+      if (run) run.tick++;
       elapsed -= 16;
       untilSpawn -= 16;
       if (untilSpawn <= 0) {
-        createPasser();
-        untilSpawn += 550 + Math.random() * 700;
+        untilSpawn += createPasser() ?? 550 + Math.random() * 700;
       }
       pending = [...walkers];
     }
@@ -495,6 +511,7 @@ function checkWin() {
 
   if (getDoubleTakeChance() >= 100) {
     gameWon = true;
+    if (run) replay.finish(run.actions);
     resetClock();
     statusText.textContent = `Perfect display! 100% reached with ${uninterestedPassers} uninterested passers.`;
     updateUI();

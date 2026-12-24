@@ -6,7 +6,7 @@ const player = '00000000-0000-4000-8000-000000000001';
 // Valid, solvable openings with all 52 cards. Only the deal and random
 // stream are controlled. Browser and gateway execute the production rules.
 function challenge(game) {
-  if (game === 'snowbound' || game === 'neon-dispatch') return { seed:1 };
+  if (game === 'lemon-pound-cake' || game === 'inbox-hero' || game === 'snowbound' || game === 'neon-dispatch') return { seed:1 };
   if (game === 'plinko') return { seeds:[7,13,17,29,41] };
   const free = game === 'freecell';
   const piles = Array.from({length:free ? 16 : 13}, () => []);
@@ -22,10 +22,13 @@ function challenge(game) {
   return { opening:{piles,hidden,moves:0} };
 }
 
-async function fixture() {
+async function fixture({fixedClock=false}={}) {
   const {handleReplay} = await import('../supabase/functions/retro-rewards/replay.mjs');
   const db = new PGlite();
   const migration = name => fs.readFileSync('supabase/migrations/'+name+'.sql','utf8');
+  let replaySql = migration('20261224000000_verified_arcade_runs');
+  // Keep accelerated daily rounds away from the real UTC midnight boundary.
+  if (fixedClock) replaySql = replaySql.replaceAll('clock_timestamp()', 'public.fixture_now()');
   await db.exec(`
     create role anon; create role authenticated; create role service_role;
     create schema auth;
@@ -34,7 +37,14 @@ async function fixture() {
     create function auth.uid() returns uuid language sql as $$select '${player}'::uuid$$;
     grant usage on schema auth to authenticated;
     ${migration('20261118184542_acorn_ascent_reusable_xp_and_cosmetic_rewards').split('CREATE TABLE IF NOT EXISTS public.cosmetic_catalog')[0]}
-    ${migration('20261224000000_verified_arcade_runs')}
+    ${migration('20261121185312_retro_universal_game_xp_rules_and_server_claims')}
+    ${fixedClock ? `
+      create function public.fixture_now() returns timestamptz language sql as
+        $$select (current_date+1)::timestamp at time zone 'UTC' + interval '12 hours'$$;
+      alter table reward_attempts alter column created_at set default public.fixture_now(),
+        alter column expires_at set default public.fixture_now()+interval '30 minutes';
+    ` : ''}
+    ${replaySql}
   `);
   const admin = {
     async rpc(name, args) {

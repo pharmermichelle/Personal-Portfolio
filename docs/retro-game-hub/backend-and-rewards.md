@@ -38,7 +38,8 @@ The server ledger is the source for account XP. Client storage, cloud-save paylo
 | Simon Says | 2 at round ten, then 1 for each new daily round through 40. | `retro_simon_progress`, migration 20261129034809. |
 | Other 11 Classics | 2 XP on first completion each UTC day after ten seconds. | `retro_classic_daily_xp`, migration 20261129034809. |
 | Five Phase 2B games | Verified deal wins, completed drop boards and shifts use the existing daily policy. Snowbound uses survival milestones. | [Candidate contract](#phase-2b-verified-runs), isolated fixtures only. |
-| Remaining 11 games | Pending verifiers. | No change in Phase 2B. |
+| Inbox Hero and Lemon Pound Cake | Daily completion replay | 10 and 12 XP respectively, once per UTC day. |
+| Remaining nine games | Disabled | Pending proof or policy. |
 
 Overall account level is `floor(sqrt(total_xp / 50)) + 1`. Inventory shirts are granted from ledger-derived levels 2–50. The seasonal presence path has its own event rules and should remain independent of XP.
 
@@ -75,3 +76,9 @@ The Edge handler stores the authoritative challenge in `reward_attempts`. Servic
 - Guest play, local scoring and existing account saves remain independent. A game already underway before account setup cannot be retroactively credited. Bounded setup and drop waits fall back to local play. An interrupted or expired run may have no account receipt. The existing 30-minute attempt expiry, 160,000-character request limit and 12,000-action replay cap apply.
 - A valid replay demonstrates rule-consistent play, not a human operator. Timing and award ceilings limit farming. No competitive leaderboard trust is implied.
 - Before any separate release approval, validate the actual hosted schema, service permissions, browser authentication, CORS and packaging of the shared game rule modules in an isolated staging environment. The additive migration must precede gateway and client activation. No production rollout is part of this audit.
+
+## Phase 2C daily endings
+
+The [candidate migration](../../supabase/migrations/20261224000000_verified_arcade_runs.sql) extends the unapplied Phase 2B gateway. Only the two pending zero-value ending rules become `daily_replay_v1`. Settlement checks the enabled rule and its cap under a shared row lock. Inbox retains `inbox_proof_daily_v1` and Cake retains `cake_proof_daily_v1`. The reference is the game ID followed by a colon and the UTC date. The existing ledger uniqueness constraint prevents overlapping attempts from stacking rewards.
+
+[Eligibility and source policies](xp-integrity.md#phase-2c-batch-1) come from the earlier candidate proofs. Do not install the earlier RPCs alongside this gateway. A fresh authenticated start is required. Existing partial saves remain playable locally. Expiry after 30 minutes, crossing UTC midnight, switching accounts or losing the challenge can leave a local completion without XP. Server replay verifies rule consistency and limits daily awards. It cannot establish human input. GH-154 backup, hosted integration and release approval gates remain open.

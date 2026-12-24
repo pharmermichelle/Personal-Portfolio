@@ -240,6 +240,8 @@
       <button id="inbox-new-run" type="button" style="min-height:44px">Start new run</button>
     </div>
 
+    <script src="/retro-run-random.js"></script>
+    <script src="/retro-verified-run.js"></script>
     <script>
       const messages = [
         // Positive / Approve
@@ -318,8 +320,17 @@
       const logBox = document.getElementById("log");
       const gameOverBox = document.getElementById("game-over");
 
+      let set = null;
+      const replay = globalThis.verifiedRun?.('inbox-hero', ({seed}) => {
+        if (score || lives !== 3) return;
+        set = {random:retroRunRandom(seed), answers:[]};
+        currentMessage = null;
+        startGame();
+      });
+
       function showMessage() {
-        const random = messages[Math.floor(Math.random() * messages.length)];
+        if (set && currentMessage) return;
+        const random = messages[Math.floor((set ? set.random() : Math.random()) * messages.length)];
         currentMessage = random;
         messageBox.textContent = random.text;
       }
@@ -327,6 +338,14 @@
       function handleAction(action) {
         if (!currentMessage || lives <= 0) return;
 
+        replay?.begin();
+        if (set) {
+          set.answers.push([messages.indexOf(currentMessage),action]);
+          if (set.answers.length === 10) {
+            replay.finish(set.answers);
+            set = null;
+          }
+        }
         const correct = action === currentMessage.type;
         const logEntry = document.createElement("div");
         logEntry.classList.add("log-item");
@@ -380,6 +399,8 @@
       }
 
       document.getElementById("inbox-new-run").addEventListener("click",()=>{
+        set = null;
+        replay?.prepare();
         clearInterval(intervalId);score=0;lives=3;currentMessage=null;
         scoreBox.textContent="Score: 0";updateLivesDisplay();gameOverBox.textContent="";
         logBox.innerHTML="<strong>Action Log:</strong>";saveRun();startGame();

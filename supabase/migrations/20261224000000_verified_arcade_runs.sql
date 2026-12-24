@@ -1,12 +1,21 @@
 -- Only the authenticated Edge gateway creates challenges and submits replay results.
 alter table public.reward_attempts add column replay_challenge jsonb;
 
+-- Preserve the existing Inbox/Cake proof policies and ledger identities.
+-- Only convert the untouched pending rules in this undeployed candidate.
+update public.game_xp_rules r
+   set enabled=true, verification_tier='daily_replay_v1',
+       base_xp=v.amount, cap_xp=v.amount, min_seconds=v.minimum
+  from (values ('inbox-hero',10,10),('lemon-pound-cake',12,30)) v(game,amount,minimum)
+ where r.game_id=v.game and r.reward_type='ending' and not r.enabled
+   and r.verification_tier='pending_verifier' and r.base_xp=0 and r.cap_xp=0 and r.step_xp=0;
+
 create function public.start_arcade_replay(p_user uuid, p_game text, p_challenge jsonb)
 returns uuid language plpgsql security definer set search_path='' as $$
 declare token uuid;
 begin
   if p_user is null or p_game is null or p_game not in
-    ('solitaire','freecell','plinko','neon-dispatch','snowbound') or p_challenge is null then
+    ('solitaire','freecell','plinko','neon-dispatch','snowbound','inbox-hero','lemon-pound-cake') or p_challenge is null then
     raise exception 'Unsupported challenge';
   end if;
   perform pg_advisory_xact_lock(hashtextextended(p_user::text||p_game,0));
@@ -26,11 +35,13 @@ declare
   stamp timestamptz;
   elapsed integer;
   day_key text;
+  daily_amount integer:=2;
+  daily_source text:='classic_daily_play_v1';
   gained integer := 0;
   threshold integer;
   seconds integer;
 begin
-  if p_game is null or p_game not in ('solitaire','freecell','plinko','neon-dispatch','snowbound')
+  if p_game is null or p_game not in ('solitaire','freecell','plinko','neon-dispatch','snowbound','inbox-hero','lemon-pound-cake')
     or p_active_ms is null or p_active_ms not between 0 and 1800000 then
     raise exception 'Invalid replay';
   end if;
@@ -50,8 +61,18 @@ begin
     if elapsed<10000 then
       return jsonb_build_object('status','too_soon','retry_ms',10000-elapsed,'awarded_xp',0);
     end if;
+    if p_game in ('inbox-hero','lemon-pound-cake') then
+      select base_xp into daily_amount from public.game_xp_rules
+       where game_id=p_game and enabled and verification_tier='daily_replay_v1'
+         and reward_type='ending' and base_xp>0 and cap_xp=base_xp
+         and elapsed>=min_seconds*1000 for share;
+      if not found or p_active_ms < (case when p_game='inbox-hero' then 36000 else 30000 end)
+        then raise exception 'Daily reward unavailable'; end if;
+      daily_source:=case when p_game='inbox-hero' then 'inbox_proof_daily_v1'
+                         else 'cake_proof_daily_v1' end;
+    end if;
     insert into public.xp_ledger(user_id,game_id,source_key,source_ref,amount,rule_version)
-      values(p_user,p_game,'classic_daily_play_v1',p_game||':'||day_key,2,1)
+      values(p_user,p_game,daily_source,p_game||':'||day_key,daily_amount,1)
       on conflict(user_id,source_key,source_ref) do nothing returning amount into gained;
   else
     -- Same first run and subsequent personal record thresholds as Grass Snake.

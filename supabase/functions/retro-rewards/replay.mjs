@@ -4,7 +4,9 @@ import '../../../minigame/solitaire/rules.js';
 import '../../../minigame/snowbound/slope.js';
 import '../../../minigame/plinko/physics.js';
 
-export const replayGames = ['solitaire','freecell','plinko','snowbound','neon-dispatch'];
+import '../../../minigame/pound_cake/passers.js';
+
+export const replayGames = ['inbox-hero','lemon-pound-cake','solitaire','freecell','plinko','snowbound','neon-dispatch'];
 
 export function issue(game) {
   if (game === 'solitaire') return { opening: Klondike.deal() };
@@ -96,9 +98,67 @@ function ski({ seed }, proof) {
   return Math.floor(frames * 1000 / 60);
 }
 
+function inbox({seed}, proof) {
+  const random = retroRunRandom(seed);
+  check(proof.length === 10);
+  let correct = 0;
+  for (const [item, action] of proof) {
+    check(item === Math.floor(random()*36));
+    check(['approve','delete','moderate'].includes(action));
+    if (action === (item < 12 ? 'approve' : item < 23 ? 'delete' : 'moderate')) correct++;
+  }
+  check(correct >= 8);
+  // The first message is immediate, subsequent messages appear every four seconds.
+  return 36000;
+}
+
+function cake({seed}, proof) {
+  const random = retroRunRandom(seed);
+  const bonuses = {cake:[0,10,22,36], case:[0,7,15,24], table:[0,5,11,20]};
+  const levels = {cake:0, case:0, table:0};
+  let points = 0, chance = 20, tick = 0, countdown = 0, serial = 0;
+  const walkers = new Map();
+  check(proof[0] === seed);
+  for (const [at, kind, target] of proof.slice(1)) {
+    check(chance < 100 && integer(at,112500) && at >= tick);
+    while (tick < at) {
+      tick++;
+      countdown -= 16;
+      if (countdown <= 0) {
+        const p = cakePasser(random);
+        countdown += p.delay;
+        walkers.set(++serial, {...p, x:-60, chance:Math.max(3,Math.min(chance+p.modifier,98))});
+      }
+      for (const [id,p] of walkers) {
+        p.x += p.speed;
+        if (p.x <= 220) continue;
+        if (p.roll < p.chance) points += p.sheriff ? 2 : 1;
+        walkers.delete(id);
+      }
+    }
+    if (kind === 'tap') {
+      check(walkers.get(target)?.sheriff);
+      walkers.delete(target);
+      points += 2;
+    } else {
+      check(kind === 'buy' && Object.hasOwn(levels,target));
+      const level = levels[target];
+      const price = [5,15,30][level];
+      check(points >= price);
+      points -= price;
+      chance += bonuses[target][level+1]-bonuses[target][level];
+      levels[target]++;
+    }
+  }
+  check(chance === 100);
+  return 16*tick;
+}
+
 // Only return replay-derived active milliseconds. SQL owns eligibility and amounts.
 export function verify(game, challenge, proof) {
   check(Array.isArray(proof) && proof.length && proof.length <= 12000);
+  if (game === 'inbox-hero') return inbox(challenge,proof);
+  if (game === 'lemon-pound-cake') return cake(challenge,proof);
   if (game === 'plinko') return drops(challenge,proof);
   if (game === 'neon-dispatch') return dispatch(challenge,proof);
   if (game === 'snowbound') return ski(challenge,proof);
