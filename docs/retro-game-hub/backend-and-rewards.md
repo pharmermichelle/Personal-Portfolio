@@ -37,7 +37,8 @@ The server ledger is the source for account XP. Client storage, cloud-save paylo
 | Backyard Cornhole | Net points on eligible daily matches and incremental placement bonuses. | `cornhole_xp_throw`, migration 20261126021925. |
 | Simon Says | 2 at round ten, then 1 for each new daily round through 40. | `retro_simon_progress`, migration 20261129034809. |
 | Other 11 Classics | 2 XP on first completion each UTC day after ten seconds. | `retro_classic_daily_xp`, migration 20261129034809. |
-| Remaining 16 games | Eleven pending verifiers and five without identified earning paths. | No account reward enabled by GH-189. |
+| Five Phase 2B games | Verified deal wins, completed drop boards and shifts use the existing daily policy. Snowbound uses survival milestones. | [Candidate contract](#phase-2b-verified-runs), isolated fixtures only. |
+| Remaining 11 games | Pending verifiers. | No change in Phase 2B. |
 
 Overall account level is `floor(sqrt(total_xp / 50)) + 1`. Inventory shirts are granted from ledger-derived levels 2–50. The seasonal presence path has its own event rules and should remain independent of XP.
 
@@ -51,18 +52,26 @@ For daily personal-best rewards, compute the award in a transaction from the ser
 - Preserve player data, ledger entries, saves, and existing configuration. Test additive schema changes against representative sanitized staging data. Production data changes and migrations require explicit owner approval.
 - Recover the missing baseline first. Then verify auth redirects and recovery, save revision conflicts, reward dedupe, public opt-in behavior, and query plans. Use [historical cloud-save QA notes](SPRINT_B_CLOUD_SAVES_SHARING_2026-11-22.md) for the original pilot scenarios.
 
-## GH-189 Phase 2A · Five games without a confirmed award path
+## Phase 2B verified runs
 
-All five routes pass a game ID to the shared header. That enables account display, but the header does not issue game rewards. None has a matching enabled rule, a branch in [retro-rewards](../../supabase/functions/retro-rewards/index.ts), or membership in the [daily completion allowlist](../../supabase/migrations/20261129034809_simon_daily_progression.sql). No dedicated claim was found. The historical zero counts alone would not establish this gap.
+The owner approved the five integration approaches proposed in Phase 2A. These are draft changes. The server functions, migration and clients have not been deployed. No verifier for the other eleven games was enabled.
 
-The following options require owner approval of eligibility, verification strength, repeat limits and payout. No policy or code is enabled here.
+[Client](../../retro-verified-run.js) → authenticated [retro-rewards gateway](../../supabase/functions/retro-rewards/index.ts) → [replay](../../supabase/functions/retro-rewards/replay.mjs) → [service-only transaction](../../supabase/migrations/20261224000000_verified_arcade_runs.sql) → account ledger. The gateway resolves the owner from the session. Browser-supplied XP, local records and elapsed wall time are never accepted as awards.
 
-| Game | Current terminal state | Proposed integration |
+| Game | Evidence required for settlement | Existing policy reused |
 |---|---|---|
-| Solitaire | [render](../../minigame/solitaire/game.js) checks 52 foundation cards and shows moves. Redrawing is repeatable. | Start on the first legal move. Use a server-issued deal and replay legal moves including undo and stock recycling. Settle once upon verified completion, outside render. |
-| FreeCell | [finished](../../minigame/freecell/rules.js) checks four full foundations. The client displays the win and history length. | Reuse a deal-bound claim with FreeCell-specific move and capacity validation. Account for undo. Abandon the old attempt on redeal. |
-| Snowbound Sprint | [snow.js](../../minigame/snowbound/snow.js) writes a device distance best on run end. | Use the Snake attempt pattern with active-time validation, a reproducible slope and validated movement. Settle approved distance milestones only after a terminal run. Exclude pauses and resets. |
-| Plinko | [land](../../minigame/plinko/game.js) updates a local best after each drop, including partial boards. | Follow Coin's ordered server-run pattern. Bind each release to its sequence and authoritative outcome. Require all five landings before a completion claim. Never reward the stored best. |
-| Neon Dispatch | [game.js](../../minigame/neon-dispatch/game.js) saves a player-keyed browser best during the run. Lives exhausted ends play. | Follow Simon's issued sequence model. Check timed station choices and misses on the server, derive lives and score, then settle once at game over. |
+| Solitaire | Server-issued deal. Replay draws, waste recycling and legal moves through all four complete foundations. Undo removes the reverted action. Restart clears proof and retains the opening. | Classics daily completion |
+| FreeCell | Server-issued deal. Replay legal reserve, tableau and foundation transfers with actual capacity and sequence rules. Require all 52 cards on foundations. | Classics daily completion |
+| Snowbound Sprint | Replay the issued slope at 60 steps per active second with recorded steering changes through an actual collision. Pause adds no steps. | Grass Snake survival milestones |
+| Plinko | Server locks each of five sequential aim positions before releasing its individual seed. Recompute every fixed-step landing and require the corresponding bins. | Classics daily completion |
+| Neon Dispatch | Replay server-seeded symbols, deadlines, station choices, timeouts and exit durations until all three lives are spent. Require a successful delivery to exclude idle shifts. | Classics daily completion |
 
-For all proposals, keep guest play local and never import prior scores as XP. Bind attempts to the authenticated owner and game. Use a transactional claim with a stable source reference and the existing ledger uniqueness constraint. Reuse the same receipt on retry. If a daily limit is approved, enforce it across attempts by UTC day. Refresh the header and HQ from confirmed ledger data. Do not substitute generic level claims or client-only completion flags for missing verification.
+Daily completion uses the existing ten-second server gate, 2 XP once per game per UTC date and the same `classic_daily_play_v1` ledger reference. Attempts spanning UTC midnight do not carry over. These games were not added to the older timing-only RPC. Snowbound credits 1 XP per new ten-second milestone on the first completed run. Subsequent completions must reach at least 60 seconds and exceed the previous record in ten-second steps. Only completed descents settle. Unlike a local best, an abandoned attempt cannot grant milestones.
+
+The Edge handler stores the authoritative challenge in `reward_attempts`. Service-only SQL binds user, game, version, expiry and attempt. Starts are limited to twelve per game and owner per minute. A transaction serializes settlement per owner and game, locks the attempt and uses the existing ledger uniqueness constraint. Repeated completion returns zero new XP. The client reuses its attempt on transient retry and refreshes the shared header from the ledger. The same rows feed Player HQ.
+
+### Operational limits
+
+- Guest play, local scoring and existing account saves remain independent. A game already underway before account setup cannot be retroactively credited. Bounded setup and drop waits fall back to local play. An interrupted or expired run may have no account receipt. The existing 30-minute attempt expiry, 160,000-character request limit and 12,000-action replay cap apply.
+- A valid replay demonstrates rule-consistent play, not a human operator. Timing and award ceilings limit farming. No competitive leaderboard trust is implied.
+- Before any separate release approval, validate the actual hosted schema, service permissions, browser authentication, CORS and packaging of the shared game rule modules in an isolated staging environment. The additive migration must precede gateway and client activation. No production rollout is part of this audit.

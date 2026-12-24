@@ -1,14 +1,14 @@
 # GH-189 · XP integrity across 38 games
 
-Reviewed main `8d67c5b3aa838d47a6b71543fa4bd2f8dcbc6adc`. The candidate fixes one shared start-request race. No reward amounts, server rules, saves or production settings changed.
+Reviewed main `8d67c5b3aa838d47a6b71543fa4bd2f8dcbc6adc`. Phase 2B adds five candidate paths to the original 22 after Phase 2A verified the shared start fixes. Existing award values, saves and production settings are unchanged.
 
 ## How to read the results
 
-Each PASS covers the fixture described below. No row certifies production. FAIL in Award means the game cannot currently demonstrate an enabled account award through the checked-in paths. Eleven games explicitly await a verifier. Five have no identified award hook. These are gaps against universal XP coverage, not evidence of lost awards or authorization to enable rewards. UNVERIFIED means the evidence is insufficient, including checks that need an active path.
+Each PASS covers the fixture described below. No row certifies production. FAIL in Award means the game cannot currently demonstrate an enabled account award through the checked-in paths. Eleven games explicitly await a verifier. These are gaps against universal XP coverage, not evidence of lost awards or authorization to enable rewards. UNVERIFIED means the evidence is insufficient, including checks that need an active path.
 
 - **History** is the Dec 23 aggregate snapshot from [GH-189](https://michellew-team.atlassian.net/browse/GH-189). None means no positive entry in that snapshot. No new production query was made.
-- **Award, Math, Duplicate, Abandon** cover the [isolated SQL cases](../../tests/xp-integrity.cjs). PASS means an eligible input credited the expected amount, retrying did not increase the ledger, and starting without the qualifying event did not credit XP. Checkpoints already earned remain valid. These cases exercise selected server functions, not physical play, deployed Edge functions, concurrent requests, UTC rollover or every alternate mode. Timed claims rely on client completion signals.
-- **Session** covers a [mocked ledger reload, guest transition and reauthentication](../../tests/browser/profile-xp.spec.js). **HQ** checks all 38 distinct per-game cells and the 741 total on desktop and Pixel 7 emulation. The 1–38 values are synthetic display markers only. For the 22 earning paths the SQL test also reopens a database snapshot and verifies every total under the authenticated role, switches to a different account with no visible rows, then restores the original account. For the remaining 16 games, Session is UNVERIFIED because display markers cannot establish earned persistence.
+- **Award, Math, Duplicate, Abandon** cover the [original SQL cases](../../tests/xp-integrity.cjs) and [five replay cases](../../tests/verified-runs.test.cjs). PASS means an eligible input credited the expected amount, retrying did not increase the ledger, and starting without the qualifying event did not credit XP. Checkpoints already earned remain valid. These cases exercise selected server functions, not physical play, deployed Edge functions, concurrent requests, UTC rollover or every alternate mode. Timed claims rely on client completion signals.
+- **Session** covers a [mocked ledger reload, guest transition and reauthentication](../../tests/browser/profile-xp.spec.js). **HQ** checks all 38 distinct per-game cells and the 741 total on desktop and Pixel 7 emulation. The 1–38 values are synthetic display markers only. For the original 22 earning paths the SQL test also reopens a database snapshot and verifies every total under the authenticated role, switches to a different account with no visible rows, then restores the original account. Phase 2B separately reopens its five-game ledger and checks owner visibility. For the remaining 11 games, Session is UNVERIFIED because display markers cannot establish earned persistence.
 - **Guest** covers at least the first interaction. **Mobile** requires mobile gameplay plus an account reporting check for the same game. **Keep** requires game-specific evidence of preserved records. A working launch alone does not establish those results. No physical device was used.
 
 ## Matrix
@@ -47,11 +47,11 @@ Each PASS covers the fixture described below. No row certifies production. FAIL 
 | [Higher or Lower](../../minigame/retro-classics/index.html?game=cards) | Daily · 10 guesses | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
 | [Rock Paper Scissors](../../minigame/retro-classics/index.html?game=rps) | Daily · 10 throws | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
 | [Tic-Tac-Toe](../../minigame/retro-classics/index.html?game=ttt) | Daily · 5 boards | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
-| [Solitaire](../../minigame/solitaire/index.html) | [No award hook](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
-| [FreeCell](../../minigame/freecell/index.html) | [No award hook](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
-| [Snowbound Sprint](../../minigame/snowbound/index.html) | [No award hook](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED |
-| [Plinko](../../minigame/plinko/index.html) | [No award hook](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
-| [Neon Dispatch](../../minigame/neon-dispatch/index.html) | [No award hook](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
+| [Solitaire](../../minigame/solitaire/index.html) | [Klondike · verified 52-card win](backend-and-rewards.md#phase-2b-verified-runs) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [FreeCell](../../minigame/freecell/index.html) | [FreeCell · verified 52-card win](backend-and-rewards.md#phase-2b-verified-runs) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Snowbound Sprint](../../minigame/snowbound/index.html) | [Slope replay · lifetime survival](backend-and-rewards.md#phase-2b-verified-runs) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Plinko](../../minigame/plinko/index.html) | [Five server-locked releases](backend-and-rewards.md#phase-2b-verified-runs) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Neon Dispatch](../../minigame/neon-dispatch/index.html) | [Verified shift · successful delivery](backend-and-rewards.md#phase-2b-verified-runs) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Backyard Cornhole](../../minigame/retro-classics/index.html?game=cornhole) | cornhole_xp_throw · first eligible end, 12 net points | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED |
 
 ## Evidence and reproduction
@@ -60,18 +60,17 @@ Each PASS covers the fixture described below. No row certifies production. FAIL 
 - **Level** uses [RetroLevelXP](../../retro-level-xp.js) → [RetroRewards](../../retro-rewards.js) → [Edge handler](../../supabase/functions/retro-rewards/index.ts) → `claim_catalog_level`. Numbers show base, step and cap. The SQL fixture covered every level, rejected redeemed attempts and gave zero for a second attempt on the same clear. Migrations 20261121185312, 20261122211700 and 20261123175457 supply the rules.
 - **Regression** — the client previously coalesced a new level start into the previous level's in-flight request. All four [adapter cases](../../tests/level-xp.test.cjs) failed before the change and passed after the initial fix. Phase 2A below supersedes the initial queue. The [Rink browser case](../../tests/browser/level-checkpoints.spec.js) delays hole 1, skips it and triggers the hole 2 goal twice. Only one completion was sent. The header and HQ showed the mocked 6 XP on desktop and mobile. This does not establish why the historical snapshot was empty.
 - The remaining seven active rows name the RPC exercised directly. Acorn checks the completion badge, Cheese samples the cap boundary, Snake checks a repeated live milestone and Pong checks one redeemed win. Coin uses a first run only. Simon submits every round twice. Cornhole uses four hole shots against deterministic CPU misses. Record improvements, later tournaments and placement bonuses need wider coverage.
-- The disabled rows use `pending_verifier` in migration 20261121185312. The five unmatched game directories lack a confirmed account award path. Keep device records separate. See [GH-154](https://michellew-team.atlassian.net/browse/GH-154) for the separate Inbox and Cake release gate.
+- The disabled rows use `pending_verifier` in migration 20261121185312. Keep device records separate. See [GH-154](https://michellew-team.atlassian.net/browse/GH-154) for the separate Inbox and Cake release gate.
 
-Run from the repository root with Node 24 and local Chromium. PGlite is temporary. The fixture builds an in-memory database with synthetic auth, minimal supporting tables and selected migration definitions. It never reads connection credentials.
+Run from the repository root with Node 24 and local Chromium. PGlite is pinned as a development dependency. The fixture builds an in-memory database with synthetic auth, minimal supporting tables and selected migration definitions. It never reads connection credentials.
 
 ```sh
 npm ci
 node tests/release/verify-arcade-artwork.cjs
 node tests/retro-save-auth.test.cjs
 node --test tests/inbox-hero-checkpoint.test.cjs tests/level-xp.test.cjs
-fixture=$(mktemp -d)
-npm install --prefix "$fixture" --ignore-scripts --no-audit @electric-sql/pglite@0.6.4
-NODE_PATH="$fixture/node_modules" node tests/xp-integrity.cjs
+node tests/xp-integrity.cjs
+node tests/verified-runs.test.cjs
 RETRO_TEST_CHROMIUM=/usr/bin/chromium npm run test:browser -- --workers=2
 RETRO_TEST_CHROMIUM=/usr/bin/chromium RETRO_PERF_SECONDS=1 node tools/performance/runtime.cjs /tmp/runtime.json
 ```
@@ -127,4 +126,30 @@ The initial queue delayed the current server start behind an abandoned request. 
 | Hockey Gear Rush | Hold room 2, start Rush room 1, wait past six seconds and select checklist items | 5 XP |
 | Rink Putt | Skip pending hole 1, invoke hole 2 goal twice | 6 XP |
 
-These tests use simulated starts, controlled game state and mock receipts. They do not verify deployed timing, physical devices or live account writes. The [five missing paths and proposed integrations](backend-and-rewards.md#gh-189-phase-2a--five-games-without-a-confirmed-award-path) remain approval decisions.
+These tests use simulated starts, controlled game state and mock receipts. They do not verify deployed timing, physical devices or live account writes. The five proposed integrations were approved for Phase 2B.
+
+## Phase 2B · Five verified integrations
+
+All eight hosted checks on `aa8add5f8f297582a2552132eef89a7b6f389559` passed before work began. This phase changes the five previously unmatched rows only. The eleven pending verifier games retain their prior statuses. [Policy and operating limits](backend-and-rewards.md#phase-2b-verified-runs) describe the draft migration and service requirements.
+
+| Fixture | Verified result on Chromium desktop and Pixel 7 emulation |
+|---|---|
+| Solitaire | Undo a draw, complete a controlled legal 52-card deal through the controls, 2 XP. |
+| FreeCell | Undo a reserve move, complete all four foundations through the controls, 2 XP. |
+| Snowbound Sprint | Pause for twelve simulated seconds, resume, collide after 812 active steps. Only the first ten-second milestone earns 1 XP. |
+| Plinko | Five sequential server-bound drops, no claim on the first four, 2 XP after the fifth. |
+| Neon Dispatch | Correct station followed by three missed deadlines, 2 XP. Immediate replay receives a different attempt and no second daily award. |
+
+All ten [signed-in browser cases](../../tests/browser/verified-runs.spec.js) passed. They exercise the page, [replay handler](../../supabase/functions/retro-rewards/replay.mjs), migration, shared header and Player HQ including refresh. The [fixture](../../tests/replay-fixture.cjs) supplies synthetic auth, solvable openings and deterministic streams. It substitutes local PostgreSQL calls for network requests, advances attempt timestamps for accelerated games and reads the resulting rows into the browser fixture. Card controls after the initial interaction use scripted clicks. No deployed SDK, hosted database or physical phone was involved.
+
+[Database cases](../../tests/verified-runs.test.cjs) passed for all five. They cover partial and malformed proofs, wrong users and games, repeat and overlapping submissions, fresh-attempt deduplication, clock gates, ordered Plinko retries, expiry, start limits, service-only execution and owner-only visibility after a database restart. PGlite serializes transactions, so hosted multi-connection contention remains a staging check.
+
+Existing guest controls, card undo/restart and victory checks passed. The Snowbound guest test initially hit a pine before steering assertions. With a controlled test clock both profiles passed the same steering, pause, collision and replay checks. The latest focused browser batch passed 19 cases with one existing touch-only skip. Six additional runs retained higher Plinko, Snowbound and Dispatch bests. The two card games have no pre-existing persistent best or save contract. Keep PASS here covers these scoped checks, not production achievement reconciliation. The gateway passed Deno type checking.
+
+Run the five-game verification from the repository root after `npm ci`.
+
+```sh
+node --test tests/verified-runs.test.cjs tests/freecell.test.cjs tests/solitaire.test.cjs tests/snowbound.test.cjs
+RETRO_TEST_CHROMIUM=/usr/bin/chromium npm run test:browser -- '^(.*\/)?(verified-runs|freecell|solitaire|snowbound|neon-dispatch|plinko)\.spec\.js$' --workers=2
+deno check --node-modules-dir=none supabase/functions/retro-rewards/index.ts
+```

@@ -59,6 +59,12 @@
   window.supabase = {
     createClient() {
       return {
+        functions: { async invoke(name, {body}) {
+          if (name !== "retro-rewards" || !window.testReplay) return {error:new Error("Offline")};
+          const {data, ledger} = await window.testReplay(body);
+          localStorage.setItem("retro-test-ledger", JSON.stringify(ledger));
+          return ok(data);
+        } },
         auth: {
           getSession: async () => ok({ session: session() }),
           onAuthStateChange(listener) {

@@ -66,3 +66,4 @@ const Klondike = (() => {
 })();
 
 if (typeof module !== 'undefined') module.exports = Klondike;
+if (typeof window === "undefined") globalThis.Klondike = Klondike;

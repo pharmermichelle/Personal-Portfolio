@@ -1,0 +1,79 @@
+const { PGlite } = require('@electric-sql/pglite');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const player = '00000000-0000-4000-8000-000000000001';
+
+// Valid, solvable openings with all 52 cards. Only the deal and random
+// stream are controlled. Browser and gateway execute the production rules.
+function challenge(game) {
+  if (game === 'snowbound' || game === 'neon-dispatch') return { seed:1 };
+  if (game === 'plinko') return { seeds:[7,13,17,29,41] };
+  const free = game === 'freecell';
+  const piles = Array.from({length:free ? 16 : 13}, () => []);
+  const hidden = piles.map(() => 0);
+  let card = 0;
+  for (let p=free ? 8 : 6; p<piles.length; p++) {
+    const n = free ? (p<12 ? 7 : 6) : p-5;
+    for (let i=0;i<n;i++) piles[p].unshift(card++);
+    hidden[p] = n-1;
+  }
+  if (free) return { opening:piles };
+  while (card<52) piles[0].unshift(card++);
+  return { opening:{piles,hidden,moves:0} };
+}
+
+async function fixture() {
+  const {handleReplay} = await import('../supabase/functions/retro-rewards/replay.mjs');
+  const db = new PGlite();
+  const migration = name => fs.readFileSync('supabase/migrations/'+name+'.sql','utf8');
+  await db.exec(`
+    create role anon; create role authenticated; create role service_role;
+    create schema auth;
+    create table auth.users(id uuid primary key);
+    insert into auth.users values ('${player}');
+    create function auth.uid() returns uuid language sql as $$select '${player}'::uuid$$;
+    grant usage on schema auth to authenticated;
+    ${migration('20261118184542_acorn_ascent_reusable_xp_and_cosmetic_rewards').split('CREATE TABLE IF NOT EXISTS public.cosmetic_catalog')[0]}
+    ${migration('20261224000000_verified_arcade_runs')}
+  `);
+  const admin = {
+    async rpc(name, args) {
+      const {p_user,p_game,p_attempt,p_active_ms,p_challenge} = args;
+      if (name==='lock_plinko_drop') {
+        try {
+          return (await db.query('select lock_plinko_drop($1,$2,$3,$4) as data',
+            [p_user,p_attempt,args.p_seq,args.p_aim])).rows[0];
+        } catch (error) { return {error}; }
+      }
+      const start = name === 'start_arcade_replay';
+      if (!start) assert.equal(name,'claim_arcade_replay');
+      try {
+        const {rows} = await db.query(start ?
+          'select start_arcade_replay($1,$2,$3) as data' :
+          'select claim_arcade_replay($1,$2,$3,$4) as data',
+          start ? [p_user,p_game,p_challenge] : [p_user,p_game,p_attempt,p_active_ms]);
+        return rows[0];
+      } catch (error) { return {error}; }
+    },
+    from(table) {
+      assert.equal(table,'reward_attempts');
+      const where = {};
+      return {
+        select() { return this; },
+        eq(key,value) { where[key]=value; return this; },
+        async maybeSingle() {
+          const {rows} = await db.query('select * from reward_attempts where id=$1 and game_id=$2 and user_id=$3 and game_version=$4',
+            [where.id,where.game_id,where.user_id,where.game_version]);
+          return {data:rows[0]};
+        },
+      };
+    },
+  };
+  return {
+    db, player,
+    invoke: (body, owner=player) => handleReplay(admin,owner,body,challenge),
+    age: id => db.query("update reward_attempts set created_at=now()-interval '2 minutes' where id=$1",[id]),
+    ledger: async () => (await db.query('select id,game_id,amount from xp_ledger where user_id=$1 order by id',[player])).rows,
+  };
+}
+module.exports = { fixture, challenge };
