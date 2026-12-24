@@ -1,5 +1,7 @@
 # Player progression follow-up
 
+See the [38-game integrity matrix](progression-integrity.md) for current local receipt, activity, save and replay evidence.
+
 | Surface | Verified evidence | Next check |
 | --- | --- | --- |
 | Profile totals and game rows | Both profile XP readers previously stopped at the REST row cap. The profile list also excluded all 14 Classics IDs. Cursor pagination and the missing rows are covered by a 260-award synthetic ledger with a 100-row API cap. | Compare hub and header totals with the profile on large accounts in an isolated stack. See GH-20. |
