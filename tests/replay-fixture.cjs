@@ -6,6 +6,7 @@ const player = '00000000-0000-4000-8000-000000000001';
 // Valid, solvable openings with all 52 cards. Only the deal and random
 // stream are controlled. Browser and gateway execute the production rules.
 function challenge(game) {
+  if (['whack-a-bug','community-garden','wizards-mana','ferret-life'].includes(game)) return {seed:7};
   if (game === 'lemon-pound-cake' || game === 'inbox-hero' || game === 'snowbound' || game === 'neon-dispatch') return { seed:1 };
   if (game === 'plinko') return { seeds:[7,13,17,29,41] };
   const free = game === 'freecell';
@@ -26,7 +27,7 @@ async function fixture({fixedClock=false}={}) {
   const {handleReplay} = await import('../supabase/functions/retro-rewards/replay.mjs');
   const db = new PGlite();
   const migration = name => fs.readFileSync('supabase/migrations/'+name+'.sql','utf8');
-  let replaySql = migration('20261224000000_verified_arcade_runs');
+  let replaySql = migration('20261224000000_verified_arcade_runs')+'\n'+migration('20261225000000_progress_receipts');
   // Keep accelerated daily rounds away from the real UTC midnight boundary.
   if (fixedClock) replaySql = replaySql.replaceAll('clock_timestamp()', 'public.fixture_now()');
   await db.exec(`
@@ -49,6 +50,12 @@ async function fixture({fixedClock=false}={}) {
   const admin = {
     async rpc(name, args) {
       const {p_user,p_game,p_attempt,p_active_ms,p_challenge} = args;
+      if(name==='progress_event'){
+        try{
+          return (await db.query('select progress_event($1,$2,$3,$4,$5) as data',
+            [p_user,p_game,p_attempt,args.p_action,args.p_payload])).rows[0];
+        }catch(error){return {error};}
+      }
       if (name==='lock_plinko_drop') {
         try {
           return (await db.query('select lock_plinko_drop($1,$2,$3,$4) as data',

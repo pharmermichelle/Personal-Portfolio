@@ -104,11 +104,16 @@ function randomHole(holes) {
   return hole;
 }
 
-function showBug() {
-  const time = randomTime(500, 1000);
-  const hole = randomHole(holes);
-  const bugType = Math.random() < 0.5 ? "bug" : "bug-red"; // Randomly choose green or red bug emoji
+const proof = window.arcadeProgress('whack-a-bug');
+let roundId=0, schedule, hitRequests=[], accepted=0;
+function showBug(slot=0) {
+  if (schedule && !schedule[slot]) return;
+  const target = schedule?.[slot];
+  const time = target ? target.until-target.at : randomTime(500, 1000);
+  const hole = target ? holes[target.lane] : randomHole(holes);
+  const bugType = (target ? target.red : Math.random() >= 0.5) ? "bug-red" : "bug"; // Randomly choose green or red bug emoji
 
+  hole.dataset.slot=String(slot);
   // Insert the emoji inside the hole
   hole.innerHTML = `<div class="${bugType}">${
     bugType === "bug" ? "🐞" : "🪲"
@@ -117,7 +122,7 @@ function showBug() {
   // Handle bug disappearing after some time
   bugTimer = setTimeout(() => {
     hole.innerHTML = ""; // Remove the bug
-    if (timeLeft > 0 && !featureCreepActive) showBug(); // Continue showing bugs unless feature creep is active
+    if (timeLeft > 0 && !featureCreepActive) showBug(slot+1); // Continue showing bugs unless feature creep is active
   }, time);
 }
 
@@ -138,7 +143,15 @@ replayBtn.addEventListener("click", () => {
   startBtn.click();
 });
 
-function startGame() {
+async function startGame() {
+  const id=++roundId;
+  gameStarted=true;
+  const challenge=await proof.start();
+  if(id!==roundId) return;
+  schedule=challenge?.targets;
+  accepted=0;
+  hitRequests=[];
+  holes.forEach(hole=>{hole.innerHTML="";});
   score = 0;
   timeLeft = 20;
   scoreEl.textContent = score;
@@ -152,6 +165,9 @@ function startGame() {
     timeEl.textContent = timeLeft;
     if (timeLeft <= 0) {
       clearInterval(gameTimer);
+      if(schedule) Promise.all(hitRequests).then(()=>{
+        if(id===roundId && accepted>=5) proof.claim(1);
+      });
       recordHighScore();
       showRoundResult();
     }
@@ -161,6 +177,9 @@ function startGame() {
 }
 
 function resetGame() {
+  ++roundId;
+  proof.stop();
+  schedule=null;
   resultPanel.hidden = true;
   clearInterval(gameTimer);
   clearTimeout(bugTimer);
@@ -187,6 +206,11 @@ holes.forEach((hole, index) => {
     const bug = hole.querySelector(".bug, .bug-red");
     if (!gameStarted || timeLeft <= 0 || !bug) return;
 
+    const slot=Number(hole.dataset.slot);
+    if(schedule && accepted<5 && schedule[slot]?.lane===index){
+      const id=roundId;
+      hitRequests.push(proof.hit(slot,index).then(ok=>{if(ok && id===roundId) accepted++;}));
+    }
     // Update score based on bug type
     if (bug.classList.contains("bug")) {
       score += 1; // Green bugs are worth 1 point

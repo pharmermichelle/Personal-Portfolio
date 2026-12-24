@@ -12,8 +12,8 @@ test('local milestones and records cannot enter either XP gateway', async t => {
     'wizards-mana':{golemCount:10},
     'community-garden':{growthScore:2,gridSize:4},
   })) {
-    const rule = await db.query('select enabled,base_xp,cap_xp from game_xp_rules where game_id=$1',[game]);
-    assert.deepEqual(rule.rows,[{enabled:false,base_xp:0,cap_xp:0}]);
+    const rule = await db.query('select enabled,verification_tier from game_xp_rules where game_id=$1',[game]);
+    assert.deepEqual(rule.rows,[{enabled:true,verification_tier:'progress_v1'}]);
     for (const action of ['start','complete','complete']) {
       assert.equal((await invoke({action,game_id:game,version:'replay-v1',proof}))[0],400);
     }

@@ -1,3 +1,4 @@
+import {progressGames,progressRequest} from './progress.mjs';
 import '../../../retro-run-random.js';
 import '../../../minigame/freecell/rules.js';
 import '../../../minigame/solitaire/rules.js';
@@ -6,7 +7,7 @@ import '../../../minigame/plinko/physics.js';
 
 import '../../../minigame/pound_cake/passers.js';
 
-export const replayGames = ['inbox-hero','lemon-pound-cake','solitaire','freecell','plinko','snowbound','neon-dispatch'];
+export const replayGames = [...progressGames,'inbox-hero','lemon-pound-cake','solitaire','freecell','plinko','snowbound','neon-dispatch'];
 
 export function issue(game) {
   if (game === 'solitaire') return { opening: Klondike.deal() };
@@ -167,6 +168,7 @@ export function verify(game, challenge, proof) {
 }
 
 export async function handleReplay(admin, owner, body, createChallenge = issue) {
+   if(progressGames.includes(body.game_id)) return progressRequest(admin,owner,body,createChallenge);
    if (!replayGames.includes(body.game_id)) return [400,{error:"Unsupported game"}];
    const game=body.game_id;
    if(body.version!=="replay-v1")return [400,{error:"Unsupported version"}];

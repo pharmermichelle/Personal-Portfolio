@@ -1,6 +1,6 @@
 # XP and replayability audit
 
-For the nine disabled games, the [consolidated owner decisions](xp-policy-decisions.md) supersede earlier proposals below. No payouts are authorized by this document.
+The [Phase 2D owner decisions](xp-policy-decisions.md) supersede the historical proposals below. Four games now have candidate receipt paths. Five have daily ceiling approval only.
 
 See the [38-game XP integrity matrix](xp-integrity.md) for current fixture coverage and remaining release checks.
 

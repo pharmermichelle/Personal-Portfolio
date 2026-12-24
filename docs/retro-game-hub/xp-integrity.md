@@ -4,11 +4,11 @@ Reviewed main `8d67c5b3aa838d47a6b71543fa4bd2f8dcbc6adc`. Phase 2B adds five can
 
 ## How to read the results
 
-Each PASS covers the fixture described below. No row certifies production. FAIL in Award means the game cannot currently demonstrate an enabled account award through the checked-in paths. Nine games remain disabled after Phase 2C Batch 1. These are gaps against universal XP coverage, not evidence of lost awards or authorization to enable rewards. UNVERIFIED means the evidence is insufficient, including checks that need an active path.
+Each PASS covers the fixture described below. No row certifies production. FAIL in Award means the game cannot currently demonstrate an enabled account award through the checked-in paths. Five games remain disabled after Phase 2D Batch 1. These are gaps against universal XP coverage, not evidence of lost awards or authorization to enable rewards. UNVERIFIED means the evidence is insufficient, including checks that need an active path.
 
 - **History** is the Dec 23 aggregate snapshot from [GH-189](https://michellew-team.atlassian.net/browse/GH-189). None means no positive entry in that snapshot. No new production query was made.
 - **Award, Math, Duplicate, Abandon** cover the [original SQL cases](../../tests/xp-integrity.cjs), [five Phase 2B replay cases](../../tests/verified-runs.test.cjs) and [two daily runs](../../tests/browser/daily-runs.spec.js). PASS means an eligible input credited the expected amount, retrying did not increase the ledger, and starting without the qualifying event did not credit XP. Checkpoints already earned remain valid. These cases exercise selected server functions, not physical play, deployed Edge functions, concurrent requests, UTC rollover or every alternate mode. Timed claims rely on client completion signals.
-- **Session** covers a [mocked ledger reload, guest transition and reauthentication](../../tests/browser/profile-xp.spec.js). **HQ** checks all 38 distinct per-game cells and the 741 total on desktop and Pixel 7 emulation. The 1–38 values are synthetic display markers only. For the original 22 earning paths the SQL test also reopens a database snapshot and verifies every total under the authenticated role, switches to a different account with no visible rows, then restores the original account. Phase 2B separately reopens its five-game ledger and checks owner visibility. Phase 2C repeats the snapshot and visibility checks for both new awards. For the remaining nine games, Session is UNVERIFIED because display markers cannot establish earned persistence.
+- **Session** covers a [mocked ledger reload, guest transition and reauthentication](../../tests/browser/profile-xp.spec.js). **HQ** checks all 38 distinct per-game cells and the 741 total on desktop and Pixel 7 emulation. The 1–38 values are synthetic display markers only. For the original 22 earning paths the SQL test also reopens a database snapshot and verifies every total under the authenticated role, switches to a different account with no visible rows, then restores the original account. Phase 2B separately reopens its five-game ledger and checks owner visibility. Phase 2C repeats the snapshot and visibility checks for both new awards. Phase 2D adds four receipt and account-isolation checks. For the remaining five games, Session is UNVERIFIED because display markers cannot establish earned persistence.
 - **Guest** covers at least the first interaction. **Mobile** requires mobile gameplay plus an account reporting check for the same game. **Keep** requires game-specific evidence of preserved records. A working launch alone does not establish those results. No physical device was used.
 
 ## Matrix
@@ -29,11 +29,11 @@ Each PASS covers the fixture described below. No row certifies production. FAIL 
 | [Bugged Out!](../../minigame/bugged-out/index.html) | [Disabled · wave proof](#phase-2c-batch-2) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
 | [Coastline Cruiser](../../minigame/coastline-cruiser/cruiser.html) | [Disabled · traffic proof](#phase-2c-batch-2) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
 | [Lemon Pound Cake](../../minigame/pound_cake/index.html) | [12 XP daily · 100% display](#phase-2c-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Wizard's Mana Forge](../../minigame/clickgame.html) | [Disabled · mana replay and policy](#phase-2c-batch-1) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
-| [Whack-a-Bug](../../minigame/whackgame.html) | [Disabled · hit schedule and payout](#phase-2c-batch-1) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
-| [Ferret Life](../../minigame/ferret-life/index.html) | [Disabled · chapter receipts and policy](#phase-2c-batch-1) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
+| [Wizard's Mana Forge](../../minigame/clickgame.html) | [4 + 8 · golems](#phase-2d-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Whack-a-Bug](../../minigame/whackgame.html) | [2 per round · 10 daily](#phase-2d-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Ferret Life](../../minigame/ferret-life/index.html) | [5 + 10 · chapters](#phase-2d-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Inbox Hero](../../minigame/inbox-hero.html) | [10 XP daily · 8/10 correct](#phase-2c-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Community Garden](../../minigame/community-garden.html) | [Disabled · growth replay and policy](#phase-2c-batch-1) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
+| [Community Garden](../../minigame/community-garden.html) | [4 + 8 · community goals](#phase-2d-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Simon Says](../../minigame/retro-classics/index.html?game=simon) | retro_simon_progress · rounds 1–40, 2 at 10 then +1 | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [2048](../../minigame/retro-classics/index.html?game=2048) | Daily · 2048 or no moves | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
 | [Minesweeper](../../minigame/retro-classics/index.html?game=mines) | Daily · mine or clear | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
@@ -190,3 +190,22 @@ Candidate v1.11.0 continues from `1e0823d`. Coverage remains **29/38**. All five
 Run `node --test tests/batch-two.test.cjs` and `npm run test:browser -- --workers=2 claws-campaign revive-finale batch-two bugged-out-campaign coastline-score`.
 
 Local results across focused runs were 15 passes and one mobile skip for Coastline's keyboard shortcut. Two Survive assertions initially targeted the narrative instead of the final stats panel. The Claws desktop jump bar intercepted the pointer on the previous level. Desktop keyboard and mobile touch replay passed, but desktop pointer access remains an open UI concern. All three adjusted cases passed on rerun. The two-account database test passed.
+
+## Phase 2D Batch 1
+
+Draft v1.11.0 continues from `2e292d8`. Four newly approved schedules bring isolated candidate coverage from 29 to **33 of 38**. The [remaining five daily ceilings](xp-policy-decisions.md) are recorded for later review. No eligibility or payout change was made for them.
+
+| Game | Verified qualifying activity | Account receipt |
+|---|---|---|
+| Whack-a-Bug | Five separate server-scheduled hits in a 20-second round. Wrong lane, repeated target, premature settlement, stale attempt and cross-day claims denied. | 2 per qualifying round. Six rounds yielded 10 XP total on one UTC date. |
+| Ferret Life | Played all four room goals with normal pathfinding, pickup, deposit, speed purchases and human visit logic. Forged movement and missing deposits failed. | 5 at chapter 1, 10 at chapter 2. Maximum 15 lifetime. |
+| Wizard's Mana Forge | Started with clicks and paid for all ten golems using live passive ticks. Replay checks affordability, boosts and timing. | 4 at five golems and 8 at ten. Maximum 12 lifetime. |
+| Community Garden | Replayed moderation and paid tile upgrades through the full structure objective. Growth alone could only reach tier one. | 4 at 50 growth and 8 for at least 100 plus all structure goals together. Maximum 12 lifetime. |
+
+[Browser cases](../../tests/browser/progress.spec.js) connect the actual game pages to the gateway handler and PGlite with isolated authentication. Controlled seeds, accelerated clocks and programmatic inputs make long sessions reproducible. They check receipt retries, cross-account attempts, header refresh, page reload and the correct Player HQ row. Guest and device record evidence comes from the existing checkpoint, chapter, human, score and account import specs. Tests do not certify physical devices, live cloud saves or a deployed Edge function.
+
+[Security tests](../../tests/progress.test.cjs) cover fabricated saves, invalid resource balances, rate limits, expiry, disabled rules, retries and ledger visibility. A separate temporary PostgreSQL 19 instance listened only on a private Unix socket. Ten simultaneous connections submitted overlapping service-level settlements per game using synthetic eligibility fixtures. Combined deltas were 2, 15, 12 and 12 respectively in table order. After a database restart the owner saw the same totals, another identity saw no rows and the owner saw unchanged totals again. This race isolates SQL settlement from browser proof generation. The local server was stopped.
+
+Reproduce with `node --test --test-concurrency=1 tests/progress.test.cjs tests/batch-one.test.cjs tests/batch-two.test.cjs tests/verified-runs.test.cjs` and `npm run test:browser -- --workers=2 progress.spec.js`. See [limits and session behavior](backend-and-rewards.md#phase-2d-progress-receipts). These results apply to the draft only.
+
+Local results were 44 browser passes including all eight new signed-in cases, six existing profile-specific skips and no failures. The four Node test files and Deno gateway check passed. Hosted results are recorded on [draft #220](https://github.com/pharmermichelle/Personal-Portfolio/pull/220).
