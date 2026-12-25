@@ -97,6 +97,12 @@ function draw(){
   const msg=run.beast?'Weave! Beast chase · '+Math.ceil(9-run.beast.time)+' s':'';
   if(el('notice').textContent!==msg)el('notice').textContent=msg;
 }
+let verified = false, remainder = 0, nextSeed;
+const proof = [];
+const rewards = verifiedRun('snowbound', ({seed}) => {
+  nextSeed = seed;
+  if (!run.over) { run = new Slope(retroRunRandom(seed)); draw(); }
+});
 function stop(){
   if(!playing)return;
   playing=false;
@@ -104,6 +110,10 @@ function stop(){
   keys.clear();
   drag=null;
   run.target=run.x;
+  if(run.over){
+    if (verified) void rewards.finish(proof);
+    void rewards.prepare();
+  }
   if(run.over && run.metres>best){
     best=run.metres;
     el('best').textContent=best+' m';
@@ -121,7 +131,18 @@ function tick(now){
   let dt=Math.min(.05,(now-last)/1000);
   last=now;
   const dir=Number(keys.has('arrowright')||keys.has('d'))-Number(keys.has('arrowleft')||keys.has('a'));
-  while(dt>0){
+  if (verified) {
+    // Record changes to steering rather than video frames. Pauses add no ticks.
+    remainder += dt;
+    while (remainder >= 1/60 && !run.over) {
+      const input = dir<0 ? -1 : dir>0 ? -2 : Math.round(Math.max(0,Math.min(360,run.target))*10);
+      if (input>=0) run.target=input/10;
+      if (proof.at(-1)?.[0]===input) proof.at(-1)[1]++;
+      else proof.push([input,1]);
+      run.step(1/60,dir);
+      remainder -= 1/60;
+    }
+  } else while(dt>0){
     const step=Math.min(dt,1/60);
     run.step(step,dir);
     dt-=step;
@@ -131,8 +152,13 @@ function tick(now){
   else frame=requestAnimationFrame(tick);
 }
 el('play').onclick=()=>{
-  if(playing)return;
-  if(run.over)run=new Slope();
+  if(playing || rewards.defer(el('play').onclick))return;
+  if(run.over || !run.travel){
+    verified = rewards.begin();
+    if (run.over) run = new Slope(verified ? retroRunRandom(nextSeed) : Math.random);
+    remainder = 0;
+    proof.length = 0;
+  }
   el('panel').hidden=true;
   el('pause').disabled=false;
   playing=true;

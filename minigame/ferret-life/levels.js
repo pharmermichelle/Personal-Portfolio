@@ -1,4 +1,4 @@
-import { livingRoom, diningRoom, kitchen, bedroom } from "./maps.js?v=house-122";
+import { livingRoom, diningRoom, kitchen, bedroom } from "./maps.js";
 
 const originalGoal = { apple: 10, yarn: 5, coin: 5 };
 export const LEVELS = [

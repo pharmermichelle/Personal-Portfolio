@@ -26,6 +26,16 @@ loadSprite(images.tower1, "assets/tower-1-blue.png", "assets/tower-1-r34.webp");
 loadSprite(images.tower2, "assets/tower-2-teal.png", "assets/tower-2-r34.webp");
 loadSprite(images.tower3, "assets/tower-3-green.png", "assets/tower-3-r34.webp");
 
+const waveProof = window.objectiveRun('bugged-out');
+let recording = false;
+function recordBuild(spot) {
+  if (!waveProof) return;
+  if (!recording && wave === 1 && inBuildPhase) {
+    recording = true;
+    waveProof.begin(['garden']);
+  }
+  waveProof.add('build',towerSpots.indexOf(spot));
+}
 let bugs = [];
 let towers = [];
 let projectiles = [];
@@ -324,6 +334,7 @@ canvas.addEventListener("click", (e) => {
       upgradeTokens > 0 &&
       tower.level < 3
     ) {
+      recordBuild(towerSpots.find(s => s.x===tower.x && s.y===tower.y));
       tower.upgrade();
       upgradeTokens--;
       saveCheckpoint();
@@ -337,11 +348,13 @@ canvas.addEventListener("click", (e) => {
     const dy = my - spot.y;
     if (Math.sqrt(dx * dx + dy * dy) < 20) {
       if (spot.locked && upgradeTokens >= 3) {
+        recordBuild(spot);
         spot.locked = false;
         upgradeTokens -= 3;
         saveCheckpoint();
         return;
       } else if (!spot.filled && !spot.locked) {
+        recordBuild(spot);
         towers.push(new Tower(spot.x, spot.y));
         spot.filled = true;
         saveCheckpoint();
@@ -353,6 +366,7 @@ canvas.addEventListener("click", (e) => {
 
 // === SPAWN BUGS ===
 function startNextWave() {
+  waveProof?.add('start');
   inBuildPhase = false;
 
   const numBugs = 5 + wave * 2; // More bugs each wave
@@ -362,6 +376,7 @@ function startNextWave() {
   pendingSpawns = numBugs;
   for (let i = 0; i < numBugs; i++) {
     setTimeout(() => {
+      waveProof?.add('spawn');
       pendingSpawns--;
       const bug = new Bug();
       bug.hp += hpBoost;
@@ -373,6 +388,7 @@ function startNextWave() {
   if (wave % 5 === 0) {
     pendingSpawns++;
     setTimeout(() => {
+      waveProof?.add('spawn');
       pendingSpawns--;
       bugs.push(new BossBug());
     }, numBugs * 600 + 1000);
@@ -435,6 +451,7 @@ let lastTime = 0;
 function updateGame(timestamp) {
   const deltaTime = timestamp - lastTime;
   lastTime = timestamp;
+  if (recording && wave <= 6) waveProof.frame(deltaTime);
 
   drawGarden();
 
@@ -499,6 +516,7 @@ function updateGame(timestamp) {
 
   // Check if wave is done and no bugs remain
   if (!inBuildPhase && pendingSpawns === 0 && bugs.length === 0) {
+    waveProof?.claim(wave-1);
     inBuildPhase = true;
     projectiles = [];
     waveText.textContent = "Wave: " + wave;

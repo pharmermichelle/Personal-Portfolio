@@ -230,6 +230,7 @@
       <div id="kpi"></div>
     </div>
 
+    <script src="/retro-progress.js"></script>
     <script>
       let resources = 0;
       let communityHealth = 0;
@@ -313,8 +314,10 @@
         if (focused !== null) mapGrid.children[Number(focused)]?.focus({preventScroll:true});
       }
 
+      const proof = window.arcadeProgress('community-garden', null, () => !growthScore && !resources && gridSize===3 && tiles.every(t=>t==="⬜"));
       function expandGrid() {
         if (resources >= 10) {
+          proof.record("expand");
           resources -= 10;
           gridSize += 1;
           createGrid();
@@ -344,6 +347,7 @@
       }
 
       function performAction(action) {
+        proof.record("action",actions.indexOf(action));
         const index = tiles.findIndex((t) => t === "⬜");
 
         if (action.isGood) {
@@ -379,6 +383,7 @@
         if (stage !== -1 && stage < plantStages.length - 1) {
           const upgradeCost = (stage + 1) * 5;
           if (resources >= upgradeCost) {
+            proof.record("upgrade",index);
             resources -= upgradeCost;
             tiles[index] = plantStages[stage + 1];
             log(`✨ Upgraded tile ${index + 1} to ${plantStages[stage + 1]}`);
@@ -440,6 +445,11 @@
         });
 
         box.innerHTML = msg;
+        if (growthScore >= 50) {
+          const complete = growthScore >= 100 && requirements.every(req =>
+            tiles.filter(tile => tile === req.emoji).length >= req.count);
+          proof.claim(complete ? 2 : 1);
+        }
       }
 
       function updateMergeGuide() {

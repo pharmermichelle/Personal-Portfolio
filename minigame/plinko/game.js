@@ -25,12 +25,7 @@ try {
   if (Number.isInteger(saved) && saved > 0 && saved <= rounds * 100) best = saved;
 } catch { storageUnavailable(); }
 
-const pegs = [];
-for (let row = 0; row < 8; row++) {
-  for (let x = row % 2 ? 50 : 25; x < 350; x += 50) {
-    pegs.push({ x: Math.max(30, Math.min(320, x)), y: 68 + row * 35 });
-  }
-}
+const { pegs, step, advance, launch } = PlinkoPhysics;
 byId('pegs').innerHTML = pegs.map(({ x, y }) =>
   `<circle cx="${x}" cy="${y}" r="5" fill="#edffff" stroke="#4786ce" stroke-width="2"/>`
 ).join('');
@@ -74,6 +69,9 @@ function render() {
   board.setAttribute('aria-disabled', active || drops === rounds);
 }
 
+
+const proof = [];
+const rewards = verifiedRun('plinko', () => {});
 function land(x) {
   const index = Math.floor(x / 50);
   const points = values[index];
@@ -82,6 +80,8 @@ function land(x) {
   tone(600 + points * 5, .4);
   total += points;
   drops++;
+  proof.push([aim,index]);
+  if (drops === rounds) void rewards.finish(proof);
   active = false;
   if (total > best) {
     best = total;
@@ -93,37 +93,8 @@ function land(x) {
   if (drops === rounds && document.activeElement === board) action.focus();
 }
 
-// Fixed substeps keep collisions consistent across display refresh rates.
-const step = 1 / 120;
-function advance(ball) {
-  ball.vy += 880 * step;
-  ball.x += ball.vx * step;
-  ball.y += ball.vy * step;
-  if (ball.x < 11 || ball.x > 339) {
-    ball.x = Math.max(11, Math.min(339, ball.x));
-    ball.vx *= -.67;
-  }
-  for (const peg of pegs) {
-    const dx = ball.x - peg.x;
-    const dy = ball.y - peg.y;
-    const distance = Math.hypot(dx, dy);
-    if (distance >= 16) continue;
-    const nx = dx / distance;
-    const ny = dy / distance;
-    ball.x = peg.x + nx * 16;
-    ball.y = peg.y + ny * 16;
-    const speed = ball.vx * nx + ball.vy * ny;
-    if (speed >= 0) continue;
-    ball.vx -= 1.54 * speed * nx;
-    ball.vy -= 1.54 * speed * ny;
-    // Break a perfectly balanced impact at the crown of a peg.
-    if (Math.abs(ball.vx) < 15) ball.vx = Math.random() < .5 ? -30 : 30;
-    if (speed < -65) tone(850 - peg.y * 1.6);
-  }
-}
-
-function drop() {
-  if (active || drops === rounds) return;
+async function drop() {
+  if (active || drops === rounds || rewards.defer(drop)) return;
   active = true;
   if (sound.getAttribute('aria-pressed') === 'false') {
     try {
@@ -136,14 +107,16 @@ function drop() {
   statusLine.textContent = 'Round ' + (drops + 1) + ' · Ball in play';
   render();
   move(aim);
-  const ball = { x: aim, y: 22, vx: Math.random() * 24 - 12, vy: 0 };
+  const seed = rewards.begin() ? await rewards.release(drops,aim) : undefined;
+  const random = seed === undefined ? Math.random : retroRunRandom(seed);
+  const ball = launch(aim,random);
   let last = performance.now();
   let elapsed = 0;
   function frame(now) {
     elapsed += Math.min(.05, (now - last) / 1000);
     last = now;
     while (elapsed >= step) {
-      advance(ball);
+      advance(ball,random,tone);
       elapsed -= step;
       if (ball.y >= 344) return land(ball.x);
     }
@@ -168,6 +141,8 @@ board.onclick = event => {
 action.onclick = () => {
   if (drops !== rounds) return drop();
   total = drops = 0;
+  proof.length = 0;
+  void rewards.prepare();
   document.querySelector('.hit').classList.remove('hit');
   setAim(175);
   statusLine.textContent = 'Aim for 100 points!';

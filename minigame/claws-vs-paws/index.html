@@ -1390,9 +1390,13 @@ window.ClawsAudio = (() => {
   return {unlock,tick,effect,set,settings:state};
 })();
 </script>
+<script src="/retro-run-random.js"></script>
+<script src="/retro-objectives.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id), canvas=$('battle'),ctx=canvas.getContext('2d'),W=960,H=500;
+const objective=window.objectiveRun('claws-vs-paws');
+const battleRandom=()=>objective ? objective.random() : Math.random();
 const STORAGE='claws-vs-paws-castle-clash-v1';
 let clawsCloudSave=null,clawsCloudStarting=false,clawsCloudInitializing=false;
 let rewardedDropUsed=false,rewardedDropBusy=false,battleSerial=0;
@@ -1911,6 +1915,7 @@ function canAffordAnyBattleBoost(){if(phase!=='battle')return false;for(const id
 // UI-only readiness: per-cat notification follows the same affordability rules.
 function canAffordBattleBoostFor(c){return phase==='battle'&&!!c&&['power','attack','lives','spawn'].some(kind=>!boostMaxed(c,kind)&&catnip>=boostCost(c,kind));}
 function buyBoost(c,kind){if(phase!=='battle'||!save.squad.includes(c.id)||boostMaxed(c,kind))return false;const cost=boostCost(c,kind);if(catnip<cost){message('Need '+(cost-catnip)+' more catnip!');return false;}
+ objective?.add('boost',c.id,kind);
  const prior=fieldStat(c);catnip-=cost;battleUpgrades[c.id][kind]++;const current=fieldStat(c);
  if(kind==='spawn'&&spawnTimers[c.id]!==undefined)spawnTimers[c.id]=Math.max(.15,spawnTimers[c.id]*current.spawn/prior.spawn);
  for(const u of cats){if(u.hero||u.id!==c.id)continue;const oldMax=u.maxHp;u.maxHp=current.hp;u.hp=Math.min(u.maxHp,Math.max(1,u.hp+Math.max(0,u.maxHp-oldMax)));u.power=current.power;u.attack=current.attack;u.cd=Math.min(u.cd,u.attack);}
@@ -1951,17 +1956,17 @@ const yPath=336;
 // Dogs arrive indefinitely: quick solo scouts between slower, heavier formations.
 // These are internal spawn cycles, not levels or player-visible waves.
 let soloDogTimer=0,groupDogTimer=0,groupDogGap=0,groupDogQueue=[],dogGroupsSent=0;
-function soloInterval(){if(activeBonus)return 10.5+Math.random()*2;if(battleLevel()===1)return 14+Math.random()*3;if(battleLevel()===2)return 11.8+Math.random()*2;const L=battleLevel();return L<=6?Math.max(6.6,10.4-L*.47)+Math.random()*2:Math.max(8.0,10.4-Math.min(L,16)*.15)+Math.random()*2;}
-function groupInterval(){if(activeBonus)return 25+Math.random()*3;if(battleLevel()===1)return 37+Math.random()*4;if(battleLevel()===2)return 30+Math.random()*3;const L=battleLevel();return L<=6?Math.max(17,27-L*.85)+Math.random()*3:Math.max(19.5,27-Math.min(L,18)*.42)+Math.random()*3;}
-function soloDogType(){if(activeBonus)return activeBonus.enemy;return (battleLevel()>=3&&Math.random()<.30)?'beagle':'mutt';}
+function soloInterval(){if(activeBonus)return 10.5+battleRandom()*2;if(battleLevel()===1)return 14+battleRandom()*3;if(battleLevel()===2)return 11.8+battleRandom()*2;const L=battleLevel();return L<=6?Math.max(6.6,10.4-L*.47)+battleRandom()*2:Math.max(8.0,10.4-Math.min(L,16)*.15)+battleRandom()*2;}
+function groupInterval(){if(activeBonus)return 25+battleRandom()*3;if(battleLevel()===1)return 37+battleRandom()*4;if(battleLevel()===2)return 30+battleRandom()*3;const L=battleLevel();return L<=6?Math.max(17,27-L*.85)+battleRandom()*3:Math.max(19.5,27-Math.min(L,18)*.42)+battleRandom()*3;}
+function soloDogType(){if(activeBonus)return activeBonus.enemy;return (battleLevel()>=3&&battleRandom()<.30)?'beagle':'mutt';}
 function assembleDogGroup(){
  if(activeBonus)return Array(Math.min(7,3+Math.floor(activeBonus.milestone/4)+Math.floor(dogGroupsSent/4))).fill(activeBonus.enemy);
  const level=battleLevel(),reinforcements=level>=3?Math.floor(dogGroupsSent/3):0;
- const count=Math.min(8,2+Math.floor((level-1)/2)+reinforcements+(Math.random()<.5?1:0));
+ const count=Math.min(8,2+Math.floor((level-1)/2)+reinforcements+(battleRandom()<.5?1:0));
  const order=[];
  for(let i=0;i<count;i++){
-  if(level>=4&&i===count-1&&Math.random()<.4)order.push('husky');
-  else if(level>=2&&i===0&&Math.random()<.70)order.push('bulldog');
+  if(level>=4&&i===count-1&&battleRandom()<.4)order.push('husky');
+  else if(level>=2&&i===0&&battleRandom()<.70)order.push('bulldog');
   else order.push(i%2?'beagle':'mutt');
  }
  return order;
@@ -1976,7 +1981,7 @@ function spawnDogTraffic(dt){
   groupDogGap-=dt;
   if(groupDogGap<=0&&dogs.length<17){
    spawnDog(groupDogQueue.shift());
-   groupDogGap=1.7+Math.random()*.55;
+   groupDogGap=1.7+battleRandom()*.55;
   }
  }
  if(groupDogTimer<=0 && groupDogQueue.length===0){
@@ -1986,7 +1991,15 @@ function spawnDogTraffic(dt){
  }
 }
 function resetBattle(){battleSerial++;rewardedDropUsed=false;rewardedDropBusy=false;refreshRewardUi();cats=[];dogs=[];shots=[];particles=[];floaters=[];time=0;paused=false;spawnTimers={};soloDogTimer=3;groupDogTimer=activeBonus?16:battleLevel()===1?25:battleLevel()===2?20:14;groupDogGap=0;groupDogQueue=[];dogGroupsSent=0;pendingCoins=0;catnip=0;battleUpgrades=emptyBattleUpgrades();boostSelected=save.squad[0]||'tabby';heroCd=0;heroSummonsUsed=0;gateBossTriggered=false;secondBossTriggered=false;thirdBossTriggered=false;dogBossWarning=0;catBattleMax=catCastleMax();catHp=catBattleMax;dogHp=dogCastleMax();catDefenseCd=2.1;dogDefenseCd=2.1;dogCastleStrikeCd=0;catCastleStrikeCd=0;shake=0;updateUI(true);}
-function enterBattle(){if(phase!=='prepare')return;if(!save.squad.length){message('Equip at least one cat first!');return;}trailCelebration=null;trailAdvance=null;resetBattle();phase='battle';for(const id of save.squad){const delay=stat(CATMAP[id]).spawn;spawnTimers[id]=delay+save.squad.indexOf(id)*.2;}sound.unlock();message(activeBonus?'⭐ Bonus challenge!':replayLevel!==null?'🐾 Practice Level '+replayLevel+' — no coins.':'🐱 Siege started — clear dogs to damage the kennel!');updateUI(true);}
+function enterBattle(){if(phase!=='prepare')return;if(!save.squad.length){message('Equip at least one cat first!');return;}trailCelebration=null;trailAdvance=null;
+ if(objective){
+  if(activeBonus || replayLevel!==null || save.level>3) objective.clear();
+  else {
+   if(save.level===1)objective.begin(['campaign']);
+   objective.add('level',save.level,[...save.squad],uid);
+  }
+ }
+ resetBattle();phase='battle';for(const id of save.squad){const delay=stat(CATMAP[id]).spawn;spawnTimers[id]=delay+save.squad.indexOf(id)*.2;}sound.unlock();message(activeBonus?'⭐ Bonus challenge!':replayLevel!==null?'🐾 Practice Level '+replayLevel+' — no coins.':'🐱 Siege started — clear dogs to damage the kennel!');updateUI(true);}
 
 function endBattle(won){
  if(phase!=='battle')return;
@@ -2020,6 +2033,7 @@ function endBattle(won){
   return;
  }
  if(won){
+  objective?.claim(save.level);
   const reward=victoryReward(save.level),finished=save.level,earned=reward+pendingCoins;
   save.coins+=earned;save.level++;save.winStreak=clamp((save.winStreak||0)+1,0,999);persist();
   trailAdvance={from:finished,to:save.level};trailCelebration={level:finished,earned,bonus:false};
@@ -2027,6 +2041,7 @@ function endBattle(won){
   message('🐾 Level '+finished+' conquered! Your cat is moving along the trail.');
   return;
  }
+ objective?.clear();
  const consolation=12+Math.min(11,Math.floor(pendingCoins*.25));
  save.coins+=consolation;save.winStreak=0;persist();
  modal('💔','The Cat Castle Fell!','The dogs won this siege. You earned 🐟 '+consolation+' consolation coins. Catnip resets when you retry.','Return to the Purr-suit Trail',()=>{
@@ -2313,7 +2328,9 @@ function renderCampaignMap(){
  function focusTrailLevel(level,kind='current',smooth=true){
   const p=lookup.get(level);if(!p)return;
   const h=windowFrame.clientHeight||360;
-  const offset=clamp(Math.round(h*.40-p.y),Math.min(0,h-height),Math.max(0,Math.round(h*.40-y0)));
+  // Fit the preceding replay node below the jump bar on short maps.
+  const anchor=kind==='current' && level>first ? Math.max(h*.40,Math.min(h-40,spacing+36)) : h*.40;
+  const offset=clamp(Math.round(anchor-p.y),Math.min(0,h-height),Math.max(0,Math.round(h*.40-y0)));
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   land.style.transitionDuration=smooth&&!reduced?'280ms':'0ms';
   land.style.transform='translate3d(0,'+offset+'px,0)';
@@ -2474,12 +2491,12 @@ function updateHUD(){ syncCoinNotifications(); if(phase==='battle'&&!boostTipSho
  const heroMenu=$('heroShopBtn');if(heroMenu)heroMenu.textContent=save.level<5?'⭐ Legendary cats · Level 5+':'⭐ Legendary cats · '+(save.heroSelected?'Selected: '+HEROMAP[save.heroSelected].short:'Choose your champion');}
 
 function updateUI(full=false){refreshRewardUi();refreshSaveUi();updateHUD();updateTimers();if(full){renderSquad();renderOwnedHeroBar();renderBarracks();renderDetails();renderHeroes();renderBattleBoost();if(drawerOpen&&!$('panelSquad').hidden)renderSquadDetails();if(drawerOpen&&!$('panelMap').hidden)renderCampaignMap();updateTimers();}}
-function spawnCat(id){const c=CATMAP[id],s=fieldStat(c);if(cats.length>=Math.min(16,10+Math.floor(battleLevel()/2)))return;cats.push({uid:++uid,team:'cat',id,type:c.id,x:155,y:yPath+Math.random()*30-15,hp:s.hp,maxHp:s.hp,power:s.power,attack:s.attack,range:s.range,speed:s.speed,cd:Math.random()*.28,anim:Math.random()*10,hit:0,weapon:c.weapon,scale:c.id==='maine'?1.35:c.id==='ginger'?1.18:1});puff(155,yPath,3,'#fbf4db');}
+function spawnCat(id){const c=CATMAP[id],s=fieldStat(c);if(cats.length>=Math.min(16,10+Math.floor(battleLevel()/2)))return;cats.push({uid:++uid,team:'cat',id,type:c.id,x:155,y:yPath+battleRandom()*30-15,hp:s.hp,maxHp:s.hp,power:s.power,attack:s.attack,range:s.range,speed:s.speed,cd:battleRandom()*.28,anim:battleRandom()*10,hit:0,weapon:c.weapon,scale:c.id==='maine'?1.35:c.id==='ginger'?1.18:1});puff(155,yPath,3,'#fbf4db');}
 function spawnDog(type){const base=DOGS[type],L=activeBonus?activeBonus.milestone+1:battleLevel();
  // Long sieges get tougher instead of trapping an underpowered squad in a stalemate.
  const rally=L>=2?Math.min(.65,Math.max(0,time-110)/200):0;
  const hp=Math.round(base.maxHp*balanceDogHpFactor(L)*(1+rally)*(L>=3&&!base.boss?1.10:1));
- dogs.push({uid:++uid,team:'dog',type,x:808,y:yPath+Math.random()*26-13,hp,maxHp:hp,power:base.power*balanceDogPowerFactor(L)*(1+rally*.75)*(L>=3&&!base.boss?1.08:1),attack:base.attack*(base.boss?1:.92),range:base.range,speed:base.speed*(base.boss?1:1.18),cd:Math.random()*.35,anim:Math.random()*10,hit:0,weapon:base.projectile?'bone':'bite',scale:base.boss?1.58:type==='bulldog'?1.24:1});puff(815,yPath,5,'#f5d3b5');}
+ dogs.push({uid:++uid,team:'dog',type,x:808,y:yPath+battleRandom()*26-13,hp,maxHp:hp,power:base.power*balanceDogPowerFactor(L)*(1+rally*.75)*(L>=3&&!base.boss?1.08:1),attack:base.attack*(base.boss?1:.92),range:base.range,speed:base.speed*(base.boss?1:1.18),cd:battleRandom()*.35,anim:battleRandom()*10,hit:0,weapon:base.projectile?'bone':'bite',scale:base.boss?1.58:type==='bulldog'?1.24:1});puff(815,yPath,5,'#f5d3b5');}
 function floatText(x,y,t,col){floaters.push({x,y,text:t,color:col,age:0,life:.88});}
 function puff(x,y,n,color){for(let i=0;i<n;i++)particles.push({x:x+Math.random()*12-6,y:y+Math.random()*12-6,vx:(Math.random()-.5)*55,vy:-15-Math.random()*30,life:.35+Math.random()*.3,max:.65,r:2+Math.random()*3,color});}
 function projectile(attacker,target,power,weapon,team,splash){shots.push({x:attacker.x+(team==='cat'?15:-15),y:attacker.y-22,target:target.uid,team,power,weapon,splash,velocity:weapon==='bolt'?390:weapon==='star'?310:weapon==='wand'?255:weapon==='bone'?235:280});}
@@ -2517,7 +2534,7 @@ function checkKennelBoss(){if(bossCountForLevel(battleLevel())===0)return;
  spawnDog('gatekeeper');const boss=dogs[dogs.length-1];boss.hp=Math.round(boss.hp*1.16);boss.maxHp=boss.hp;boss.x=797;boss.y=yPath-8;
  dogBossWarning=5;sound.effect('boss',true);puff(814,yPath,18,'#ffc482');message('🐶 KENNEL GUARDIAN! A boss has appeared!');}}
 }
-function updateBattle(dt){if(phase!=='battle'||paused)return;dt*=speed;time+=dt;
+function updateBattle(dt){if(phase!=='battle'||paused)return;objective?.frame(dt,speed);dt*=speed;time+=dt;
  heroCd=Math.max(0,heroCd-dt);dogBossWarning=Math.max(0,dogBossWarning-dt);
  spawnDogTraffic(dt);
  for(const id of save.squad){spawnTimers[id]-=dt;if(spawnTimers[id]<=0){spawnCat(id);spawnTimers[id]+=fieldStat(CATMAP[id]).spawn;}}

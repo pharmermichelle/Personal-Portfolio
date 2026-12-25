@@ -59,6 +59,12 @@
   window.supabase = {
     createClient() {
       return {
+        functions: { async invoke(name, {body}) {
+          if (name !== "retro-rewards" || !window.testReplay) return {error:new Error("Offline")};
+          const {data, ledger} = await window.testReplay(body);
+          localStorage.setItem("retro-test-ledger", JSON.stringify(ledger));
+          return ok(data);
+        } },
         auth: {
           getSession: async () => ok({ session: session() }),
           onAuthStateChange(listener) {
@@ -113,6 +119,9 @@
             },
             then(resolve, reject) {
               let rows = table === 'game_saves' ? [] : data[table];
+              if (table === 'xp_ledger' && localStorage.getItem('retro-test-ledger')) {
+                rows = JSON.parse(localStorage.getItem('retro-test-ledger'));
+              }
               const ledgerSize = Number(localStorage.getItem('retro-test-ledger-size'));
               if (table === 'xp_ledger' && ledgerSize > 0) {
                 rows = Array.from({length: ledgerSize}, (_, i) => ({
@@ -129,6 +138,11 @@
           };
         },
         async rpc(name, args) {
+          if(name==="retro_classic_daily_xp" && window.dailyAcceptance){
+            const {data,ledger}=await window.dailyAcceptance(args);
+            localStorage.setItem("retro-test-ledger",JSON.stringify(ledger));
+            return ok(data);
+          }
           if (name === 'cornhole_resume') return ok({ status: 'empty', lifetime_holes: 0 });
           if (name === 'retro_cornhole_record') return ok({
             daily_best: 3, lifetime_best: 5, daily_xp: 8, run_xp: 0, next_stage: 4,

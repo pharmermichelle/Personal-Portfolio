@@ -31,20 +31,24 @@
    this.attempt=null;this.active=null;this.pending=null;this.starting=null;
    if(id)void this.retryPending();
   }
-  async begin(level) {
+  async begin(level, replacePending=false) {
    if(!this.userId||this.active===level&&this.attempt)return;
    const epoch=this.epoch;
-   if(this.starting)return this.starting;
-   this.starting=(async()=>{
+   if(this.starting&&!replacePending)return this.starting;
+   if(replacePending){this.active=null;this.attempt=null;}
+   // A superseded start can finish out of order. Only the latest request
+   // can install an attempt, surface a failure or clear the pending task.
+   const task=(async()=>{
     try{
      const result=await this.request("start",{level});
-     if(epoch!==this.epoch)return;
+     if(epoch!==this.epoch||this.starting!==task)return;
      this.active=level;this.attempt=result.attempt_id;
      this.onUpdate({type:"ready",level});
-    }catch(e){if(epoch===this.epoch)this.onError(e.message||"Reward connection unavailable");}
-    finally {if(epoch===this.epoch)this.starting=null;}
+    }catch(e){if(epoch===this.epoch&&this.starting===task)this.onError(e.message||"Reward connection unavailable");}
+    finally {if(this.starting===task)this.starting=null;}
    })();
-   return this.starting;
+   this.starting=task;
+   return task;
   }
   async completed(level,placements) {
    if(!this.userId)return {type:"guest"};

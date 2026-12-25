@@ -1,6 +1,9 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+const driveProof = window.objectiveRun('coastline-cruiser');
+const trafficRandom = () => driveProof ? driveProof.random() : Math.random();
+let passes = 0;
 const lanes = [100, 350, 625];
 const spawnLanes = [225, 350, 450];
 
@@ -197,7 +200,7 @@ const obstacleTypes = [
 
 // --- UTILITIES ---
 function randomFrom(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
+  return arr[Math.floor(trafficRandom() * arr.length)];
 }
 function checkCollision(a, b) {
   return (
@@ -352,9 +355,9 @@ function spawnBackgroundDecor() {
     [beachDecor, images.backgroundBeach, 0, -0.9, 40],
     [vendorDecor, images.backgroundVendor, 2, 0.9, 60],
   ]) {
-    if (Math.random() >= 0.02) continue;
+    if (trafficRandom() >= 0.02) continue;
     const candidate = {
-      img: randomFrom(sprites), x: lanes[lane] + Math.random() * 30,
+      img: randomFrom(sprites), x: lanes[lane] + trafficRandom() * 30,
       y: -50, speed: 1, driftX, decorSize,
     };
     if (canSpawnHazard(candidate)) items.push(candidate);
@@ -375,7 +378,7 @@ function updateBackgroundDecor() {
 
 // --- SPAWN / UPDATE OBSTACLES ---
 function spawnObstacle() {
-  const firstLane = Math.floor(Math.random() * spawnLanes.length);
+  const firstLane = Math.floor(trafficRandom() * spawnLanes.length);
   const type = randomFrom(obstacleTypes);
   const difficulty = trafficDifficulty();
   for (let offset = 0; offset < spawnLanes.length; offset++) {
@@ -404,6 +407,7 @@ function updateObstacles() {
   obstacles = obstacles.filter((o) => {
     if (o.y > canvas.height) {
       score++;
+      passes++;
       spawnFloatingText("+1", o.x, canvas.height - 40, "#00aa00");
       return false;
     }
@@ -436,7 +440,7 @@ function drawFloatingTexts() {
 
 // --- SPAWN / UPDATE POWERUPS ---
 function spawnTooth() {
-  const lane = Math.floor(Math.random() * spawnLanes.length);
+  const lane = Math.floor(trafficRandom() * spawnLanes.length);
 
   let driftX = 0;
   if (lane === 0) driftX = -0.6;
@@ -749,6 +753,9 @@ function gameLoop(ts) {
     return;
   }
   lastTick = lastTick === undefined ? ts : Math.max(ts - STEP_MS + 0.01, lastTick + STEP_MS);
+  if (!drivingFrames) driveProof?.begin(['drive']);
+  driveProof?.frame(1, car.lane);
+  const before = passes;
   drivingFrames++;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawRoad();
@@ -791,9 +798,16 @@ function gameLoop(ts) {
       }
     }
   }
+  if (gameOver) driveProof?.retry();
+  if (driveProof && !gameOver && before !== passes) {
+    for (const [i, target] of [10,25,50].entries()) {
+      if (before < target && passes >= target) driveProof.claim(i+1);
+    }
+  }
   requestAnimationFrame(gameLoop);
 }
 function resetGame() {
+  passes = 0;
   planks = initialPlanks();
   obstacles = [];
   powerups = [];

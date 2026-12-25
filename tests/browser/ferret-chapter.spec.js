@@ -4,7 +4,10 @@ const routePath = '/minigame/ferret-life/index.html';
 const key = 'retro-ferret-life-checkpoint-v1';
 
 test('Ferret earns both room goals, restores the finale and replays', async ({ page, isMobile }) => {
-  await page.clock.install();
+  // Pause before navigation so worker load cannot advance the game between actions.
+  const start = Date.now();
+  await page.clock.install({time: start});
+  await page.clock.pauseAt(start + 60_000);
   await page.route('**/minigame/ferret-life/main.js*', async route => {
     const response = await route.fetch();
     const body = await response.text();
@@ -53,7 +56,6 @@ test('Ferret earns both room goals, restores the finale and replays', async ({ p
   });
   await page.goto(routePath);
   await page.waitForFunction(() => Boolean(window.ferretSpawnForQA));
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 200));
   const press = locator => isMobile ? locator.tap() : locator.click();
   const upgrades = page.locator('#upgradeHeader');
   const save = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
@@ -276,7 +278,10 @@ test('Ferret carries a completed v2 chapter into the Kitchen and Bedroom', async
 
 test('Ferret uses elapsed time, balanced reachable treasure and touch routes in all rooms', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Touch profile');
-  await page.clock.install();
+  // Pause before navigation so worker load cannot advance the game between actions.
+  const start = Date.now();
+  await page.clock.install({time: start});
+  await page.clock.pauseAt(start + 60_000);
   await page.route('**/minigame/ferret-life/main.js*', async route => {
     const response = await route.fetch();
     await route.fulfill({ response, body: await response.text() + `
@@ -310,7 +315,6 @@ test('Ferret uses elapsed time, balanced reachable treasure and touch routes in 
       };` });
   });
   await page.goto(routePath);
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 200));
   const canvas = page.locator('#gameCanvas');
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 740 });

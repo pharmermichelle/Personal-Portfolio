@@ -1,8 +1,11 @@
-(() => {
-  const canvas = document.getElementById("gameCanvas");
-  const ctx = canvas.getContext("2d");
+// The gateway runs this same simulation without rendering or device storage.
+globalThis.survivalEngine = function(replay) {
+  const objective = replay ? null : window.objectiveRun('survive-2026');
+  const random = replay ? replay.random : () => objective ? objective.random() : Math.random();
+  const canvas = replay ? null : document.getElementById("gameCanvas");
+  const ctx = canvas?.getContext("2d");
 
-  const ui = {
+  const ui = replay ? {} : {
     helpBtn: document.getElementById("helpBtn"),
     helpOverlay: document.getElementById("helpOverlay"),
     openHelpBtn: document.getElementById("openHelpBtn"),
@@ -551,6 +554,7 @@
   }
 
   function startGame() {
+    objective?.begin(['arena',state.width,state.height]);
     resetGame();
     state.running = true;
     ui.startOverlay.classList.add("hidden");
@@ -613,7 +617,9 @@
   }
 
   function endGame() {
+    if (replay) { state.running=false; state.gameOver=true; return; }
     saveRecord();
+    objective?.retry();
     state.running = false;
     state.gameOver = true;
     ui.gameOverOverlay.classList.remove("hidden");
@@ -659,6 +665,7 @@
   }
 
   function resize() {
+    if(state.running) objective?.clear();
     const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
     const rect = canvas.getBoundingClientRect();
     canvas.width = Math.floor(rect.width * dpr);
@@ -711,6 +718,7 @@
   }
 
   function updateHud() {
+    if(replay)return;
     const p = state.player;
     ui.scoreValue.textContent = Math.floor(state.score).toLocaleString();
     ui.timeValue.textContent = `${state.elapsed.toFixed(1)}s`;
@@ -763,6 +771,7 @@
   }
 
   function updateWardrobeUI() {
+    if(replay)return;
     for (const [lane, el] of Object.entries(ui.slots)) {
       if (!el) continue;
       const tier = state.player.wardrobe[lane] || 0;
@@ -831,11 +840,11 @@
   }
 
   function randomItem(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
+    return arr[Math.floor(random() * arr.length)];
   }
 
   function pickWeightedDefinition() {
-    const isDanger = Math.random() < getDangerBias();
+    const isDanger = random() < getDangerBias();
 
     if (isDanger) {
       const buckets = [
@@ -846,7 +855,7 @@
         { kind: "badTrickster", weight: 10 },
       ];
       const total = buckets.reduce((sum, b) => sum + b.weight, 0);
-      let roll = Math.random() * total;
+      let roll = random() * total;
       for (const b of buckets) {
         roll -= b.weight;
         if (roll <= 0) {
@@ -859,7 +868,7 @@
     const wardrobeLeft = getNextWardrobeItems();
     const wardrobeChance = wardrobeLeft.length ? 0.15 : 0;
 
-    if (Math.random() < wardrobeChance) {
+    if (random() < wardrobeChance) {
       return { bucket: "wardrobe", data: randomItem(wardrobeLeft) };
     }
 
@@ -871,7 +880,7 @@
       { kind: "goodSupport", weight: 8 },
     ];
     const total = buckets.reduce((sum, b) => sum + b.weight, 0);
-    let roll = Math.random() * total;
+    let roll = random() * total;
     for (const b of buckets) {
       roll -= b.weight;
       if (roll <= 0) {
@@ -883,9 +892,9 @@
   }
 
   function createEntityFromPick(pick, x, y, angle, speed) {
-    const size = pick.bucket === "wardrobe" ? 24 : 21 + Math.random() * 7;
+    const size = pick.bucket === "wardrobe" ? 24 : 21 + random() * 7;
     return {
-      id: Math.random().toString(36).slice(2),
+      id: random().toString(36).slice(2),
       kind: pick.bucket,
       data: pick.data,
       x,
@@ -893,9 +902,9 @@
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       size,
-      rotation: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 1.8,
-      pulse: Math.random() * Math.PI * 2,
+      rotation: random() * Math.PI * 2,
+      spin: (random() - 0.5) * 1.8,
+      pulse: random() * Math.PI * 2,
       life: 0,
       collected: false,
       isDecoy: false,
@@ -905,34 +914,34 @@
 
   function spawnEntity() {
     const pick = pickWeightedDefinition();
-    const side = Math.floor(Math.random() * 4);
+    const side = Math.floor(random() * 4);
     let x = 0;
     let y = 0;
 
     if (side === 0) {
       x = -50;
-      y = Math.random() * state.height;
+      y = random() * state.height;
     } else if (side === 1) {
       x = state.width + 50;
-      y = Math.random() * state.height;
+      y = random() * state.height;
     } else if (side === 2) {
-      x = Math.random() * state.width;
+      x = random() * state.width;
       y = -50;
     } else {
-      x = Math.random() * state.width;
+      x = random() * state.width;
       y = state.height + 50;
     }
 
     const centerBiasX =
-      state.width * 0.5 + (Math.random() - 0.5) * state.width * 0.36;
+      state.width * 0.5 + (random() - 0.5) * state.width * 0.36;
     const centerBiasY =
-      state.height * 0.55 + (Math.random() - 0.5) * state.height * 0.3;
+      state.height * 0.55 + (random() - 0.5) * state.height * 0.3;
     let angle = Math.atan2(centerBiasY - y, centerBiasX - x);
-    angle += (Math.random() - 0.5) * 0.55;
+    angle += (random() - 0.5) * 0.55;
 
     const speedBase = 86 + state.difficultyLevel * 18;
     const speedVariance = pick.bucket.startsWith("bad") ? 95 : 72;
-    let speed = speedBase + Math.random() * speedVariance;
+    let speed = speedBase + random() * speedVariance;
 
     if (state.player.effects.calmMs > 0 && pick.bucket.startsWith("bad")) {
       speed *= 1 - state.player.effects.calmStrength;
@@ -944,14 +953,14 @@
     if (
       pick.bucket === "badTrickster" &&
       pick.data.type === "robot" &&
-      Math.random() < 0.62
+      random() < 0.62
     ) {
       const decoy = createEntityFromPick(
         pick,
-        x + (Math.random() - 0.5) * 20,
-        y + (Math.random() - 0.5) * 20,
-        angle + (Math.random() - 0.5) * 0.35,
-        speed * (0.94 + Math.random() * 0.12),
+        x + (random() - 0.5) * 20,
+        y + (random() - 0.5) * 20,
+        angle + (random() - 0.5) * 0.35,
+        speed * (0.94 + random() * 0.12),
       );
       decoy.isDecoy = true;
       decoy.glow = "rgba(180, 190, 220, 0.18)";
@@ -972,9 +981,9 @@
 
   function spawnBurst(x, y, color, amount = 8) {
     for (let i = 0; i < amount; i += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 45 + Math.random() * 120;
-      const ttl = 0.55 + Math.random() * 0.4;
+      const angle = random() * Math.PI * 2;
+      const speed = 45 + random() * 120;
+      const ttl = 0.55 + random() * 0.4;
 
       state.particles.push({
         x,
@@ -983,7 +992,7 @@
         vy: Math.sin(angle) * speed,
         life: ttl,
         ttl,
-        size: 3 + Math.random() * 4,
+        size: 3 + random() * 4,
         color,
       });
     }
@@ -1006,6 +1015,7 @@
   }
 
   function flashDamage() {
+    if(replay)return;
     ui.damageFlash.style.transition = "none";
     ui.damageFlash.style.opacity = "1";
 
@@ -1416,6 +1426,8 @@
   function update(dt) {
     if (!state.running) return;
 
+    const priorBand=Math.floor(state.elapsed/30);
+    if(dt>0 && priorBand<3) objective?.frame(dt,state.pointer.x,state.pointer.y);
     state.elapsed += dt;
     state.score += dt * config.scoreTickPerSecond * state.player.scoreMult;
     state.backgroundOffset += dt * 18;
@@ -1522,6 +1534,7 @@
       );
     });
 
+    if(state.running && Math.floor(state.elapsed/30)>priorBand) objective?.claim(priorBand+1);
     updateHud();
   }
 
@@ -1901,6 +1914,7 @@
   }
 
   function startFromButton(event) {
+    if (objective && state.running) return;
     if (event) event.preventDefault();
     startGame();
   }
@@ -1932,5 +1946,13 @@
     requestAnimationFrame(frame);
   }
 
+  if(replay){
+    state.width=replay.width;
+    state.height=replay.height;
+    resetGame();
+    state.running=true;
+    return {state,update};
+  }
   init();
-})();
+};
+if(typeof document!=='undefined') globalThis.survivalEngine();
