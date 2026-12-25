@@ -1,10 +1,12 @@
 # Final XP acceptance · v1.11.0
 
+Start with the [Phase 3D Windows owner handoff](phase-3d-owner.md) for local authenticated testing and current Pro capacity. Earlier Free estimates are historical.
+
 Use [all 38 rows of the verification matrix](xp-integrity.md#matrix) as the per-game sign-off sheet. Record build SHA, environment, account aliases, UTC time, device and evidence for each row. These are open release checks. Local evidence alone does not close them.
 
 ## Owner pass · isolated staging and physical Android
 
-1. Start with the [Phase 3C prerequisites](phase-3b-staging.md#phase-3c--owner-setup-and-stop-conditions) and follow the [staging, schema and capacity guide](phase-3b-staging.md). The protected Cloudflare build supports guest play only. Keep signed-in testing blocked until the separate isolated environment is verified.
+1. Use the [local owner workflow](phase-3d-owner.md) and verify isolation before login. The protected Cloudflare build remains guest-only. Follow the [read-only schema comparison](phase-3b-staging.md#mandatory--schema-comparison-without-production-writes) separately.
 2. Run the [prioritized Android checks](phase-3b-android.md#phase-3c--1530-minute-owner-sessions) and retain the full release gates below. The [15 emulated cases](xp-integrity.md#phase-3b-touch-and-record-evidence) close the original automation gaps only.
 
 ## Automated results
