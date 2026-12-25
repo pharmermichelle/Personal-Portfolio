@@ -4,12 +4,8 @@ Use [all 38 rows of the verification matrix](xp-integrity.md#matrix) as the per-
 
 ## Owner pass · isolated staging and physical Android
 
-1. Use a disposable free staging project and a schema-only export supplied by the owner. Compare its migration history and definitions with the 36-file main baseline. Stop on drift. Apply the five candidate migrations below in order. Verify all 38 routes against the matrix with synthetic accounts A and B. Never use production keys or personal records.
-2. On Android Chrome open the isolated candidate URL in a fresh browser profile. Set Android Remove animations on, enlarge text and launch both games as guest. Tap tower spots and steer both ways. Expect usable controls without clipping, local play and no account XP. Restore normal motion and repeat.
-3. Sign in as A and note HQ totals. In a fresh Bugged Out garden place all four unlocked towers. Start each wave, upgrade between waves and defeat the wave-five boss. Expect cumulative gains of 2, 4, 6, 8 and 10 XP. Losing or leaving mid-wave must not pay that wave.
-4. Start Coastline with a ready challenge. Steer in each band, pass 10, 25 and 50 traffic hazards in one continuous drive and ignore tooth points. Expect cumulative gains of 2, 4 and 6. Crash and replay after a cold start to check challenge readiness. Report any missed eligible threshold with timestamps.
-5. Reload HQ and check both rows and a combined increase of 16. Repeat on the same UTC date, including a fresh browser profile. Expect zero extra XP. Switch to B, confirm its independent totals, then return to A. After UTC midnight submit a stale attempt and start new play. Only fresh verified play may earn the daily tiers again.
-6. Confirm the three permanent schedules each stop at 12 across a second date and cleared test storage. Verify badge, record and save changes against the matrix. Record failures with game, device, UTC time and expected versus observed totals. Prioritize the 13 Mobile and 11 Keep gaps before sign-off.
+1. Follow the [staging, schema and capacity guide](phase-3b-staging.md). The protected Cloudflare build supports guest play only. Keep signed-in testing blocked until the separate isolated environment is verified.
+2. Run the [prioritized Android checks](phase-3b-android.md) and retain the full release gates below. The [15 emulated cases](xp-integrity.md#phase-3b-touch-and-record-evidence) close the original automation gaps only.
 
 ## Automated results
 

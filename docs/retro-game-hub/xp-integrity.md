@@ -10,22 +10,24 @@ PASS covers the stated isolated fixture. UNVERIFIED marks missing game-specific 
 
 - **History** is the Dec 23 aggregate snapshot from [GH-189](https://michellew-team.atlassian.net/browse/GH-189). None means no positive entry in that snapshot. No new production query was made.
 - **Award, Math, Duplicate, Abandon** cover the [original SQL cases](../../tests/xp-integrity.cjs), [five Phase 2B replay cases](../../tests/verified-runs.test.cjs) and [two daily runs](../../tests/browser/daily-runs.spec.js). PASS means an eligible input credited the expected amount, retrying did not increase the ledger, and starting without the qualifying event did not credit XP. Checkpoints already earned remain valid. These cases exercise selected server functions, not physical play, deployed Edge functions, concurrent requests, UTC rollover or every alternate mode. Timed claims rely on client completion signals.
-- **Session** covers a [mocked ledger reload, guest transition and reauthentication](../../tests/browser/profile-xp.spec.js). **HQ** checks all 38 distinct per-game cells and the 741 total on desktop and Pixel 7 emulation. The 1–38 values are synthetic display markers only. For the original 22 earning paths the SQL test also reopens a database snapshot and verifies every total under the authenticated role, switches to a different account with no visible rows, then restores the original account. Phase 2B separately reopens its five-game ledger and checks owner visibility. Phase 2C repeats the snapshot and visibility checks for both new awards. Phase 2D adds four receipt and account-isolation checks. For the remaining five games, Session is UNVERIFIED because display markers cannot establish earned persistence.
+- **Session** covers a [mocked ledger reload, guest transition and reauthentication](../../tests/browser/profile-xp.spec.js). **HQ** checks all 38 distinct per-game cells and the 741 total on desktop and Pixel 7 emulation. The 1–38 values are synthetic display markers only. For the original 22 earning paths the SQL test also reopens a database snapshot and verifies every total under the authenticated role, switches to a different account with no visible rows, then restores the original account. Phase 2B separately reopens its five-game ledger and checks owner visibility. Phase 2C repeats the snapshot and visibility checks for both new awards. Phase 2D adds four receipt and account-isolation checks. See Phase 2D for the subsequent lifetime and daily settlement evidence.
 - **Guest** covers at least the first interaction. **Mobile** requires mobile gameplay plus an account reporting check for the same game. **Keep** requires game-specific evidence of preserved records. A working launch alone does not establish those results. No physical device was used.
+
+[Phase 3B results](#phase-3b-touch-and-record-evidence) · [Original gaps and physical tests](phase-3b-android.md)
 
 ## Matrix
 
 | Game | Eligibility and evidence | History | Award | Math | Session | HQ | Duplicate | Abandon | Guest | Mobile | Keep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | [Claws vs. Paws](../../minigame/claws-vs-paws/index.html) | [Lifetime · campaign](#phase-2d-batch-3) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Cut the Cheese](../../minigame/Cut-the-Cheese/index.html) | claim_cheese_level · first clears 1,10,11,200, min(25,4+2L) | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
-| [Grass Snake: Bug Hunt](../../minigame/grass-snake/index.html) | claim_snake_checkpoint · first run 20s, two milestones | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
-| [Neon Pong](../../minigame/neon-pong/index.html) | claim_pong_match · 7–4 win with new rally record, 6 | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
+| [Cut the Cheese](../../minigame/Cut-the-Cheese/index.html) | claim_cheese_level · first clears 1,10,11,200, min(25,4+2L) | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Grass Snake: Bug Hunt](../../minigame/grass-snake/index.html) | claim_snake_checkpoint · first run 20s, two milestones | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Neon Pong](../../minigame/neon-pong/index.html) | claim_pong_match · 7–4 win with new rally record, 6 | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Brick Blitz](../../minigame/brick-blitz/index.html) | Level · 12 levels, 3/+1/12 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Fallen Grid](../../minigame/Tide-Tetris/index.html) | Level · 30 sectors, 4/+1/18 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Revive Nature](../../minigame/Revive-nature/revive-index.html) | [Lifetime · restoration](#phase-2d-batch-3) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Rink Putt](../../minigame/hockey_shooter/index.html) | Level · 10 goals, 5/+1/15 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Hockey Gear Rush](../../minigame/hockey-gear-rush/index.html) | Level · 15 Rush rooms, unassisted ≥6s, 5/+2/15 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED |
+| [Hockey Gear Rush](../../minigame/hockey-gear-rush/index.html) | Level · 15 Rush rooms, unassisted ≥6s, 5/+2/15 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Survive 2026](../../minigame/survive-2026/index.html) | [Lifetime · survival](#phase-2d-batch-3) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Acorn Ascent](../../minigame/acorn-ascent/index.html) | claim_verified_level · v2 first clears 1–10, 2 × level | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Bugged Out!](../../minigame/bugged-out/index.html) | [Daily · wave](#phase-3a-automated-acceptance) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -37,24 +39,24 @@ PASS covers the stated isolated fixture. UNVERIFIED marks missing game-specific 
 | [Inbox Hero](../../minigame/inbox-hero.html) | [10 XP daily · 8/10 correct](#phase-2c-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Community Garden](../../minigame/community-garden.html) | [4 + 8 · community goals](#phase-2d-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Simon Says](../../minigame/retro-classics/index.html?game=simon) | retro_simon_progress · rounds 1–40, 2 at 10 then +1 | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [2048](../../minigame/retro-classics/index.html?game=2048) | Daily · 2048 or no moves | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
-| [Minesweeper](../../minigame/retro-classics/index.html?game=mines) | Daily · mine or clear | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
-| [Word Scramble](../../minigame/retro-classics/index.html?game=scramble) | Daily · 5 words | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
-| [Hangman](../../minigame/retro-classics/index.html?game=hangman) | Daily · 5 puzzles | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
-| [Reaction Time](../../minigame/retro-classics/index.html?game=reaction) | Daily · 5 attempts | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
-| [Five Dice Challenge](../../minigame/retro-classics/index.html?game=dice) | Daily · 5 categories | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
+| [2048](../../minigame/retro-classics/index.html?game=2048) | Daily · 2048 or no moves | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Minesweeper](../../minigame/retro-classics/index.html?game=mines) | Daily · mine or clear | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Word Scramble](../../minigame/retro-classics/index.html?game=scramble) | Daily · 5 words | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Hangman](../../minigame/retro-classics/index.html?game=hangman) | Daily · 5 puzzles | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Reaction Time](../../minigame/retro-classics/index.html?game=reaction) | Daily · 5 attempts | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Five Dice Challenge](../../minigame/retro-classics/index.html?game=dice) | Daily · 5 categories | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Memory Match](../../minigame/retro-classics/index.html?game=memory) | Daily · 8 pairs | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Four in a Row](../../minigame/retro-classics/index.html?game=four) | Daily · 5 boards | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
+| [Four in a Row](../../minigame/retro-classics/index.html?game=four) | Daily · 5 boards | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Heads or Tails](../../minigame/retro-classics/index.html?game=coin) | retro_coin_daily_xp · ten flips, first daily 2 | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Higher or Lower](../../minigame/retro-classics/index.html?game=cards) | Daily · 10 guesses | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
-| [Rock Paper Scissors](../../minigame/retro-classics/index.html?game=rps) | Daily · 10 throws | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
-| [Tic-Tac-Toe](../../minigame/retro-classics/index.html?game=ttt) | Daily · 5 boards | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
+| [Higher or Lower](../../minigame/retro-classics/index.html?game=cards) | Daily · 10 guesses | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Rock Paper Scissors](../../minigame/retro-classics/index.html?game=rps) | Daily · 10 throws | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Tic-Tac-Toe](../../minigame/retro-classics/index.html?game=ttt) | Daily · 5 boards | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Solitaire](../../minigame/solitaire/index.html) | [Klondike · verified 52-card win](backend-and-rewards.md#phase-2b-verified-runs) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [FreeCell](../../minigame/freecell/index.html) | [FreeCell · verified 52-card win](backend-and-rewards.md#phase-2b-verified-runs) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Snowbound Sprint](../../minigame/snowbound/index.html) | [Slope replay · lifetime survival](backend-and-rewards.md#phase-2b-verified-runs) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Plinko](../../minigame/plinko/index.html) | [Five server-locked releases](backend-and-rewards.md#phase-2b-verified-runs) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Neon Dispatch](../../minigame/neon-dispatch/index.html) | [Verified shift · successful delivery](backend-and-rewards.md#phase-2b-verified-runs) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Backyard Cornhole](../../minigame/retro-classics/index.html?game=cornhole) | cornhole_xp_throw · first eligible end, 12 net points | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED |
+| [Backyard Cornhole](../../minigame/retro-classics/index.html?game=cornhole) | cornhole_xp_throw · first eligible end, 12 net points | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 
 ## Evidence and reproduction
 
@@ -253,6 +255,14 @@ Phase 2E applies the [two approved schedules](xp-policy-decisions.md) after 0519
 - [Schema acceptance](../../tests/xp-acceptance.test.cjs) matched the 38 unique HQ IDs against active rules and dedicated functions. The earlier 22-game SQL audit rechecked persisted totals and owner-only reads. Retained replay evidence covers the rest. The all-ID browser test uses synthetic amounts totaling 741 to detect row mix-ups, separate from payout verification.
 - Ten targeted Node tests, eight save/auth tests and 34 desktop/mobile Chromium cases passed. The 260-row ledger, account switching, sign-out, reduced motion, accessible achievement navigation, legacy and corrupt Ferret saves, Bugged Out retries and Coastline score replay were exercised. Two official ten-level awards required distinct clears. Duplicate clears created no second badge. Trophy Room checks covered server badges, titles, mastery and account scoping. A synthetic unverified score did not inflate XP ranking. Opted-out leaderboard entries remained private.
 - A controlled Ferret interruption restored the Dining Room, preserved deposits and paid zero. A fresh uninterrupted run earned 5 then 10 XP. Whack rejected a hit just after expiry, accepted five server arrivals 450 ms into their windows and paid 2 XP once. Real network variance remains open.
-- The matrix still has 13 Mobile and 11 Keep cells without complete per-game evidence. Device compatibility and synthetic HQ rows alone do not prove a full signed-in mobile completion or preservation of every personal best. Test these first in [final acceptance](xp-final-acceptance.md). No physical device, live schema or deployed service was accessed.
+- Phase 3A ended with 13 Mobile and 11 Keep cells without complete per-game evidence. Device compatibility and synthetic HQ rows alone do not prove a full signed-in mobile completion or preservation of every personal best. Test these first in [final acceptance](xp-final-acceptance.md). No physical device, live schema or deployed service was accessed.
 
 Reproduce with `node --test --test-concurrency=1 tests/{xp-acceptance,progress,batch-two,objectives}.test.cjs`, `node tests/retro-save-auth.test.cjs`, `node tests/xp-integrity.cjs` and the draft's hosted browser workflow. See [database assumptions](backend-and-rewards.md#phase-3a-database-readiness).
+
+## Phase 3B touch and record evidence
+
+[15/15 mobile cases](../../tests/browser/mobile-acceptance.spec.js) passed together in 35.7 seconds against candidate 3912cb1. Run `npm run test:browser -- --project=mobile --workers=1 mobile-acceptance.spec` with Chromium installed. The [gap list](phase-3b-android.md#mandatory--original-gaps) identifies all 13 Mobile and 11 Keep changes. Nine games needed both.
+
+Ten Classics completed and credited 2 each. Reload checked the daily state and records, including five prior Four in a Row wins surviving a losing series. Neon Pong paid 6 and retained wins and rally. Grass Snake paid 1 at the first checkpoint and Cut the Cheese paid 6 on level one. Each of these 13 checked its own ledger projection in HQ. Hockey Gear Rush retained room progress, collection, stars and time. Backyard Cornhole restored the guest tournament after paired throws.
+
+These are emulated Chromium inputs, isolated SQL migrations in PGlite and simulated service responses. Scripted puzzle answers, accelerated updates and aged start timestamps isolate completion and reporting. They cannot establish real timing, deployed authentication, hardware compatibility or every save variant. See [remaining gates](xp-final-acceptance.md).

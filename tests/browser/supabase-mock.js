@@ -138,6 +138,11 @@
           };
         },
         async rpc(name, args) {
+          if(name==="retro_classic_daily_xp" && window.dailyAcceptance){
+            const {data,ledger}=await window.dailyAcceptance(args);
+            localStorage.setItem("retro-test-ledger",JSON.stringify(ledger));
+            return ok(data);
+          }
           if (name === 'cornhole_resume') return ok({ status: 'empty', lifetime_holes: 0 });
           if (name === 'retro_cornhole_record') return ok({
             daily_best: 3, lifetime_best: 5, daily_xp: 8, run_xp: 0, next_stage: 4,
