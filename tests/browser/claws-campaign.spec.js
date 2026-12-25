@@ -40,9 +40,7 @@ test('Claws vs. Paws wins and replays without rewards', async ({ page, isMobile 
   if (await page.locator('#drawerBackdrop').isVisible()) await press(page.locator('#closeDrawer'));
   await press(page.locator('#mapBtn'));
   const prior = page.getByRole('button', { name: 'Inspect Level 1 enemy stats' });
-  // The desktop jump bar overlaps the prior node at the default viewport.
-  if (isMobile) await prior.tap();
-  else await prior.press('Enter');
+  await press(prior);
   const guide = page.locator('#overlay:not([hidden]) #modalBtn');
   if (await guide.isVisible()) await press(guide);
   await press(page.locator('#trailPreviewAction'));

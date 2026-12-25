@@ -13,17 +13,23 @@ Four reward schedules are approved and implemented in the draft. The other five 
 
 See [receipt design and operational limits](backend-and-rewards.md#phase-2d-progress-receipts) and [verification evidence](xp-integrity.md#phase-2d-batch-1).
 
-## Future batches · approved daily ceilings only
+## Remaining decisions · approved daily ceilings only
 
 [Existing rewards](backend-and-rewards.md) give 2 XP for a short daily Classic, 3–5 XP for the opening clear of several campaigns, 10 XP for a ten-message Inbox set and 12 XP for Cake's nine purchases. Snowbound uses lifetime survival thresholds. The approved daily ceilings below apply per game and account at UTC midnight. A first-clear key persists across days, reinstalls and resets. Caps are maxima, with no credit for pre-integration saves.
 
 | Game | Proposed payout | Approved daily cap | Qualifying activity, server evidence and abuse controls |
 |---|---|---|---|
-| Claws vs. Paws | 3 per new campaign level | 12 | Use the low end of first-clear rates because the opening battle can resolve automatically. Replay the authorized roster, resources, opponent schedule and castle outcome. Exclude practice, bonus missions, losses and imported unlocks. Unique account and level. |
-| Revive Nature | 2 for each five newly restored plots, plus 2 at biome completion | 12 | A full 25-plot biome matches Cake's ceiling. Verify land ownership, seed and care history, growth time and the first restoration of each plot. Use lifetime biome and threshold keys. Exclude repeat sales, passive hydro cycles and cash balances as proof. |
-| Survive 2026 | 1 per new ten-second survival threshold | 12 | Adapt Snowbound's lifetime record model. First verified run starts at 10 seconds. Later runs must beat the prior best and reach 60 seconds. Verify seeded hazards, movement, health, effects and death. Exclude assistance, pauses and idle runs. Cap is reached after 120 newly credited seconds. |
+| Claws vs. Paws | 4 per first victory at campaign levels 1–3 | 12 | Within the existing 3–5 opening range. Seed 7 won level 1 with Tabby alone in 7,372 steps at 60 Hz, about 123 seconds, or roughly 41 seconds of equivalent simulation at 3×. Automatic wins make repeats too cheap. Replay purchases, boosts, opponents and castle destruction. Exclude practice and bonus battles. |
+| Revive Nature | 4 at 5, 10 and 15 distinct original restorations | 12 | Each existing five-plot milestone takes at least 35 treatments plus five harvests. That supports 4 XP for a group. One crop would reach the cap after only three plots. Reconstruct starting land, layout, supply spending, both care minima and sales. Exclude repeat sales and hydro. |
+| Survive 2026 | 4 at 30, 60 and 90 active seconds | 12 | Each band spans three ten-second difficulty increases. Twice the Whack payout for a longer continuous risk interval is reasonable for a first record. Replay hazards, movement, effects and death. Require pointer travel in every ten-second window. Corner play can still reduce effort. |
 | Bugged Out! | 2 each for clearing waves 1, 3 and 5, plus 4 for wave 10 | 10 | Pay each threshold once per UTC day. Simulate spawns, tower costs, upgrades, damage and escapes from a trusted checkpoint. Require remaining health, no pending spawns and no live bugs including fifth-wave bosses. Restarts share day keys. |
 | Coastline Cruiser | 2 each at 10, 25 and 50 hazards passed | 6 | Short runs and passive scoring favor a lower ceiling. Verify traffic, lane inputs, collision bounds and terminal crash. Require active steering and independent hazard IDs. Exclude collectible points and idle lanes. Only new bands per UTC day pay. |
+
+## Phase 2D Batch 2 decision
+
+Approve or revise each 4 XP amount, its three thresholds and the proposed **once per account across days** limit together. The review model reaches the approved daily ceiling once. A fresh challenge may recover earlier missed milestones from a complete history. It cannot pay a milestone twice. This narrower lifetime scope needs explicit approval. Consider requiring active boosts for Claws and stronger movement for Survive if automatic or low-input clears are undesirable. Neither extra condition is in the fixture.
+
+The [isolated tests](xp-integrity.md#phase-2d-batch-2) exercise the proposals only. Existing saves remain playable. The verifier cannot certify an imported starting position. Review the [session limits](backend-and-rewards.md#phase-2d-objective-review) before enabling anything.
 
 ## Required before future activation
 
