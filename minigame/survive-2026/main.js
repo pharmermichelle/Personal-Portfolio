@@ -619,6 +619,7 @@ globalThis.survivalEngine = function(replay) {
   function endGame() {
     if (replay) { state.running=false; state.gameOver=true; return; }
     saveRecord();
+    objective?.retry();
     state.running = false;
     state.gameOver = true;
     ui.gameOverOverlay.classList.remove("hidden");

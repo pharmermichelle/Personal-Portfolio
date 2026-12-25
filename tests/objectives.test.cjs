@@ -52,18 +52,18 @@ async function proofs(){
   return tiers;
 }
 
-test('disabled rules, seeded replay, server time, concurrent receipts, persistence and RLS',async t=>{
+test('approved rules, seeded replay, server time, concurrent receipts, persistence and RLS',async t=>{
   const {db,invoke,player,ledger}=await fixture({fixedClock:true});
   t.after(()=>db.close());
   const {objectiveGames,verifyObjective}=await import('../supabase/functions/retro-rewards/objectives.mjs');
   const other='00000000-0000-4000-8000-000000000002';
   await db.query('insert into auth.users values ($1)',[other]);
   const histories=await proofs();
-  for(const [index,game_id] of objectiveGames.entries()){
+  for(const [index,game_id] of objectiveGames.slice(0,3).entries()){
     const base={game_id,version:'objective-v1',action:'start'};
-    assert.equal((await invoke(base))[0],409);
+    assert.deepEqual((await db.query('select enabled,base_xp,cap_xp from game_xp_rules where game_id=$1',[game_id])).rows,[{enabled:true,base_xp:4,cap_xp:12}]);
     assert.equal((await db.query('select id from reward_attempts where game_id=$1',[game_id])).rows.length,0);
-    await db.query("update game_xp_rules set enabled=true,verification_tier='objective_v1',base_xp=4,cap_xp=12 where game_id=$1",[game_id]);
+
     const [first,second,third]=histories[index];
     for(const [i,p] of histories[index].entries())assert.equal(verifyObjective(game_id,p,7).tier,i+1);
     const start=async()=> (await invoke(base))[1].attempt_id;
@@ -81,6 +81,7 @@ test('disabled rules, seeded replay, server time, concurrent receipts, persisten
       assert.equal(replies.reduce((n,[,r])=>n+r.awarded_xp,0),4);
     }
     assert.equal((await invoke(body))[1].awarded_xp,0);
+    await db.query("update xp_ledger set created_at=created_at-interval '2 days' where game_id=$1",[game_id]);
     assert.equal(await start(),undefined);
     assert.deepEqual((await ledger()).filter(r=>r.game_id===game_id).map(r=>r.amount),[4,4,4]);
   }
@@ -94,4 +95,79 @@ test('disabled rules, seeded replay, server time, concurrent receipts, persisten
     await reopened.exec(`reset role; create or replace function auth.uid() returns uuid language sql as $$select '${id}'::uuid$$; set role authenticated`);
     assert.equal(Number((await reopened.query('select sum(amount) as total from xp_ledger')).rows[0].total),total);
   }
+});
+
+test('daily proposals stay off, reject invalid waves and hazards, and cap concurrent settlements per UTC day',async t=>{
+  const source=require('./daily-sources.cjs');
+  assert.ok(require('node:fs').readFileSync(source.file,'utf8')===source.render());
+  const {db,invoke,ledger,player}=await fixture({fixedClock:true});
+  t.after(()=>db.close());
+  const other='00000000-0000-4000-8000-000000000002';
+  await db.query('insert into auth.users values ($1)',[other]);
+  const histories=await require('./daily-proof.cjs').runs();
+  for(const [i,game_id] of ['bugged-out','coastline-cruiser'].entries()){
+    const base={game_id,version:'objective-v1',action:'start'};
+    const proofs=histories[i],cap=i?6:10;
+    assert.equal(proofs.length,cap/2);
+    assert.equal((await invoke(base))[0],409);
+    assert.equal((await db.query('select id from reward_attempts where game_id=$1',[game_id])).rows.length,0);
+    await db.query("update game_xp_rules set enabled=true,verification_tier='objective_v1',base_xp=2,cap_xp=$2 where game_id=$1",[game_id,cap]);
+    const start=async()=> (await invoke(base))[1].attempt_id;
+    const attempt_id=await start();
+    const body={...base,attempt_id,action:'complete',proof:proofs[0]};
+    assert.equal((await invoke(body,other))[0],409);
+    assert.equal((await invoke(body))[0],409);
+    await db.query("update reward_attempts set created_at=public.fixture_now()-interval '10 minutes' where id=$1",[attempt_id]);
+    const invalid=i?[[['drive'],['frame',1500,1,1]],[['drive'],['frame',1,1,0],['frame',1500,1,2]]]:
+      [proofs.at(-1).filter((e,j,a)=>j!==a.findLastIndex(f=>f[0]==='spawn')),
+       [['garden'],['build',5],...body.proof.slice(1)],body.proof.filter(e=>e[0]!=='build')];
+    for(const proof of [...invalid,{wave:5,score:500},body.proof.slice(0,-1)]){
+      assert.equal((await invoke({...body,proof}))[0],400);
+    }
+    for(const proof of proofs){
+      const replies=await Promise.all([1,2,3].map(()=>invoke({...body,proof,amount:999})));
+      assert.equal(replies.reduce((sum,[,r])=>sum+r.awarded_xp,0),2);
+    }
+    assert.equal(await start(),undefined);
+    assert.equal((await invoke(body))[1].awarded_xp,0);
+    const total=async()=>(await ledger()).filter(r=>r.game_id===game_id).reduce((s,r)=>s+r.amount,0);
+    assert.equal(await total(),cap);
+    await db.exec("create or replace function public.fixture_now() returns timestamptz language sql as $$select (current_date+"+(i+2)+")::timestamp at time zone 'UTC' + interval '12 hours'$$");
+    const next=await start();
+    await db.query("update reward_attempts set created_at=public.fixture_now()-interval '1 day' where id=$1",[next]);
+    assert.equal((await invoke({...body,attempt_id:next}))[0],409);
+    await db.query("update reward_attempts set created_at=public.fixture_now()-interval '10 minutes' where id=$1",[next]);
+    assert.equal((await invoke({...body,attempt_id:next}))[1].awarded_xp,0);
+    const fresh=structuredClone(body.proof);
+    if(i){
+      fresh[1][1]--;
+      fresh[2][1]++;
+    }else fresh.splice(2,0,['frame',1,16]);
+    assert.equal((await invoke({...body,proof:fresh,attempt_id:next}))[1].awarded_xp,2);
+    assert.equal(await total(),cap+2);
+    assert.equal((await db.query('select id from xp_ledger where user_id=$1',[other])).rows.length,0);
+  }
+  const {PGlite}=require('@electric-sql/pglite');
+  const reopened=new PGlite({loadDataDir:await db.dumpDataDir()});
+  t.after(()=>reopened.close());
+  for(const [id,total] of [[player,20],[other,0],[player,20]]){
+    await reopened.exec(`reset role; create or replace function auth.uid() returns uuid language sql as $$select '${id}'::uuid$$; set role authenticated`);
+    assert.equal(Number((await reopened.query('select sum(amount) as total from xp_ledger')).rows[0].total),total);
+  }
+});
+
+test('long histories preserve exact clock samples within the gateway limit',async()=>{
+  await import('../retro-objectives.js');
+  const {verifyObjective}=await import('../supabase/functions/retro-rewards/objectives.mjs');
+  const proof=[['arena',800,600]];
+  let seconds=0;
+  for(let i=0;seconds<90;i++){
+    const dt=(i%2?8.4:8.3)/1000;
+    proof.push(['frame',1,dt,26+Math.floor(seconds/3)%2*24,26]);
+    seconds+=dt;
+  }
+  const encoded=JSON.stringify(packObjective(proof));
+  assert.ok(encoded.length<159800);
+  assert.equal(verifyObjective('survive-2026',JSON.parse(encoded),7).tier,3);
+  assert.throws(()=>verifyObjective('survive-2026',{dictionary:[],order:[1,2]},7));
 });

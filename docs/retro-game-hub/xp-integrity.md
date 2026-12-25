@@ -4,7 +4,7 @@ Reviewed main `8d67c5b3aa838d47a6b71543fa4bd2f8dcbc6adc`. Phase 2B adds five can
 
 ## How to read the results
 
-Each PASS covers the fixture described below. No row certifies production. FAIL in Award means the game cannot currently demonstrate an enabled account award through the checked-in paths. Five games remain disabled after Phase 2D Batch 2. For the three gated rows, PASS outside Award covers isolated fixtures only. These are gaps against universal XP coverage, not evidence of lost awards or authorization to enable rewards. UNVERIFIED means the evidence is insufficient, including checks that need an active path.
+Each PASS covers the fixture described below. No row certifies production. FAIL in Award means the game cannot currently demonstrate an enabled account award through the checked-in paths. Two games remain disabled after Phase 2D Batch 3. For the two gated rows, PASS outside Award covers isolated fixtures only. These are gaps against universal XP coverage, not evidence of lost awards or authorization to enable rewards. UNVERIFIED means the evidence is insufficient, including checks that need an active path.
 
 - **History** is the Dec 23 aggregate snapshot from [GH-189](https://michellew-team.atlassian.net/browse/GH-189). None means no positive entry in that snapshot. No new production query was made.
 - **Award, Math, Duplicate, Abandon** cover the [original SQL cases](../../tests/xp-integrity.cjs), [five Phase 2B replay cases](../../tests/verified-runs.test.cjs) and [two daily runs](../../tests/browser/daily-runs.spec.js). PASS means an eligible input credited the expected amount, retrying did not increase the ledger, and starting without the qualifying event did not credit XP. Checkpoints already earned remain valid. These cases exercise selected server functions, not physical play, deployed Edge functions, concurrent requests, UTC rollover or every alternate mode. Timed claims rely on client completion signals.
@@ -15,19 +15,19 @@ Each PASS covers the fixture described below. No row certifies production. FAIL 
 
 | Game | Eligibility and evidence | History | Award | Math | Session | HQ | Duplicate | Abandon | Guest | Mobile | Keep |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| [Claws vs. Paws](../../minigame/claws-vs-paws/index.html) | [Gated · campaign fixture](#phase-2d-batch-2) | None | FAIL | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Claws vs. Paws](../../minigame/claws-vs-paws/index.html) | [Lifetime · campaign](#phase-2d-batch-3) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Cut the Cheese](../../minigame/Cut-the-Cheese/index.html) | claim_cheese_level · first clears 1,10,11,200, min(25,4+2L) | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
 | [Grass Snake: Bug Hunt](../../minigame/grass-snake/index.html) | claim_snake_checkpoint · first run 20s, two milestones | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | PASS |
 | [Neon Pong](../../minigame/neon-pong/index.html) | claim_pong_match · 7–4 win with new rally record, 6 | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED | UNVERIFIED |
 | [Brick Blitz](../../minigame/brick-blitz/index.html) | Level · 12 levels, 3/+1/12 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Fallen Grid](../../minigame/Tide-Tetris/index.html) | Level · 30 sectors, 4/+1/18 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Revive Nature](../../minigame/Revive-nature/revive-index.html) | [Gated · restoration fixture](#phase-2d-batch-2) | None | FAIL | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Revive Nature](../../minigame/Revive-nature/revive-index.html) | [Lifetime · restoration](#phase-2d-batch-3) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Rink Putt](../../minigame/hockey_shooter/index.html) | Level · 10 goals, 5/+1/15 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Hockey Gear Rush](../../minigame/hockey-gear-rush/index.html) | Level · 15 Rush rooms, unassisted ≥6s, 5/+2/15 | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | UNVERIFIED |
-| [Survive 2026](../../minigame/survive-2026/index.html) | [Gated · survival fixture](#phase-2d-batch-2) | None | FAIL | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Survive 2026](../../minigame/survive-2026/index.html) | [Lifetime · survival](#phase-2d-batch-3) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Acorn Ascent](../../minigame/acorn-ascent/index.html) | claim_verified_level · v2 first clears 1–10, 2 × level | Yes | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
-| [Bugged Out!](../../minigame/bugged-out/index.html) | [Disabled · wave proof](#phase-2c-batch-2) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
-| [Coastline Cruiser](../../minigame/coastline-cruiser/cruiser.html) | [Disabled · traffic proof](#phase-2c-batch-2) | None | FAIL | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | UNVERIFIED | PASS | UNVERIFIED | PASS |
+| [Bugged Out!](../../minigame/bugged-out/index.html) | [Gated · wave fixture](#phase-2d-batch-3) | None | FAIL | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
+| [Coastline Cruiser](../../minigame/coastline-cruiser/cruiser.html) | [Gated · traffic fixture](#phase-2d-batch-3) | None | FAIL | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Lemon Pound Cake](../../minigame/pound_cake/index.html) | [12 XP daily · 100% display](#phase-2c-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Wizard's Mana Forge](../../minigame/clickgame.html) | [4 + 8 · golems](#phase-2d-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
 | [Whack-a-Bug](../../minigame/whackgame.html) | [2 per round · 10 daily](#phase-2d-batch-1) | None | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS | PASS |
@@ -225,3 +225,21 @@ Draft v1.11.0 from `8955ca8` retains **33/38 enabled paths**. Three proposed pol
 [Playwright](../../tests/browser/objectives.spec.js) used isolated auth, local gateway logic, synthetic time, scripted gameplay and a test-only browser response override. First-tier awards of 4 reached the header, reload and matching HQ row on desktop and emulated mobile. Later tiers were exercised in Node. All 12 targeted browser cases passed, including guest regressions. Deno gateway check passed. Dedicated achievement unlocks and physical devices remain unverified. See [operational and final acceptance limits](backend-and-rewards.md#phase-2d-objective-review).
 
 Run `node --test tests/objectives.test.cjs` and `npm run test:browser -- --workers=2 objectives.spec claws-campaign revive-finale batch-two.spec -g "isolated objective|Claws vs. Paws wins|Revive Nature grants|Survive 2026 saves"`. Hosted checks are on [draft #220](https://github.com/pharmermichelle/Personal-Portfolio/pull/220).
+
+## Phase 2D Batch 3
+
+Draft v1.11.0 from `5a99253` retains 33 paths and activates three owner-approved lifetime policies. **36/38 enabled, two fixture-only proposals.** [Policy decisions](xp-policy-decisions.md#phase-2d-batch-3--lifetime-approvals-and-daily-proposals) · [Final acceptance checklist](xp-final-acceptance.md)
+
+| Game | Candidate enforcement | Isolated evidence |
+|---|---|---|
+| Claws vs. Paws | First campaign wins 1–3, 4 each | PASS. Existing practice pointer and saved campaign regression passed. |
+| Revive Nature | First 5, 10 and 15 original restorations, 4 each | PASS. Four one-time cash finales retained. |
+| Survive 2026 | Active 30, 60 and 90 seconds, 4 each | PASS. Idle denied. Best score retained. Exact clock dictionary replay passed for over 10,000 frames. |
+| Bugged Out! | Disabled. Proposed 2 per wave 1–5, 10 daily | PASS in fixture. Fresh build, token costs, spawn cadence, combat and boss required. Missing boss, illegal unlock and undefended run rejected. Guest retry and checkpoint retained. |
+| Coastline Cruiser | Disabled. Proposed 2 at 10, 25 and 50 hazards, 6 daily | PASS in fixture. Seeded traffic and powerups replayed. Invalid lane jump and stationary run denied. Collision, replay, initials and score regressions passed. |
+
+[Local gateway and database tests](../../tests/objectives.test.cjs) cover every tier, account isolation, ledger reload, superseded attempts, disabled gates and duplicate requests. The first three pay up to 12 each across all dates. Moving ledger timestamps back two days did not reopen eligibility. Daily tests reject an old attempt and an identical verified history on a new UTC day, then accept fresh actions. Ten simultaneous PostgreSQL 19 connections per game submitted overlapping tier requests with distinct fixture fingerprints. Combined awards were 12, 12, 12, 10 and 6 respectively. The private socket server was stopped.
+
+[Browser verification](../../tests/browser/objectives.spec.js) used isolated authentication, synthetic clocks and real game updates on desktop and mobile Chromium. First milestones appeared in the header after reload and in the correct Player HQ row. Only the last two games used gate overrides. Targeted results were 26 passes and two mobile skips for desktop-specific cases. One desktop Bugged Out request returned 409 while the service contract was changing. A fresh worker passed with the final contract. Deno gateway check passed.
+
+Reproduce with `node --test --test-concurrency=1 tests/objectives.test.cjs tests/batch-two.test.cjs` and `npm run test:browser -- --workers=2 objectives.spec claws-campaign revive-finale batch-two.spec bugged-out-campaign coastline-score coastline-traffic -g "isolated objective|Claws vs. Paws wins|Revive Nature grants|Survive 2026 saves|Bugged Out reaches|Coastline"`. See [hosted checks](https://github.com/pharmermichelle/Personal-Portfolio/pull/220/checks).

@@ -20,7 +20,9 @@ test('Batch 2 cannot redeem client saves, repeat claims or transfer another acco
     'coastline-cruiser':{score:1000,toothCount:9},
   })){
     const rule=await db.query('select enabled,base_xp,cap_xp,verification_tier from game_xp_rules where game_id=$1',[game]);
-    assert.deepEqual(rule.rows,[{enabled:false,base_xp:0,cap_xp:0,verification_tier:'pending_verifier'}]);
+    const pending=['bugged-out','coastline-cruiser'].includes(game);
+    assert.deepEqual(rule.rows,pending?[{enabled:false,base_xp:0,cap_xp:0,verification_tier:'pending_verifier'}]:
+      [{enabled:true,base_xp:4,cap_xp:12,verification_tier:'objective_v1'}]);
     for(const owner of [player,other]){
       for(const action of ['start','complete','complete']){
         const [status]=await invoke({game_id:game,action,attempt_id:run.attempt_id,version:'replay-v1',proof},owner);
