@@ -54,6 +54,7 @@ window.createIdentity = (games,studio,cards) => {
   let inventoryIds=new Set();
   const links=new Map([
     ['acorn-complete',['shirt-acorn-ascent']],
+    ['lemon-double-take',['lemon-beret']],
     ['cheese-ten-levels',['hat-cheese-wedge']],
     ['level-up',['level-shirt-05']],
     ['kit',['gear-rush-l05','gear-rush-l10','gear-rush-l15']],

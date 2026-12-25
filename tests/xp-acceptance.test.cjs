@@ -72,13 +72,16 @@ test('ordered clean schema and populated main upgrade agree, rollback retains pl
   await db.exec('rollback');
   assert.deepEqual(await rows(rules),before);
   assert.deepEqual(await snapshot(),preserved);
-  await apply(changes.slice(0,-1));
+  const daily = changes.filter(f=>f.startsWith('20261228'));
+  await apply(changes.filter(f=>f<'20261228'));
   const previous=await rows(rules);
-  await apply(changes.slice(-1));
+  await apply(daily);
   assert.deepEqual(previous.filter((r,i)=>JSON.stringify(r)!==JSON.stringify(clean[i])).map(r=>r.game_id),
     ['bugged-out','coastline-cruiser']);
   assert.deepEqual(await rows(rules),clean);
   assert.deepEqual(await snapshot(),preserved);
+  await apply(changes.filter(f=>f>='20261229'));
+  assert.deepEqual(await rows(rules),clean);
   assert.deepEqual(await rows("select * from arcade_leaderboard('xp')"),[]);
   await db.exec('insert into leaderboard_preferences(user_id,opted_in) values(auth.uid(),true)');
   const total=await rows('select sum(amount) as metric_value from xp_ledger');
@@ -92,7 +95,7 @@ test('ordered clean schema and populated main upgrade agree, rollback retains pl
   await db.exec("update game_xp_rules set enabled=false where game_id='bugged-out'");
   await assert.rejects(db.exec(`select objective_event(auth.uid(),'bugged-out','${run[0].id}','complete','{}')`),/Disabled rule/);
   await db.exec("update game_xp_rules set enabled=true where game_id='bugged-out'");
-  await apply(changes.slice(-1));
+  await apply(daily);
   assert.deepEqual(await rows(rules),clean);
   assert.deepEqual(await snapshot(),preserved);
 });

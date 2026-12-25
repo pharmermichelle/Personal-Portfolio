@@ -11,6 +11,8 @@ window.arcadeCatalog = games => {
   add('acorn-complete','Oakward Bound','Game Mastery','Legendary','Master all ten Acorn Ascent branches while signed in.','♧',{official:true,title:'Keeper of the Oak'});
   add('cheese-ten-levels','Big Cheese','Game Mastery','Epic','Clear ten distinct Cut the Cheese levels while signed in.','◩',{official:true,title:'Duke of Dairy'});
 
+  add('lemon-double-take','The Double Take','Game Mastery','Epic','Finish two verified 100% displays in Lemon Pound Cake.','🍋',{official:true});
+
   // Aspirational challenges are not inferred from visits, client scores or saves.
   const trials = {
     'claws-vs-paws':['Paw Patrol','Win a round without conceding a point.'],
@@ -95,6 +97,10 @@ window.arcadeEvidence = (badges, inventory, ledger) => {
     rules.set(id, {detail, count:Math.min(target,dates.length), target, title});
     if (dates.length >= target) earned.set(id, dates[target-1]);
   }
+  const lemon = 'lemon-double-take';
+  const lemonDays = ledger.filter(row => row.source_key==='cake_proof_daily_v1').length;
+  rules.set(lemon,{count:official.has(lemon)?2:Math.min(1,lemonDays),target:2,detail:'Verified displays · Lemon Glaze Beret'});
+  if (official.has(lemon)) earned.set(lemon,official.get(lemon));
   const pair = ['acorn-complete','cheese-ten-levels'].map(id=>official.get(id));
   goal('pair','Earn both mastery badges.',pair,2,'Double Agent');
   goal('kit','Own the Rush helmet, hoodie and pants.',[5,10,15].map(n=>items.get('gear-rush-l'+String(n).padStart(2,'0'))),3,'Rink Captain');
