@@ -7,7 +7,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lemon Pound Cake Double Take</title>
-    <link rel="stylesheet" href="style.css?v=1.1" />
+    <link rel="stylesheet" href="style.css?v=double1" />
     <script
       async
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826"
@@ -33,7 +33,8 @@
     <div class="game-shell">
       <header class="topbar">
         <div class="title-row">
-          <h1>Lemon Pound Cake</h1>
+          <h1>Lemon Pound Cake <span>Double Take</span></h1>
+          <button id="pauseGame" aria-haspopup="dialog">Pause</button>
           <button id="help" aria-haspopup="dialog">Help</button>
         </div>
         <div class="chance">
@@ -171,6 +172,19 @@
               </section>
             </div>
           </div>
+          <section class="recipe" aria-labelledby="recordTitle">
+            <div class="seal" aria-hidden="true">🍋</div>
+            <div><h2 id="recordTitle">The Double Take</h2>
+              <p id="progressText">Finish two verified displays to earn the Lemon Glaze Beret.</p>
+              <p id="statsLine"></p>
+              <button id="reviewResult" hidden>View result</button>
+            </div>
+          </section>
+          <details class="about">
+            <summary>About This Game</summary>
+            <p>Inspired by Afroman’s song <cite>Lemon Pound Cake</cite>, this little bakery asks a question. How good would a slice have to look to make someone turn around?</p>
+            <p>An independent game, unaffiliated with and not endorsed by Afroman.</p>
+          </details>
         </aside>
       </main>
     </div>
@@ -191,6 +205,7 @@
       <div class="win-modal-backdrop" id="winBackdrop"></div>
 
       <div class="win-modal-card" id="winCard">
+        <div class="ribbon">★ &nbsp; BAKERY SPECIAL &nbsp; ★</div>
         <h2 id="winTitle" tabindex="-1">Perfect Display!</h2>
         <p class="win-lead">
           You reached <strong>100% double-take chance</strong>.
@@ -201,6 +216,9 @@
           <strong id="finalUninterested">0</strong>
         </div>
 
+        <p id="resultNote" role="status"></p>
+        <p id="resultStats"></p>
+        <a href="/retro-player-profile.html#trophy-room" id="trophyLink" hidden>View in Trophy Room</a>
         <div class="win-ad" data-arcade-display-ad="">
           <ins
             class="adsbygoogle retro-compact-ad-unit"
@@ -216,8 +234,7 @@
           0 uninterested passers.
         </p>
         <p class="win-hook">
-          Can you reach 100% with fewer than <strong>115</strong> uninterested
-          passers?
+          Can you get even more people to turn around?
         </p>
         <div class="win-actions" data-arcade-gameplay="">
           <button class="upgrade-btn" id="copyShareBtn">Copy Result</button>
@@ -231,8 +248,9 @@
       </div>
     </dialog>
     <script src="/retro-run-random.js"></script>
-    <script src="/retro-verified-run.js"></script>
+    <script src="/retro-verified-run.js?v=2"></script>
     <script src="passers.js"></script>
-    <script src="main.js?v=1.2"></script>
+    <script src="records.js"></script>
+    <script src="main.js?v=double1"></script>
   </body>
 </html>

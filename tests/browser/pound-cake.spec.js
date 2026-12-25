@@ -133,3 +133,85 @@ for (const storage of ['disabled', 'malformed']) {
     await expect(page.locator('#points')).toHaveText('2');
   });
 }
+
+test('pause, replay the tutorial, reduced motion and accessible local records', async ({page})=>{
+  await load(page,checkpoint(30,3,3,2));
+  await page.click('#startGameBtn');
+  await page.clock.runFor(320);
+  await page.click('#pauseGame');
+  const state=()=>page.evaluate(()=>[window.rolls,JSON.stringify([...passerLane.children].map(p=>p.style.translate))]);
+  const paused=await state();
+  await page.clock.runFor(30000);
+  expect(await state()).toEqual(paused);
+  await page.getByRole('button',{name:'Resume'}).click();
+  await page.clock.runFor(320);
+  expect(await state()).not.toEqual(paused);
+  await page.click('#help');
+  await expect(page.locator('#step')).toContainText('1 of 4');
+  await page.getByRole('button',{name:'Skip'}).click();
+  await page.click('#table100');
+  await expect(page.locator('#resultStats')).toContainText('1 completed');
+  expect(await page.locator('#winCard').evaluate(el=>el.getAnimations().length)).toBe(0);
+  await page.reload();
+  await expect(page.locator('#resultStats')).toContainText('1 completed');
+  await page.keyboard.press('Escape');
+  await page.click('#reviewResult');
+  await expect(page.locator('#winTitle')).toBeFocused();
+  await page.click('#restartBtn');
+  await page.locator('summary').click();
+  await expect(page.locator('.about')).toContainText('Afroman');
+});
+
+test('two seeded displays give one daily credit, a notification and persistent verified records',async({page})=>{
+  test.setTimeout(120000);
+  const {fixture}=require('../replay-fixture.cjs');
+  let seed=0, previous;
+  const {db,invoke,ledger}=await fixture({fixedClock:true,cakeSeed:()=>++seed});
+  try {
+    await page.exposeFunction('testLemonRecords',async()=> (await db.query('select * from lemon_records')).rows[0]??null);
+    await page.exposeFunction('testReplay',async body=>{
+      if(body.action==='complete'){
+        await db.query("update reward_attempts set created_at=public.fixture_now()-interval '15 minutes' where id=$1",[body.attempt_id]);
+        if(previous) expect((await invoke({...body,proof:previous}))[0]).toBe(400);
+        previous=body.proof;
+      }
+      const [status,data]=await invoke(body);
+      expect(status).toBe(200);
+      return {data,ledger:await ledger()};
+    });
+    await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+    const now=Date.now();
+    await page.clock.install({time:now});
+    await page.clock.pauseAt(now+60000);
+    await page.goto(route);
+    await expect.poll(()=>page.evaluate(()=>run?.actions[0])).toBe(1);
+    await page.click('#startGameBtn');
+    for (const n of [1,2]){
+      if(n===2){
+        await page.click('#restartBtn');
+        await expect.poll(()=>page.evaluate(()=>run?.actions[0])).toBe(2);
+      }
+      for(let i=0;i<90;i++){
+        await page.clock.fastForward(10000);
+        if(await page.evaluate(()=>{
+          if(startModal.open) startGameBtn.click();
+          for(const tier of tiers) if(!tier.button.disabled) tier.button.click();
+          return gameWon;
+        }))break;
+      }
+      await expect(page.locator('#resultNote')).toContainText(n===1?'+12 XP':'The Double Take unlocked!');
+      await expect(page.locator('#resultStats')).toContainText(n+' completed');
+      const row=(await db.query('select * from lemon_records')).rows[0];
+      expect(row.active_ms).toBeGreaterThan(30000*n);
+      expect(row.best_misses).toBeLessThanOrEqual(await page.evaluate(()=>uninterestedPassers));
+    }
+    expect(await ledger()).toHaveLength(1);
+    await page.reload();
+    await expect(page.locator('#resultNote')).toContainText('2/2 verified');
+    await expect(page.locator('#resultStats')).toContainText('2 completed');
+    await page.evaluate(()=>window.retroArcadeSupabaseClient.auth.signOut());
+    await expect(page.locator('#trophyLink')).toBeHidden();
+    await page.evaluate(()=>window.retroArcadeSupabaseClient.auth.signInWithPassword());
+    await expect(page.locator('#resultStats')).toContainText('Verified finishes · 2');
+  } finally { await db.close(); }
+});

@@ -24,7 +24,7 @@ function challenge(game) {
   return { opening:{piles,hidden,moves:0} };
 }
 
-async function fixture({fixedClock=false}={}) {
+async function fixture({fixedClock=false,cakeSeed}={}) {
   const {handleReplay} = await import('../supabase/functions/retro-rewards/replay.mjs');
   const db = new PGlite();
   const migration = name => fs.readFileSync('supabase/migrations/'+name+'.sql','utf8');
@@ -47,10 +47,21 @@ async function fixture({fixedClock=false}={}) {
         alter column expires_at set default public.fixture_now()+interval '30 minutes';
     ` : ''}
     ${replaySql}
+    create table badge_catalog(badge_id text primary key,game_id text,title text,description text,icon_key text,xp_reward int);
+    create table earned_badges(user_id uuid,badge_id text,primary key(user_id,badge_id));
+    create table cosmetic_catalog(cosmetic_id text primary key,title text,description text,kind text,rarity text,game_id text,asset_key text,unlock_rule text,is_active boolean);
+    create table player_inventory(user_id uuid,cosmetic_id text,source_key text,primary key(user_id,cosmetic_id));
+    ${migration('20261229000000_lemon_double_take')}
   `);
   const admin = {
     async rpc(name, args) {
       const {p_user,p_game,p_attempt,p_active_ms,p_challenge} = args;
+      if(name==='claim_lemon_display'){
+        try {
+          return (await db.query('select claim_lemon_display($1,$2,$3,$4) as data',
+            [p_user,p_attempt,p_active_ms,args.p_misses])).rows[0];
+        } catch(error) { return {error}; }
+      }
       if(name==='progress_event'||name==='objective_event'){
         try{
           return (await db.query(`select ${name}($1,$2,$3,$4,$5) as data`,
@@ -89,7 +100,7 @@ async function fixture({fixedClock=false}={}) {
   };
   return {
     db, player,
-    invoke: (body, owner=player) => handleReplay(admin,owner,body,challenge),
+    invoke: (body, owner=player) => handleReplay(admin,owner,body,game=>game==="lemon-pound-cake"&&cakeSeed?{seed:cakeSeed()}:challenge(game)),
     age: id => db.query("update reward_attempts set created_at=now()-interval '2 minutes' where id=$1",[id]),
     ledger: async () => (await db.query('select id,game_id,amount from xp_ledger where user_id=$1 order by id',[player])).rows,
   };
