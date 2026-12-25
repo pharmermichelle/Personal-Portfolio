@@ -28,7 +28,7 @@ async function fixture({fixedClock=false}={}) {
   const {handleReplay} = await import('../supabase/functions/retro-rewards/replay.mjs');
   const db = new PGlite();
   const migration = name => fs.readFileSync('supabase/migrations/'+name+'.sql','utf8');
-  let replaySql = migration('20261224000000_verified_arcade_runs')+'\n'+migration('20261225000000_progress_receipts')+'\n'+migration('20261226000000_objective_review')+'\n'+migration('20261227000000_objective_policies');
+  let replaySql = migration('20261224000000_verified_arcade_runs')+'\n'+migration('20261225000000_progress_receipts')+'\n'+migration('20261226000000_objective_review')+'\n'+migration('20261227000000_objective_policies')+'\n'+migration('20261228000000_daily_objective_activation');
   // Keep accelerated daily rounds away from the real UTC midnight boundary.
   if (fixedClock) replaySql = replaySql.replaceAll('clock_timestamp()', 'public.fixture_now()');
   await db.exec(`

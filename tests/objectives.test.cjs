@@ -97,7 +97,7 @@ test('approved rules, seeded replay, server time, concurrent receipts, persisten
   }
 });
 
-test('daily proposals stay off, reject invalid waves and hazards, and cap concurrent settlements per UTC day',async t=>{
+test('approved daily objectives reject invalid waves and hazards, and cap concurrent settlements per UTC day',async t=>{
   const source=require('./daily-sources.cjs');
   assert.ok(require('node:fs').readFileSync(source.file,'utf8')===source.render());
   const {db,invoke,ledger,player}=await fixture({fixedClock:true});
@@ -109,9 +109,7 @@ test('daily proposals stay off, reject invalid waves and hazards, and cap concur
     const base={game_id,version:'objective-v1',action:'start'};
     const proofs=histories[i],cap=i?6:10;
     assert.equal(proofs.length,cap/2);
-    assert.equal((await invoke(base))[0],409);
-    assert.equal((await db.query('select id from reward_attempts where game_id=$1',[game_id])).rows.length,0);
-    await db.query("update game_xp_rules set enabled=true,verification_tier='objective_v1',base_xp=2,cap_xp=$2 where game_id=$1",[game_id,cap]);
+    assert.deepEqual((await db.query('select enabled,base_xp,cap_xp from game_xp_rules where game_id=$1',[game_id])).rows,[{enabled:true,base_xp:2,cap_xp:cap}]);
     const start=async()=> (await invoke(base))[1].attempt_id;
     const attempt_id=await start();
     const body={...base,attempt_id,action:'complete',proof:proofs[0]};

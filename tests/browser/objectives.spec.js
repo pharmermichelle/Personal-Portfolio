@@ -31,10 +31,6 @@ for(const [game,path] of [
       const now=Date.now();
       await page.clock.install({time:now});
       await page.clock.pauseAt(now+60000);
-      if(daily){
-        await db.query("update game_xp_rules set enabled=true,verification_tier='objective_v1',base_xp=2,cap_xp=$2 where game_id=$1",[game,game==='bugged-out'?10:6]);
-        await patch('**/retro-objectives.js','const review = false;', 'const review = true;');
-      }
       if(game==='coastline-cruiser')await patch('**/coastline-cruiser/cruiser.js*',/requestAnimationFrame\(gameLoop\);/g,'');
       if(game==='claws-vs-paws')await patch('**/'+path,'function updateBattle(dt)',`
         window.runObjective=()=>{

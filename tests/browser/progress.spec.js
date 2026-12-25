@@ -3,11 +3,12 @@ const {fixture}=require('../replay-fixture.cjs');
 
 for(const [game,path,amount] of [
   ['ferret-life','ferret-life/index.html',15],
+  ['ferret-life','ferret-life/index.html',0],
   ['whack-a-bug','whackgame.html',2],
   ['wizards-mana','clickgame.html',12],
   ['community-garden','community-garden.html',12],
 ]){
-  test(game+' trusted actions reach HQ',async ({page,isMobile})=>{
+  test(game+(amount?' trusted actions reach HQ':' interrupted checkpoint stays local'),async ({page,isMobile})=>{
     test.setTimeout(120000);
     const backend=await fixture({fixedClock:true});
     const {db,invoke,ledger}=backend;
@@ -98,6 +99,20 @@ for(const [game,path,amount] of [
           expect(await page.evaluate(()=>window.playRoom())).toBeLessThan(8500);
           await press(page.locator('#upgradeHeader'));
           await press(page.locator('#ferretAdvance'));
+          if(!amount){
+            const key='retro-ferret-life-checkpoint-v1';
+            const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+            const checkpoint=await save();
+            expect(checkpoint).toMatchObject({version:3,room:1,furthestRoom:1});
+            await page.reload();
+            await expect(page.locator('#levelGoal')).toContainText('Dining Room');
+            expect(await save()).toEqual(checkpoint);
+            expect(await page.evaluate(()=>typeof window.playRoom)).toBe('function');
+            await expect(page.evaluate(()=>window.playRoom())).rejects.toThrow('Missing challenge');
+            expect(receipts).toEqual([]);
+            expect(await ledger()).toEqual([]);
+            return;
+          }
           if(i===1) await expect.poll(()=>receipts.slice()).toEqual([5]);
         }
       }else if(game==='wizards-mana'){

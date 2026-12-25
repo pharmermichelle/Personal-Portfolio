@@ -32,5 +32,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/retro-save-auth.test.cjs
       - run: node --test tests/level-xp.test.cjs tests/verified-runs.test.cjs tests/batch-one.test.cjs tests/batch-two.test.cjs tests/progress.test.cjs tests/objectives.test.cjs
+      - run: node --test tests/xp-acceptance.test.cjs
       - run: node --test tests/inbox-hero-checkpoint.test.cjs
       - run: npm run test:browser -- --workers=2

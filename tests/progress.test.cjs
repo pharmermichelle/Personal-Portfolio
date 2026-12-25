@@ -108,3 +108,27 @@ test('replay rejects edited saves, acceleration, inventory inflation and impossi
   const growth=Array.from({length:150},(_,i)=>[i*100,'action',0]);
   assert.equal(verifyProgress('community-garden',growth,7).tier,1);
 });
+
+test('Whack accepts delayed in-window hits and rejects expired targets, Ferret interruption invalidates the prior challenge',async t=>{
+  const {db,invoke,ledger}=await fixture({fixedClock:true});
+  t.after(()=>db.close());
+  const request=async(game_id,action,body={})=>invoke({version:'progress-v1',game_id,action,...body});
+  const game='whack-a-bug';
+  const [,run]=await request(game,'start');
+  async function hit(slot,delay){
+    const {at,lane}=run.challenge.targets[slot];
+    await db.query("update reward_attempts set created_at=public.fixture_now()-$2*interval '1 millisecond' where id=$1",[run.attempt_id,at+delay]);
+    return (await request(game,'hit',{attempt_id:run.attempt_id,slot,lane}))[1].accepted;
+  }
+  const first=run.challenge.targets[0];
+  assert.equal(await hit(0,first.until-first.at+1),false);
+  for(let i=1;i<=5;i++)assert.equal(await hit(i,450),true);
+  await db.query("update reward_attempts set created_at=public.fixture_now()-interval '21 seconds' where id=$1",[run.attempt_id]);
+  assert.equal((await request(game,'complete',run))[1].awarded_xp,2);
+  const [,old]=await request('ferret-life','start');
+  const [,fresh]=await request('ferret-life','start');
+  assert.notEqual(old.attempt_id,fresh.attempt_id);
+  assert.equal((await request('ferret-life','complete',old))[1].status,'closed');
+  assert.equal((await request('ferret-life','complete',{...fresh,proof:[[1000,'finish',1]]}))[0],400);
+  assert.deepEqual((await ledger()).map(r=>r.amount),[2]);
+});

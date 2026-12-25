@@ -1,5 +1,3 @@
-// Daily proposals use a browser fixture override and a separate SQL rule.
-// The independent SQL gate remains closed even if a browser changes this script.
 // Repeated frame durations vary with the display clock. Dictionary coding keeps
 // the exact float values so long battles replay without rounding simulation time.
 globalThis.packObjective = events => {
@@ -17,8 +15,7 @@ globalThis.packObjective = events => {
 };
 
 globalThis.objectiveRun = game => {
-  const review = false;
-  const enabled = review || ['claws-vs-paws','revive-nature','survive-2026'].includes(game);
+  const enabled = ['bugged-out','coastline-cruiser','claws-vs-paws','revive-nature','survive-2026'].includes(game);
   const limit=game==='bugged-out'?5:3;
   if (!enabled) return null;
   let client, owner, attempt, events, random, origin, lastTier=0;
@@ -60,7 +57,8 @@ globalThis.objectiveRun = game => {
     },
     clear,
     retry(){
-      if(!owner || lastTier>=limit)return;
+      // Keep an unused challenge if authentication completed after the drive began.
+      if(!owner || (!events && attempt) || lastTier>=limit)return;
       const account=owner;
       clear();
       pending.then(()=>{if(account===owner) return prepare(account);});

@@ -798,6 +798,7 @@ function gameLoop(ts) {
       }
     }
   }
+  if (gameOver) driveProof?.retry();
   if (driveProof && !gameOver && before !== passes) {
     for (const [i, target] of [10,25,50].entries()) {
       if (before < target && passes >= target) driveProof.claim(i+1);

@@ -59,7 +59,7 @@ test('signed-in launches leave unrelated HQ XP unchanged', async ({page})=>{
       await page.goto('/minigame/'+path);
       await expect(page.locator('#retro-arcade-header #xp-total')).toHaveText('XP 2');
     }
-    expect(submissions).toEqual(['claws-vs-paws','revive-nature','survive-2026'].map(game_id=>({
+    expect(submissions).toEqual(['claws-vs-paws','revive-nature','survive-2026','bugged-out','coastline-cruiser'].map(game_id=>({
       action:'start',version:'objective-v1',game_id
     })));
     expect(await ledger()).toEqual([{id:expect.any(String),game_id:'heads-or-tails',amount:2}]);
