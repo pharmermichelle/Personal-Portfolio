@@ -6,6 +6,7 @@ for (const width of [320, 390, 1280]) {
   test(`Cut the Cheese clears its opening board and restores Level 2 at ${width}px`, async ({ page, context, isMobile }) => {
     test.skip(isMobile !== (width < 1280), 'Use touch at phone widths and mouse/keyboard on desktop.');
     await page.setViewportSize({ width, height: 844 });
+    const press = locator => isMobile ? locator.tap() : locator.click();
     test.setTimeout(60_000);
     await require('./cheese-driver')(page,context,isMobile,width,routePath);
     await page.reload();

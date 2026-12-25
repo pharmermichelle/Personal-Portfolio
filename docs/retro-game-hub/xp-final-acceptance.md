@@ -4,8 +4,8 @@ Use [all 38 rows of the verification matrix](xp-integrity.md#matrix) as the per-
 
 ## Owner pass · isolated staging and physical Android
 
-1. Follow the [staging, schema and capacity guide](phase-3b-staging.md). The protected Cloudflare build supports guest play only. Keep signed-in testing blocked until the separate isolated environment is verified.
-2. Run the [prioritized Android checks](phase-3b-android.md) and retain the full release gates below. The [15 emulated cases](xp-integrity.md#phase-3b-touch-and-record-evidence) close the original automation gaps only.
+1. Start with the [Phase 3C prerequisites](phase-3b-staging.md#phase-3c--owner-setup-and-stop-conditions) and follow the [staging, schema and capacity guide](phase-3b-staging.md). The protected Cloudflare build supports guest play only. Keep signed-in testing blocked until the separate isolated environment is verified.
+2. Run the [prioritized Android checks](phase-3b-android.md#phase-3c--1530-minute-owner-sessions) and retain the full release gates below. The [15 emulated cases](xp-integrity.md#phase-3b-touch-and-record-evidence) close the original automation gaps only.
 
 ## Automated results
 

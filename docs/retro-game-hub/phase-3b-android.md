@@ -43,3 +43,34 @@ M means missing mobile gameplay with account reporting. K means missing record p
 ## Optional extended coverage
 
 After the mandatory pass, repeat on a second Android model and browser (30 min), play an hour on a low-memory phone, and repeat weak-signal tests across additional carriers (15 min). Keep synthetic accounts and free-tier limits throughout.
+
+## Phase 3C · 15–30 minute owner sessions
+
+Use this schedule to split the mandatory steps above. Complete [isolation checks](phase-3b-staging.md#phase-3c--owner-setup-and-stop-conditions) first. Only guest actions work on the guest Worker. For every session record the build, device, Chrome version, network, account alias, UTC interval, before/after HQ game row and total, and reload result. Save redacted screenshots or a short clip of the specific evidence below. Never capture passwords, tokens or raw network headers. Start eligible games with unused test milestones. Separate badge XP from game XP. If a game needs longer, repeat a 15–30 minute slot. Preserve the session when proof requires continuous play. Mark unfinished objectives pending.
+
+| Order | Minutes | Games and actions | Expected result and evidence |
+|---|---:|---|---|
+| 1 | 20 | Bugged Out! and Coastline Cruiser as guest with enlarged text, reduced motion, rotation and backgrounding. Then play Bugged Out! as A through wave five. | Record usable controls, no guest credit, abandoned wave unpaid and boss clear at +10. |
+| 2 | 20 | Coastline Cruiser cold start, pass 10/25/50 hazards, crash, retry. Switch to B and back to A. | Capture hazard counts and +2/4/6, combined daily +16 across session 1 and 2, B isolated. |
+| 3 | 20 | Whack-a-Bug on Wi-Fi then cellular. Repeat five-hit rounds, switch networks, retry a dropped response. | Match tap and server arrival times to accepted hits. Five successful rounds +10, sixth +0. Keep cellular open without private routing. |
+| 4 | 20 | Ferret Life force-stop during collection, after banking and at Dining Room transition. | Photograph deposits and room before and after relaunch. No unverified payout. |
+| 5 | 25 | Ferret Life on fresh account, finish chapters one and two without interruption, replay. | Capture +5 then +10 and lifetime 15 after sign-in. |
+| 6 | 20 | Across UTC midnight retry an old Bugged Out! wave and Coastline Cruiser drive. Start fresh and repeat the first milestones. | Record server date, stale +0 and new wave one and ten hazards +2 each. |
+| 7 | 25 | Claws vs. Paws practice then campaign 1–3. Survive 2026 compare idle with active 30/60/90 seconds. | Practice/idle +0. Capture +4/8/12 per game and a repeated win. |
+| 8 | 25 | Revive Nature restore 5/10/15 original plots and replay finale. | +4/8/12. Record cash before/after each finale bonus and replay, no double cash. |
+| 9 | 20 | Later date, clean test profile. Repeat first paid tier of Claws vs. Paws, Revive Nature, Survive 2026 and Ferret Life on their original accounts. | All +0. Capture unchanged lifetime rows after reauthentication. |
+| 10 | 25 | Cut the Cheese clear ten distinct levels and retry. Open Trophy Room, change accounts. | Capture level 1 +6, nine vs ten clears, one Big Cheese unlock and hat, B isolated. |
+| 11 | 20 | Player HQ load 260-row fixture, check leaderboard privacy and saved equipment. Coastline Cruiser run a long drive and background a second drive. | Capture 520 on fixture before/after reload, last page, saved equipment, uninterrupted vs interrupted receipts and no duplicate. |
+| 12 | 20 | Grass Snake: Bug Hunt, Neon Pong, Hockey Gear Rush and Backyard Cornhole. Follow original gap rows above. Finish a signed Cornhole end as well. | Capture +1, +6, +5 respectively, and Cornhole restored bags plus signed eligible net points. |
+| 13 | 20 | 2048, Minesweeper, Word Scramble and Hangman. Complete the four gap rows above. | +8 combined. Capture retained bests and daily flags. |
+| 14 | 20 | Reaction Time, Five Dice Challenge, Four in a Row and Higher or Lower. Finish specified rounds above. | +8 combined. Capture prior best surviving a poorer result. |
+| 15 | 20 | Rock Paper Scissors and Tic-Tac-Toe as above. Memory Match find eight pairs. Heads or Tails flip ten times. Play each for at least ten seconds. | +2 each once daily. Capture final boards, counts and reload. |
+| 16 | 20 | Simon Says repeat ten rounds. Brick Blitz clear level 1. Fallen Grid clear sector 1. | Capture first eligible +2, +3 and +4 respectively and saved progress. |
+| 17 | 20 | Rink Putt complete first goal. Acorn Ascent clear first level. Snowbound Sprint steer for 10–19 active seconds then collide on first run. | Capture +5, +2 and +1 respectively, including final collision. |
+| 18 | 25 | Wizard's Mana Forge earn five then ten golems. Community Garden reach 50 growth then 100 with all structure goals. | Capture growth, structures and golem counts. Each earns +4 then +8 once. |
+| 19 | 25 | Inbox Hero answer at least eight of ten correctly with a life left. Lemon Pound Cake purchase all nine upgrades and reach full display. | Record final answers and display, daily ceilings 10 and 12 respectively. |
+| 20 | 25 | Solitaire finish issued deal to all four foundations, repeat on same UTC day. | Capture all 52 cards, first +2 and no repeat. |
+| 21 | 25 | FreeCell use legal reserve and tableau moves to finish all foundations. Reload. | Capture 52 cards, +2 once that day and saved best. |
+| 22 | 15 | Plinko lock and release five drops. Neon Dispatch deliver successfully then finish the shift with all lives spent. Play each at least ten seconds. | Capture five bins, delivery count, +2 each once daily. |
+
+**Optional after mandatory evidence** · Repeat sessions 1 and 3 on another handset or carrier for 20 minutes each. For memory pressure use three consecutive 20-minute Coastline Cruiser blocks, recording responsiveness, reload recovery and unchanged daily cap.
