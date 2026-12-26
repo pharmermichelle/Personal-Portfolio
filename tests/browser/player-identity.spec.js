@@ -464,7 +464,7 @@ test('reward trail follows account inventory and clears on logout',async({page,i
   await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
   await page.goto(profile);
   await page.locator('#tour-skip').click();
-  await expect(page.locator('#vault-summary')).toContainText('2 of 65');
+  await expect(page.locator('#vault-summary')).toHaveText('2 of 66 supported crests · 1 titles');
   await expect(page.locator('#vault-history')).toContainText('Memory Match');
   await page.locator('#unlock-news').getByText('Dismiss').click();
   await expect(page.locator('#unlock-news')).toBeEmpty();
@@ -480,7 +480,7 @@ test('reward trail follows account inventory and clears on logout',async({page,i
   await expect(trophies).toContainText('Frozen Rink Hoodie · Locked');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.evaluate(()=>window.logout());
-  await expect(page.locator('#vault-summary')).toContainText('0 of 65');
+  await expect(page.locator('#vault-summary')).toHaveText('0 of 66 supported crests · 0 titles');
   await expect(page.locator('#vault-history')).not.toContainText('Memory Match');
   await expect(trophies).not.toContainText('· Owned');
 });
