@@ -1,0 +1,15 @@
+{
+  "name": "michellew-portfolio-staging",
+  "main": "tools/cloudflare-staging.mjs",
+  "workers_dev": true,
+  "secrets": { "required": ["STAGING_PASSWORD"] },
+  "preview_urls": false,
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "directory": "./cloudflare-guest",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  }
+}

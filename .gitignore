@@ -16,3 +16,11 @@
 /test-results/
 /playwright-report/
 /apps/node_modules/
+
+# Local Cloudflare staging output
+/cloudflare-dist/
+/.wrangler/
+/cloudflare-guest/
+/cloudflare-dist.partial/
+
+.dev.vars*
