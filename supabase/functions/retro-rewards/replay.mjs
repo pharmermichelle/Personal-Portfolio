@@ -114,7 +114,8 @@ function inbox({seed}, proof) {
   return 36000;
 }
 
-function cake({seed}, proof) {
+function cake({seed}, proof, stats) {
+  let misses = 0;
   const random = retroRunRandom(seed);
   const bonuses = {cake:[0,10,22,36], case:[0,7,15,24], table:[0,5,11,20]};
   const levels = {cake:0, case:0, table:0};
@@ -135,6 +136,7 @@ function cake({seed}, proof) {
         p.x += p.speed;
         if (p.x <= 220) continue;
         if (p.roll < p.chance) points += p.sheriff ? 2 : 1;
+        else misses++;
         walkers.delete(id);
       }
     }
@@ -153,14 +155,15 @@ function cake({seed}, proof) {
     }
   }
   check(chance === 100);
+  stats.misses = misses;
   return 16*tick;
 }
 
 // Only return replay-derived active milliseconds. SQL owns eligibility and amounts.
-export function verify(game, challenge, proof) {
+export function verify(game, challenge, proof, stats = {}) {
   check(Array.isArray(proof) && proof.length && proof.length <= 12000);
   if (game === 'inbox-hero') return inbox(challenge,proof);
-  if (game === 'lemon-pound-cake') return cake(challenge,proof);
+  if (game === 'lemon-pound-cake') return cake(challenge,proof,stats);
   if (game === 'plinko') return drops(challenge,proof);
   if (game === 'neon-dispatch') return dispatch(challenge,proof);
   if (game === 'snowbound') return ski(challenge,proof);
@@ -200,9 +203,14 @@ export async function handleReplay(admin, owner, body, createChallenge = issue) 
      return [409,{error:"Challenge unavailable"}];
    if(attempt.redeemed_at)return [200,{status:"already_claimed",awarded_xp:0}];
    let active;
-   try{active=verify(game,attempt.replay_challenge,body.proof);}
+   const stats = {};
+   try{active=verify(game,attempt.replay_challenge,body.proof,stats);}
    catch{return [400,{error:"Run could not be verified"}];}
-   const {data,error}=await admin.rpc("claim_arcade_replay",{
+   const {data,error}=game==='lemon-pound-cake'
+     ? await admin.rpc("claim_lemon_display",{
+         p_user:owner,p_attempt:body.attempt_id,p_active_ms:active,p_misses:stats.misses
+       })
+     : await admin.rpc("claim_arcade_replay",{
      p_user:owner,p_game:game,p_attempt:body.attempt_id,p_active_ms:active
    });
    if(error)return [409,{error:"Claim unavailable"}];

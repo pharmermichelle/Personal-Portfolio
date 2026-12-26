@@ -48,7 +48,7 @@
    appearanceRequested=true;
    for(const [global,source] of [
      ["RetroHubAvatars","retro-player-avatar.js?v=20261123-gear15"],
-     ["RetroGearWearables","retro-gear-wearables.js?v=20261125-cornhole1"]
+     ["RetroGearWearables","retro-gear-wearables.js?v=lemon1"]
    ]){
      if(window[global])continue;
      const asset=document.createElement("script");

@@ -80,7 +80,7 @@ window.verifiedRun = (game, install) => {
         if (!result) return;
         if (result.status !== 'too_soon') {
           window.dispatchEvent(new Event('retro-arcade-xp-updated'));
-          return;
+          return result;
         }
         await new Promise(resolve => setTimeout(resolve, result.retry_ms + 100));
       } catch (error) {

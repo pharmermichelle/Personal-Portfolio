@@ -11,6 +11,7 @@
   };
   const ok = (data) => ({ data, error: null });
   const data = {
+    lemon_records: null,
     earned_badges: [],
     game_activity: [],
     game_scores: [],
@@ -103,6 +104,7 @@
             gt(column, value) { if (column === 'id') nextId = value; return this; },
             update(fields) { update = fields; return this; },
             async maybeSingle() {
+              if (table === 'lemon_records' && window.testLemonRecords) return ok(await window.testLemonRecords());
               if (table !== 'game_saves') return ok(data[table]);
               const gameId = filters.get('game_id');
               if (filters.get('user_id') !== account.id || !['brick-blitz', 'whack-a-bug'].includes(gameId)) {

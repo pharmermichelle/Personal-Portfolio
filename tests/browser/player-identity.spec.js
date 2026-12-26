@@ -25,7 +25,7 @@ test('guide, private defaults and sealed challenges',async({page})=>{
   await page.locator('#tour-back').press('Space');
   for(let i=0;i<7;i++)await page.locator('#tour-next').press('Enter');
   await page.reload();
-  await expect(page.locator('#vault-total')).toContainText('0 / 159');
+  await expect(page.locator('#vault-total')).toContainText('0 / 160');
   await expect(page.locator('#guide')).not.toBeVisible();
   await expect(page.locator('#profile-public')).toBeDisabled();
   await visit(page,'trophy-room');
@@ -451,7 +451,7 @@ test('account participation counts once per session and day without proving skil
       invalid.earned.size,repeat.earned.has('return-cut-the-cheese'),repeat.earned.has('return-neon-pong'),
       lower.earned.has('best-acorn-ascent'),evaluate([branch(4),branch(1)]).earned.get('best-acorn-ascent')];
   });
-  expect(result).toEqual([64,9,true,true,false,0,false,false,false,Date.parse('2026-12-04T10:00Z')]);
+  expect(result).toEqual([65,9,true,true,false,0,false,false,false,Date.parse('2026-12-04T10:00Z')]);
 });
 
 test('reward trail follows account inventory and clears on logout',async({page,isMobile})=>{
@@ -464,7 +464,7 @@ test('reward trail follows account inventory and clears on logout',async({page,i
   await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
   await page.goto(profile);
   await page.locator('#tour-skip').click();
-  await expect(page.locator('#vault-summary')).toContainText('2 of 64');
+  await expect(page.locator('#vault-summary')).toContainText('2 of 65');
   await expect(page.locator('#vault-history')).toContainText('Memory Match');
   await page.locator('#unlock-news').getByText('Dismiss').click();
   await expect(page.locator('#unlock-news')).toBeEmpty();
@@ -480,7 +480,29 @@ test('reward trail follows account inventory and clears on logout',async({page,i
   await expect(trophies).toContainText('Frozen Rink Hoodie · Locked');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   await page.evaluate(()=>window.logout());
-  await expect(page.locator('#vault-summary')).toContainText('0 of 64');
+  await expect(page.locator('#vault-summary')).toContainText('0 of 65');
   await expect(page.locator('#vault-history')).not.toContainText('Memory Match');
   await expect(trophies).not.toContainText('· Owned');
+});
+
+test('official Double Take notifies once and shows the owned beret in Gear',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('earned_badges: []',"earned_badges: [{badge_id:'lemon-double-take',earned_at:'2026-12-29T09:00Z'}]")
+    .replace('player_inventory: []',"player_inventory: [{cosmetic_id:'lemon-beret',awarded_at:'2026-12-29T09:00Z'}]");
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await expect(page.locator('#unlock-news')).toContainText('The Double Take');
+  await visit(page,'trophy-room');
+  const trophy=page.locator('#trophies article').filter({hasText:'The Double Take'});
+  await expect(trophy).toContainText('Lemon Glaze Beret · Owned');
+  await page.reload();
+  await expect(page.locator('#badge-count')).toHaveText('1');
+  await expect(page.locator('#unlock-news')).toBeEmpty();
+  await visit(page,'wardrobe');
+  await page.locator("#wardrobe-games summary").click();
+  const card=page.locator('#gear-wardrobe-grid article').filter({hasText:'Lemon Glaze Beret'});
+  await expect(card.getByRole('button',{name:'Wear'})).toBeEnabled();
+  expect(await card.locator('svg path').count()).toBeGreaterThan(1);
 });
