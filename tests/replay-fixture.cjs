@@ -52,6 +52,7 @@ async function fixture({fixedClock=false,cakeSeed}={}) {
     create table cosmetic_catalog(cosmetic_id text primary key,title text,description text,kind text,rarity text,game_id text,asset_key text,unlock_rule text,is_active boolean);
     create table player_inventory(user_id uuid,cosmetic_id text,source_key text,primary key(user_id,cosmetic_id));
     ${migration('20261229000000_lemon_double_take')}
+    ${fixedClock ? migration('20261230000000_midnight_survivor').replaceAll('clock_timestamp()', 'public.fixture_now()') : migration('20261230000000_midnight_survivor')}
   `);
   const admin = {
     async rpc(name, args) {

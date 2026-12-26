@@ -25,7 +25,7 @@ test('guide, private defaults and sealed challenges',async({page})=>{
   await page.locator('#tour-back').press('Space');
   for(let i=0;i<7;i++)await page.locator('#tour-next').press('Enter');
   await page.reload();
-  await expect(page.locator('#vault-total')).toContainText('0 / 160');
+  await expect(page.locator('#vault-total')).toContainText('0 / 161');
   await expect(page.locator('#guide')).not.toBeVisible();
   await expect(page.locator('#profile-public')).toBeDisabled();
   await visit(page,'trophy-room');
@@ -451,7 +451,7 @@ test('account participation counts once per session and day without proving skil
       invalid.earned.size,repeat.earned.has('return-cut-the-cheese'),repeat.earned.has('return-neon-pong'),
       lower.earned.has('best-acorn-ascent'),evaluate([branch(4),branch(1)]).earned.get('best-acorn-ascent')];
   });
-  expect(result).toEqual([65,9,true,true,false,0,false,false,false,Date.parse('2026-12-04T10:00Z')]);
+  expect(result).toEqual([66,9,true,true,false,0,false,false,false,Date.parse('2026-12-04T10:00Z')]);
 });
 
 test('reward trail follows account inventory and clears on logout',async({page,isMobile})=>{
@@ -503,6 +503,28 @@ test('official Double Take notifies once and shows the owned beret in Gear',asyn
   await visit(page,'wardrobe');
   await page.locator("#wardrobe-games summary").click();
   const card=page.locator('#gear-wardrobe-grid article').filter({hasText:'Lemon Glaze Beret'});
+  await expect(card.getByRole('button',{name:'Wear'})).toBeEnabled();
+  expect(await card.locator('svg path').count()).toBeGreaterThan(1);
+});
+test('official Midnight Survivor notifies once and shows the owned crown in Gear',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('earned_badges: []',"earned_badges: [{badge_id:'midnight-survivor',earned_at:'2026-12-29T09:00Z'}]")
+    .replace('player_inventory: []',"player_inventory: [{cosmetic_id:'midnight-spark-crown',awarded_at:'2026-12-29T09:00Z'}]");
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await expect(page.locator('#unlock-news')).toContainText('Midnight Survivor');
+  await visit(page,'trophy-room');
+  const trophy=page.locator('#trophies article').filter({hasText:'Midnight Survivor'});
+  if(process.env.CAPTURE && test.info().project.name==="mobile")await trophy.screenshot({path:"docs/retro-game-hub/midnight/achievement.png"});
+  await expect(trophy).toContainText('Midnight Spark Crown · Owned');
+  await page.reload();
+  await expect(page.locator('#badge-count')).toHaveText('1');
+  await expect(page.locator('#unlock-news')).toBeEmpty();
+  await visit(page,'wardrobe');
+  await page.locator("#wardrobe-games summary").click();
+  const card=page.locator('#gear-wardrobe-grid article').filter({hasText:'Midnight Spark Crown'});
   await expect(card.getByRole('button',{name:'Wear'})).toBeEnabled();
   expect(await card.locator('svg path').count()).toBeGreaterThan(1);
 });

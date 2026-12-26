@@ -504,12 +504,61 @@ globalThis.survivalEngine = function(replay) {
     };
   }
 
+  let paused=false, previousFocus;
+  function buildGuide(){
+    const guide=document.getElementById("guide");
+    for(const [kind,index,label] of [
+      ["goodFood",0,"Heal · Catch fruit to restore a heart."],
+      ["goodShield",0,"Shield · Savings block a hit."],
+      ["goodSupport",1,"Support · Friends restore two hearts and clear debuffs."],
+      ["goodCalm",0,"Focus · Books slow incoming hazards briefly."],
+      ["wardrobe",0,"Shirt · Score ×1.18 → ×1.32 → ×1.4."],
+      ["wardrobe",3,"Pants shrink your hitbox. Shoes boost speed."],
+      ["wardrobe",7,"Cap · Spot danger with extra warning rings."],
+      ["badDamage",2,"Dodge · Burgers cost health."],
+      ["badDebuff",0,"Phone · Temporary slowdown."],
+      ["badConfuse",1,"Confusion · Drag the opposite way until it clears."],
+      ["badTrickster",0,"AI bots chase you. Faded doubles are harmless."]
+    ]){
+      const row=document.createElement("div"), icon=document.createElement("canvas");
+      icon.width=icon.height=56;
+      icon.setAttribute("role","img");
+      const data=defs[kind][index];
+      icon.setAttribute("aria-label",data.label);
+      drawEntity({kind,data,x:28,y:28,rotation:0,pulse:0,size:22,glow:getGlowForKind(kind,data)},icon.getContext("2d"));
+      row.append(icon,label);
+      guide.append(row);
+    }
+    const practice=document.createElement("input");
+    practice.type="range";
+    practice.value=0;
+    practice.setAttribute("aria-label","Practice dragging to the shirt");
+    const feedback=document.createElement("output");
+    feedback.textContent="Drag right to try a shirt → 👕";
+    practice.oninput=()=>feedback.textContent=practice.valueAsNumber===100?"Shirt on! 100 points → 118":"Keep dragging → 👕";
+    guide.prepend(feedback,practice);
+  }
+
   function openHelp() {
+    if(!document.getElementById("guide").childElementCount)buildGuide();
+    if(!ui.helpOverlay.classList.contains("hidden"))return;
+    previousFocus=document.activeElement;
+    paused=state.running;
+    ui.helpOverlay.querySelector("h2").textContent=paused?"Paused":"How to play";
+    ui.closeHelpBtn.textContent=paused?"Resume":"Got it";
+    for(const panel of [ui.startOverlay,ui.gameOverOverlay,ui.helpBtn])panel.inert=true;
+    document.getElementById("guide").scrollTop=0;
     ui.helpOverlay.classList.remove("hidden");
+    ui.closeHelpBtn.focus({preventScroll:true});
+    canvas.scrollIntoView({block:"nearest"});
   }
 
   function closeHelp() {
     ui.helpOverlay.classList.add("hidden");
+    for(const panel of [ui.startOverlay,ui.gameOverOverlay,ui.helpBtn])panel.inert=false;
+    paused=false;
+    state.lastTs=0;
+    previousFocus?.focus();
   }
 
   function resetGame() {
@@ -554,6 +603,8 @@ globalThis.survivalEngine = function(replay) {
   }
 
   function startGame() {
+    resize();
+    ui.helpBtn.hidden=false;
     objective?.begin(['arena',state.width,state.height]);
     resetGame();
     state.running = true;
@@ -618,11 +669,17 @@ globalThis.survivalEngine = function(replay) {
 
   function endGame() {
     if (replay) { state.running=false; state.gameOver=true; return; }
+    const record = Math.floor(state.score)>best.score || state.elapsed>best.seconds;
+    ui.gameOverOverlay.querySelector("h2").textContent = record ? "✦ New device best!" : "✦ Run complete!";
     saveRecord();
     objective?.retry();
     state.running = false;
     state.gameOver = true;
     ui.gameOverOverlay.classList.remove("hidden");
+    ui.gameOverOverlay.querySelector(".details").scrollTop=0;
+    ui.helpBtn.hidden=true;
+    ui.restartBtn.focus({preventScroll:true});
+    canvas.scrollIntoView({block:"nearest"});
 
     const gearSummary = [
       state.player.wardrobe.shirt
@@ -643,7 +700,7 @@ globalThis.survivalEngine = function(replay) {
     const causeData = getCauseMessage(topCause);
 
     ui.gameOverSummary.innerHTML = `
-  You survived ${state.elapsed.toFixed(1)} seconds of chaos.<br><br>
+  <strong>${Math.floor(state.score)} points · ${state.elapsed.toFixed(1)}s</strong><br>
   <strong>${causeData.line}</strong><br>
   <span style="color:#aeb7c7">${causeData.tip}</span>
 `;
@@ -665,8 +722,8 @@ globalThis.survivalEngine = function(replay) {
   }
 
   function resize() {
-    if(state.running) objective?.clear();
-    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+    if(state.running)return;
+    const dpr = Math.max(1, Math.min(window.devicePixelRatio || 1, window.innerWidth<=720 ? 1.5 : 2));
     const rect = canvas.getBoundingClientRect();
     canvas.width = Math.floor(rect.width * dpr);
     canvas.height = Math.floor(rect.height * dpr);
@@ -720,23 +777,28 @@ globalThis.survivalEngine = function(replay) {
   function updateHud() {
     if(replay)return;
     const p = state.player;
-    ui.scoreValue.textContent = Math.floor(state.score).toLocaleString();
-    ui.timeValue.textContent = `${state.elapsed.toFixed(1)}s`;
+    const score=Math.floor(state.score).toLocaleString();
+    if(ui.scoreValue.textContent!==score)ui.scoreValue.textContent=score;
+    const elapsed=`${state.elapsed.toFixed(1)}s`;
+    if(ui.timeValue.textContent!==elapsed)ui.timeValue.textContent=elapsed;
+    let hearts;
 
     if (isMobileWidth()) {
-      ui.heartsValue.textContent = `❤️ ${p.hearts}/${config.maxHearts}${p.shields > 0 ? `  🛡 ${p.shields}` : ""}`;
+      hearts = `❤️ ${p.hearts}/${config.maxHearts}${p.shields > 0 ? `  🛡 ${p.shields}` : ""}`;
     } else {
-      ui.heartsValue.textContent =
+      hearts =
         "❤️".repeat(p.hearts) +
         "🖤".repeat(Math.max(0, config.maxHearts - p.hearts)) +
         (p.shields > 0 ? `  🛡${p.shields}` : "");
     }
 
+    if(ui.heartsValue.textContent!==hearts)ui.heartsValue.textContent=hearts;
     const effectSummary = buildEffectSummary();
     const baseText = `Chaos Level ${state.difficultyLevel} · ${getDifficultyLabel(state.difficultyLevel)}`;
-    ui.difficultyText.textContent = effectSummary
+    const difficulty = effectSummary
       ? `${baseText} · ${effectSummary}`
       : baseText;
+    if(ui.difficultyText.textContent!==difficulty)ui.difficultyText.textContent=difficulty;
   }
 
   function getWardrobeDisplay(lane, tier) {
@@ -972,7 +1034,7 @@ globalThis.survivalEngine = function(replay) {
     if (kind.startsWith("bad")) return "rgba(255, 95, 95, 0.92)";
     if (kind === "wardrobe") return "rgba(139, 193, 255, 0.92)";
     if (kind === "goodShield") return "rgba(255, 211, 106, 0.96)";
-    if (kind === "goodSupport") return "rgba(255, 232, 138, 0.96)";
+    if (kind === "goodSupport") return "rgba(139, 193, 255, 0.96)";
     if (kind === "goodCalm") return "rgba(120, 205, 255, 0.96)";
     if (kind === "goodRegen") return "rgba(126, 224, 129, 0.96)";
     if (kind === "goodFood") return "rgba(110, 225, 129, 0.92)";
@@ -1427,7 +1489,7 @@ globalThis.survivalEngine = function(replay) {
     if (!state.running) return;
 
     const priorBand=Math.floor(state.elapsed/30);
-    if(dt>0 && priorBand<3) objective?.frame(dt,state.pointer.x,state.pointer.y);
+    if(dt>0 && priorBand<4) objective?.frame(dt,state.pointer.x,state.pointer.y);
     state.elapsed += dt;
     state.score += dt * config.scoreTickPerSecond * state.player.scoreMult;
     state.backgroundOffset += dt * 18;
@@ -1539,8 +1601,6 @@ globalThis.survivalEngine = function(replay) {
   }
 
   function drawBackground() {
-    ctx.clearRect(0, 0, state.width, state.height);
-
     const grad = ctx.createLinearGradient(0, 0, 0, state.height);
     grad.addColorStop(0, "#25493f");
     grad.addColorStop(0.48, "#123831");
@@ -1707,44 +1767,44 @@ globalThis.survivalEngine = function(replay) {
     }
   }
 
-  function drawEntity(entity) {
-    ctx.save();
-    ctx.translate(entity.x, entity.y);
-    ctx.rotate(entity.rotation);
+  function drawEntity(entity, brush=ctx) {
+    brush.save();
+    brush.translate(entity.x, entity.y);
+    brush.rotate(entity.rotation);
 
     const pulseScale = 1 + Math.sin(entity.pulse) * 0.03;
-    ctx.scale(pulseScale, pulseScale);
+    brush.scale(pulseScale, pulseScale);
 
     const ringRadius = entity.size * 1.02;
 
     const hazard = entity.kind.startsWith("bad");
-    ctx.fillStyle = hazard ? "#461f31" : "#11332b";
-    ctx.strokeStyle = hazard ? "#ffab9b" : entity.glow;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
+    brush.fillStyle = hazard ? "#461f31" : "#11332b";
+    brush.strokeStyle = hazard ? "#ffab9b" : entity.glow;
+    brush.lineWidth = 2;
+    brush.beginPath();
     if (hazard) {
-      ctx.moveTo(0, -ringRadius - 2);
-      ctx.lineTo(ringRadius + 2, 0);
-      ctx.lineTo(0, ringRadius + 2);
-      ctx.lineTo(-ringRadius - 2, 0);
-      ctx.closePath();
+      brush.moveTo(0, -ringRadius - 2);
+      brush.lineTo(ringRadius + 2, 0);
+      brush.lineTo(0, ringRadius + 2);
+      brush.lineTo(-ringRadius - 2, 0);
+      brush.closePath();
     } else {
-      ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
+      brush.arc(0, 0, ringRadius, 0, Math.PI * 2);
     }
-    ctx.fill();
-    ctx.stroke();
+    brush.fill();
+    brush.stroke();
 
     // optional awareness ring for bad items
     if (state.player.awareness && entity.kind.startsWith("bad")) {
-      ctx.strokeStyle = "rgba(255, 90, 100, 0.45)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, ringRadius + 7, 0, Math.PI * 2);
-      ctx.stroke();
+      brush.strokeStyle = "rgba(255, 90, 100, 0.45)";
+      brush.lineWidth = 1.5;
+      brush.beginPath();
+      brush.arc(0, 0, ringRadius + 7, 0, Math.PI * 2);
+      brush.stroke();
     }
 
     if (entity.isDecoy) {
-      ctx.globalAlpha = 0.45;
+      brush.globalAlpha = 0.45;
     }
 
     if (entity.data.drawMode === "bill") {
@@ -1752,13 +1812,13 @@ globalThis.survivalEngine = function(replay) {
     } else if (entity.data.drawMode === "paidBill") {
       drawBill(entity, true);
     } else {
-      ctx.font = `${entity.size * 1.42}px Arial`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(entity.data.emoji, 0, 0);
+      brush.font = `${entity.size * 1.42}px Arial`;
+      brush.textAlign = "center";
+      brush.textBaseline = "middle";
+      brush.fillText(entity.data.emoji, 0, 0);
     }
 
-    ctx.restore();
+    brush.restore();
   }
 
   function drawParticles() {
@@ -1850,7 +1910,7 @@ globalThis.survivalEngine = function(replay) {
     drawParticles();
     drawPlayer();
     drawToasts();
-    drawStatusStrip();
+    if(!isMobileWidth())drawStatusStrip();
   }
 
   function frame(ts) {
@@ -1858,16 +1918,18 @@ globalThis.survivalEngine = function(replay) {
     const dt = Math.min(0.032, (ts - state.lastTs) / 1000);
     state.lastTs = ts;
 
-    update(dt);
-    draw();
+    if(!paused && state.running){
+      update(dt);
+      draw();
+    }
     requestAnimationFrame(frame);
   }
 
   function getPointerPos(event) {
     const rect = canvas.getBoundingClientRect();
     return {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
+      x: Math.max(0,Math.min(state.width,(event.clientX - rect.left)*state.width/rect.width)),
+      y: Math.max(0,Math.min(state.height,(event.clientY - rect.top)*state.height/rect.height)),
     };
   }
 
@@ -1921,9 +1983,20 @@ globalThis.survivalEngine = function(replay) {
 
   function init() {
     loadRecord();
+    const fitArena=()=>canvas.scrollIntoView({block:"nearest"});
+    window.addEventListener("load",fitArena);
+    window.addEventListener("resize",fitArena);
     resize();
     resetGame();
     bindInput();
+    draw();
+    ui.helpBtn.hidden=true;
+    document.addEventListener("visibilitychange",()=>{if(document.hidden && state.running)openHelp();});
+    window.addEventListener("midnight-survivor",()=>{
+      const note=document.getElementById("award");
+      note.textContent="✦ Midnight Survivor · Midnight Spark Crown unlocked!";
+      setTimeout(()=>note.textContent="",5000);
+    });
 
     ui.helpBtn.addEventListener("click", openHelp);
     ui.openHelpBtn.addEventListener("click", openHelp);
@@ -1942,6 +2015,7 @@ globalThis.survivalEngine = function(replay) {
     });
 
     window.addEventListener("resize", resize);
+    performance.mark("retro-game-playable");
 
     requestAnimationFrame(frame);
   }

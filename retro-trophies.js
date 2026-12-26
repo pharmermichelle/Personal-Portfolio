@@ -11,6 +11,7 @@ window.arcadeCatalog = games => {
   add('acorn-complete','Oakward Bound','Game Mastery','Legendary','Master all ten Acorn Ascent branches while signed in.','♧',{official:true,title:'Keeper of the Oak'});
   add('cheese-ten-levels','Big Cheese','Game Mastery','Epic','Clear ten distinct Cut the Cheese levels while signed in.','◩',{official:true,title:'Duke of Dairy'});
 
+  add('midnight-survivor','Midnight Survivor','Game Mastery','Epic','Survive 120 verified active seconds in one Survive 2026 run.','👑',{official:true});
   add('lemon-double-take','The Double Take','Game Mastery','Epic','Finish two verified 100% displays in Lemon Pound Cake.','🍋',{official:true});
 
   // Aspirational challenges are not inferred from visits, client scores or saves.
@@ -97,6 +98,9 @@ window.arcadeEvidence = (badges, inventory, ledger) => {
     rules.set(id, {detail, count:Math.min(target,dates.length), target, title});
     if (dates.length >= target) earned.set(id, dates[target-1]);
   }
+  const midnight='midnight-survivor';
+  rules.set(midnight,{count:Number(official.has(midnight)),target:1,detail:'120 active seconds · Midnight Spark Crown'});
+  if(official.has(midnight)) earned.set(midnight,official.get(midnight));
   const lemon = 'lemon-double-take';
   const lemonDays = ledger.filter(row => row.source_key==='cake_proof_daily_v1').length;
   rules.set(lemon,{count:official.has(lemon)?2:Math.min(1,lemonDays),target:2,detail:'Verified displays · Lemon Glaze Beret'});

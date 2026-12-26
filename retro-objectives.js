@@ -14,9 +14,19 @@ globalThis.packObjective = events => {
   return {dictionary,order};
 };
 
+// Keep full precision on high-refresh touchscreens without raising the gateway limit.
+globalThis.survivalProof = async proof => {
+  if(JSON.stringify(proof).length<159000 && (!proof.dictionary || proof.dictionary.length<=12000))return proof;
+  const stream=new Blob([JSON.stringify(proof)]).stream().pipeThrough(new CompressionStream('gzip'));
+  const bytes=new Uint8Array(await new Response(stream).arrayBuffer());
+  let binary='';
+  for(const byte of bytes)binary+=String.fromCharCode(byte);
+  return {gzip:btoa(binary)};
+};
+
 globalThis.objectiveRun = game => {
   const enabled = ['bugged-out','coastline-cruiser','claws-vs-paws','revive-nature','survive-2026'].includes(game);
-  const limit=game==='bugged-out'?5:3;
+  const limit=game==='bugged-out'?5:game==='survive-2026'?4:3;
   if (!enabled) return null;
   let client, owner, attempt, events, random, origin, lastTier=0;
   const base={game_id:game,version:'objective-v1'};
@@ -78,12 +88,17 @@ globalThis.objectiveRun = game => {
       lastTier=tier;
       try{
         const body={action:'complete',attempt_id:attempt,proof:packObjective(events)};
-        if(JSON.stringify(body).length>159800)return;
+
         const account=owner;
-        const request=pending.then(()=>send(body,account));
+        const request=pending.then(async()=>{
+          if(game==='survive-2026')body.proof=await survivalProof(body.proof);
+          if(JSON.stringify(body).length<=159800)return send(body,account);
+        });
         pending=request.catch(()=>{});
         const result=await request;
-        if(result?.awarded_xp) window.dispatchEvent(new Event('retro-arcade-xp-updated'));
+        if(account!==owner)return;
+        if(result?.midnight) window.dispatchEvent(new Event('midnight-survivor'));
+        if(result?.awarded_xp || result?.midnight) window.dispatchEvent(new Event('retro-arcade-xp-updated'));
       }catch{ /* Claims never control game state. */ }
     }
   };

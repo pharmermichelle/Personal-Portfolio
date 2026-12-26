@@ -48,3 +48,31 @@ test('verified display settlement serializes retries, survives upgrades and prot
   for (const table of ['lemon_records','earned_badges','player_inventory','equipped_cosmetics'])
     assert.deepEqual(await rows('select * from '+table),[]);
 });
+
+test('midnight ownership after the lifetime cap persists and allows removing the crown',async t=>{
+  const {db,apply,rows}=await install(t);
+  await apply(migrations);
+  await db.exec('insert into auth.users values(auth.uid())');
+  const start=async()=>{
+    const [{id}]=await rows(`select objective_event(auth.uid(),'survive-2026',null,'start','{"seed":7}')->>'attempt_id' as id`);
+    await db.query("update reward_attempts set created_at=now()-interval '3 minutes' where id=$1",[id]);
+    return id;
+  };
+  const settle=async(id,tier)=> (await rows(`select objective_event(auth.uid(),'survive-2026','${id}','complete',
+    '{"tier":${tier},"ms":${tier*30000}}') as result`))[0].result;
+  assert.equal((await settle(await start(),3)).awarded_xp,12);
+  const run=await start();
+  const receipt=await settle(run,4);
+  assert.equal(receipt.awarded_xp,0);
+  assert.equal(receipt.midnight,true);
+  assert.equal((await settle(run,4)).status,'closed');
+  await db.exec("set role authenticated; insert into equipped_cosmetics(user_id,slot,cosmetic_id) values(auth.uid(),'hat','midnight-spark-crown')");
+  const reopened=new PGlite({extensions:{pgcrypto},loadDataDir:await db.dumpDataDir()});
+  t.after(()=>reopened.close());
+  await reopened.exec('set role authenticated');
+  assert.equal((await reopened.query('select cosmetic_id from equipped_cosmetics')).rows[0].cosmetic_id,'midnight-spark-crown');
+  assert.equal((await reopened.query('select badge_id from earned_badges')).rows[0].badge_id,'midnight-survivor');
+  await reopened.exec("delete from equipped_cosmetics where slot='hat'");
+  assert.deepEqual((await reopened.query('select * from equipped_cosmetics')).rows,[]);
+  assert.equal((await reopened.query('select cosmetic_id from player_inventory')).rows[0].cosmetic_id,'midnight-spark-crown');
+});

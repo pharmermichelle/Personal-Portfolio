@@ -82,6 +82,24 @@ test('approved rules, seeded replay, server time, concurrent receipts, persisten
     }
     assert.equal((await invoke(body))[1].awarded_xp,0);
     await db.query("update xp_ledger set created_at=created_at-interval '2 days' where game_id=$1",[game_id]);
+    if(game_id==='survive-2026'){
+      const attempt_id=await start();
+      assert.ok(attempt_id);
+      const proof=[['arena',800,600]];
+      await import('../retro-objectives.js');
+      const continuous=[proof[0]];
+      for(let i=0;i<7201;i++)continuous.push(['frame',1,1/60,26+Math.floor(i/180)%2*24,26+i/100000]);
+      const packed=await survivalProof(packObjective(continuous));
+      assert.ok(packed.gzip.length<159000);
+      const claim={...body,attempt_id,proof:packed};
+      await db.query("update reward_attempts set created_at=public.fixture_now()-interval '3 minutes' where id=$1",[attempt_id]);
+      assert.equal((await invoke({...claim,score:999}))[0],400);
+      assert.equal((await invoke({...claim,proof:[proof[0],['frame',7201,1/60,26,26]]}))[0],400);
+      const results=await Promise.all([invoke(claim),invoke(claim)]);
+      assert.equal(results.filter(([,r])=>r.midnight).length,1);
+      assert.ok(results.every(([,r])=>r.awarded_xp===0));
+      assert.deepEqual((await db.query("select user_id from player_inventory where cosmetic_id='midnight-spark-crown'")).rows,[{user_id:player}]);
+    }
     assert.equal(await start(),undefined);
     assert.deepEqual((await ledger()).filter(r=>r.game_id===game_id).map(r=>r.amount),[4,4,4]);
   }

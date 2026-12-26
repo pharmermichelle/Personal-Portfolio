@@ -78,7 +78,7 @@ function simulation(first,events,random){
         c.advance();
       }else{
         const {state,update}=arena;
-        check(seconds-dt<90);
+        check(seconds-dt<120);
         if(lastX!==undefined)travel+=Math.hypot(x-lastX,y-lastY);
         state.pointer.x=lastX=x;
         state.pointer.y=lastY=y;
@@ -97,10 +97,26 @@ function simulation(first,events,random){
   return {tier,ms:Math.floor(seconds*1000)};
 }
 
-function unpack(proof){
+async function readSurvivalProof(encoded){
+  check(typeof encoded==='string' && encoded.length<159800);
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  let size=0;
+  const chunks=[];
+  for await(const chunk of stream){
+    size+=chunk.byteLength;
+    check(size<=1500000);
+    chunks.push(chunk);
+  }
+  const proof=JSON.parse(await new Blob(chunks).text());
+  check(Array.isArray(proof.dictionary)&&proof.dictionary.length<=24000&&Array.isArray(proof.order)&&proof.order.length<=24000);
+  return proof;
+}
+
+function unpack(proof,limit=12000){
   if(!Array.isArray(proof)){
     const {dictionary,order}=proof;
-    check(Array.isArray(dictionary)&&dictionary.length<=12000&&Array.isArray(order)&&order.length<=60000);
+    check(Array.isArray(dictionary)&&dictionary.length<=limit&&Array.isArray(order)&&order.length<=60000);
     check(dictionary.every(e=>Array.isArray(e)&&e.length<=5));
     proof=order.map(id=>{
       check(Number.isInteger(id)&&id>=0&&id<dictionary.length);
@@ -112,7 +128,7 @@ function unpack(proof){
 }
 
 export function verifyObjective(game,proof,seed){
-  const [first,...events]=unpack(proof);
+  const [first,...events]=unpack(proof,game==='survive-2026'?24000:12000);
   const index=objectiveGames.indexOf(game);
   if(index>=3){
     check(first.length===1&&first[0]===(index===3?'garden':'drive'));
@@ -134,7 +150,11 @@ export async function objectiveRequest(admin,owner,body,issue){
     if(!data||Date.parse(data.expires_at)<=Date.now())return [409,{error:'Unavailable'}];
     if(data.redeemed_at)return [200,{status:'closed',awarded_xp:0}];
     try{
-      payload=verifyObjective(game,body.proof,data.replay_challenge.seed);
+      if(game==='survive-2026' && ('score' in body || 'seconds' in body || 'tier' in body))
+        throw Error('Unexpected claim');
+      const history=game==='survive-2026' && body.proof?.gzip
+        ? await readSurvivalProof(body.proof.gzip) : body.proof;
+      payload=verifyObjective(game,history,data.replay_challenge.seed);
       if(game==='bugged-out'||game==='coastline-cruiser'){
         // Hash validated actions after decoding. Equivalent frame splits must
         // not make an old receipt eligible on a new UTC day.
