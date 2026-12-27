@@ -2,9 +2,9 @@
 
 **Hold publication.** The standalone game is playable locally. Registration, shared rewards and deployment are separate decisions. [Android card](phone.md#windows-quick-acceptance-card) · [Seven paired posts](launch/week.md) · [40-bed audit](puzzles.md) · [Player guide](guide.md)
 
-## Proposed account contract · inactive
+## Approved reward definitions · isolated only
 
-Approve or decline the following as a unit before implementation. Existing local garden progress remains independent.
+The owner approved the five achievements and the chapter schedule. Live rewards remain disabled. Existing local garden progress remains independent.
 
 | Distinct campaign beds completed in any order | XP once | Stamp and visitor |
 |---|---:|---|
@@ -18,13 +18,13 @@ Award only on the first verified completion of the entire range. Cap at 10 XP pe
 
 | One-time badge | Exact trigger |
 |---|---|
-| First roots | First distinct campaign bed finished at any length |
-| Golden hand | Five distinct campaign beds finished at par |
-| Full pockets (hidden) | Finish a run that held at least two compost simultaneously |
+| First Roots | First distinct campaign bed finished at any length |
+| Golden Hand | Five distinct campaign beds finished at par |
+| Full Pockets (hidden) | Finish a run that held at least two compost simultaneously |
 | Moonwalker (hidden) | Finish at par having used paired mushrooms |
 | Homecoming | Finish all 40 distinct campaign beds, any order or length |
 
-Hidden badges accept verified campaign or daily runs. A daily par earns one star per UTC date, never a campaign flower. For campaign par counts 1 / 5 / 10 / 20 / 40 grant Fireflies / Wishing well / Windmill / Lantern arch / Northern lights respectively. Improve a regular flower to gold in place. Tangerine, Bluebell, Berry, Pond, Orchard, all four seasons, both lighting choices and weather are free from the start. No Hub inventory items proposed.
+Hidden badges accept verified campaign or daily runs. A daily par earns one star per UTC date, never a campaign flower. For campaign par counts 1 / 5 / 10 / 20 / 40 grant Fireflies / Wishing well / Windmill / Lantern arch / Northern lights respectively. Improve a regular flower to gold in place. Tangerine, Bluebell, Berry, Pond, Orchard, all four seasons, both lighting choices and weather are free from the start. The crown below remains a proposal.
 
 ### Before any future account enablement
 
@@ -43,3 +43,15 @@ Hidden badges accept verified campaign or daily runs. A daily par earns one star
 ## Acceptance boundary
 
 Loaded play works without a network. A first load or reload with no server is not guaranteed. Reconnect before refreshing. A stale tab switches to Session only if it detects another save. Reload the most recent garden before continuing. Browser storage has no atomic multi-tab lock. Use one active tab. Physical screen-reader speech, Android navigation gestures, heat, real device latency and final hosted integration remain owner gates.
+
+## Golden Sunflower Crown · design proposal
+
+[Wardrobe concept](launch/crown-concept.png) · A low honey-gold band, two sprouting leaves and one sunflower with a dark seed center. Use a still silhouette with a dark outline and retain space above the eyes on each avatar. Accessible name “Golden Sunflower Crown”. Suggested locked text “Finish all 40 Focus Garden beds to bring Pip home.” Grant once alongside verified Homecoming, at any move count, including assisted finishes. No season, time limit, gold requirement, equipment bonus or XP. Await separate approval before inventory integration.
+
+## Reproduce isolated settlement
+
+Run Node 24 from the repository root with `node --test --test-isolation=none tests/garden-settlement.test.mjs tests/focus-garden.test.mjs`. The fixture imports the same campaign ranges and puzzle engine as the browser. Bed numbers in the API start at zero and −1 selects the UTC daily. A synthetic identity stands in for a verified session. The receipt ID identifies an immutable result, so a replayed receipt must never be added to totals twice. The SQLite fixture has no service route, real user identity, browser save import or Hub writes. Before any account integration, apply the separate service checks above.
+
+## Difficulty review
+
+The first three pars rise from two to four to six. The first level offers seven solutions, so keep its detour coaching. Nutcracker (17) has nine losing choices along the example path. Mist garden (31), Fern maze (38) and The last lantern (40) have eight each. Ask a phone tester to report the first unclear decision and whether the first clue helps before using the second hint. Retain the verified layouts until playtesting identifies a specific obstruction.

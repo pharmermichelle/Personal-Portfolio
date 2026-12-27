@@ -1,61 +1,117 @@
-# Seven days with Pip
+# Focus Garden: Grow Your Goal
 
-Unscheduled drafts. Start only after owner approval and a live mobile check of [the game](https://michellew.io/minigame/focus-garden/index.html). Append that verified URL once to each post. Each row pairs a ready-to-use caption with its attachment. Use the image description as alt text. Keep controls visible. The story is illustrated. Screenshots include prepared progress. Keep Homecoming and hidden badges private.
+Hope & Hotfixes • January 3–9, 2027 • Unscheduled drafts
 
-## Day 1 · Launch
+Hold all posts until release approval and a mobile check of the game link and sharing preview. If launch slips, move the series together and update date references. Use the same attachment on both platforms. Captures include prepared progress. Record vertically with captions, private test data and no ads or music. Keep the game controls in frame.
 
-[Sharing card](../../../../minigame/focus-garden/media/social.jpg) · Pip smiles under a crescent moon, orange shell tucked among the flowers.
+## Sun 3 · Launch
 
-**Facebook** — Focus Garden is open! Meet Pip, a tiny snail with 40 garden beds to tend. Every step leaves a leaf you can’t cross again. See if you can grow your first flower in two moves. 🐌
+**Facebook**
 
-**X** — Focus Garden is live! 🐌 Guide Pip through 40 puzzles. Every step leaves a leaf, so save yourself a way out. Start with two moves.
+One small goal for the new year? Grow a single flower. 🐌 In Focus Garden: Grow Your Goal, guide Pip through 40 little puzzles at your own pace. The first bloom takes just two moves. What’s one small thing you’d like to start today? #HopeAndHotfixes #FocusGarden #NewYearGoals https://michellew.io/minigame/focus-garden/index.html
 
-## Day 2 · First bloom
+**X**
 
-[Phone screenshot](../first-390.png) · The first puzzle shows Pip, a weed and a waiting pot on a small grid.
+A new year, a tiny snail and a goal you can reach in two moves. 🌱 Play Focus Garden: Grow Your Goal and help Pip grow a first flower. #FocusGarden #NewYearGoals https://michellew.io/minigame/focus-garden/index.html
 
-**Facebook** — Pip’s recipe for a flower takes two ingredients. Pull a weed for compost, then step onto a pot. Try the first bed and tell us which way you moved first.
+**Attachment** [grow-your-goal.jpg](grow-your-goal.jpg)
 
-**X** — One weed makes one compost. One compost feeds one bud. That’s snail gardening. 🌱 Try Pip’s first bed.
+**Alt text** Pip in a flowering glade beneath the words Focus Garden, Grow Your Goal.
 
-## Day 3 · A way back
+**Recording** 8 s • Hold the cover, cut to the first bed and finish with the bloom.
 
-[Gameplay](../trail.png) · Pip’s leaves mark the path already taken across the board.
+## Mon 4 · Mechanics
 
-**Facebook** — A trail of leaves looks lovely until it cuts off the last bud. Try planning backwards from that flower. If Pip gets stuck, Undo gives you room to experiment.
+**Facebook**
 
-**X** — Stuck behind your own leaves? Start with the last bud and plan backwards. Pip won’t mind an Undo.
+That purple weed is useful! Pip turns it into compost for a pink bud. Every move leaves a leaf behind, and Pip can’t cross it again. Before you start, trace a path from weed to bud with your eyes. 🌱 #HopeAndHotfixes #FocusGarden #PuzzleGame https://michellew.io/minigame/focus-garden/index.html
 
-## Day 4 · Meet Pip
+**X**
 
-[Portrait story](story.jpg) · Pip sits among bright garden flowers below the Focus Garden title.
+Weed → compost → bloom. The catch? Every step leaves a leaf that blocks your way back. Can you plan Pip’s path before you tap? #FocusGarden #PuzzleGame https://michellew.io/minigame/focus-garden/index.html
 
-**Facebook** — Pip has a wardrobe question. Tangerine, Bluebell or Berry? Open the glade, choose a shell and tell us which one suits our little gardener best.
+**Attachment** [first-390.png](../first-390.png)
 
-**X** — Tiny snail. Big wardrobe decision. 🐌 Which shell would you pick for Pip? Tangerine, Bluebell or Berry?
+**Alt text** The first garden bed shows Pip beside a purple weed and pink bud.
 
-## Day 5 · Shortcuts
+**Recording** 10 s • Tap the weed, hold on the compost count, then tap the bud.
 
-[Finish screenshot](../bloom.png) · A completed bed shows the step count alongside par.
+## Tue 5 · Pip
 
-**Facebook** — Growing a flower is enough to finish a bed. For a golden bloom, match the shortest route. Try replaying an old favorite. Can you save one step?
+**Facebook**
 
-**X** — A bloom for finishing. Gold for matching par. Which garden bed made you come back for one fewer step?
+Pip takes the scenic route. Some days that means an orchard in the sunshine. Other days it’s snow by the pond. When distractions pile up, I like to take a minute to visit the glade. Where would you send Pip for a quiet break? #HopeAndHotfixes #FocusGarden #CozyGames https://michellew.io/minigame/focus-garden/index.html
 
-## Day 6 · A snowy glade
+**X**
 
-[Winter screenshot](../winter.png) · Snow falls across Pip’s garden in winter.
+Pip’s taking a tiny break. 🐌 Would you choose a snowy pond or a sunny orchard? Make a little corner of the garden your own. #FocusGarden #CozyGames https://michellew.io/minigame/focus-garden/index.html
 
-**Facebook** — You can change the weather in Pip’s glade. Turn on rain and switch to Winter to see the first snow. Would you build a pond or plant an orchard?
+**Attachment** [winter.png](../winter.png)
 
-**X** — Pip’s forecast calls for snow. ❄️ Turn on rain in the glade, then switch to Winter. Pond or orchard?
+**Alt text** Pip’s glade in winter with falling snow and puzzle flowers.
 
-## Day 7 · Daily garden
+**Recording** 12 s • Switch from Pond to Orchard, then Winter to Spring.
 
-[Glade screenshot](../glade.png) · Pip’s glade displays flowers earned on completed beds.
+## Wed 6 · Strategy
 
-**Facebook** — Have a few quiet minutes? Try the daily garden. Match par for a star, then come back whenever you like. There’s no streak to lose. Use the same browser to keep your garden.
+**Facebook**
 
-**X** — A daily trail, one star for par, zero streak pressure. Reload after midnight UTC for the next puzzle. Keep playing in the same browser.
+Stuck behind your own leaves? Start at the last bud and work backward. Which square will Pip need to reach it? Keep that square open. Undo is there for experiments, and a hint won’t cost you a golden bloom. #HopeAndHotfixes #FocusGarden #PuzzleTips https://michellew.io/minigame/focus-garden/index.html
 
-[Captioned gameplay storyboard and artwork](README.md)
+**X**
+
+Try planning backward from the final bud. Save an exit, undo a wrong turn and try again. Tap Hint once for a clue and twice for a direction. #FocusGarden #PuzzleTips https://michellew.io/minigame/focus-garden/index.html
+
+**Attachment** [trail.png](../trail.png)
+
+**Alt text** A trail of leaves marks the squares Pip has already crossed.
+
+**Recording** 12 s • Make a wrong turn, undo, then show the first clue without the solution.
+
+## Thu 7 · Progress
+
+**Facebook**
+
+A small win worth celebrating today 🌼 Finish one garden bed for First Roots. Find the shortest path in five different beds for Golden Hand. A longer route still grows a flower, and you can always return to try for gold. #HopeAndHotfixes #FocusGarden #SmallWins https://michellew.io/minigame/focus-garden/index.html
+
+**X**
+
+First Roots starts with one finished bed. Golden Hand takes five different beds at par. Every flower counts, even on the scenic route. 🌼 #FocusGarden #SmallWins https://michellew.io/minigame/focus-garden/index.html
+
+**Attachment** [bloom.png](../bloom.png)
+
+**Alt text** A completed puzzle shows a golden bloom and the number of steps.
+
+**Recording** 9 s • Show the bloom, then the journal’s completed bed. Avoid hidden badge spoilers.
+
+## Fri 8 · Development
+
+**Facebook**
+
+I wanted Pip’s garden to work for people who play in different ways. You can tap a tile, swipe or use arrow keys. The game describes nearby moves in words, and the pond stays still with reduced motion. What would make a puzzle easier for you to enjoy? #HopeAndHotfixes #FocusGarden #GameDev https://michellew.io/minigame/focus-garden/index.html
+
+**X**
+
+Tap, swipe or use arrows. Pip’s garden also describes available moves and respects reduced motion. Which controls feel most comfortable for you? #FocusGarden #GameDev https://michellew.io/minigame/focus-garden/index.html
+
+**Attachment** [first-320.png](../first-320.png)
+
+**Alt text** A narrow phone view shows Pip’s board, instructions and controls.
+
+**Recording** 15 s • Demonstrate equivalent inputs with captions. Show reduced motion. Avoid claiming TalkBack certification.
+
+## Sat 9 · Daily challenge
+
+**Facebook**
+
+One last challenge for our week with Pip! Open the daily garden and share your step count or a small victory from the week. Keep the route a surprise for the next gardener. The puzzle changes at midnight UTC when you reload. Miss a day? Just pick up again. #HopeAndHotfixes #FocusGarden #DailyPuzzle https://michellew.io/minigame/focus-garden/index.html
+
+**X**
+
+Today’s daily garden is ready. 🌿 Reply with your step count or one small win. Keep solutions secret! Reload after midnight UTC for a new puzzle. #FocusGarden #DailyPuzzle https://michellew.io/minigame/focus-garden/index.html
+
+**Attachment** [dusk.png](../dusk.png)
+
+**Alt text** Pip’s garden at dusk with flowers marking progress.
+
+**Recording** 10 s • Open Daily on posting day, pause before moving, then show the question. No solution.
