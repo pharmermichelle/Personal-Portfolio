@@ -322,7 +322,7 @@ function gardenScene(){
 function glade(){
   const nextGift=gifts.find(([n])=>medals()<n);
   modal('Pip’s glade',`
-    <p>${count()} flowers · ${medals()} gold · ${record.dailyGold} daily stars</p>
+    <p>${count()} flower${count()===1?"":"s"} · ${medals()} gold · ${record.dailyGold} daily star${record.dailyGold===1?"":"s"}</p>
     <div id="scene"></div>
     <p class="note" id="note" role="status"></p>
     <div class="climate"><button id="habitat"></button><button id="season"></button><button id="rain">Rain</button></div>
@@ -352,7 +352,7 @@ function journal(){
   const collected=chapters.filter(finishedChapter).length;
   const collection=chapters.map((range,i)=>art(['B','A','D','M','F'][i]).replace('<svg ',finishedChapter(range)?'<svg ':'<svg class="waiting" ')).join('');
   modal('Garden journal',`<div id="collection">${collection}</div>
-    <p>${collected}/5 chapter stamps · Complete each chapter to fill your garden journal.</p><p>${count()}/40 beds · ${medals()} golden blooms · ${record.runs} clears · ${record.days} daily gardens · ${record.hints} hint sessions</p>
+    <p>${collected}/5 chapter stamps · Complete each chapter to fill your garden journal.</p><p>${count()}/40 beds · ${medals()} golden blooms · ${record.runs} clear${record.runs===1?"":"s"} · ${record.days} daily garden${record.days===1?"":"s"} · ${record.hints} hint session${record.hints===1?"":"s"}</p>
     <p>${count()?'First roots ✓':'First roots · Bloom one bed'} · ${medals()>=5?'Golden hand ✓':'Golden hand · Reach par on five beds'} · ${record.secret?'Moonwalker ✓':'Hidden · Follow the mushrooms'}</p>
     <p>${record.twins?'Full pockets ✓':'Hidden · Carry two compost'} · ${count()===beds.length?'Homecoming ✓':'Homecoming · Bloom all 40 beds'}</p>
     <p>✓ Complete · ★ Par. Choose any bed to practice.</p><div class="grid"></div>`,[['Back']]);

@@ -18,7 +18,7 @@ export function landscape(ranks,days,night,{season=0,habitat=0,rain=false,stamps
   const hue=foliage[season];
   const gold=ranks.filter(n=>n===2).length;
   const grown=ranks.filter(Boolean).length;
-  const description=`${grown} flowers, ${gold} gold. ${seasons[season]} · ${habitats[habitat]} · ${night?"dusk":"day"}. ${gifts.filter(([n])=>gold>=n).map(g=>g[1]).join(', ')||'One golden bloom invites fireflies'}.`;
+  const description=`${grown} flower${grown===1?"":"s"}, ${gold} gold. ${seasons[season]} · ${habitats[habitat]} · ${night?"dusk":"day"}. ${gifts.filter(([n])=>gold>=n).map(g=>g[1]).join(', ')||'One golden bloom invites fireflies'}.`;
   return `<svg class="glade" viewBox="0 0 400 240" role="img" aria-label="${description}">
     <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${night?'#202450':['#75cee5','#54c8b6','#ffae77','#aacbdf'][season]}"/><stop offset=".6" stop-color="${night?'#a5789f':'#fff1b2'}"/></linearGradient></defs>
     <rect width="400" height="240" fill="url(#sky)"/>

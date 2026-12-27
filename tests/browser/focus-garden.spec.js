@@ -181,15 +181,27 @@ test('a living glade, shell and time of day persist',async({page,isMobile})=>{
 
 test('a chapter grows from actual solves, with no duplicate blooms',async({page})=>{
   await page.goto(route);
-  await page.evaluate(async()=>{
+  const {fixture}=await import('../../tools/focus-garden/settlement.mjs');
+  const service=fixture();
+  const attempts=Array.from({length:10},(_,bed)=>service.issue('synthetic',bed));
+  const trails=await page.evaluate(async()=>{
     const {solve,start}=await import('/minigame/focus-garden/engine.mjs');
     const {beds}=await import('/minigame/focus-garden/beds.mjs');
+    const trails=[];
     const press=key=>document.dispatchEvent(new KeyboardEvent('keydown',{key}));
     for(let i=0;i<10;i++){
-      for(const d of solve(start(beds[i].layout)))press('Arrow'+d[0].toUpperCase()+d.slice(1));
+      const trail=solve(start(beds[i].layout));
+      trails.push(trail);
+      for(const d of trail)press('Arrow'+d[0].toUpperCase()+d.slice(1));
       if(i!==9)document.querySelector('dialog button').click();
     }
+    return trails;
   });
+  try{
+    const receipts=trails.map((trail,i)=>service.settle('synthetic',attempts[i],trail));
+    expect(receipts.map(r=>r.xp)).toEqual([0,0,0,0,0,0,0,0,0,2]);
+    expect(receipts.flatMap(r=>r.badges).sort()).toEqual(['First Roots','Full Pockets','Golden Hand']);
+  }finally{service.db.close()}
   await expect(page.locator('dialog')).toContainText('Seedlings complete');
   await expect(page.locator('dialog')).toContainText('Windmill');
   await page.keyboard.press('Escape');

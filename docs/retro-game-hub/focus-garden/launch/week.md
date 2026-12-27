@@ -46,7 +46,7 @@ Pip takes the scenic route. Some days that means an orchard in the sunshine. Oth
 
 Pip’s taking a tiny break. 🐌 Would you choose a snowy pond or a sunny orchard? Make a little corner of the garden your own. #FocusGarden #CozyGames https://michellew.io/minigame/focus-garden/index.html
 
-**Attachment** [winter.png](../winter.png)
+**Attachment** [snow.png](snow.png)
 
 **Alt text** Pip’s glade in winter with falling snow and puzzle flowers.
 
@@ -62,7 +62,7 @@ Stuck behind your own leaves? Start at the last bud and work backward. Which squ
 
 Try planning backward from the final bud. Save an exit, undo a wrong turn and try again. Tap Hint once for a clue and twice for a direction. #FocusGarden #PuzzleTips https://michellew.io/minigame/focus-garden/index.html
 
-**Attachment** [trail.png](../trail.png)
+**Attachment** [pebble.png](pebble.png)
 
 **Alt text** A trail of leaves marks the squares Pip has already crossed.
 
@@ -110,8 +110,8 @@ One last challenge for our week with Pip! Open the daily garden and share your s
 
 Today’s daily garden is ready. 🌿 Reply with your step count or one small win. Keep solutions secret! Reload after midnight UTC for a new puzzle. #FocusGarden #DailyPuzzle https://michellew.io/minigame/focus-garden/index.html
 
-**Attachment** [dusk.png](../dusk.png)
+**Attachment** [first-flower.png](first-flower.png)
 
-**Alt text** Pip’s garden at dusk with flowers marking progress.
+**Alt text** A single golden flower beside the pond at dusk marks the first completed bed.
 
 **Recording** 10 s • Open Daily on posting day, pause before moving, then show the question. No solution.
