@@ -1,5 +1,5 @@
 import {gifts,landscape,shells,seasons,habitats,fieldNote,chapterNote} from './glade.mjs';
-import {beds,dailyBed} from './beds.mjs';
+import {beds,dailyBed,chapters} from './beds.mjs';
 import {start,step,solve,replay,complete,transform,directions} from './engine.mjs';
 import {art} from './art.mjs';
 
@@ -311,7 +311,7 @@ $('hint').onclick=()=>{
     $('message').textContent='Try '+route[0]+' onto '+labels[state.cells[i]].toLowerCase()+'.';
   }
 };
-const chapters=[[0,10],[10,17],[17,24],[24,30],[30,40]];
+
 function finishedChapter([from,to]){
   return beds.slice(from,to).every((_,i)=>record.best[i+from]);
 }
@@ -359,9 +359,10 @@ function journal(){
   beds.forEach((b,i)=>{
     const button=document.createElement('button'),best=record.best[i];
     const perfect=best?.length===target(i);
+    if(i===current)button.setAttribute('aria-current','step');
     button.className=perfect?'perfect':best?'done':'';
     button.textContent=(i+1)+(perfect?'★':best?'✓':'');
-    button.setAttribute('aria-label',(i+1)+' '+b.name+(best?', best '+best.length:'')+', par '+target(i));
+    button.setAttribute('aria-label',(i+1)+' '+b.name+(perfect?', gold':best?', complete':', unplayed')+(best?', best '+best.length:'')+', par '+target(i));
     button.onclick=()=>{dialog.close();load(i);save()};
     dialog.querySelector('.grid').append(button);
   });
@@ -372,7 +373,7 @@ $('daily').onclick=()=>{
   load(-1);save();
 };
 $('help').onclick=()=>modal('Pip’s field guide',items(Object.keys(guide))+
-  '<p>Tap an outlined tile, swipe on the board or use arrow keys. Z undoes a step. Match par for a gold bloom.</p><p>The daily garden changes at midnight UTC on reload. Progress stays on this browser.</p>',
+  '<p>Tap an outlined tile, swipe on the board or use arrow keys. Z undoes a step. Hint gives a clue, then a direction. Par is the fewest steps. You can use Undo and Hint and still earn gold.</p><p>The daily garden changes at midnight UTC on reload. Progress stays on this browser.</p>',
   [['Resume'],['Try tutorial',()=>{load(0);restart()}]]);
 function syncAudio(){
   $('audio').textContent=record.sound?'Sound on':'Sound off';

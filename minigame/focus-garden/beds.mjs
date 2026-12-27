@@ -46,3 +46,6 @@ export function dailyBed(day){
   const bed=beds[5+(day*13)%35];
   return {source:bed.original??bed.layout, symmetry:1+Math.floor(day/35)%7};
 }
+
+// Zero-based, half-open campaign ranges shared with the isolated verifier.
+export const chapters=[[0,10],[10,17],[17,24],[24,30],[30,40]];

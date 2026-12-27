@@ -43,6 +43,8 @@ test('Pip learns, saves, undoes, resets and blooms',async({page,isMobile})=>{
   await press('dialog button:first-of-type');
   await expect(page.locator('#name')).toHaveText('Daisy bend');
   await press('#map');
+  await expect(page.locator(".grid [aria-current=step]")).toHaveAccessibleName(/Daisy bend, unplayed/);
+  await expect(page.locator(".grid button").first()).toHaveAccessibleName(/First light, gold/);
   await press('.grid button:nth-child(40)');
   if(!isMobile)await capture(page,'lantern');
   await press('#daily');

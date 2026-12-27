@@ -31,7 +31,7 @@ export function landscape(ranks,days,night,{season=0,habitat=0,rain=false,stamps
     ${points(10,j=>`<path transform="translate(${j*48-20} ${94-j%3*9})" fill="#184749" d="M-20 25L0-33L20 25Z"/>`)}
     <path fill="${night?'#22544b':'#478759'}" d="M0 120Q210 87 400 121V240H0"/>
     ${tree(24,119,hue,.88)}${tree(385,123,hue,.81)}
-    ${habitat===0?'<ellipse cx="265" cy="111" rx="41" ry="9" fill="#5fc5d2"/><path d="M241 110h15m6 4h17" stroke="#ecffff" stroke-width="2"/>':tree(263,114,hue,.8)+tree(152,115,hue,.66)}
+    ${habitat===0?'<ellipse cx="265" cy="111" rx="41" ry="9" fill="#5fc5d2"/><path fill="#27735b" d="M280 109a7 3 0 1 1 0 2l-6-1Z"/><path fill="#ffd1df" d="M274 109q-7-1-6-5l4 1 2-4 2 4 4-1q1 4-6 5"/><path class="ripples" d="M241 110h15m6 4h17" stroke="#ecffff" stroke-width="2"/>':tree(263,114,hue,.8)+tree(152,115,hue,.66)}
     ${gold>=10?`<path fill="#ffdaad" d="M44 114L53 54H85L94 114Z"/><path fill="#ac4d34" d="M42 61L69 37L96 61Z"/><path fill="#52403c" d="M62 114V94Q69 82 76 94V114Z"/>
       <g class="rotor">${points(4,j=>`<path transform="rotate(${45+90*j} 69 64)" fill="#fff4cd" stroke="#91492e" stroke-width="2" d="M69 64V26H81V51H69"/>`)}<circle cx="69" cy="64" r="5" fill="#a24c36"/></g>`:''}
     ${gold>=5?'<path stroke="#743f2d" stroke-width="4" fill="#bebc9e" d="M287 95V115H335V95ZM291 95V76H331V95"/><path fill="#f09160" d="M277 80L311 59L345 80Z"/><ellipse fill="#6ccdd4" cx="311" cy="95" rx="24" ry="5"/>':''}
