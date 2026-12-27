@@ -91,7 +91,7 @@ test('GH-120 standalone game share keeps its path and drops unrelated query data
   await page.goto('/minigame/brick-blitz/index.html?ignored=1#unused');
   await page.getByRole('navigation', { name: 'Arcade navigation' }).getByRole('button', { name: 'Share' }).click();
   const link = page.getByLabel('Shareable game link');
-  await expect(link).toHaveValue(baseURL + '/minigame/brick-blitz/index.html');
+  await expect(link).toHaveValue(baseURL + '/gamehub/brick-blitz/');
   await page.goto(await link.inputValue());
   await expect(page.locator('h1')).toContainText(/Brick Blitz/i);
 });

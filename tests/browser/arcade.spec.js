@@ -48,7 +48,7 @@ test('launch a game and use the shared navigation and share dialog', async ({ pa
   await expect(nav.getByRole('link', { name: 'Arcade Hub' })).toHaveAttribute('href', `${baseURL}${hub}`);
   await nav.getByRole('button', { name: 'Share' }).click();
   const share = game.getByRole('dialog', { name: 'Share this game' });
-  await expect(share.getByLabel('Shareable game link')).toHaveValue(`${baseURL}${brickBlitz}index.html`);
+  await expect(share.getByLabel('Shareable game link')).toHaveValue(`${baseURL}/gamehub/brick-blitz/`);
   await share.getByRole('button', { name: 'Close' }).click();
   await expect(share).toBeHidden();
 });

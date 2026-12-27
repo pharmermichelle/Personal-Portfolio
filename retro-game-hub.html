@@ -19,11 +19,11 @@
     <script src="retro-hub-avatars.js?v=20261123-collection2"></script>
     <title>Retro Games Hub — Free Retro Arcade Games</title>
     <meta name="description" content="Play free retro arcade games, track your XP, earn avatar rewards, and explore new challenges. Play as a guest or create an arcade profile.">
-    <link rel="canonical" href="https://michellew.io/retro-game-hub.html">
+    <link rel="canonical" href="https://michellew.io/gamehub/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Retro Games Hub — Free Retro Arcade Games">
     <meta property="og:description" content="Play free retro games, track arcade XP, and earn avatar rewards at Michelle's Retro Games Hub.">
-    <meta property="og:url" content="https://michellew.io/retro-game-hub.html">
+    <meta property="og:url" content="https://michellew.io/gamehub/">
     <meta property="og:image" content="https://michellew.io/images/retro-game-hub-social.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
@@ -35,7 +35,7 @@
     <!-- Google tag (gtag.js) -->
     <script defer src="/portfolio-analytics.js"></script>
     <script src="retro-trophies.js?v=4"></script>
-    <script src="retro-game-catalog.js?v=180"></script>
+    <script src="retro-game-catalog.js?v=routes1"></script>
     <script src="retro-personal-library.js?v=1"></script>
     <script src="retro-daily-spotlight.js?v=1"></script>
     <meta charset="UTF-8" />
@@ -908,7 +908,7 @@ header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#
       <div data-hub-nav="games"></div>
       <header class="hub-player-header">
         <div class="brand">
-          <div class="crt"><span class="arcade-brand-title">RETRO GAMES HUB</span><span class="arcade-release-version" id="arcade-release-version" aria-label="Arcade version 1.10.0">v1.10.0</span></div>
+          <div class="crt"><span class="arcade-brand-title">RETRO GAMES HUB</span><span class="arcade-release-version" id="arcade-release-version" aria-label="Arcade version 1.10.1">v1.10.1</span></div>
           <nav class="hub-feedback-actions" aria-label="Developer support and feedback">
             <a id="hub-coffee-link" href="https://venmo.com/pharmermichelle" target="_blank" rel="noopener noreferrer" title="Support the independent developer via Venmo (opens in a new tab)"><span class="coffee-icon" aria-hidden="true">☕</span><span>Buy the Dev a Coffee</span></a>
             <a href="retro-arcade-feedback.html?type=bug&amp;game=Game%20Hub">Report a Bug</a>
@@ -1145,6 +1145,7 @@ function reportSessionStorage(user){
 }
 
       const GAMES = window.RetroGameCatalog;
+      const playLink = game => location.pathname.startsWith('/gamehub/') ? game.publicHref : game.href;
 
       // Daily discovery uses a fixed UTC rotation and the existing mobile-ready catalog.
       let spotlightTimer;
@@ -1160,7 +1161,7 @@ function reportSessionStorage(user){
           document.getElementById("daily-spotlight-description").textContent=pick.game.desc;
           document.getElementById("daily-spotlight-date").textContent="Daily pick • "+pick.date+" UTC • New pick at 00:00 UTC";
           const link=document.getElementById("daily-spotlight-play");
-          link.href=pick.game.href;
+          link.href=playLink(pick.game);
           link.dataset.gameId=pick.game.id;
           link.setAttribute("aria-label","Try today's pick: "+pick.game.title);
         }
@@ -1260,7 +1261,7 @@ function reportSessionStorage(user){
         visibleGames.forEach((g) => {
           wrap.insertAdjacentHTML("beforeend", `
             <article class="card game-tile" id="${g.id}">
-              <a class="game-tile-link" href="${g.href}" target="_blank" rel="noopener noreferrer" aria-label="Play ${g.title}" ${gameGoals.has(g.id)?'aria-describedby="goals-'+g.id+'"':''}>
+              <a class="game-tile-link" href="${playLink(g)}" target="_blank" rel="noopener noreferrer" aria-label="Play ${g.title}" ${gameGoals.has(g.id)?'aria-describedby="goals-'+g.id+'"':''}>
                 <span class="game-tile-icon" aria-hidden="true">${g.icon}</span>
                 <h3>${g.title}</h3>
                 <span class="game-tile-category">${g.genre[0]}</span>
@@ -1378,7 +1379,7 @@ function validGameReturn() {
   try {
     const dest = new URL(requestedGameReturn, window.location.origin);
     if (dest.origin !== window.location.origin || dest.username || dest.password || dest.hash) return null;
-    return GAMES.some(game => new URL(game.href, window.location.href).pathname === dest.pathname) ? dest.pathname + dest.search : null;
+    return GAMES.some(game => game.publicHref === dest.pathname || new URL(game.href, window.location.origin).pathname === dest.pathname) ? dest.pathname + dest.search : null;
   } catch (_error) { return null; }
 }
 const returnGameAfterLogin = validGameReturn();
@@ -1395,7 +1396,7 @@ function resumeAfterSocialLogin(signedInUser) {
   try {
     const target = new URL(saved, window.location.origin);
     if (target.origin !== window.location.origin || target.hash || target.username || target.password) return;
-    if (GAMES.some(game => new URL(game.href, window.location.href).pathname === target.pathname)) {
+    if (GAMES.some(game => game.publicHref === target.pathname || new URL(game.href, window.location.origin).pathname === target.pathname)) {
       window.location.replace(target.pathname + target.search);
     }
   } catch (_error) { /* Never redirect offsite on sign-in. */ }
