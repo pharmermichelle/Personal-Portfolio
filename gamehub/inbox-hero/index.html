@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+<base href="/minigame/inbox-hero.html">
+  <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/arcade-app/favicon-mascot-v3.png">
+
+    <!-- Google tag (gtag.js) -->
+    <script defer src="/portfolio-analytics.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inbox Hero</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f1f1f1;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100vh;
+      }
+
+      h1 {
+        margin-top: 1rem;
+      }
+
+      #game-container {
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        width: 90%;
+        max-width: 500px;
+        margin-top: 1rem;
+        text-align: center;
+      }
+
+      #message-box {
+        background: #e3e3e3;
+        border-radius: 8px;
+        padding: 1rem;
+        min-height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+        transition: all 0.3s ease;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: space-around;
+        margin-bottom: 1rem;
+      }
+
+      button {
+        padding: 10px 15px;
+        font-size: 1rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .approve {
+        background: #4caf50;
+        color: white;
+      }
+      .delete {
+        background: #f44336;
+        color: white;
+      }
+      .moderate {
+        background: #ff9800;
+        color: white;
+      }
+
+      #score,
+      #lives {
+        margin-top: 0.5rem;
+        font-weight: bold;
+      }
+
+      .flash-green {
+        background: #c8e6c9 !important;
+      }
+
+      .flash-red {
+        background: #ffcdd2 !important;
+      }
+
+      #log {
+        text-align: left;
+        margin-top: 1rem;
+        max-height: 150px;
+        overflow-y: auto;
+        background: #fafafa;
+        border: 1px solid #ddd;
+        padding: 0.5rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+      }
+
+      .log-item {
+        margin-bottom: 0.25rem;
+      }
+
+      .correct {
+        color: green;
+      }
+
+      .incorrect {
+        color: red;
+      }
+
+      #game-over {
+        font-size: 1.5rem;
+        color: red;
+        margin-top: 1rem;
+      }
+      /* A focused moderation desk. Shared navigation and ads stay unchanged. */
+      body { background: radial-gradient(ellipse at top, #243963, #10192f 78%); color: #f0f4ff; font-family: system-ui, sans-serif; min-height: 100vh; height: auto; }
+      h1 { font-size: clamp(1.55rem, 7vw, 2.4rem); letter-spacing: -.035em; margin: 1.1rem 0 0; }
+      #game-container { box-sizing: border-box; width: min(calc(100% - 1.35rem), 32rem); background: #182942; border: 1px solid #546f9c; border-radius: 1rem; padding: clamp(.7rem, 4vw, 1.25rem); color:#f0f4ff; box-shadow:0 12px 30px #090d2566; }
+      #message-box { color: #f6f8ff; background: #222f54; border: 1px solid #6983b4; font-size:clamp(1.1rem, 4.5vw, 1.4rem); font-weight:720; line-height:1.4; overflow-wrap:anywhere; min-height:7rem; transition:background-color .2s ease; }
+      #message-box.flash-green { color:#132c25; }
+      #message-box.flash-red { color:#3c1726; }
+      .buttons { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; }
+      .buttons button { min-height:48px; padding:.45rem .2rem; border:1px solid; border-radius:.7rem; font-size:clamp(.82rem, 3.7vw, 1rem); font-weight:770; }
+      .buttons .approve { background:#94e0b2; color:#12362a; border-color:#beefd1; }
+      .buttons .delete { background:#f2aab0; color:#501f2e; border-color:#ffccd0; }
+      .buttons .moderate { background:#f4cf83; color:#42310f; border-color:#ffe3ad; }
+      #instructions-toggle > button { background:#344f7d !important; border:1px solid #819ac4 !important; min-height:44px; }
+      #instructions-content { background:#192b47 !important; color:#f5f6ff !important; border-color:#819ac4 !important; }
+      #game-container :focus-visible,#instructions-toggle :focus-visible { outline:3px solid #ffdb89; outline-offset:3px; }
+      #log { background:#101d35; color:#e3edff; border-color:#5c769b; border-radius:.65rem; }
+      .correct { color:#a7efbf; }
+      .incorrect,#game-over { color:#ffc4c9; }
+      @media(prefers-reduced-motion:reduce) { #game-container *, #instructions-toggle * { transition:none!important; } }
+    </style>
+
+    <!-- AdSense: responsive display advertisement -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
+
+  <!-- Shared Retro Games Hub navigation -->
+  <script src="../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="inbox-hero" data-layout="scroll" defer></script>
+  <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
+  <style id="retro-compact-ad-sizes">
+    ins.adsbygoogle.retro-compact-ad-unit {
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      height: 50px;
+      margin-inline: auto;
+    }
+  </style>
+<link rel="canonical" href="https://michellew.io/gamehub/inbox-hero/">
+<meta property="og:url" content="https://michellew.io/gamehub/inbox-hero/">
+<meta name="twitter:url" content="https://michellew.io/gamehub/inbox-hero/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inbox Hero">
+<meta name="twitter:title" content="Inbox Hero">
+<meta property="og:description" content="Approve, moderate, or trash messages — be the mod.">
+<meta name="twitter:description" content="Approve, moderate, or trash messages — be the mod.">
+<meta property="og:image" content="https://michellew.io/images/inbox-thumb.png">
+<meta name="twitter:image" content="https://michellew.io/images/inbox-thumb.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+  <body>
+    <h1>📥 Inbox Hero</h1>
+    <div
+      id="instructions-toggle"
+      style="max-width: 500px; width: 90%; margin: 1rem auto"
+    >
+      <button
+        onclick="toggleInstructions()"
+        style="
+          width: 100%;
+          padding: 10px;
+          font-size: 1rem;
+          border: none;
+          border-radius: 5px;
+          background-color: #007bff;
+          color: white;
+          cursor: pointer;
+        "
+      >
+        ℹ️ How to Moderate
+      </button>
+      <div
+        id="instructions-content"
+        style="
+          display: none;
+          background: #fff;
+          border: 1px solid #ccc;
+          padding: 15px;
+          border-radius: 6px;
+          margin-top: 0.5rem;
+          font-size: 0.95rem;
+          color: #333;
+        "
+      >
+        👋 Welcome to <strong>Inbox Hero</strong> — where you play as the
+        frontline moderator for a vibrant community! Your goal isn't just speed
+        — it's judgment. <br /><br />
+        As messages fly in, decide how to handle each one based on tone, intent,
+        and impact:
+        <br /><br />
+        ✅ <strong>Approve</strong> — Supportive, curious, or respectful
+        messages. Approve things that uplift others or add value — even if
+        they're critical, as long as they're kind.<br /><br />
+
+        ❌ <strong>Delete</strong> — Spam, scams, copy-pasta, or anything that
+        feels automated, off-topic, or dangerous. You’ll know it when you see it
+        — no one wants to click suspicious links.<br /><br />
+
+        🛠️ <strong>Moderate</strong> — Hurtful, sarcastic, or hostile content.
+        If it attacks people, stirs drama, or breaks the vibe, step in. Mods
+        don’t punish — they protect the space.<br /><br />
+
+        💡 <strong>Pro Tip:</strong> Not everything needs action. Look for
+        intent. Is the message trying to help, or trying to harm? Be fair. Be
+        quick. Be kind. <br /><br />
+        You have <strong>3 lives</strong>. Lose one for every mistake. Stay
+        sharp and keep the inbox safe!
+      </div>
+    </div>
+
+    <div id="game-container" data-arcade-gameplay="">
+      <div id="message-box">Press a button to begin!</div>
+
+      <div class="buttons">
+        <button class="approve" onclick="handleAction('approve')">
+          ✅ Approve
+        </button>
+        <button class="delete" onclick="handleAction('delete')">
+          ❌ Delete
+        </button>
+        <button class="moderate" onclick="handleAction('moderate')">
+          🛠️ Moderate
+        </button>
+      </div>
+
+      <div id="score">Score: 0</div>
+      <div id="lives">Lives: ❤️❤️❤️</div>
+      <div id="log"><strong>Action Log:</strong></div>
+      <div id="game-over"></div>
+      <p id="inbox-save-status" role="status" aria-live="polite">Checking device progress…</p>
+      <button id="inbox-new-run" type="button" style="min-height:44px">Start new run</button>
+    </div>
+
+    <script>
+      const messages = [
+        // Positive / Approve
+        { text: "I love this community! Great job mods!", type: "approve" },
+        { text: "This update was awesome!", type: "approve" },
+        { text: "I found a bug! Where do I report it?", type: "approve" },
+        { text: "Thanks for the help earlier!", type: "approve" },
+        { text: "I love how positive this chat is", type: "approve" },
+        { text: "Why did my post get deleted?", type: "approve" },
+        { text: "Hey mods, you’re doing a great job 💖", type: "approve" },
+        { text: "Just wanted to say this game rocks!", type: "approve" },
+        { text: "Good luck everyone! Have fun out there!", type: "approve" },
+        { text: "This community has the best vibes ✨", type: "approve" },
+        {
+          text: "Got some great tips from this thread, thank you!",
+          type: "approve",
+        },
+        { text: "Is there a way to report bugs or feedback?", type: "approve" },
+
+        // Spam / Delete
+        { text: "BUY FOLLOWERS NOW!!!", type: "delete" },
+        { text: "Here's a link to free cheats", type: "delete" },
+        { text: "Visit spammysite.com for coins!", type: "delete" },
+        { text: "Use code SCAM123 for free V-Bucks", type: "delete" },
+        {
+          text: "🔥 Click here for hot singles in your area 🔥",
+          type: "delete",
+        },
+        { text: "Get rich quick! No effort required!", type: "delete" },
+        { text: "DM me for instant rank boost!", type: "delete" },
+        { text: "100% win rate bot. Just click the link!", type: "delete" },
+        { text: "Stream this new NFT scam drop here", type: "delete" },
+        { text: "OnlyFans leak thread – must click now!", type: "delete" },
+        { text: "FREE skins at shadygames.ru", type: "delete" },
+
+        // Toxic / Moderate
+        { text: "You're all trash, uninstall the game", type: "moderate" },
+        { text: "lol ur mom", type: "moderate" },
+        { text: "This mod is power-tripping hard", type: "moderate" },
+        { text: "kys", type: "moderate" },
+        { text: "You all suck at this game", type: "moderate" },
+        { text: "Report: player xyz is cheating", type: "moderate" },
+        { text: "Mods are ruining the community", type: "moderate" },
+        { text: "L + ratio + banned", type: "moderate" },
+        { text: "What a clown dev team", type: "moderate" },
+        { text: "This entire game is a joke, lol", type: "moderate" },
+        { text: "You sound stupid, get off this thread", type: "moderate" },
+        { text: "Imagine thinking this game is good 💀", type: "moderate" },
+        { text: "Hope this whole game crashes and burns", type: "moderate" },
+      ];
+
+      const SAVE_KEY="retro-inbox-hero-checkpoint-v1";
+      const saveStatus=document.getElementById("inbox-save-status");
+      function saveRun(){
+        try { localStorage.setItem(SAVE_KEY,JSON.stringify({version:1,score,lives})); saveStatus.textContent="Progress saved on this device."; }
+        catch (_) { saveStatus.textContent="Device saving unavailable."; }
+      }
+      function restoreRun(){
+        try {
+          const raw=localStorage.getItem(SAVE_KEY);
+          if(!raw){saveStatus.textContent="New run • device checkpoint ready.";return;}
+          const data=JSON.parse(raw);
+          if(data.version!==1||!Number.isSafeInteger(data.score)||data.score < -100000||data.score > 1000000||!Number.isInteger(data.lives)||data.lives<0||data.lives>3)throw Error("Invalid save");
+          score=data.score;lives=data.lives;scoreBox.textContent="Score: "+score;updateLivesDisplay();
+          saveStatus.textContent="Previous run restored on this device.";
+        }catch(_){saveStatus.textContent="Checkpoint invalid or unavailable; starting fresh.";}
+      }
+      let currentMessage = null;
+      let score = 0;
+      let lives = 3;
+      let intervalId = null;
+
+      const messageBox = document.getElementById("message-box");
+      const scoreBox = document.getElementById("score");
+      const livesBox = document.getElementById("lives");
+      const logBox = document.getElementById("log");
+      const gameOverBox = document.getElementById("game-over");
+
+      function showMessage() {
+        const random = messages[Math.floor(Math.random() * messages.length)];
+        currentMessage = random;
+        messageBox.textContent = random.text;
+      }
+
+      function handleAction(action) {
+        if (!currentMessage || lives <= 0) return;
+
+        const correct = action === currentMessage.type;
+        const logEntry = document.createElement("div");
+        logEntry.classList.add("log-item");
+
+        if (correct) {
+          score += 10;
+          flashMessage("green");
+          logEntry.classList.add("correct");
+          logEntry.textContent = `✅ Correct: "${currentMessage.text}"`;
+        } else {
+          score -= 5;
+          lives -= 1;
+          flashMessage("red");
+          logEntry.classList.add("incorrect");
+          logEntry.textContent = `❌ Wrong: "${currentMessage.text}"`;
+        }
+
+        logBox.appendChild(logEntry);
+        logBox.scrollTop = logBox.scrollHeight;
+
+        scoreBox.textContent = `Score: ${score}`;
+        updateLivesDisplay();
+        saveRun();
+
+        currentMessage = null;
+        messageBox.textContent = "Waiting for next message...";
+
+        if (lives === 0) {
+          clearInterval(intervalId);
+          gameOverBox.textContent = "💀 Game Over! Start a new run to play again.";
+        }
+      }
+
+      function flashMessage(color) {
+        const className = color === "green" ? "flash-green" : "flash-red";
+        messageBox.classList.add(className);
+        setTimeout(() => messageBox.classList.remove(className), 300);
+      }
+
+      function updateLivesDisplay() {
+        livesBox.textContent = `Lives: ${"❤️".repeat(lives)}${"🤍".repeat(
+          3 - lives
+        )}`;
+      }
+
+      function startGame() {
+        if(lives<=0){gameOverBox.textContent="💀 Game Over! Start a new run to play again.";return;}
+        showMessage();
+        clearInterval(intervalId);
+        intervalId = setInterval(showMessage, 4000);
+      }
+
+      document.getElementById("inbox-new-run").addEventListener("click",()=>{
+        clearInterval(intervalId);score=0;lives=3;currentMessage=null;
+        scoreBox.textContent="Score: 0";updateLivesDisplay();gameOverBox.textContent="";
+        logBox.innerHTML="<strong>Action Log:</strong>";saveRun();startGame();
+      });
+      restoreRun();
+      startGame();
+      function toggleInstructions() {
+        const content = document.getElementById("instructions-content");
+        content.style.display =
+          content.style.display === "none" ? "block" : "none";
+      }
+    </script>
+
+    <!-- Responsive ad below gameplay; never overlays game controls. -->
+    <section aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:980px;margin:32px auto 24px;padding:14px 12px 20px;text-align:center;clear:both;flex-shrink:0;min-height:110px;border-top:1px solid rgba(128,128,128,.35);" data-arcade-display-ad="">
+      <p style="font:12px/1.5 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:0 0 12px;">Advertisement</p>
+      <ins class="adsbygoogle retro-compact-ad-unit" style="display:block" data-ad-client="ca-pub-9258275639543826" data-ad-slot="4366267404"></ins>
+    </section>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</body>
+</html>

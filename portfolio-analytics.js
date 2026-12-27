@@ -78,7 +78,9 @@
     }
   };
   const emit=window.portfolioAnalytics;
-  const onHub = page.pathname==="/retro-game-hub.html";
+  const hubPaths = ["/retro-game-hub.html","/gamehub/","/gamehub/index.html"];
+  const onHub = hubPaths.includes(page.pathname);
+  const cleanClassic = Object.values(classicIds).find(id => page.pathname==="/gamehub/"+id+"/" || page.pathname==="/gamehub/"+id+"/index.html");
   let searchUsed=false, engaged=false;
   document.addEventListener("click",event=>{
     const target=event.target;
@@ -91,7 +93,7 @@
     }
     if (button?.dataset.resumeFilter) emit("experience_filter",{filter_name:button.dataset.resumeFilter});
     if (page.pathname==="/projects.html" && button?.dataset.filter) emit("project_filter",{filter_name:button.dataset.filter});
-    const classic=classicIds[page.searchParams.get("game")];
+    const classic=cleanClassic || classicIds[page.searchParams.get("game")];
     if (classic && target.closest("#arena") && !engaged) {engaged=true;emit("game_engage",{game_id:classic});}
     if (classic && button?.id==="reset") {engaged=false;emit("game_reset_click",{game_id:classic});}
     const link=target.closest("a[href]");
@@ -102,7 +104,7 @@
     }
     let url;
     try {url=new URL(link.href,location.origin);}catch(_){return;}
-    if (!onHub && url.origin === location.origin && url.pathname === "/retro-game-hub.html") {
+    if (!onHub && url.origin === location.origin && hubPaths.includes(url.pathname)) {
       emit("arcade_entry", { source_page: ["home", "projects", "hobbies"].includes(sourcePage) ? sourcePage : "other" });
       return;
     }

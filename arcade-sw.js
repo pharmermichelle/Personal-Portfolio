@@ -11,7 +11,7 @@ const ASSETS = new Set([OFFLINE,
   '/arcade-app/favicon-mascot-v3.png',
   '/arcade-app/favicon-mascot-v3.ico',
 ]);
-const arcadeRoute = path => [HUB, '/retro-player-profile.html', '/retro-leaderboards.html', '/arcade-floor.html', '/retro-arcade-feedback.html'].includes(path) || path.startsWith('/minigame/');
+const arcadeRoute = path => [HUB, '/retro-player-profile.html', '/retro-leaderboards.html', '/arcade-floor.html', '/retro-arcade-feedback.html'].includes(path) || path.startsWith('/gamehub/') || path.startsWith('/minigame/');
 self.addEventListener('install', event => event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...ASSETS]))));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) if (key.startsWith('retro-arcade-shell-') && key !== SHELL) await caches.delete(key);

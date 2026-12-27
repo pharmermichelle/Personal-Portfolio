@@ -1,9 +1,9 @@
 const { test, expect } = require('./fixtures');
 
-for (const viewport of [{ width: 360, height: 640 }, { width: 740, height: 360 }]) {
-  test(`Survive tutorial stays inside playfield at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+for (const route of ['/minigame/survive-2026/index.html', '/gamehub/survive-2026/']) for (const viewport of [{ width: 360, height: 640 }, { width: 740, height: 360 }]) {
+  test(`Survive tutorial stays inside playfield at ${viewport.width}x${viewport.height} (${route})`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto('/minigame/survive-2026/index.html');
+    await page.goto(route);
     await expect(page.locator('#retro-arcade-header')).toBeVisible();
     // Reproduce a populated header and tall advertisement without contacting ad services.
     await page.evaluate(() => {

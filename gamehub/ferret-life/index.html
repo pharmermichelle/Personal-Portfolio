@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+<base href="/minigame/ferret-life/index.html">
+  <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/arcade-app/favicon-mascot-v3.png">
+
+    <!-- AdSense -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826"
+      crossorigin="anonymous"
+    ></script>
+    <!-- Google tag (gtag.js) -->
+    <script defer src="/portfolio-analytics.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ferret Game</title>
+    <link rel="stylesheet" href="style.css?v=human-1" />
+
+  <!-- Shared Retro Games Hub navigation -->
+  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="ferret-life" data-layout="normal" defer></script>
+  <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
+  <style id="retro-compact-ad-sizes">
+    ins.adsbygoogle.retro-compact-ad-unit {
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      height: 50px;
+      margin-inline: auto;
+    }
+  </style>
+<link rel="canonical" href="https://michellew.io/gamehub/ferret-life/">
+<meta property="og:url" content="https://michellew.io/gamehub/ferret-life/">
+<meta name="twitter:url" content="https://michellew.io/gamehub/ferret-life/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ferret Life (WIP)">
+<meta name="twitter:title" content="Ferret Life (WIP)">
+<meta property="og:description" content="Collect items and unlock rooms as a ferret.">
+<meta name="twitter:description" content="Collect items and unlock rooms as a ferret.">
+<meta property="og:image" content="https://michellew.io/images/ferret-thumb.png">
+<meta name="twitter:image" content="https://michellew.io/images/ferret-thumb.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+  <body>
+    <div id="gameWrapper" data-arcade-gameplay="">
+      <canvas id="gameCanvas" width="768" height="512" aria-label="Ferret Life board" aria-describedby="movementHint"></canvas>
+      <div id="ferretStatus">
+        <div id="levelName"></div>
+        <div id="humanAlert" hidden>
+          <div><strong id="visitorMessage" role="status" aria-atomic="true"></strong> <span id="visitTime"></span>
+            <div id="hideState" role="status"></div></div>
+          <button type="button" id="hideNow">Hide</button>
+        </div>
+        <div id="inventoryDisplay"></div>
+        <div id="progress"></div>
+        <div id="stash"></div>
+        <div id="actionFeed" role="status" aria-atomic="true"></div>
+        <div id="movementHint">Tap to move or drag to steer. Use arrows or WASD.</div>
+        <div class="ferret-touch-controls" role="group" aria-label="Movement" data-arcade-gameplay="">
+          <button type="button" data-move="ArrowUp" aria-label="Move up">↑</button>
+          <button type="button" data-move="ArrowLeft" aria-label="Move left">←</button>
+          <button type="button" data-move="ArrowDown" aria-label="Move down">↓</button>
+          <button type="button" data-move="ArrowRight" aria-label="Move right">→</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="upgradeTopBar" data-arcade-gameplay="">
+      <button type="button" id="upgradeHeader" aria-expanded="false" aria-controls="upgradePanel">🛠️ Equipment &amp; chapter goals</button>
+      <div id="depositLock" role="status" hidden>Human alert paused. Deposits are locked until the human leaves. Close Equipment to resume.</div>
+
+      <div id="upgradePanel">
+        <!-- Column 1: Level Completion (static so updateLevelSummary() can target #levelGoal) -->
+        <div class="upgrade-group" id="levelGoalGroup">
+          <h3>🎯 Level Completion</h3>
+          <div id="roomTravel" role="group" aria-label="Visit unlocked rooms"></div>
+          <p>Deposit treasure in the cage to meet each room’s goal. Moving rooms is free and keeps your stored treasure. Trade stored treasure for equipment without losing room progress. This device saves deposits and permanent equipment. Unbanked treasure and temporary boosts reset on reload.</p>
+          <div class="upgrade-option" id="levelGoal">
+            Collect 10 🍎, 5 🧶, and 5 🪙<br />
+            <button id="moveToNextLevelBtn" disabled>Move to Next Room</button>
+          </div>
+        </div>
+
+        <!-- Column 2: Upgrades (filled by renderUpgradeOptions) -->
+        <div class="upgrade-group" id="upgradesGroup"></div>
+
+        <!-- Column 3: Powerups (filled by renderUpgradeOptions) -->
+        <div class="upgrade-group" id="powerupsGroup"></div>
+      </div>
+    </div>
+
+    <section class="ad-section" aria-label="Advertisement" data-arcade-display-ad="">
+      <p class="ad-label">Advertisement</p>
+
+      <ins
+        class="adsbygoogle retro-compact-ad-unit"
+        style="display:block"
+        data-ad-client="ca-pub-9258275639543826"
+        data-ad-slot="4366267404"
+
+
+      ></ins>
+
+      <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </section>
+
+    <script src="main.js?v=human-1" type="module" defer></script>
+  </body>
+</html>
