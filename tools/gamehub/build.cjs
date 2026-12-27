@@ -47,7 +47,8 @@ function build(games,read,exists){
       })
       .replace(/<script>([\s\S]*?)<\/script>/g,(tag,js)=>{
         if(!js.includes('const gameIds='))return tag;
-        emit('gamehub/classics.js',js);
+        // Dynamic imports resolve against the extracted script URL.
+        emit('gamehub/classics.js',js.replaceAll('import("./','import("/minigame/retro-classics/'));
         return '<script src="/gamehub/classics.js"></script>';
       });
   }

@@ -46,7 +46,7 @@ function connectCoinRecord(){
 }
 if(game==="coin"){
  window.addEventListener("retro-arcade-auth-ready",connectCoinRecord);
- import("./progression-panel.js?v=2").then(({createProgressionPanel})=>{
+ import("/minigame/retro-classics/progression-panel.js?v=2").then(({createProgressionPanel})=>{
   coinPanel=createProgressionPanel($("xp-state"),"Finish all 10 flips to earn 2 XP once per UTC day. After your first completed run, earn 1 XP for each point above today's account best.");
   coinPanel.update(null);
   connectCoinRecord();
@@ -78,7 +78,7 @@ async function coinComplete(){
 }
 let memoryProgress;
 if(game==="memory"){
- import("./ledger-progression.js?v=2").then(({mountLedgerProgression})=>{
+ import("/minigame/retro-classics/ledger-progression.js?v=2").then(({mountLedgerProgression})=>{
   memoryProgress=mountLedgerProgression($("xp-state"),{
    gameId:gameIds.memory,
    rules:"Finish all eight pairs to earn 2 XP once per UTC day. Account score records aren’t available. Device best is shown above the board."
@@ -157,7 +157,7 @@ function connectCornRecord(){
 }
 if(game==="cornhole"){
  window.addEventListener("retro-arcade-auth-ready",connectCornRecord);
- import("./progression-panel.js?v=2").then(({createProgressionPanel})=>{
+ import("/minigame/retro-classics/progression-panel.js?v=2").then(({createProgressionPanel})=>{
   const xp=$("xp-state");
   cornRecordHint=document.createElement("p");
   cornRecordHint.className="muted";
@@ -314,7 +314,7 @@ function finishSingle(points,msg){if(done)return;done=true;round=1;score=points;
 function renderSimon(){simon?.reset()}
 if(game==="simon"){
  xpMessage("Loading Simon progression…");
- import("./simon-progression.js?v=simon-effects").then(({createSimon})=>{
+ import("/minigame/retro-classics/simon-progression.js?v=simon-effects").then(({createSimon})=>{
   simon=createSimon({arena,status:$("status"),xp:$("xp-state"),round:$("round"),score:$("score"),best:$("best"),randomInt});
  }).catch(()=>xpMessage("Simon could not load. Reload to retry."));
 }
