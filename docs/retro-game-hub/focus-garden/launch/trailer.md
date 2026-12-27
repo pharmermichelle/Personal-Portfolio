@@ -11,7 +11,7 @@ Private draft for Hope & Hotfixes. Record 1080 × 1920 at 30 fps. Use a clean lo
 | 14–17 s | Cut from spring pond to winter snow with one flower. | Grow at your own pace. |
 | 17–20 s | Hold on Pip and the Hope & Hotfixes wordmark. | 40 puzzles and a daily garden. |
 
-Before approval, finish with “Coming soon” and omit the link. After release and a successful mobile smoke test, use “Play now” and put https://michellew.io/minigame/focus-garden/index.html in the caption. For a separate crown teaser, use the approved still with “Design preview • in testing”. Never imply account rewards are available.
+Before approval, finish with “Coming soon” and omit the link. After release and a successful mobile smoke test, use “Play now” and put https://michellew.io/gamehub/focus-garden/ in the caption. For a separate crown teaser, use the approved still with “Design preview • in testing”. Never imply account rewards are available.
 
 - [ ] Use the reviewed build. Keep account names, real ads, debugging panels and the ending out of frame.
 - [ ] Record deliberate taps at normal speed, one action per cut. Avoid flashing transitions. Check a reduced-motion take.
@@ -22,7 +22,7 @@ Suggested description — Pip the snail pulls a weed, feeds a pink bud and grows
 
 ## If release moves
 
-These replacements stay unscheduled. Use one pair in place of its original, with no play link, promised date or request for scores.
+Hold https://michellew.io/gamehub/focus-garden/ until the approved release passes public checks. These replacements stay unscheduled. Use one pair in place of its original, with no play link, promised date or request for scores.
 
 | Day | Facebook | X |
 |---|---|---|

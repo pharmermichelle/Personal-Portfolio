@@ -11,12 +11,14 @@ class Garden(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get('Host') != '127.0.0.1:4177':
             return self.send_error(403)
-        file = 'index.html' if self.path == '/' else self.path[1:]
+        path = self.path.partition('?')[0]
+        clean = path in ('/gamehub/focus-garden/', '/gamehub/focus-garden/index.html')
+        file = 'index.html' if path == '/' or clean else path.removeprefix('/minigame/focus-garden/').lstrip('/')
         if file not in allowed:
             return self.send_error(404)
-        data = (root / file).read_bytes()
+        data = ((root.parents[1] / 'gamehub/focus-garden/index.html') if clean else (root / file)).read_bytes()
         if file == 'index.html':
-            data = data.replace(b'../../retro-game-hub.html', b'/')
+            data = data.replace(b'/gamehub/' if clean else b'../../retro-game-hub.html', b'/')
             data = data.replace('‹ Retro Game Hub'.encode(), b'Reload garden')
         self.send_response(200)
         self.send_header('Content-Type', allowed[file])
@@ -29,5 +31,5 @@ class Garden(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    print('USB playtest at http://127.0.0.1:4177/ · Ctrl+C to stop')
+    print('USB playtest at http://127.0.0.1:4177/gamehub/focus-garden/ · Ctrl+C to stop')
     ThreadingHTTPServer(('127.0.0.1', 4177), Garden).serve_forever()

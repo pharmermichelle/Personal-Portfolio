@@ -363,3 +363,21 @@ test('reused tiles keep correct directions, focus and mute across reload',async(
   await page.click('#hint');
   await expect(page.locator('.suggest svg')).toHaveCSS('animation-name','none');
 });
+
+test('clean garden and original entry resume the same trail',async({page})=>{
+  const path='/gamehub/focus-garden/?utm_source=facebook&probe=a%2Bb#garden';
+  await page.goto(path);
+  await expect(page.locator('#board button')).toHaveCount(25);
+  for(const selector of ['link[rel=canonical]','meta[property="og:url"]','meta[name="twitter:url"]'])
+    await expect(page.locator(selector)).toHaveAttribute(selector.startsWith('link')?'href':'content','https://michellew.io/gamehub/focus-garden/');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content','https://michellew.io/minigame/focus-garden/media/social.jpg');
+  await page.keyboard.press('ArrowRight');
+  await page.reload();
+  expect(page.url().endsWith(path)).toBeTruthy();
+  await expect(page.locator('#moves')).toContainText('1 step');
+  await page.goto(route);
+  await expect(page.locator('#moves')).toContainText('1 step');
+  await page.keyboard.press('ArrowRight');
+  await page.goto(path);
+  await expect(page.locator('#progress')).toHaveText('1/40');
+});
