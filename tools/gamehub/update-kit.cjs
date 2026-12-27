@@ -6,7 +6,7 @@ if(!process.argv[2])throw Error('Pass the extracted kit directory');
 const dir=path.resolve(process.argv[2]);
 const read=file=>fs.readFileSync(path.join(dir,file),'utf8').replaceAll('\r\n','\n');
 for(const file of ['auth.mjs','Retro.ps1','SCHEMA.md','parity.mjs','main.versions'])read(file);
-const changes=updateKit(read,'e833c47a5450cfdfeea9b4296f3c305c7bf2a077');
+const changes=updateKit(read,'8cc4bd82d93f3ac8b130a0fff849998fc49612a4');
 for(const file of Object.keys(changes)){
   if(fs.existsSync(path.join(dir,file+'.before-routing')))throw Error('Already backed up. Inspect '+file);
 }
