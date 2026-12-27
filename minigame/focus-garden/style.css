@@ -200,3 +200,7 @@ header,.heading,.bar,.foot{flex-wrap:wrap}
 /* Reserve the board and its labels before the first trail is restored. */
 #board:empty{aspect-ratio:1}
 #name:empty::before,#chapter:empty::before,#moves:empty::before,#progress:empty::before{content:"\00a0"}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes clue{from{transform:translateY(-3px)}to{transform:translateY(0)}}
+  #board .suggest svg{animation:clue .28s ease-out}
+}

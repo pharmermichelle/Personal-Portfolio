@@ -82,25 +82,39 @@ function save(){
     $('save').textContent='Saved here';
   }catch{$('save').textContent='Session only'}
 }
-let audio;
+let audio,activeTone;
+function silence(){
+  if(activeTone){
+    const {osc,volume}=activeTone,now=audio.currentTime;
+    volume.gain.cancelScheduledValues(now);
+    volume.gain.setTargetAtTime(0,now,.004);
+    osc.stop(now+.02);
+    activeTone=null;
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});
 function sound(kind){
   if(!record.sound||!window.AudioContext)return;
   try{
     audio??=new AudioContext();
-    audio.resume();
+    silence();
+    audio.resume().catch(()=>{record.sound=false;syncAudio()});
     const osc=audio.createOscillator(),volume=audio.createGain(),time=audio.currentTime;
-    const [from,to,duration]=({W:[430,830,.13],B:[480,1240,.25],A:[180,75,.14],M:[760,220,.23],win:[390,1560,.55]})[kind]||[190,340,.08];
+    const [from,to,duration]=({W:[430,830,.13],B:[480,1240,.25],D:[680,380,.19],A:[180,75,.14],M:[760,220,.23],win:[390,1560,.55]})[kind]||[190,340,.08];
     osc.frequency.setValueAtTime(from,time);
     osc.frequency.exponentialRampToValueAtTime(to,time+duration);
-    volume.gain.setValueAtTime(.032,time);
+    volume.gain.setValueAtTime(0,time);
+    volume.gain.linearRampToValueAtTime(.032,time+.008);
     volume.gain.exponentialRampToValueAtTime(.0001,time+duration);
     osc.connect(volume).connect(audio.destination);
+    activeTone={osc,volume};
+    osc.onended=()=>{osc.disconnect();volume.disconnect();if(activeTone?.osc===osc)activeTone=null};
     osc.start();osc.stop(time+duration);
   }catch{record.sound=false}
 }
 const labels={S:'Pip the snail',W:'Weed',B:'Bud',F:'Flower','#':'Stone',A:'Acorn',D:'Dewdrop','~':'Water',M:'Mushroom','+':'Leaf trail','.':'Soil'};
 const guide={
-  S:'Move Pip one square at a time. Leaves block the way back.',
+  S:'Move Pip one square at a time. Leaves block the way back. Plan an exit before each turn.',
   W:'Pull a purple weed to collect one compost.',
   B:'Spend one compost by stepping onto a bud. Bloom every pot.',
   A:'Push an acorn straight onto empty soil.',
@@ -154,6 +168,28 @@ function instruction(){
   if(!Object.keys(directions).some(k=>step(state,k)))return 'No open path. Undo a step to try another route.';
   return state.compost?'Feed a pink bud. Your leaves block the way back.':'Find a purple weed for compost. Bloom every pot.';
 }
+// Keep immutable stamps off the live board. Clone only when a cell changes.
+const stamps=new Map();
+function paintCell(button,stamp){
+  if(button.dataset.stamp===stamp)return;
+  if(!stamps.has(stamp)){
+    const template=document.createElement('template');
+    template.innerHTML=art(stamp);
+    stamps.set(stamp,template.content.firstElementChild);
+  }
+  button.replaceChildren(stamps.get(stamp).cloneNode(true));
+  button.dataset.stamp=stamp;
+}
+const wide=matchMedia('(min-width:761px)');
+function legend(){
+  if(!wide.matches)return;
+  const plan=layout(current);
+  const keys=['S','W','B',...['A','D','M'].filter(k=>plan.includes(k))];
+  if($('legend').dataset.keys===keys.join(''))return;
+  $('legend').innerHTML=items(keys);
+  $('legend').dataset.keys=keys.join('');
+}
+wide.addEventListener('change',legend);
 function render(text,changed=-1){
   const plan=layout(current);
   document.body.dataset.season=current<0?'daily':chapter(current);
@@ -176,15 +212,20 @@ function render(text,changed=-1){
   $('undo').disabled=!path.length||finished;
   $('hint').textContent=finished?(current===39?'Journal':current<0?'Return':'Next bed'):'Hint';
   $('reset').textContent=finished?'Replay':'Restart';
-  $('message').textContent=text||instruction();
+  const prompt=text||instruction();
+  if($('message').textContent!==prompt)$('message').textContent=prompt;
   board.setAttribute('aria-label',`Garden. Pip at row ${Math.floor(state.at/5)+1}, column ${state.at%5+1}. ${state.compost} compost. ${flowers.size} of ${total} blooms. Arrow keys move.`);
-  $('legend').innerHTML=items(['S','W','B',...['A','D','M'].filter(k=>plan.includes(k))]);
+  legend();
   const wasFocused=board.contains(document.activeElement);
   const options=Object.keys(directions).filter(k=>step(state,k));
   const order=state.at+directions[current===0&&!path.length?'right':options[0]];
-  board.replaceChildren();
+  const cells=Array.from(board.children);
   [...state.cells].forEach((tile,i)=>{
-    const button=document.createElement('button');
+    const button=cells[i]||document.createElement('button');
+    button.removeAttribute('aria-description');
+    button.removeAttribute('data-mood');
+    button.removeAttribute('data-direction');
+    button.removeAttribute('data-retro-perf-action');
     const kind=i===state.at?'S':flowers.has(i)?'F':tile;
     const direction=options.find(k=>state.at+directions[k]===i);
     button.className=({'#':'stone','+':'trail','~':'water',S:'pip'})[kind]||'';
@@ -193,7 +234,7 @@ function render(text,changed=-1){
     if(i===changed)button.classList.add('fresh');
     if(i===order)button.setAttribute('data-retro-perf-action','');
     const stamp=kind==='#'?'#RT#R'[(i*3+Math.floor(i/5)+current+1)%5]:kind;
-    button.innerHTML=art(stamp);
+    paintCell(button,stamp);
     button.tabIndex=i===state.at?0:-1;
     if(i===state.at)button.setAttribute('aria-description',options.map(d=>d+' to '+labels[state.cells[i+directions[d]]]).join(', '));
     button.setAttribute('aria-label',`${labels[kind]}, row ${Math.floor(i/5)+1}, column ${i%5+1}`+(direction?', move '+direction:''));
@@ -203,7 +244,7 @@ function render(text,changed=-1){
       else if(kind==='S')react('happy','Pip gives a little wave. Try an outlined square.');
       else react('oops',kind==='B'&&!state.compost?'Pull a weed first to make compost.':guide[kind]||labels[kind]+'. Choose an outlined neighbor.');
     };
-    board.append(button);
+    if(!cells[i])board.append(button);
   });
   const optionsText=board.children[state.at].getAttribute('aria-description');
   $('location').textContent=board.getAttribute('aria-label')+' '+optionsText;
@@ -379,7 +420,7 @@ function syncAudio(){
   $('audio').textContent=record.sound?'Sound on':'Sound off';
   $('audio').setAttribute('aria-pressed',String(record.sound));
 }
-$('audio').onclick=()=>{record.sound=!record.sound;sound('W');syncAudio();save()};
+$('audio').onclick=()=>{record.sound=!record.sound;if(record.sound)sound('W');else silence();syncAudio();save()};
 document.addEventListener('keydown',e=>{
   if(dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
   if(e.key==='z'||e.key==='Z')$('undo').click();

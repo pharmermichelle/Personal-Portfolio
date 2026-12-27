@@ -1,5 +1,6 @@
 // Offline acceptance only. The fixture owns authentication, time and attempts.
 // No browser imports, HTTP endpoint, production credentials or account writes.
+import {crownId} from './crown.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {randomUUID} from 'node:crypto';
 import {beds,chapters,dailyBed} from '../../minigame/focus-garden/beds.mjs';
@@ -14,6 +15,8 @@ export function fixture(file=':memory:',clock=Date.now){
     CREATE TABLE IF NOT EXISTS best(owner TEXT,bed INTEGER,moves INTEGER,gold INTEGER,PRIMARY KEY(owner,bed));
     CREATE TABLE IF NOT EXISTS daily(owner TEXT,day INTEGER,PRIMARY KEY(owner,day));
     CREATE TABLE IF NOT EXISTS badges(owner TEXT,name TEXT,PRIMARY KEY(owner,name));
+    CREATE TABLE IF NOT EXISTS hats(owner TEXT PRIMARY KEY, item TEXT NOT NULL,
+      worn INTEGER NOT NULL DEFAULT 0 CHECK(worn IN (0,1)));
     CREATE TABLE IF NOT EXISTS ledger(owner TEXT,chapter INTEGER CHECK(chapter BETWEEN 1 AND 5),
       xp INTEGER CHECK(xp=2),PRIMARY KEY(owner,chapter));`);
   const run=(sql,...args)=>db.prepare(sql).run(...args);
@@ -63,7 +66,11 @@ export function fixture(file=':memory:',clock=Date.now){
         const {n,g}=one('SELECT count(*) n,sum(gold) g FROM best WHERE owner=?',owner);
         if(n)grant('First Roots');
         if(g>=5)grant('Golden Hand');
-        if(n===beds.length)grant('Homecoming');
+        if(n===beds.length){
+          grant('Homecoming');
+          if(run('INSERT OR IGNORE INTO hats(owner,item) VALUES(?,?)',owner,crownId).changes)
+            receipt.cosmetic=crownId;
+        }
         const i=chapters.findIndex(([lo,hi])=>a.bed>=lo&&a.bed<hi);
         const [lo,hi]=chapters[i];
         if(one('SELECT count(*) n FROM best WHERE owner=? AND bed>=? AND bed<?',owner,lo,hi).n===hi-lo)
@@ -74,5 +81,15 @@ export function fixture(file=':memory:',clock=Date.now){
       return receipt;
     }catch(error){db.exec('ROLLBACK');throw error}
   }
-  return {issue,settle,db};
+  function wardrobe(owner){
+    const row=one('SELECT item,worn FROM hats WHERE owner=?',owner);
+    return {owned:row?.item??null,hat:row?.worn?row.item:null};
+  }
+  function wear(owner,item){
+    if(item!==null&&item!==crownId)throw Error('Unknown hat');
+    if(!run('UPDATE hats SET worn=? WHERE owner=? AND item=?',+(item!==null),owner,crownId).changes)
+      throw Error('Not owned');
+    return wardrobe(owner);
+  }
+  return {issue,settle,wardrobe,wear,db};
 }

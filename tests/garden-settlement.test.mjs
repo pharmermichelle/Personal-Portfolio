@@ -72,3 +72,39 @@ if(!isMainThread){
     reopened.db.close();
   });
 }
+
+if(isMainThread)test('Homecoming grants one persistent, removable crown without gold or bonus XP',async t=>{
+  const {crownId}=await import('../tools/focus-garden/crown.mjs');
+  const dir=mkdtempSync(join(tmpdir(),'garden-hat-')),file=join(dir,'test.db');
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  let f=fixture(file);
+  for(let i=1;i<40;i++)f.settle('A',f.issue('A',i),moves(i));
+  assert.throws(()=>f.wear('A',crownId),/Not owned/);
+  // Only final legal moves are sent. The detour is longer than par.
+  const path=['up','right','down','right'],id=f.issue('A',0);
+  f.db.exec("CREATE TRIGGER fault BEFORE UPDATE ON attempts BEGIN SELECT RAISE(ABORT,'fault'); END");
+  assert.throws(()=>f.settle('A',id,path),/fault/);
+  assert.equal(f.wardrobe('A').owned,null);
+  f.db.exec('DROP TRIGGER fault');
+  const r=f.settle('A',id,path);
+  assert.deepEqual(r.badges,['Homecoming']);
+  assert.equal(r.cosmetic,crownId);
+  assert.equal(r.xp,2);
+  assert.deepEqual(f.settle('A',id,path),r);
+  assert.equal(f.settle('A',f.issue('A',0),moves(0)).cosmetic,undefined);
+  assert.equal(f.db.prepare('SELECT sum(xp) n FROM ledger').get().n,10);
+  assert.equal(f.db.prepare('SELECT count(*) n FROM hats').get().n,1);
+  assert.deepEqual(f.wardrobe('A'),{owned:crownId,hat:null});
+  f.wear('A',crownId);
+  f.db.close();
+  f=fixture(file);
+  assert.equal(f.wardrobe('A').hat,crownId);
+  assert.equal(f.wardrobe('B').owned,null);
+  assert.throws(()=>f.wear('B',crownId),/Not owned/);
+  assert.throws(()=>f.wear('A','fake'),/Unknown/);
+  f.wear('A',null);
+  f.db.close();
+  f=fixture(file);
+  assert.deepEqual(f.wardrobe('A'),{owned:crownId,hat:null});
+  f.db.close();
+});

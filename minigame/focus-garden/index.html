@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Focus Garden · Hope &amp; Hotfixes</title>
+<title>Focus Garden: Grow Your Goal · Hope &amp; Hotfixes</title>
 <meta name="description" content="Guide Pip the snail through 40 garden puzzles. Pull weeds, grow flowers and leave a living trail.">
 <link rel="canonical" href="https://michellew.io/minigame/focus-garden/index.html">
 <meta property="og:url" content="https://michellew.io/minigame/focus-garden/index.html">
@@ -19,6 +19,7 @@
 <meta name="twitter:image:alt" content="Pip the snail in a moonlit garden beside a frog and flowering trees.">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="meadow.svg">
+<link rel="preload" href="meadow.svg" as="image">
 <link rel="modulepreload" href="engine.mjs">
 <link rel="modulepreload" href="beds.mjs">
 <link rel="modulepreload" href="art.mjs">
@@ -39,7 +40,7 @@
 <section class="game" aria-label="Garden puzzle">
 <div class="heading"><div><small id="chapter"></small><h2 id="name"></h2></div><div id="counts"></div></div>
 <div id="board" role="group" aria-label="Garden. Move Pip with arrow keys or choose a neighboring square."></div>
-<div id="message" role="status"></div>
+<div id="message" role="status">Move Pip right onto the purple weed. Tap it or press →.</div>
 <div id="location" aria-live="polite" aria-atomic="true"></div>
 <div class="bar"><button id="undo">↶ Undo</button><button id="hint">Hint</button><button id="reset">Restart</button></div>
 <div class="foot"><span id="moves"></span><span id="save"></span></div>

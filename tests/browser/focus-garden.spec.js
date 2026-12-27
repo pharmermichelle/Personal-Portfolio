@@ -343,3 +343,23 @@ test('tutorial detours can still bloom and snow returns to rain in spring',async
     await expect(page.locator('#rain')).toContainText(season==='Winter'?'Snow':'Rain');
   }
 });
+
+test('reused tiles keep correct directions, focus and mute across reload',async({page})=>{
+  await page.goto(route);
+  const pip=page.locator('#board .pip');
+  await pip.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(pip).toBeFocused();
+  await expect(page.locator('#board [aria-description]')).toHaveCount(1);
+  await expect(page.locator('#board [data-retro-perf-action]')).toHaveCount(1);
+  await page.keyboard.press('z');
+  await expect(pip).toHaveAccessibleName(/row 3, column 2/);
+  await page.click('#audio');
+  await page.click('#audio');
+  await expect(page.locator('#audio')).toHaveAttribute('aria-pressed','false');
+  await page.reload();
+  await expect(page.locator('#audio')).toHaveText('Sound off');
+  await page.click('#hint');
+  await page.click('#hint');
+  await expect(page.locator('.suggest svg')).toHaveCSS('animation-name','none');
+});
