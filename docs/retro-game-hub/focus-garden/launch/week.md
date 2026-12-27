@@ -2,7 +2,7 @@
 
 Hope & Hotfixes • January 3–9, 2027 • Unscheduled drafts
 
-Hold all posts until release approval and a mobile check of the game link and sharing preview. If launch slips, move the series together and update date references. Use the same attachment on both platforms. Captures include prepared progress. Record vertically with captions, private test data and no ads or music. Keep the game controls in frame.
+Hold all posts until release approval and a mobile check of the game link and sharing preview. If launch slips, move the series together and update date references. Use the same attachment on both platforms. Captures include prepared progress. Record vertically with captions, private test data and no ads or music. Keep the game controls in frame. Use [the trailer and delay copy](trailer.md) if publication moves. The crown is preview-only until a separate account release.
 
 ## Sun 3 · Launch
 
@@ -16,7 +16,7 @@ A new year, a tiny snail and a goal you can reach in two moves. 🌱 Play Focus 
 
 **Attachment** [grow-your-goal.jpg](grow-your-goal.jpg)
 
-**Alt text** Pip in a flowering glade beneath the words Focus Garden, Grow Your Goal.
+**Alt text** Hope & Hotfixes presents Focus Garden: Grow Your Goal. Pip smiles among flowers under a crescent moon. 40 puzzles, one little snail.
 
 **Recording** 8 s • Hold the cover, cut to the first bed and finish with the bloom.
 
@@ -40,7 +40,7 @@ Weed → compost → bloom. The catch? Every step leaves a leaf that blocks your
 
 **Facebook**
 
-Pip takes the scenic route. Some days that means an orchard in the sunshine. Other days it’s snow by the pond. When distractions pile up, I like to take a minute to visit the glade. Where would you send Pip for a quiet break? #HopeAndHotfixes #FocusGarden #CozyGames https://michellew.io/minigame/focus-garden/index.html
+Pip takes the scenic route. Some days that means an orchard in the sunshine. Other days it’s snow by the pond. When distractions pile up, try a quiet minute in the glade. Where would you send Pip for a quiet break? #HopeAndHotfixes #FocusGarden #CozyGames https://michellew.io/minigame/focus-garden/index.html
 
 **X**
 
@@ -48,7 +48,7 @@ Pip’s taking a tiny break. 🐌 Would you choose a snowy pond or a sunny orcha
 
 **Attachment** [snow.png](snow.png)
 
-**Alt text** Pip’s glade in winter with falling snow and puzzle flowers.
+**Alt text** Snow falls over Pip’s winter pond, with one golden flower beside a field of sprouts.
 
 **Recording** 12 s • Switch from Pond to Orchard, then Winter to Spring.
 
@@ -72,23 +72,23 @@ Try planning backward from the final bud. Save an exit, undo a wrong turn and tr
 
 **Facebook**
 
-A small win worth celebrating today 🌼 Finish one garden bed for First Roots. Find the shortest path in five different beds for Golden Hand. A longer route still grows a flower, and you can always return to try for gold. #HopeAndHotfixes #FocusGarden #SmallWins https://michellew.io/minigame/focus-garden/index.html
+A small win worth celebrating today 🌼 Finish one garden bed for First Roots. Find the shortest path in five different beds for Golden Hand. A longer route still grows a flower. We designed a Golden Sunflower Crown for Homecoming, too. It’s a preview for now, so there’s no rush to finish all 40. #HopeAndHotfixes #FocusGarden #SmallWins https://michellew.io/minigame/focus-garden/index.html
 
 **X**
 
-First Roots starts with one finished bed. Golden Hand takes five different beds at par. Every flower counts, even on the scenic route. 🌼 #FocusGarden #SmallWins https://michellew.io/minigame/focus-garden/index.html
+First Roots starts with one finished bed. Golden Hand takes five different beds at par. A peek at our Homecoming design 🌻 The Golden Sunflower Crown is still in testing. #FocusGarden #SmallWins https://michellew.io/minigame/focus-garden/index.html
 
-**Attachment** [bloom.png](../bloom.png)
+**Attachment** [crown-fit.png](crown-fit.png)
 
-**Alt text** A completed puzzle shows a golden bloom and the number of steps.
+**Alt text** Nine Hub characters model the Golden Sunflower Crown in different sizes. The design celebrates finishing all 40 beds at any move count.
 
-**Recording** 9 s • Show the bloom, then the journal’s completed bed. Avoid hidden badge spoilers.
+**Recording** 9 s • Show the bloom and cut to the crown with a visible “Design preview” label. Keep hidden badges private.
 
 ## Fri 8 · Development
 
 **Facebook**
 
-I wanted Pip’s garden to work for people who play in different ways. You can tap a tile, swipe or use arrow keys. The game describes nearby moves in words, and the pond stays still with reduced motion. What would make a puzzle easier for you to enjoy? #HopeAndHotfixes #FocusGarden #GameDev https://michellew.io/minigame/focus-garden/index.html
+I wanted Pip’s garden to work for people who play in different ways. You can tap a tile, swipe or use arrow keys. The game describes available moves in words, and the pond stays still with reduced motion. What would make a puzzle easier for you to enjoy? #HopeAndHotfixes #FocusGarden #GameDev https://michellew.io/minigame/focus-garden/index.html
 
 **X**
 

@@ -24,7 +24,7 @@ Award only on the first verified completion of the entire range. Cap at 10 XP pe
 | Moonwalker (hidden) | Finish at par having used paired mushrooms |
 | Homecoming | Finish all 40 distinct campaign beds, any order or length |
 
-Hidden badges accept verified campaign or daily runs. A daily par earns one star per UTC date, never a campaign flower. For campaign par counts 1 / 5 / 10 / 20 / 40 grant Fireflies / Wishing well / Windmill / Lantern arch / Northern lights respectively. Improve a regular flower to gold in place. Tangerine, Bluebell, Berry, Pond, Orchard, all four seasons, both lighting choices and weather are free from the start. The crown below remains a proposal.
+Hidden badges accept verified campaign or daily runs. A daily par earns one star per UTC date, never a campaign flower. For campaign par counts 1 / 5 / 10 / 20 / 40 grant Fireflies / Wishing well / Windmill / Lantern arch / Northern lights respectively. Improve a regular flower to gold in place. Tangerine, Bluebell, Berry, Pond, Orchard, all four seasons, both lighting choices and weather are free from the start. The approved crown remains isolated.
 
 ### Before any future account enablement
 
@@ -44,9 +44,9 @@ Hidden badges accept verified campaign or daily runs. A daily par earns one star
 
 Loaded play works without a network. A first load or reload with no server is not guaranteed. Reconnect before refreshing. A stale tab switches to Session only if it detects another save. Reload the most recent garden before continuing. Browser storage has no atomic multi-tab lock. Use one active tab. Physical screen-reader speech, Android navigation gestures, heat, real device latency and final hosted integration remain owner gates.
 
-## Golden Sunflower Crown · design proposal
+## Golden Sunflower Crown · approved for isolated testing
 
-[Wardrobe concept](launch/crown-concept.png) · A low honey-gold band, two sprouting leaves and one sunflower with a dark seed center. Use a still silhouette with a dark outline and retain space above the eyes on each avatar. Accessible name “Golden Sunflower Crown”. Suggested locked text “Finish all 40 Focus Garden beds to bring Pip home.” Grant once alongside verified Homecoming, at any move count, including assisted finishes. No season, time limit, gold requirement, equipment bonus or XP. Await separate approval before inventory integration.
+[Avatar proof sheet](launch/crown-fit.png) · A honey-gold band, green leaves and a dark sunflower seed center sit above the eyes. Complete all 40 distinct campaign beds to earn Homecoming and this hat together. Hints and Undo are allowed. Any season and any legal move count qualify. No additional XP. Ownership is permanent in the fixture and equipping is optional. There is no active Hub catalog entry. Run `node tools/focus-garden/check-crown.mjs crown-check.png` with Playwright installed to check 13 viewport sizes for nine avatars.
 
 ## Reproduce isolated settlement
 

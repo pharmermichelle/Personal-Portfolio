@@ -1,3 +1,4 @@
+import {layer} from './crown.mjs';
 // Private campaign artwork and unregistered wardrobe concept.
 import {chromium} from '@playwright/test';
 import {art} from '../../minigame/focus-garden/art.mjs';
@@ -18,15 +19,9 @@ try{
   footer{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#153c32;padding:14px 42px;border-radius:50px}
   </style><header>HOPE &amp; HOTFIXES</header><h1>Focus Garden</h1><h2>Grow Your Goal</h2>${scene}<div class="pip">${art('S')}</div><footer>40 puzzles · One little snail</footer>`);
   await page.screenshot({path:output+'grow-your-goal.jpg',quality:94});
-  const petals=Array.from({length:12},(_,i)=>`<ellipse cy="-18" rx="7" ry="14" fill="#ffd54d" transform="rotate(${i*30})"/>`).join('');
   await page.setViewportSize({width:640,height:360});
   await page.setContent(`<body style="margin:0"><svg viewBox="0 0 320 180">
   <rect width="320" height="180" fill="#203347"/>
-  <g transform="translate(160 74)" stroke="#522f20" stroke-width="3" stroke-linejoin="round">
-  <path fill="#f0a731" d="M-96-9Q0 29 96-9L84 31Q0 55-84 31Z"/>
-  <path fill="#ffe480" d="M-87 22Q0 46 87 22L84 31Q0 55-84 31Z"/>
-  ${[-1,1].map(n=>`<g transform="scale(${n} 1)"><path fill="#8ac66e" d="M24 7Q44-36 80-29Q72 1 24 7Z"/><path d="M30 5L65-21" fill="none"/><circle cx="65" cy="14" r="5" fill="#fff09b"/></g>`).join('')}
-  ${petals}<circle r="15" fill="#8a4526"/><path stroke="#f6bd62" stroke-linecap="round" d="M-6-5h1M5-5h1M0 4h1"/>
-  </g><text x="160" y="152" fill="#ffe9b5" font-family="Georgia" font-size="17" text-anchor="middle">Golden Sunflower Crown</text></svg>`);
+  <svg x="0" y="0" width="320" height="130" viewBox="0 -20 180 86">${layer}</svg><text x="160" y="152" fill="#ffe9b5" font-family="Georgia" font-size="17" text-anchor="middle">Golden Sunflower Crown</text></svg>`);
   await page.screenshot({path:output+'crown-concept.png'});
 }finally{await browser.close()}
