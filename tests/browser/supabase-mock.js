@@ -113,6 +113,8 @@
             },
             then(resolve, reject) {
               let rows = table === 'game_saves' ? [] : data[table];
+              const fixture = JSON.parse(localStorage.getItem('retro-test-records') || '{}');
+              if (Array.isArray(fixture[table])) rows = fixture[table];
               const ledgerSize = Number(localStorage.getItem('retro-test-ledger-size'));
               if (table === 'xp_ledger' && ledgerSize > 0) {
                 rows = Array.from({length: ledgerSize}, (_, i) => ({
@@ -139,7 +141,10 @@
             daily_xp: completedRuns ? 2 : 0,
           });
           if (name === 'retro_simon_progress') return simonResult(args);
-          if (name === 'record_game_presence') return ok({ status: 'ok' });
+          if (name === 'record_game_presence') {
+            if (args.p_mode === 'start') (window.testVisits ??= []).push(args.p_game_id);
+            return ok({ status: 'ok' });
+          }
           if (name !== 'retro_coin_daily_xp') throw new Error(`Unexpected test RPC: ${name}`);
           switch (args.p_action) {
             case 'start': return ok({ status: 'started' });

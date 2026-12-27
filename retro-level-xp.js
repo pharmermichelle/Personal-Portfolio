@@ -10,7 +10,7 @@
  if(!gameId||global.RetroLevelXP)return;
  let rewards=null,client=null,identity=null,active=null,requested=null;
  let beginTask=null,finishTask=null,initializing=false;
- const listeners=[];
+ let authRevision=0;
  function emit(type,detail){
    global.dispatchEvent(new CustomEvent("retro-level-xp",{
      detail:{gameId,type,...detail}
@@ -34,14 +34,19 @@
    });
    function identityChange(user){
      const id=user?.id||null;
-     if(identity!==id){identity=id;active=null;beginTask=null;}
+     if(identity!==id){
+       // Retain startup requests during initial session discovery only.
+       if(identity)requested=null;
+       identity=id;active=null;beginTask=null;finishTask=null;
+     }
      rewards.setClient(client,user||null);
      if(identity&&requested!==null)void start(requested);
    }
    client.auth.onAuthStateChange((_evt,session)=>{
-     setTimeout(()=>identityChange(session?.user||null),0);
+     const revision=++authRevision;
+     setTimeout(()=>{if(revision===authRevision)identityChange(session?.user||null);},0);
    });
-   void client.auth.getSession().then(({data})=>identityChange(data?.session?.user||null))
+   void client.auth.getSession().then(({data})=>{if(!authRevision)identityChange(data?.session?.user||null);})
      .catch(()=>emit("error",{message:"Account unavailable; guest play continues."}));
  }
  async function start(level){
@@ -59,18 +64,20 @@
  }
  async function complete(level){
    if(!Number.isInteger(level)||level<1||level>500)return;
+   if(requested===level)requested=null;
    if(!rewards||!identity){
      emit("guest",{level});
-     return;
+     return {type:"guest"};
    }
    if(active!==level){emit("error",{message:"This level had no signed-in reward attempt."});return;}
+   if(finishTask)return finishTask;
    const userAtClear=identity;
    const pending=beginTask;
    const claim=(async()=>{
      if(pending)await pending;
-     if(!identity||identity!==userAtClear)return;
+     if(!identity||identity!==userAtClear||pending!==beginTask)return;
      const result=await rewards.completed(level,[]);
-     if(active===level){active=null;beginTask=null;}
+     if(active===level&&pending===beginTask){active=null;beginTask=null;}
      return result;
    })();
    finishTask=claim;
