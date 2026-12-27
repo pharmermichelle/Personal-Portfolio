@@ -16,3 +16,26 @@ No public preview, staging credential, account, live ad or database is needed. T
 - Visit Pip’s glade before and after a golden bloom. Switch shell and light, reload and check persistence. Replaying the same bed must not plant a second flower. Try a daily garden twice and again after UTC midnight and reload. Look for a single star per perfect day. Missing days cost nothing.
 - Change Pond to Orchard, set Winter, enable snow and reload. Check that TalkBack announces controls and updates, focus returns after closing the glade and reduced motion keeps the scene comfortable. Check for slow taps on a warm device.
 - Finish a chapter, then eventually the last missing bed. Verify the new visitor, Homecoming even above par, daily access and journal replay. Record device, Chrome version, text scale and bed number with any issue.
+
+## Windows quick acceptance card
+
+- [ ] Install Git for Windows and Python 3. Download [Google Platform Tools for Windows](https://developer.android.com/tools/releases/platform-tools), extract so adb.exe is in C:\platform-tools. Use a clean checkout in PowerShell. Compare HEAD below with the current reviewed PR commit and stop on mismatch.
+
+```powershell
+git fetch origin feature/focus-garden
+git switch --detach FETCH_HEAD
+git rev-parse HEAD
+py -3 tools/focus-garden/phone.py
+```
+
+- [ ] Android Settings → About phone → tap Build number seven times (Samsung uses Software information first). Enter PIN. Under Developer options enable USB debugging. Unlock phone, attach a USB data cable, verify the RSA prompt and allow only this PC for this session. In a second PowerShell window run the first two commands. Expect one serial marked device. For unauthorized, accept the prompt and retry. For no device, try File transfer, a data cable and the OEM USB driver. Only then run reverse.
+
+```powershell
+cd C:\platform-tools
+.\adb.exe devices
+.\adb.exe reverse --no-rebind tcp:4177 tcp:4177
+```
+
+- [ ] Chrome → http://127.0.0.1:4177/ → pull weed, reload, finish. Expect one saved move then a golden bloom. Rotate and enlarge text. No clipped controls. Unplug after load, undo or replay and reconnect using the same reverse command if needed. Expect continued play and saved progress after reconnect and reload.
+- [ ] Settings → Accessibility → TalkBack → Use TalkBack. Swipe right/left for next/previous and double tap to activate. Expect Pip’s position, available moves and compost announced after moving, distinguishable Hint and Undo, readable dialog title and focus returning on close. Check the full play list above with reduced motion. Record failures and disable TalkBack when done.
+- [ ] Run `.\adb.exe reverse --remove tcp:4177`, Ctrl+C in the first window, disconnect and revoke USB debugging. Record SHA, model, Android/Chrome versions, font scale, result and first failing action.

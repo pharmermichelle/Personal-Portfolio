@@ -223,7 +223,7 @@ test('rev 3 glade upgrades, recovers a corrupt slot and preserves future revisio
   await expect(page.locator('#rain')).toContainText('Snow');
   await expect(page.locator('#scene svg')).toHaveAccessibleName(/Winter · Orchard/);
   await expect(page.locator('.shower')).toHaveCSS('animation-name','none');
-  await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({revision:99,paths:{}})),key);
+  await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({revision:99,newFormat:true})),key);
   await page.reload();
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#save')).toHaveText('Session only');
@@ -257,4 +257,71 @@ test('last unsolved bed brings everyone home, then replay stays open',async({pag
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('dialog')).toContainText('Golden bloom!');
   await expect(page.getByRole('dialog')).not.toContainText('The garden lights up');
+});
+
+test('loaded garden survives disconnect, missing primary and stale tab writes',async({page,context})=>{
+  await page.goto(route);
+  await context.setOffline(true);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#save')).toHaveText('Saved here');
+  await page.evaluate(k=>localStorage.removeItem(k),key);
+  await context.setOffline(false);
+  await page.reload();
+  await expect(page.locator('#message')).toContainText('Restored');
+  await expect(page.locator('#moves')).toContainText('1 step');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#progress')).toHaveText('1/40');
+  await page.reload();
+  await expect(page.locator('#progress')).toHaveText('1/40');
+  await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({revision:99,paths:{}})),key);
+  await page.click('#reset');
+  await expect(page.locator('#save')).toHaveText('Session only');
+  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).revision,key)).toBe(99);
+});
+
+test('directional hints finish all 40 beds at par and persist both secrets',async({page})=>{
+  await page.goto(route);
+  const stamps=await page.evaluate(async()=>{
+    const {solve,start}=await import('/minigame/focus-garden/engine.mjs');
+    const {beds}=await import('/minigame/focus-garden/beds.mjs');
+    const stamps=[];
+    for(const [i,bed] of beds.entries()){
+      for(const direction of solve(start(bed.layout))){
+        const hint=document.querySelector('#hint');
+        hint.click();
+        hint.click();
+        const text=document.querySelector('#message').textContent;
+        if(!text.startsWith('Try '+direction+' '))throw Error('Bed '+(i+1)+' '+text);
+        const key='Arrow'+direction[0].toUpperCase()+direction.slice(1);
+        document.dispatchEvent(new KeyboardEvent('keydown',{key}));
+      }
+      const dialog=document.querySelector('dialog[open]');
+      if(dialog.textContent.includes('New journal stamp'))stamps.push(i+1);
+      if(i<39)dialog.querySelector('button').click();
+    }
+    return stamps;
+  });
+  expect(stamps).toEqual([10,17,24,30,40]);
+  await expect(page.locator('dialog')).toContainText('Northern lights');
+  await page.reload();
+  await page.click('#home');
+  await expect(page.locator('#scene svg')).toHaveAccessibleName(/40 flowers, 40 gold/);
+  await expect(page.locator('dialog')).toContainText('✓ Full pockets');
+  await expect(page.locator('dialog')).toContainText('✓ Moonwalker');
+});
+
+test('tutorial detours can still bloom and snow returns to rain in spring',async({page})=>{
+  await page.goto(route);
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('#message')).toContainText('Move right, then turn');
+  for(const key of ['Right','Down','Right'])await page.keyboard.press('Arrow'+key);
+  await expect(page.locator('dialog')).toContainText('4 steps');
+  await page.keyboard.press('Escape');
+  await page.click('#home');
+  await page.click('#rain');
+  for(const season of ['Summer','Autumn','Winter','Spring']){
+    await page.click('#season');
+    await expect(page.locator('#season')).toHaveText(season);
+    await expect(page.locator('#rain')).toContainText(season==='Winter'?'Snow':'Rain');
+  }
 });

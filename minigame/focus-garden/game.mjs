@@ -19,20 +19,22 @@ const layout=i=>i===-1?daily:record.legacy[i]?beds[i].original:beds[i].layout;
 const validPath=(i,path)=>Array.isArray(path)&&path.length<=24&&path.every(d=>typeof d==='string')&&replay(layout(i),path);
 let notice='',readOnly=false;
 const backup=key+':recovery';
-function readSlot(slot){
-  const raw=localStorage.getItem(slot);
+let loadedRaw;
+function readSlot(raw){
   if(raw===null)return null;
   const value=JSON.parse(raw);
-  if(!value||typeof value!=='object'||Array.isArray(value)||!value.paths&&!value.best)
+  if(!value||typeof value!=='object'||Array.isArray(value)||(!value.paths&&!value.best&&!(value.revision>record.revision)))
     throw Error('Unrecognized garden');
   return value;
 }
 try{
   let saved;
-  try{saved=readSlot(key)}catch{
-    saved=readSlot(backup);
-    if(!saved)throw Error('No backup');
-    notice='Restored your last good garden. Move to save it again.';
+  loadedRaw=localStorage.getItem(key);
+  try{saved=readSlot(loadedRaw)}catch{saved=null}
+  if(!saved){
+    saved=readSlot(localStorage.getItem(backup));
+    if(!saved&&loadedRaw!==null)throw Error('No backup');
+    if(saved)notice='Restored your last good garden. Move to save it again.';
   }
   if(saved?.revision>record.revision){
     readOnly=true;
@@ -68,8 +70,14 @@ try{
 function save(){
   try{
     if(readOnly)throw Error('Session only');
+    // A stale tab must not replace another tab's newer progress or save format.
+    if(localStorage.getItem(key)!==loadedRaw){
+      readOnly=true;
+      throw Error('Garden changed in another tab');
+    }
     const snapshot=JSON.stringify({...record,date:day});
     localStorage.setItem(key,snapshot);
+    loadedRaw=snapshot;
     try{localStorage.setItem(backup,snapshot)}catch{ /* Keep the last available recovery slot. */ }
     $('save').textContent='Saved here';
   }catch{$('save').textContent='Session only'}
@@ -138,7 +146,7 @@ function instruction(){
     if(!path.length)return 'Move Pip right onto the purple weed. Tap it or press →.';
     if(state.compost&&state.at===12)return 'One compost! Move right again to feed the pink bud.';
   }
-  if(path.length===1&&current===0&&!state.compost)return 'Leaves block the way back. Undo to try the purple weed.';
+  if(path.length===1&&current===0&&!state.compost)return 'Move right, then turn toward the weed. Undo for a shorter trail.';
   if(!path.length){
     if(current===-1)return 'Today’s trail · '+new Date(day*86400000).toISOString().slice(0,10)+' UTC. Match par for a daily star.';
     if(greetings[current]&&!record.legacy[current])return greetings[current];

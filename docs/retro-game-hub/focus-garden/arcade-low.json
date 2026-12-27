@@ -14,20 +14,20 @@
       "name": "Focus Garden",
       "path": "/minigame/focus-garden/index.html",
       "cold": {
-        "loadedAt": 1680.699999999255,
-        "playableMs": 1642.3999999985099,
-        "lcpMs": 1804,
+        "loadedAt": 2299.9000000003725,
+        "playableMs": 2212.2999999988824,
+        "lcpMs": 2476,
         "layoutShift": 0,
-        "idleRafFps": 60.6060606060606,
+        "idleRafFps": 55.209513023753445,
         "viewportWidthPx": 360,
         "horizontalOverflowPx": 0,
         "navigationVisible": false,
         "timedOut": false,
-        "initialBytes": 54147,
+        "initialBytes": 54517,
         "imageBytes": 1204,
         "audioBytes": 0,
-        "scriptMs": 477.24100000000004,
-        "jsHeapBytes": 4211960,
+        "scriptMs": 797.277,
+        "jsHeapBytes": 4167904,
         "incomplete": [],
         "failed": [
           {
@@ -42,7 +42,7 @@
             "path": "/minigame/focus-garden/game.mjs",
             "type": "Script",
             "status": 200,
-            "bytes": 20790
+            "bytes": 21160
           },
           {
             "path": "/minigame/focus-garden/style.css",
@@ -97,30 +97,23 @@
         "pageErrors": []
       },
       "warm": {
-        "loadedAt": 834.6999999992549,
-        "playableMs": 804.8999999985099,
-        "lcpMs": 936,
+        "loadedAt": 1382.800000000745,
+        "playableMs": 1337.0999999996275,
+        "lcpMs": 1564,
         "layoutShift": 0,
-        "idleRafFps": 58.40455840455841,
+        "idleRafFps": 56.692477876164595,
         "viewportWidthPx": 360,
         "horizontalOverflowPx": 0,
         "navigationVisible": false,
         "timedOut": false,
-        "initialBytes": 105,
+        "initialBytes": 0,
         "imageBytes": 0,
         "audioBytes": 0,
-        "scriptMs": 275.441,
-        "jsHeapBytes": 4212424,
+        "scriptMs": 741.822,
+        "jsHeapBytes": 4194040,
         "incomplete": [],
         "failed": [],
-        "largest": [
-          {
-            "path": "/minigame/focus-garden/index.html",
-            "type": "Document",
-            "status": 200,
-            "bytes": 105
-          }
-        ],
+        "largest": [],
         "blockedHosts": [],
         "pageErrors": []
       }

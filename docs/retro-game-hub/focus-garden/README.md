@@ -1,4 +1,15 @@
-# Focus Garden · Phase 4
+# Focus Garden · Phase 5 release candidate
+
+[Owner decisions and publication sequence](candidate.md) · [Android USB checklist](phone.md#windows-quick-acceptance-card) · [Facebook and X drafts](launch/week.md)
+
+### Candidate verification
+
+Starting SHA efbddcddbcc2aee1a468f1f61554017087cdaa1e passed Portfolio analytics checks, Retro arcade regression and Arcade performance. See draft #223 for the resulting head and hosted checks.
+
+- Four solver tests passed. The regenerated 40-row audit matched puzzles.md, including the two-step tutorial, double harvest, acorn, pool and mushroom introductions. All eight orientations per bed and the full 245-day cycle solved. The browser audit requested both hint levels for every move on a shortest path through all 40 beds. Both profiles reached 40 gold, five stamps, Northern lights and both hidden entries. The first-bed vertical detour now explains how to continue in four steps.
+- Local Chromium, mocked services, desktop and Pixel 7 emulation. The initial targeted run passed 38 repository cases and skipped the two desktop touch cases. Four additional temporary mouse variants passed. The full-campaign hint check added two passes. The save-format and tutorial/season follow-up passed four including two reruns. No tests disabled. The Plinko cases in catalog.spec.js require tap input at 320 and 390 CSS pixels with 125% text. Both passed with touch and independently with click, including overflow, 44-pixel targets, navigation and search. No defect observed in either skipped combination.
+- Covered blocked paths, undo, tap/swipe, replay, UTC rotation and same-day deduplication, revision 3 upgrades, broken and missing primary slots, future formats, stale writers, unavailable storage, offline input followed by reconnect and reload, habitat, shell, lighting, rain through all seasons, reduced motion, accessible labels and last missing bed out of order. A missing primary now uses recovery. A changed primary stops stale saves. Artwork verification passed. Existing shots still show the same screens. Late scenes use prepared local progress.
+- No installed offline shell or guaranteed cold offline start. Chrome emulation cannot certify TalkBack, touch edges or real phone performance. Record those separately before approval.
 
 [Private Android setup](phone.md) · [40-bed audit](puzzles.md) · [Day garden](glade.png) · [Dusk garden](dusk.png)
 
