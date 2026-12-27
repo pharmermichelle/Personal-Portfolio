@@ -12,6 +12,7 @@ const exempt = {
   "gaming/client-sites/boomwave/index.html": "Client-site example; separate owner/consent decision.",
   "gaming/client-sites/wastelens/index.html": "Client-site example; separate owner/consent decision.",
   "minigame/Revive-nature/.trashed-1789507012-index.html": "Trashed legacy file.",
+  "minigame/focus-garden/index.html": "Unlisted development build. Keep playtests analytics-free until public catalog approval.",
   "minigame/_template/index.html": "Developer template, not a published game; copy the analytics include when creating a public game.",
   "minigame/revive-nature/Index.html": "Empty legacy duplicate (case differs).",
   "privacy-policies-apps/rambling-privacy.html": "Privacy-policy page, deliberately untracked.",

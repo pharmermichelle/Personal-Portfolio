@@ -1,0 +1,48 @@
+# Focus Garden · development build
+
+The checkout started at main f1b7890f. No earlier Focus Garden engine, layouts, branch or PR were available in the fetched repository. These are new designs. Before replacing any external prototype, compare its rules, 20 layouts, level IDs and save format. Keep this build out of the public catalog during review.
+
+## Playtest locally
+
+From the branch root run `python3 -m http.server 4173 --bind 127.0.0.1` and open [the puzzle](http://127.0.0.1:4173/minigame/focus-garden/index.html). The game uses no ad slot, analytics, authentication, network services, multiplayer or reward writes. The back link leaves the game for the existing Hub.
+
+1. In First light, tap the purple weed beside Pip. Reload before stepping onto the pot. Compost and position should return. Finish the bed and check the gold bloom. Guide → Try tutorial replays this bed.
+2. Use arrows, Z, taps, swipes and mouse. In Daisy bend block a path, ask for a hint, undo, then dismiss and accept Restart. Only that bed's trail should clear. Turn sound on and check persistence. Sound starts off. Test portrait 320/390/430, short landscape, large fonts, reduced motion, TalkBack and VoiceOver on real devices.
+3. Use Garden journal to sample 6 (multiple pots), 11 (roll an acorn), 18 (drain water), 25 (paired mushrooms) and 40 (combine all three). Check whether a new rule is understandable before consulting Guide. Log puzzle number, attempted path, hint use and time. Pay particular attention to transitions after beds 1, 10, 17, 24 and 30.
+4. Match par after passing through mushrooms for the hidden Moonwalker entry. Complete all beds in one chapter for its stamp. Revisit a longer solution and improve it. Check best, total clears and stamps after a reload.
+5. Play the daily garden. It uses one of beds 6–40 with a nonidentity rotation or reflection, cycling over 245 UTC dates. Reload after midnight UTC for the next board. Only the daily trail changes. No streak penalty or time limit.
+
+## Gameplay and data
+
+The first two moves teach pulling a weed and spending compost. Pip leaves a permanent trail on each departed square. A bud consumes exactly one compost. Stones stop movement. An acorn needs empty soil behind it. Dew opens every water square. Mushroom gates disappear together. Undo reverses the entire move. Every bed is open for practice so a hard puzzle cannot block later chapters.
+
+The engine in `minigame/focus-garden/engine.mjs` is deterministic and independent of rendering. Every move consumes at least one tile, so a route is at most 24 moves. Breadth-first search finds a shortest route from the current state. Hints give a concept first and one move on a second request. If stuck, the search finds how far to rewind. Layout punctuation separates rows. Symbols are S start, W weed, B bud, # stone, A acorn, D dew, ~ water, M mushroom and . soil.
+
+Device key `focus-garden:device:v1` stores per-bed input histories and shortest finishes, settings and local counts. Histories must replay legally to load. This is shared browser data, not a private account save. Use separate profiles for independent players. No cloud sync or competitive claims. Journal marks are local only. The staged discovery record is `minigame/focus-garden/catalog.json`. Public registration, shared navigation, presence, account-bound saves and Hub badges remain gated on integration review.
+
+## Proposals requiring owner approval
+
+| Proposal | Eligibility | XP |
+| --- | --- | --- |
+| Chapter progress | First verified completion of all distinct beds in a chapter | 2 per chapter, 10 lifetime maximum |
+| First roots | First verified finish | 0 |
+| Golden hand | Five distinct verified par finishes | 0 |
+| Moonwalker (hidden) | Finish at par using a mushroom passage | 0 |
+| Dewdrop hood (avatar) | All 40 distinct campaign beds verified | 0 |
+| Lantern border (garden) | Seven distinct verified UTC daily gardens | 0 |
+
+No proposal is active in the Hub. No repeat, daily, move, hint, speed or cosmetic XP. For later approval, issue a versioned, account-bound challenge, replay legal inputs on the server against its pinned layout and compute par there. Reject mismatched, expired or redeemed attempts. Serialize chapter settlement by player and chapter with a unique lifetime ledger key and atomic badge/inventory updates. Use trusted UTC dates. Never accept device records as evidence or let guest saves grant account rewards. Static solutions can be shared, so do not claim proof of human play or publish competitive standings.
+
+## Evidence
+
+[320 px](first-320.png) · [390 px](first-390.png) · [430 px](first-430.png) · [Desktop](first-1200.png) · [Late game](lantern.png) · [Active trail](trail.png) · [Bloom](bloom.png)
+
+Run `node --test tests/focus-garden.test.mjs` and `npm run test:browser -- focus-garden.spec.js catalog.spec.js` after installing the locked test dependencies and Chromium. Set GARDEN_SHOTS=1 for captures. The solver tests compare optimal length across every square symmetry and replay all 320 paths.
+
+The raw low and mid JSON samples use the repository performance runners. Because the public catalog is unchanged, set RETRO_PERF_ROOT to a temporary local directory containing a link to this checkout's minigame/focus-garden at the same relative path and a retro-game-hub.html with this discovery fixture. Only route discovery is simulated.
+
+```html
+<main id="gallery"><a class="game-tile-link" aria-label="Play Focus Garden" href="/minigame/focus-garden/index.html">Focus Garden</a></main>
+```
+
+For each RETRO_PERF_PROFILE (low and mid), run `node tools/performance/arcade.cjs startup.json` and `node tools/performance/runtime.cjs gameplay.json`. Check each report with `node tools/performance/check-budgets.cjs`. These are Chromium samples with external services blocked, not physical phone results.

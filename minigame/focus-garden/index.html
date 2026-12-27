@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus Garden · Hope &amp; Hotfixes</title>
+<meta name="description" content="Guide Pip the snail through 40 garden puzzles. Pull weeds, grow flowers and leave a living trail.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="game.mjs"></script>
+</head>
+<body>
+<header><a href="../../retro-game-hub.html">‹ Retro Game Hub</a><button id="audio" aria-pressed="false">Sound off</button><button id="help">Guide</button></header>
+<main>
+<section class="journal">
+<div class="eyebrow">Hope &amp; Hotfixes</div>
+<h1>Focus Garden</h1>
+<p class="intro">A little snail. A trail of leaves. A garden to grow.</p>
+<button id="map">Garden journal <span id="progress"></span></button>
+<button id="daily">Daily garden</button>
+<div id="legend"></div>
+</section>
+<section class="game" aria-label="Garden puzzle">
+<div class="heading"><div><small id="chapter"></small><h2 id="name"></h2></div><div id="counts"></div></div>
+<div id="board" role="group" aria-label="Garden. Move Pip with arrow keys or choose a neighboring square."></div>
+<div id="message" role="status"></div>
+<div class="bar"><button id="undo">↶ Undo</button><button id="hint">Hint</button><button id="reset">Restart</button></div>
+<div class="foot"><span id="moves"></span><span id="save"></span></div>
+</section>
+</main>
+<dialog aria-labelledby="title"><h2 id="title"></h2><div id="content"></div></dialog>
+</body></html>
