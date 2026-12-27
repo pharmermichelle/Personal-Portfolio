@@ -354,6 +354,7 @@ function journal(){
   modal('Garden journal',`<div id="collection">${collection}</div>
     <p>${collected}/5 chapter stamps · Complete each chapter to fill your garden journal.</p><p>${count()}/40 beds · ${medals()} golden blooms · ${record.runs} clears · ${record.days} daily gardens · ${record.hints} hint sessions</p>
     <p>${count()?'First roots ✓':'First roots · Bloom one bed'} · ${medals()>=5?'Golden hand ✓':'Golden hand · Reach par on five beds'} · ${record.secret?'Moonwalker ✓':'Hidden · Follow the mushrooms'}</p>
+    <p>${record.twins?'Full pockets ✓':'Hidden · Carry two compost'} · ${count()===beds.length?'Homecoming ✓':'Homecoming · Bloom all 40 beds'}</p>
     <p>✓ Complete · ★ Par. Choose any bed to practice.</p><div class="grid"></div>`,[['Back']]);
   beds.forEach((b,i)=>{
     const button=document.createElement('button'),best=record.best[i];

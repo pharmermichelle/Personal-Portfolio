@@ -308,6 +308,10 @@ test('directional hints finish all 40 beds at par and persist both secrets',asyn
   await expect(page.locator('#scene svg')).toHaveAccessibleName(/40 flowers, 40 gold/);
   await expect(page.locator('dialog')).toContainText('✓ Full pockets');
   await expect(page.locator('dialog')).toContainText('✓ Moonwalker');
+  await page.keyboard.press("Escape");
+  await page.click("#map");
+  for(const badge of ["First roots","Golden hand","Full pockets","Moonwalker","Homecoming"])
+    await expect(page.locator("dialog")).toContainText(badge+" ✓");
 });
 
 test('tutorial detours can still bloom and snow returns to rain in spring',async({page})=>{
