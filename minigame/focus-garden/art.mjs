@@ -5,9 +5,9 @@ const shadow='<ellipse cx="40" cy="65" rx="31" ry="8" fill="#472613" opacity=".2
 const marks={
   S:`<path fill="#ffe488" d="M8 56Q37 62 43 39Q51 22 64 33Q72 40 67 55Q77 63 59 68H24Q10 68 8 56Z"/>
      <path d="M49 32L46 18M62 31L68 16"/><circle cx="46" cy="17" r="4" fill="#253d31"/><circle cx="68" cy="15" r="4" fill="#253d31"/>
-     <circle cx="28" cy="41" r="23" fill="#fa8544"/><path d="M31 62Q4 53 16 34Q24 22 38 31Q49 41 38 48Q27 55 23 44Q22 37 30 38" fill="none" stroke="#943f27" stroke-width="5"/>
+     <circle cx="28" cy="41" r="23" fill="var(--shell,#fa8544)"/><path d="M31 62Q4 53 16 34Q24 22 38 31Q49 41 38 48Q27 55 23 44Q22 37 30 38" fill="none" stroke="var(--spiral,#943f27)" stroke-width="5"/>
      <path d="M17 22Q6 10 18 6L31 18Q32 5 43 5Q45 20 29 23Z" fill="#a5d95d"/>
-     <path d="M56 47Q60 51 64 46" fill="none"/><circle cx="53" cy="43" r="2"/><circle cx="64" cy="41" r="2"/>`,
+     <g class="face"><path d="M56 47Q60 51 64 46" fill="none"/><circle cx="53" cy="43" r="2"/><circle cx="64" cy="41" r="2"/><circle cx="51" cy="48" r="3" stroke="none" fill="#ff9771"/></g>`,
   W:`<path d="M32 45L36 67L46 59L51 40Z" fill="#f4dca1"/><path fill="#bb90ed" d="M39 53L8 40L22 34L12 16L34 27L40 7L49 29L69 15L60 35L74 43Z"/><path d="M40 51V29M25 36L40 51L55 36" fill="none"/>`,
   B:`${leaf}<path d="M40 54V25"/><path fill="#ff746e" d="M40 39Q17 33 22 10L33 18L40 6L48 18L58 10Q61 33 40 39Z"/><path fill="#bd603d" d="M21 51H59L54 72H26Z"/><rect x="17" y="46" width="46" height="11" rx="4" fill="#f19461"/><path d="M29 63H38" stroke="#ffd39c"/>`,
   F:leaf+flower(39,29,.99,'#ffe9ad')+flower(61,50,.55,'#ff9386'),

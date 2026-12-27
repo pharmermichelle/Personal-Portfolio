@@ -1,6 +1,8 @@
-# Focus Garden · development build
+# Focus Garden · Phase 3
 
-The checkout started at main f1b7890f. No earlier Focus Garden engine, layouts, branch or PR were available in the fetched repository. These are new designs. Before replacing any external prototype, compare its rules, 20 layouts, level IDs and save format. Keep this build out of the public catalog during review.
+[Private Android setup](phone.md) · [40-bed audit](puzzles.md) · [Day garden](glade.png) · [Dusk garden](dusk.png)
+
+Phase 3 continues 5c30134d on feature/focus-garden. A second search of fetched branches, tracked paths, commit messages and history containing the game title found only this lineage. The available baseline was built from main f1b7890f. No earlier Focus Garden engine, layouts, branch or PR were available in the fetched repository. These are new designs. Before replacing any external prototype, compare its rules, 20 layouts, level IDs and save format. Keep this build out of the public catalog during review.
 
 ## Playtest locally
 
@@ -14,22 +16,32 @@ From the branch root run `python3 -m http.server 4173 --bind 127.0.0.1` and open
 
 ## Gameplay and data
 
-The first two moves teach pulling a weed and spending compost. Pip leaves a permanent trail on each departed square. A bud consumes exactly one compost. Stones stop movement. An acorn needs empty soil behind it. Dew opens every water square. Mushroom gates disappear together. Undo reverses the entire move. Every bed is open for practice so a hard puzzle cannot block later chapters.
+The first two moves teach pulling a weed and spending compost. Pip leaves a permanent trail on each departed square. Each first finish plants a flower in Pip’s glade. Matching par gives it a gold star. Local garden scenery appears at 1, 5, 10, 20 and 40 different gold beds. The player can switch between daylight and dusk and cycle three local shell palettes. Daily stars count distinct perfect days. There is no streak. Screenshots of the glade use 19 solver-completed beds and two sample daily stars.
+
+A bud consumes exactly one compost. Stones stop movement. An acorn needs empty soil behind it. Dew opens every water square. Mushroom gates disappear together. Undo reverses the entire move. Every bed is open for practice so a hard puzzle cannot block later chapters.
 
 The engine in `minigame/focus-garden/engine.mjs` is deterministic and independent of rendering. Every move consumes at least one tile, so a route is at most 24 moves. Breadth-first search finds a shortest route from the current state. Hints give a concept first and one move on a second request. If stuck, the search finds how far to rewind. Layout punctuation separates rows. Symbols are S start, W weed, B bud, # stone, A acorn, D dew, ~ water, M mushroom and . soil.
 
-Device key `focus-garden:device:v1` stores per-bed input histories and shortest finishes, settings and local counts. Histories must replay legally to load. This is shared browser data, not a private account save. Use separate profiles for independent players. No cloud sync or competitive claims. Journal marks are local only. The staged discovery record is `minigame/focus-garden/catalog.json`. Public registration, shared navigation, presence, account-bound saves and Hub badges remain gated on integration review.
+Device key `focus-garden:device:v1` stores per-bed input histories and shortest finishes, settings and local counts. Histories must replay legally to load. This is shared browser data, not a private account save. Use separate profiles for independent players. No cloud sync or competitive claims. Journal marks are local only. Legacy bed choices and glade settings persist under the same key. The staged discovery record is `minigame/focus-garden/catalog.json`. Public registration, shared navigation, presence, account-bound saves and Hub badges remain gated on integration review.
 
-## Proposals requiring owner approval
+## Account proposals requiring owner approval
+
+Give 2 XP once for each full campaign chapter (beds 1–10, 11–17, 18–24, 25–30, 31–40). Daily ceiling 10 XP, lifetime ceiling 10 XP. A perfect daily garden earns a star and zero XP. Hints and undo are allowed. Stars, skin choices and glade scenery on this branch are device-local, with no account or inventory calls.
 
 | Proposal | Eligibility | XP |
 | --- | --- | --- |
 | Chapter progress | First verified completion of all distinct beds in a chapter | 2 per chapter, 10 lifetime maximum |
 | First roots | First verified finish | 0 |
 | Golden hand | Five distinct verified par finishes | 0 |
+| Full pockets (hidden) | Finish a verified run after holding two compost | 0 |
+| Golden bloom milestones | 1, 5, 10, 20 and 40 distinct verified pars mirror the local fireflies, well, windmill, lantern arch and northern lights in synced gardens | 0 |
+| Starlight shell (Pip skin) | Ten verified golden blooms | 0 |
+| Marigold shell (Pip skin) | Twenty verified golden blooms | 0 |
 | Moonwalker (hidden) | Finish at par using a mushroom passage | 0 |
 | Dewdrop hood (avatar) | All 40 distinct campaign beds verified | 0 |
 | Lantern border (garden) | Seven distinct verified UTC daily gardens | 0 |
+
+Keys should be unique by account plus canonical bed for first finish and par, account plus UTC date for daily stars, and account plus chapter or unlock ID for each award. Use server-issued UTC dates. Treat alternate layout revisions as the same bed for rewards. Validate a compact surviving trail, recompute inventory and count milestones in the same locked transaction. Return the original receipt on retry and keep the best only if shorter. Test replay, simultaneous devices and account changes before activation.
 
 No proposal is active in the Hub. No repeat, daily, move, hint, speed or cosmetic XP. For later approval, issue a versioned, account-bound challenge, replay legal inputs on the server against its pinned layout and compute par there. Reject mismatched, expired or redeemed attempts. Serialize chapter settlement by player and chapter with a unique lifetime ledger key and atomic badge/inventory updates. Use trusted UTC dates. Never accept device records as evidence or let guest saves grant account rewards. Static solutions can be shared, so do not claim proof of human play or publish competitive standings.
 

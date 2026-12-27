@@ -93,7 +93,7 @@ test('late-game trail, tutorial replay and reduced motion',async({page,isMobile}
   await page.locator('.grid button').last().click();
   const moves=await page.evaluate(async()=>{
     const {solve,start}=await import('/minigame/focus-garden/engine.mjs');
-    const {beds}=await import('/minigame/focus-garden/beds.mjs');
+    const {beds,dailyBed}=await import('/minigame/focus-garden/beds.mjs');
     return solve(start(beds[39].layout));
   });
   for(const [i,d] of moves.entries()){
@@ -113,9 +113,9 @@ test('daily completion survives reload and rotates on a new UTC day',async({page
   await page.click('#daily');
   const routeKeys=await page.evaluate(async()=>{
     const {solve,start,transform}=await import('/minigame/focus-garden/engine.mjs');
-    const {beds}=await import('/minigame/focus-garden/beds.mjs');
+    const {beds,dailyBed}=await import('/minigame/focus-garden/beds.mjs');
     const day=Math.floor(Date.now()/86400000);
-    return solve(start(transform(beds[5+day*13%35].layout,1+Math.floor(day/35)%7)));
+    const {source,symmetry}=dailyBed(day);return solve(start(transform(source,symmetry)));
   });
   for(const d of routeKeys)await page.keyboard.press('Arrow'+d[0].toUpperCase()+d.slice(1));
   await expect(page.locator('dialog')).toContainText('Golden bloom');
@@ -127,4 +127,77 @@ test('daily completion survives reload and rotates on a new UTC day',async({page
   await expect(page.locator('#moves')).toContainText('0 steps');
   await page.click('#map');
   await expect(page.locator('dialog')).toContainText('1 daily');
+});
+
+test('legacy par, blocked trail hint, mute and accessible feedback',async({page})=>{
+  await page.addInitScript(k=>{
+    if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify({current:1,paths:{1:['right']},best:{}}));
+    window.audioAttempts=0;
+    window.AudioContext=class {constructor(){window.audioAttempts++}};
+  },key);
+  await page.goto(route);
+  await expect(page.locator('#moves')).toContainText('Par 6');
+  await page.keyboard.press('ArrowRight');
+  await page.reload();
+  await expect(page.locator('#moves')).toContainText('2 steps · Par 6');
+  await expect(page.getByRole('group',{name:/row 2, column 4. 1 compost/})).toBeVisible();
+  await expect(page.getByRole('button',{name:/Pip the snail/})).toHaveAccessibleDescription(/down to Soil/);
+  await page.click('#map');
+  await page.locator('.grid button').first().click();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.click('#hint');
+  await expect(page.getByRole('status')).toContainText('Undo 1 step');
+  expect(await page.evaluate(()=>window.audioAttempts)).toBe(0);
+});
+
+test('a living glade, shell and time of day persist',async({page,isMobile})=>{
+  await page.goto(route);
+  await page.evaluate(async k=>{
+    const {solve,start}=await import('/minigame/focus-garden/engine.mjs');
+    const {beds}=await import('/minigame/focus-garden/beds.mjs');
+    const best=beds.slice(0,19).map(b=>solve(start(b.layout)));
+    localStorage.setItem(k,JSON.stringify({revision:3,current:0,best,days:3,dailyGold:2}));
+  },key);
+  await page.reload();
+  await page.click('#home');
+  await expect(page.getByRole('img',{name:/19 flowers, 19 gold/})).toBeVisible();
+  await page.click('#shell');
+  await page.click('#light');
+  await page.reload();
+  await page.click('#home');
+  await expect(page.locator('#shell')).toHaveText('Shell · Bluebell');
+  await expect(page.locator('#light')).toHaveText('Dusk');
+  await expect(page.locator('.rotor')).toHaveCSS('animation-name','none');
+  if(isMobile)await capture(page,'glade');
+  await page.click('#light');
+  if(!isMobile)await capture(page,'dusk');
+  await page.keyboard.press('Escape');
+  if(!isMobile)await expect(page.locator('#home')).toBeFocused();
+});
+
+test('a chapter grows from actual solves, with no duplicate blooms',async({page})=>{
+  await page.goto(route);
+  await page.evaluate(async()=>{
+    const {solve,start}=await import('/minigame/focus-garden/engine.mjs');
+    const {beds}=await import('/minigame/focus-garden/beds.mjs');
+    const press=key=>document.dispatchEvent(new KeyboardEvent('keydown',{key}));
+    for(let i=0;i<10;i++){
+      for(const d of solve(start(beds[i].layout)))press('Arrow'+d[0].toUpperCase()+d.slice(1));
+      if(i!==9)document.querySelector('dialog button').click();
+    }
+  });
+  await expect(page.locator('dialog')).toContainText('Seedlings complete');
+  await expect(page.locator('dialog')).toContainText('Windmill');
+  await page.keyboard.press('Escape');
+  await page.click('#home');
+  await expect(page.getByRole('img',{name:/10 flowers, 10 gold/})).toBeVisible();
+  await expect(page.locator('dialog')).toContainText('Full pockets');
+  await page.reload();
+  await expect(page.locator('#progress')).toHaveText('10/40');
+  await page.click('#reset');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#location')).toContainText('Pip at row');
+  await expect(page.locator('#progress')).toHaveText('10/40');
 });

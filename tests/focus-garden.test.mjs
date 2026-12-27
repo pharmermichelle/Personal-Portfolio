@@ -48,3 +48,16 @@ test('acorns cannot crush plants, water drains, mushroom ends close',()=>{
   assert.equal(trip.cells[1],'+');
   assert.ok(!trip.cells.includes('M'));
 });
+
+test('each day in the 245-day rotation is solvable and repeats exactly',async()=>{
+  const {dailyBed}=await import('../minigame/focus-garden/beds.mjs');
+  const unique=new Set();
+  for(let d=21000;d<21245;d++){
+    const challenge=dailyBed(d);
+    assert.deepEqual(dailyBed(d+245),challenge);
+    const plan=transform(challenge.source,challenge.symmetry);
+    unique.add(plan);
+    assert.ok(complete(replay(plan,solve(start(plan)))));
+  }
+  assert.equal(unique.size,245);
+});

@@ -1,4 +1,5 @@
-import {beds} from './beds.mjs';
+import {gifts,landscape,shells} from './glade.mjs';
+import {beds,dailyBed} from './beds.mjs';
 import {start,step,solve,replay,complete,transform,directions} from './engine.mjs';
 import {art} from './art.mjs';
 
@@ -7,25 +8,31 @@ const dialog=document.querySelector('dialog');
 const board=$('board');
 const key='focus-garden:device:v1';
 const day=Math.floor(Date.now()/86400000);
-const daily=transform(beds[5+(day*13)%35].layout,1+Math.floor(day/35)%7);
+const challenge=dailyBed(day);
+const daily=transform(challenge.source,challenge.symmetry);
 const pars=[];
 function target(i){
   return pars[i]??=solve(start(layout(i))).length;
 }
-const record={current:0,paths:{},best:{},runs:0,hints:0,sound:false,days:0,lastDay:null,secret:false};
-const layout=i=>i===-1?daily:beds[i].layout;
+const record={revision:3,legacy:{},shell:0,night:true,dailyGold:0,dailyPar:null,twins:false,current:0,paths:{},best:{},runs:0,hints:0,sound:false,days:0,lastDay:null,secret:false};
+const layout=i=>i===-1?daily:record.legacy[i]?beds[i].original:beds[i].layout;
 const validPath=(i,path)=>Array.isArray(path)&&path.length<=24&&path.every(d=>typeof d==='string')&&replay(layout(i),path);
 let notice='';
 try{
   const saved=JSON.parse(localStorage.getItem(key));
   if(saved){
-    for(const prop of ['runs','hints','days'])if(Number.isSafeInteger(saved[prop])&&saved[prop]>=0)record[prop]=saved[prop];
-    for(const prop of ['secret','sound'])record[prop]=saved[prop]===true;
+    for(const prop of ['runs','hints','days','dailyGold'])if(Number.isSafeInteger(saved[prop])&&saved[prop]>=0)record[prop]=saved[prop];
+    for(const prop of ['secret','sound','twins'])record[prop]=saved[prop]===true;
     if(Number.isInteger(saved.returnTo)&&beds[saved.returnTo])record.returnTo=saved.returnTo;
+    if(Number.isInteger(saved.shell)&&shells[saved.shell])record.shell=saved.shell;
+    record.night=saved.night!==false;
+    record.dailyPar=saved.dailyPar===day?day:null;
     record.lastDay=saved.lastDay===day?day:null;
     for(let i=-1;i<beds.length;i++){
       if(i===-1&&saved.date!==day)continue;
       const path=saved.paths?.[i],best=saved.best?.[i];
+      // A previously attempted bed stays on its original geometry and par.
+      if(beds[i]?.original&&(saved.legacy?.[i]||!saved.revision)&&(path?.length||best?.length||saved.legacy?.[i]))record.legacy[i]=true;
       if(validPath(i,path))record.paths[i]=path;
       const result=validPath(i,best);
       if(result&&complete(result))record.best[i]=best;
@@ -49,7 +56,7 @@ function sound(kind){
     const [from,to,duration]=({W:[430,830,.13],B:[480,1240,.25],A:[180,75,.14],M:[760,220,.23],win:[390,1560,.55]})[kind]||[190,340,.08];
     osc.frequency.setValueAtTime(from,time);
     osc.frequency.exponentialRampToValueAtTime(to,time+duration);
-    volume.gain.setValueAtTime(.055,time);
+    volume.gain.setValueAtTime(.032,time);
     volume.gain.exponentialRampToValueAtTime(.0001,time+duration);
     osc.connect(volume).connect(audio.destination);
     osc.start();osc.stop(time+duration);
@@ -89,6 +96,14 @@ function load(i){
   usedHint=false;
   render();
 }
+const greetings={
+  1:'Pip spotted a bend. Turn after the weed to reach the pot.',
+  5:'Pip can carry two compost. Gather both before you plant.',
+  10:'Oak grove · '+guide.A,
+  17:'Rain pools · '+guide.D,
+  24:'Fairy rings · '+guide.M,
+  30:'Moon meadow · Drain the pool and find the mushroom exit.'
+};
 function instruction(){
   if(complete(state))return 'All pots are blooming! Replay or visit your next garden.';
   if(current===0){
@@ -96,9 +111,8 @@ function instruction(){
     if(state.compost&&state.at===12)return 'One compost! Move right again to feed the pink bud.';
   }
   if(!path.length){
-    if(current===10)return guide.A;
-    if(current===17)return guide.D;
-    if(current===24)return guide.M;
+    if(current===-1)return 'Today’s trail · '+new Date(day*86400000).toISOString().slice(0,10)+' UTC. Match par for a daily star.';
+    if(greetings[current]&&!record.legacy[current])return greetings[current];
   }
   if(!Object.keys(directions).some(k=>step(state,k)))return 'No open path. Undo a step to try another route.';
   return state.compost?'Feed a pink bud. Your leaves block the way back.':'Find a purple weed for compost. Bloom every pot.';
@@ -118,6 +132,8 @@ function render(text,changed=-1){
   $('name').textContent=current<0?'Daily garden':beds[current].name;
   const total=plan.split('B').length-1;
   $('counts').innerHTML=`<span aria-label="${state.compost} compost">${art('W')}${state.compost}</span><span aria-label="${flowers.size} of ${total} blooms">${art('F')}${flowers.size}/${total}</span>`;
+  document.body.dataset.shell=shells[record.shell];
+  $('home').textContent='Pip’s glade · '+medals()+' ★';
   $('progress').textContent=count()+'/40';
   $('moves').textContent=path.length+(path.length===1?' step':' steps')+' · Par '+par+(record.best[current]?' · Best '+record.best[current].length:'');
   $('undo').disabled=!path.length||finished;
@@ -147,10 +163,13 @@ function render(text,changed=-1){
     button.onclick=event=>{
       if(event.detail&&performance.now()<suppressUntil)return;
       if(direction)move(direction);
-      else $('message').textContent=kind==='B'&&!state.compost?'Pull a weed first to make compost.':guide[kind]||labels[kind]+'. Choose an outlined neighbor.';
+      else if(kind==='S')react('happy','Pip gives a little wave. Try an outlined square.');
+      else react('oops',kind==='B'&&!state.compost?'Pull a weed first to make compost.':guide[kind]||labels[kind]+'. Choose an outlined neighbor.');
     };
     board.append(button);
   });
+  const optionsText=board.children[state.at].getAttribute('aria-description');
+  $('location').textContent=board.getAttribute('aria-label')+' '+optionsText;
   if(wasFocused)board.children[state.at].focus({preventScroll:true});
   syncAudio();
 }
@@ -159,9 +178,21 @@ function next(){
   const target=current===-1?record.returnTo??0:current+1;
   load(target);save();
 }
+function react(mood,text){
+  if(text)$('message').textContent=text;
+  const pip=board.querySelector('.pip');
+  pip.dataset.mood=mood;
+  pip.onanimationend=e=>{if(e.target===pip)delete pip.dataset.mood};
+}
 function move(d){
+  if(complete(state))return;
   const result=step(state,d);
-  if(!result){$('message').textContent='That way is blocked. '+instruction();return}
+  if(!result){
+    const tile=state.cells[state.at+directions[d]];
+    const reason={'+':'Leaves close that path.',B:'Pull a weed first.',A:'An acorn needs empty soil.', '~':'Find the drop to drain this pool.'};
+    react('oops',reason[tile]||'Blocked. Choose an outlined square.');
+    return;
+  }
   const target=state.cells[state.at+directions[d]];
   path.push(d);
   record.paths[current]=path;
@@ -171,22 +202,35 @@ function move(d){
   if(!done){
     save();
     render(({D:'Water drained! The blue squares are open.',M:'Under the roots and out the other side!',A:'Acorn rolled one space.',B:'A bloom! Find the remaining pots.'})[target],result.at);
+    const pip=board.children[state.at];
+    pip.dataset.direction=d;
+    react(target==='.'?'travel':'happy');
     return;
   }
+  const oldGold=medals();
   const previous=record.best[current];
   if(!previous||previous.length>path.length)record.best[current]=[...path];
   record.runs++;
   if(current===-1&&record.lastDay!==day){record.days++;record.lastDay=day}
+  const newStar=current===-1&&path.length===par&&record.dailyPar!==day;
+  if(newStar){record.dailyGold++;record.dailyPar=day}
+  const twins=!record.twins&&path.some((_,n)=>replay(layout(current),path.slice(0,n)).compost>=2);
+  if(twins)record.twins=true;
   const secret=!record.secret&&layout(current).includes('M')&&!result.cells.includes('M')&&path.length===par;
   if(secret)record.secret=true;
   save();render('',result.at);
   const stamp=current>=0&&!previous&&finishedChapter(chapters.find(([a,b])=>current>=a&&current<b));
+  const gift=gifts.find(([n])=>oldGold<n&&medals()>=n);
   modal(path.length===par?'Golden bloom!':'Garden in bloom',
     art('F').replace('<svg ','<svg class="stamp" ')+`<p>${path.length} steps · Par ${par} · ${count()} of 40 beds</p>`+
+    (gift?'<p>New in Pip’s glade · '+gift[1]+'!</p>':'')+
+    (newStar?'<p>Daily star · '+record.dailyGold+' perfect days</p>':'')+
+    (twins?'<p>Secret found · Full pockets! Pip carried two compost.</p>':'')+
+    (previous?'<p>'+(previous.length>path.length?'New best! Saved '+(previous.length-path.length)+' steps.':'Personal best · '+previous.length+' steps')+'</p>':'')+
     (stamp?'<p>New journal stamp · '+chapter(current)+' complete!</p>':'')+
     (secret?'<p>Secret found · Moonwalker — a perfect mushroom crossing!</p>':'')+
     (path.length>par?'<p>Try a shorter trail for a golden bloom.</p>':'<p>You found a shortest trail.</p>'),
-    [[$('hint').textContent,next],['Replay',restart],['Stay']]);
+    [[$('hint').textContent,next],['Replay',restart],['Glade',glade],['Stay']]);
 }
 function restart(){delete record.paths[current];load(current);save()}
 $('reset').onclick=()=>{
@@ -226,13 +270,33 @@ const chapters=[[0,10],[10,17],[17,24],[24,30],[30,40]];
 function finishedChapter([from,to]){
   return beds.slice(from,to).every((_,i)=>record.best[i+from]);
 }
+function glade(){
+  const ranks=beds.map((_,i)=>!record.best[i]?0:record.best[i].length===target(i)?2:1);
+  const nextGift=gifts.find(([n])=>medals()<n);
+  modal('Pip’s glade',`
+    <p>${count()} flowers · ${medals()} gold · ${record.dailyGold} daily stars</p>
+    <div id="scene"></div>
+    <p>${nextGift?nextGift[1]+' at '+nextGift[0]+' gold. Match par on different beds.':'All five garden treasures found!'}</p>
+    <p>${record.twins?'✓ Full pockets':'? Carry two compost'} · ${record.secret?'✓ Moonwalker':'? A perfect mushroom crossing'}</p>
+    <div class="wardrobe"><span id="portrait">${art('S')}</span><button id="shell"></button><button id="light"></button></div>`,[['Back to trail']]);
+  function paint(){
+    document.body.dataset.shell=shells[record.shell];
+    $('scene').innerHTML=landscape(ranks,record.dailyGold,record.night);
+    $('shell').textContent='Shell · '+shells[record.shell];
+    $('light').textContent=record.night?'Sunrise':'Dusk';
+  }
+  $('shell').onclick=()=>{record.shell=(record.shell+1)%shells.length;paint();save();sound('W')};
+  $('light').onclick=()=>{record.night=!record.night;paint();save()};
+  paint();
+}
+$('home').onclick=glade;
 function journal(){
   const collected=chapters.filter(finishedChapter).length;
   const collection=chapters.map((range,i)=>art(['B','A','D','M','F'][i]).replace('<svg ',finishedChapter(range)?'<svg ':'<svg class="waiting" ')).join('');
   modal('Garden journal',`<div id="collection">${collection}</div>
     <p>${collected}/5 chapter stamps · Complete each chapter to fill your garden journal.</p><p>${count()}/40 beds · ${medals()} golden blooms · ${record.runs} clears · ${record.days} daily gardens · ${record.hints} hint sessions</p>
     <p>${count()?'First roots ✓':'First roots · Bloom one bed'} · ${medals()>=5?'Golden hand ✓':'Golden hand · Reach par on five beds'} · ${record.secret?'Moonwalker ✓':'Hidden · Follow the mushrooms'}</p>
-    <p>Green means complete, gold means par. Choose any bed to practice.</p><div class="grid"></div>`,[['Back']]);
+    <p>✓ Complete · ★ Par. Choose any bed to practice.</p><div class="grid"></div>`,[['Back']]);
   beds.forEach((b,i)=>{
     const button=document.createElement('button'),best=record.best[i];
     const perfect=best?.length===target(i);

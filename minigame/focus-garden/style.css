@@ -124,3 +124,50 @@ body[data-season="Moon meadow"]{background-image:radial-gradient(circle at 89% 1
 body[data-season="Moon meadow"] :is(header,h1,.intro,.eyebrow){color:#fff9e5;text-shadow:none}
 body[data-season="Moon meadow"] header button{color:var(--ink);background:var(--paper)}
 body[data-season="Moon meadow"] .stone{filter:hue-rotate(32deg)}
+
+/* Pip's keepsakes are local display preferences. */
+body[data-shell="Bluebell"]{--shell:#82c9ff;--spiral:#283f8e}
+body[data-shell="Berry"]{--shell:#f492ba;--spiral:#782257}
+#home{width:100%;margin-top:10px;background:#21483e;color:#fff4bc;font-size:15px}
+.glade{display:block;width:100%;border-radius:16px;border:2px solid var(--ink)}
+.wardrobe{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.wardrobe button{font-size:14px;margin:0;padding-inline:8px}
+#portrait{width:50px}
+#portrait svg{display:block}
+#board button.pip{outline:3px solid #193e34;outline-offset:-3px}
+#board button.pip:focus-visible{outline:4px solid #51246f}
+#board button.legal{outline-color:#5a3717}
+#board .suggest.legal{outline:4px solid #602994}
+#board .pip[data-direction=left]{--dx:48%}
+#board .pip[data-direction=right]{--dx:-48%}
+#board .pip[data-direction=up]{--dy:48%}
+#board .pip[data-direction=down]{--dy:-48%}
+@keyframes glide{from{transform:translate(var(--dx,0),var(--dy,0)) scale(.92)}}
+@keyframes bounce{0%{transform:translate(var(--dx,0),var(--dy,0))}50%{transform:translateY(-12%) rotate(-7deg)}}
+@keyframes peek{40%{transform:rotate(6deg) scale(.9)}75%{transform:rotate(-4deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes drift{50%{transform:translate(5px,-8px);opacity:.35}}
+@media(prefers-reduced-motion:no-preference){
+ .face{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+ .pip[data-mood=happy]{animation:bounce .31s ease-out}
+ .pip[data-mood=travel]{animation:glide .18s ease-out}
+ .pip[data-mood=oops]{animation:peek .24s ease-out}
+ .rotor{transform-origin:69px 64px;animation:turn 16s linear infinite}
+ .fly{animation:drift 3s ease-in-out infinite}
+}
+@media(max-width:760px){
+ #message{font-size:15px}
+ #board{margin-block:8px}
+ .grid button{min-width:44px}
+}
+@media(max-height:640px) and (max-width:760px){
+ #message{font-size:14px}
+ #board{margin-block:5px}
+}
+#location{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header,.heading,.bar,.foot{flex-wrap:wrap}
+@media(max-width:360px){
+  .heading h2{font-size:1.2rem}
+  .bar button{min-width:68px}
+}
