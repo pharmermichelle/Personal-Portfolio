@@ -1,4 +1,4 @@
-import {gifts,landscape,shells} from './glade.mjs';
+import {gifts,landscape,shells,seasons,habitats,fieldNote,chapterNote} from './glade.mjs';
 import {beds,dailyBed} from './beds.mjs';
 import {start,step,solve,replay,complete,transform,directions} from './engine.mjs';
 import {art} from './art.mjs';
@@ -14,17 +14,39 @@ const pars=[];
 function target(i){
   return pars[i]??=solve(start(layout(i))).length;
 }
-const record={revision:3,legacy:{},shell:0,night:true,dailyGold:0,dailyPar:null,twins:false,current:0,paths:{},best:{},runs:0,hints:0,sound:false,days:0,lastDay:null,secret:false};
+const record={revision:4,season:0,habitat:0,rain:false,legacy:{},shell:0,night:true,dailyGold:0,dailyPar:null,twins:false,current:0,paths:{},best:{},runs:0,hints:0,sound:false,days:0,lastDay:null,secret:false};
 const layout=i=>i===-1?daily:record.legacy[i]?beds[i].original:beds[i].layout;
 const validPath=(i,path)=>Array.isArray(path)&&path.length<=24&&path.every(d=>typeof d==='string')&&replay(layout(i),path);
-let notice='';
+let notice='',readOnly=false;
+const backup=key+':recovery';
+function readSlot(slot){
+  const raw=localStorage.getItem(slot);
+  if(raw===null)return null;
+  const value=JSON.parse(raw);
+  if(!value||typeof value!=='object'||Array.isArray(value)||!value.paths&&!value.best)
+    throw Error('Unrecognized garden');
+  return value;
+}
 try{
-  const saved=JSON.parse(localStorage.getItem(key));
+  let saved;
+  try{saved=readSlot(key)}catch{
+    saved=readSlot(backup);
+    if(!saved)throw Error('No backup');
+    notice='Restored your last good garden. Move to save it again.';
+  }
+  if(saved?.revision>record.revision){
+    readOnly=true;
+    notice='This garden needs a newer build. Changes stay in this session.';
+    saved=null;
+  }
   if(saved){
     for(const prop of ['runs','hints','days','dailyGold'])if(Number.isSafeInteger(saved[prop])&&saved[prop]>=0)record[prop]=saved[prop];
     for(const prop of ['secret','sound','twins'])record[prop]=saved[prop]===true;
     if(Number.isInteger(saved.returnTo)&&beds[saved.returnTo])record.returnTo=saved.returnTo;
     if(Number.isInteger(saved.shell)&&shells[saved.shell])record.shell=saved.shell;
+    if(Number.isInteger(saved.season)&&seasons[saved.season])record.season=saved.season;
+    if(Number.isInteger(saved.habitat)&&habitats[saved.habitat])record.habitat=saved.habitat;
+    record.rain=saved.rain===true;
     record.night=saved.night!==false;
     record.dailyPar=saved.dailyPar===day?day:null;
     record.lastDay=saved.lastDay===day?day:null;
@@ -39,10 +61,16 @@ try{
     }
     if(Number.isInteger(saved.current)&&((saved.current===-1&&saved.date===day)||beds[saved.current]))record.current=saved.current;
   }
-}catch{notice='Could not read this device’s save.'}
+}catch{
+  readOnly=true;
+  notice='Could not read the save. Playing without overwriting it.';
+}
 function save(){
   try{
-    localStorage.setItem(key,JSON.stringify({...record,date:day}));
+    if(readOnly)throw Error('Session only');
+    const snapshot=JSON.stringify({...record,date:day});
+    localStorage.setItem(key,snapshot);
+    try{localStorage.setItem(backup,snapshot)}catch{ /* Keep the last available recovery slot. */ }
     $('save').textContent='Saved here';
   }catch{$('save').textContent='Session only'}
 }
@@ -99,10 +127,10 @@ function load(i){
 const greetings={
   1:'Pip spotted a bend. Turn after the weed to reach the pot.',
   5:'Pip can carry two compost. Gather both before you plant.',
-  10:'Oak grove · '+guide.A,
-  17:'Rain pools · '+guide.D,
-  24:'Fairy rings · '+guide.M,
-  30:'Moon meadow · Drain the pool and find the mushroom exit.'
+  10:'A wren dropped its lunch. '+guide.A,
+  17:'Frog tracks vanish at the pool. '+guide.D,
+  24:'Follow the moth. '+guide.M,
+  30:'An owl calls from the far bank. Drain the pool and find the mushroom exit.'
 };
 function instruction(){
   if(complete(state))return 'All pots are blooming! Replay or visit your next garden.';
@@ -110,6 +138,7 @@ function instruction(){
     if(!path.length)return 'Move Pip right onto the purple weed. Tap it or press →.';
     if(state.compost&&state.at===12)return 'One compost! Move right again to feed the pink bud.';
   }
+  if(path.length===1&&current===0&&!state.compost)return 'Leaves block the way back. Undo to try the purple weed.';
   if(!path.length){
     if(current===-1)return 'Today’s trail · '+new Date(day*86400000).toISOString().slice(0,10)+' UTC. Match par for a daily star.';
     if(greetings[current]&&!record.legacy[current])return greetings[current];
@@ -221,15 +250,20 @@ function move(d){
   save();render('',result.at);
   const stamp=current>=0&&!previous&&finishedChapter(chapters.find(([a,b])=>current>=a&&current<b));
   const gift=gifts.find(([n])=>oldGold<n&&medals()>=n);
-  modal(path.length===par?'Golden bloom!':'Garden in bloom',
-    art('F').replace('<svg ','<svg class="stamp" ')+`<p>${path.length} steps · Par ${par} · ${count()} of 40 beds</p>`+
+  const finale=current>=0&&!previous&&count()===beds.length;
+  const celebration=finale||stamp||gift?
+    gardenScene():art('F').replace('<svg ','<svg class="stamp" ');
+  const ending='<p>Forty trails lead home. Pip hangs a tiny lamp at the gate. Under it, a sign reads “Come in, there’s room to grow.”</p>';
+  modal(finale?'The garden lights up':path.length===par?'Golden bloom!':'Garden in bloom',
+    celebration+(finale?ending:'')+`<p>${path.length} steps · Par ${par} · ${count()} of 40 beds</p>`+
     (gift?'<p>New in Pip’s glade · '+gift[1]+'!</p>':'')+
     (newStar?'<p>Daily star · '+record.dailyGold+' perfect days</p>':'')+
     (twins?'<p>Secret found · Full pockets! Pip carried two compost.</p>':'')+
     (previous?'<p>'+(previous.length>path.length?'New best! Saved '+(previous.length-path.length)+' steps.':'Personal best · '+previous.length+' steps')+'</p>':'')+
-    (stamp?'<p>New journal stamp · '+chapter(current)+' complete!</p>':'')+
+    (stamp?'<p>New journal stamp · '+chapter(current)+' complete! '+chapterNote(chapters.findIndex(([a,b])=>current>=a&&current<b))+'</p>':'')+
     (secret?'<p>Secret found · Moonwalker — a perfect mushroom crossing!</p>':'')+
     (path.length>par?'<p>Try a shorter trail for a golden bloom.</p>':'<p>You found a shortest trail.</p>'),
+    finale?[['Visit the glade',glade],['Daily garden',()=>$('daily').click()],['Journal',journal]]:
     [[$('hint').textContent,next],['Replay',restart],['Glade',glade],['Stay']]);
 }
 function restart(){delete record.paths[current];load(current);save()}
@@ -259,6 +293,9 @@ $('hint').onclick=()=>{
       }
       cursor=step(cursor,key);
     }
+    if(current===5&&!record.legacy[current]&&state.compost<2&&!flowers.size)
+      clue='You can gather both weeds before feeding a bud.';
+    if(route.length===1)clue='One more step. Look for the last pink bud.';
     $('message').textContent=clue+' Hint again for one step.';
   }else{
     const i=state.at+directions[route[0]];
@@ -270,21 +307,34 @@ const chapters=[[0,10],[10,17],[17,24],[24,30],[30,40]];
 function finishedChapter([from,to]){
   return beds.slice(from,to).every((_,i)=>record.best[i+from]);
 }
-function glade(){
+function gardenScene(){
   const ranks=beds.map((_,i)=>!record.best[i]?0:record.best[i].length===target(i)?2:1);
+  return landscape(ranks,record.dailyGold,record.night,{...record,stamps:chapters.map(finishedChapter)});
+}
+function glade(){
   const nextGift=gifts.find(([n])=>medals()<n);
   modal('Pip’s glade',`
     <p>${count()} flowers · ${medals()} gold · ${record.dailyGold} daily stars</p>
     <div id="scene"></div>
+    <p class="note" id="note" role="status"></p>
+    <div class="climate"><button id="habitat"></button><button id="season"></button><button id="rain">Rain</button></div>
     <p>${nextGift?nextGift[1]+' at '+nextGift[0]+' gold. Match par on different beds.':'All five garden treasures found!'}</p>
     <p>${record.twins?'✓ Full pockets':'? Carry two compost'} · ${record.secret?'✓ Moonwalker':'? A perfect mushroom crossing'}</p>
     <div class="wardrobe"><span id="portrait">${art('S')}</span><button id="shell"></button><button id="light"></button></div>`,[['Back to trail']]);
   function paint(){
     document.body.dataset.shell=shells[record.shell];
-    $('scene').innerHTML=landscape(ranks,record.dailyGold,record.night);
+    $('scene').innerHTML=gardenScene();
+    $('note').textContent=fieldNote(chapters.map(finishedChapter),record.night,record.habitat);
+    $('season').textContent=seasons[record.season];
+    $('habitat').textContent=habitats[record.habitat];
+    $('rain').setAttribute('aria-pressed',String(record.rain));
+    $('rain').textContent=(record.season===3?'Snow':'Rain')+(record.rain?' ✓':'');
     $('shell').textContent='Shell · '+shells[record.shell];
     $('light').textContent=record.night?'Sunrise':'Dusk';
   }
+  $('season').onclick=()=>{record.season=(record.season+1)%seasons.length;paint();save()};
+  $('habitat').onclick=()=>{record.habitat=1-record.habitat;paint();save()};
+  $('rain').onclick=()=>{record.rain=!record.rain;paint();save()};
   $('shell').onclick=()=>{record.shell=(record.shell+1)%shells.length;paint();save();sound('W')};
   $('light').onclick=()=>{record.night=!record.night;paint();save()};
   paint();
@@ -327,7 +377,7 @@ document.addEventListener('keydown',e=>{
   if(Object.hasOwn(directions,d)){e.preventDefault();move(d)}
 });
 let drag,suppressUntil=0;
-board.onpointerdown=e=>{drag=[e.clientX,e.clientY,e.pointerId]};
+board.onpointerdown=e=>{suppressUntil=0;drag=[e.clientX,e.clientY,e.pointerId]};
 board.onpointercancel=()=>{drag=null};
 board.onpointerup=e=>{
   if(!drag||drag[2]!==e.pointerId)return;
@@ -339,5 +389,5 @@ board.onpointerup=e=>{
 };
 load(record.current);
 if(notice)$('message').textContent=notice;
-$('save').textContent=notice?'Session only':'On this device';
+$('save').textContent=readOnly?'Session only':'On this device';
 performance.mark('retro-game-playable');

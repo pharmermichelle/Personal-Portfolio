@@ -171,3 +171,24 @@ header,.heading,.bar,.foot{flex-wrap:wrap}
   .heading h2{font-size:1.2rem}
   .bar button{min-width:68px}
 }
+.climate{display:flex;gap:6px;flex-wrap:wrap}
+.climate button{flex:1;min-width:74px;padding:5px 6px;font-size:.91rem;margin:0}
+.climate button[aria-pressed=true]{background:#205648;color:#fff}
+.note{font-family:Georgia,serif;font-size:1.06rem;line-height:1.35}
+#content>.glade{margin-top:12px}
+#content>p{line-height:1.35}
+#content .wardrobe{margin-bottom:8px}
+@keyframes flutter{50%{transform:translate(8px,-4px) rotate(-6deg)}}
+@keyframes sprinkle{from{transform:translate(3px,-9px);opacity:0}50%{opacity:.65}to{transform:translate(-4px,23px);opacity:0}}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:no-preference){
+ .visitor{animation:flutter 3.6s ease-in-out infinite}
+ .shower{animation:sprinkle 3.2s linear infinite}
+ dialog[open] .glade{animation:arrive .24s ease-out}
+ .pip[data-mood=travel]{animation-duration:.13s}
+ .pip[data-mood=happy]{animation-duration:.24s}
+}
+@media(max-width:420px){
+ dialog{padding:14px}
+ dialog p{font-size:15px;margin-block:9px}
+}

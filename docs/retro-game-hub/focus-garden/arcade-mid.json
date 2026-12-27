@@ -14,20 +14,20 @@
       "name": "Focus Garden",
       "path": "/minigame/focus-garden/index.html",
       "cold": {
-        "loadedAt": 1097.199999999255,
-        "playableMs": 1069.8999999985099,
-        "lcpMs": 1156,
+        "loadedAt": 776.8000000007451,
+        "playableMs": 758.3000000007451,
+        "lcpMs": 836,
         "layoutShift": 0,
-        "idleRafFps": 61.010215663953666,
+        "idleRafFps": 58.82352941176471,
         "viewportWidthPx": 390,
         "horizontalOverflowPx": 0,
         "navigationVisible": false,
         "timedOut": false,
-        "initialBytes": 45195,
+        "initialBytes": 54147,
         "imageBytes": 1204,
         "audioBytes": 0,
-        "scriptMs": 235.876,
-        "jsHeapBytes": 4235192,
+        "scriptMs": 201.744,
+        "jsHeapBytes": 4212508,
         "incomplete": [],
         "failed": [
           {
@@ -42,13 +42,19 @@
             "path": "/minigame/focus-garden/game.mjs",
             "type": "Script",
             "status": 200,
-            "bytes": 17932
+            "bytes": 20790
           },
           {
             "path": "/minigame/focus-garden/style.css",
             "type": "Stylesheet",
             "status": 200,
-            "bytes": 10263
+            "bytes": 11276
+          },
+          {
+            "path": "/minigame/focus-garden/glade.mjs",
+            "type": "Script",
+            "status": 200,
+            "bytes": 7792
           },
           {
             "path": "/minigame/focus-garden/art.mjs",
@@ -57,28 +63,22 @@
             "bytes": 3951
           },
           {
-            "path": "/minigame/focus-garden/glade.mjs",
-            "type": "Script",
-            "status": 200,
-            "bytes": 3696
-          },
-          {
             "path": "/minigame/focus-garden/beds.mjs",
             "type": "Script",
             "status": 200,
             "bytes": 3201
           },
           {
+            "path": "/minigame/focus-garden/index.html",
+            "type": "Document",
+            "status": 200,
+            "bytes": 2813
+          },
+          {
             "path": "/minigame/focus-garden/engine.mjs",
             "type": "Script",
             "status": 200,
             "bytes": 2599
-          },
-          {
-            "path": "/minigame/focus-garden/index.html",
-            "type": "Document",
-            "status": 200,
-            "bytes": 1828
           },
           {
             "path": "/minigame/focus-garden/meadow.svg",
@@ -97,11 +97,11 @@
         "pageErrors": []
       },
       "warm": {
-        "loadedAt": 874.8000000007451,
-        "playableMs": 829.2000000011176,
-        "lcpMs": 984,
+        "loadedAt": 485.80000000074506,
+        "playableMs": 472.2000000011176,
+        "lcpMs": 532,
         "layoutShift": 0,
-        "idleRafFps": 59.43956977076442,
+        "idleRafFps": 60.52076002814919,
         "viewportWidthPx": 390,
         "horizontalOverflowPx": 0,
         "navigationVisible": false,
@@ -109,8 +109,8 @@
         "initialBytes": 0,
         "imageBytes": 0,
         "audioBytes": 0,
-        "scriptMs": 438.268,
-        "jsHeapBytes": 4174876,
+        "scriptMs": 232.162,
+        "jsHeapBytes": 4169596,
         "incomplete": [],
         "failed": [],
         "largest": [],

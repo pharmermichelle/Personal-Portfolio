@@ -1,8 +1,8 @@
-# Focus Garden · Phase 3
+# Focus Garden · Phase 4
 
 [Private Android setup](phone.md) · [40-bed audit](puzzles.md) · [Day garden](glade.png) · [Dusk garden](dusk.png)
 
-Phase 3 continues 5c30134d on feature/focus-garden. A second search of fetched branches, tracked paths, commit messages and history containing the game title found only this lineage. The available baseline was built from main f1b7890f. No earlier Focus Garden engine, layouts, branch or PR were available in the fetched repository. These are new designs. Before replacing any external prototype, compare its rules, 20 layouts, level IDs and save format. Keep this build out of the public catalog during review.
+Phase 4 continues a613d57a on feature/focus-garden. A second search of fetched branches, tracked paths, commit messages and history containing the game title found only this lineage. The available baseline was built from main f1b7890f. No earlier Focus Garden engine, layouts, branch or PR were available in the fetched repository. These are new designs. Before replacing any external prototype, compare its rules, 20 layouts, level IDs and save format. Keep this build out of the public catalog during review.
 
 ## Playtest locally
 
@@ -31,6 +31,7 @@ Give 2 XP once for each full campaign chapter (beds 1–10, 11–17, 18–24, 25
 | Proposal | Eligibility | XP |
 | --- | --- | --- |
 | Chapter progress | First verified completion of all distinct beds in a chapter | 2 per chapter, 10 lifetime maximum |
+| Homecoming | Finish all 40 distinct campaign beds at any length | 0 |
 | First roots | First verified finish | 0 |
 | Golden hand | Five distinct verified par finishes | 0 |
 | Full pockets (hidden) | Finish a verified run after holding two compost | 0 |
@@ -58,3 +59,13 @@ The raw low and mid JSON samples use the repository performance runners. Because
 ```
 
 For each RETRO_PERF_PROFILE (low and mid), run `node tools/performance/arcade.cjs startup.json` and `node tools/performance/runtime.cjs gameplay.json`. Check each report with `node tools/performance/check-budgets.cjs`. These are Chromium samples with external services blocked, not physical phone results.
+
+## Phase 4 review
+
+[How to play and accessibility](guide.md) · [Winter](winter.png) · [Homecoming](homecoming.png) · [Launch kit and badge designs](launch/README.md)
+
+Each chapter brings a visitor to the glade. The last missing bed triggers Homecoming in any order. Par remains optional. The audit table reproduced unchanged across 40 unique turn signatures, with shortest paths of 2–16 steps and a maximum increase of two. Keep the layouts stable pending human feedback on branching choices in 17, 31, 38 and 40. Solution length alone cannot measure enjoyment.
+
+Revision 4 adds habitat, season and precipitation. Older trails retain their compatibility rules. Each successful primary write also attempts a same-origin recovery copy under the device key with suffix `:recovery`. An unreadable primary can load that copy. An absent primary starts fresh. Individual invalid trails are filtered during replay. Unrecoverable parse errors and recognized newer revisions leave storage alone. Clearing site data deletes both copies.
+
+Phase 4 local verification covered 320 orientations, 245 daily puzzles and 34 passing browser cases including revision 3 migration, damaged JSON, future writes blocked, scenery after reload and an out-of-order finish. The two desktop skips in tests/browser/catalog.spec.js deliberately restrict the 320 and 390 enlarged-text Plinko navigation checks to mobile. Both ran successfully there. Physical Android and TalkBack remain required. Review listing URLs, badge eligibility and safe artwork crops before authorizing integration.

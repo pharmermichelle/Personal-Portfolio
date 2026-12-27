@@ -201,3 +201,60 @@ test('a chapter grows from actual solves, with no duplicate blooms',async({page}
   await expect(page.locator('#location')).toContainText('Pip at row');
   await expect(page.locator('#progress')).toHaveText('10/40');
 });
+
+test('rev 3 glade upgrades, recovers a corrupt slot and preserves future revisions',async({page})=>{
+  await page.goto(route);
+  await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({
+    revision:3,paths:{0:['right']},best:{},current:0,night:false,shell:2,days:4
+  })),key);
+  await page.reload();
+  await expect(page.locator('#moves')).toContainText('1 step');
+  await page.click('#home');
+  await expect(page.locator('#shell')).toHaveText('Shell · Berry');
+  await expect(page.locator('#light')).toHaveText('Dusk');
+  await page.click('#habitat');
+  for(let i=0;i<3;i++)await page.click('#season');
+  await page.click('#rain');
+  await page.evaluate(k=>localStorage.setItem(k,'{'),key);
+  await page.reload();
+  await expect(page.locator('#message')).toContainText('Restored');
+  await page.click('#home');
+  await expect(page.locator('#rain')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#rain')).toContainText('Snow');
+  await expect(page.locator('#scene svg')).toHaveAccessibleName(/Winter · Orchard/);
+  await expect(page.locator('.shower')).toHaveCSS('animation-name','none');
+  await page.evaluate(k=>localStorage.setItem(k,JSON.stringify({revision:99,paths:{}})),key);
+  await page.reload();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#save')).toHaveText('Session only');
+  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).revision,key)).toBe(99);
+});
+
+test('last unsolved bed brings everyone home, then replay stays open',async({page,isMobile})=>{
+  await page.goto(route);
+  await page.evaluate(async k=>{
+    const {solve,start}=await import('/minigame/focus-garden/engine.mjs');
+    const {beds}=await import('/minigame/focus-garden/beds.mjs');
+    const best=beds.map(b=>solve(start(b.layout)));
+    delete best[0];
+    localStorage.setItem(k,JSON.stringify({revision:4,current:0,best,days:5,dailyGold:5,season:2,habitat:1}));
+  },key);
+  await page.reload();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('dialog')).toContainText('The garden lights up');
+  await expect(page.locator('.visitor')).toHaveCount(1);
+  await expect(page.locator('.glade')).toHaveAccessibleName(/40 flowers, 40 gold/);
+  if(isMobile)await capture(page,'homecoming');
+  await page.getByRole('button',{name:'Visit the glade'}).click();
+  await expect(page.locator('#note')).toContainText('All five neighbors');
+  await page.click('#rain');
+  await page.click('#season');
+  if(isMobile)await capture(page,'winter');
+  await page.reload();
+  await page.click('#reset');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('dialog')).toContainText('Golden bloom!');
+  await expect(page.getByRole('dialog')).not.toContainText('The garden lights up');
+});
