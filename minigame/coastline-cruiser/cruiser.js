@@ -23,7 +23,7 @@ const images = {
 };
 
 const beachAssets = ["palm_tree.png"];
-const vendorAssets = ["vendor_1.png"];
+const vendorAssets = ["crab.png"];
 
 const highScoresKey = "coastlineHighScores";
 function loadHighScores() {

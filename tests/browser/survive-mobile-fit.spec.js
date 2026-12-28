@@ -24,6 +24,9 @@ for (const route of ['/minigame/survive-2026/index.html', '/gamehub/survive-2026
     }
     const title = await page.locator('#startOverlay .heroTitle').boundingBox();
     const arena = await page.locator('#gameWrap').boundingBox();
+    const ad = await page.locator("[data-arcade-display-ad]").boundingBox();
+    expect(ad.y >= arena.y + arena.height - 1 || ad.y + ad.height <= arena.y + 1).toBeTruthy();
+    await expect(page.locator(".wardrobeLabel").first()).toHaveCSS("font-size", "14px");
     expect(title.y).toBeGreaterThanOrEqual(arena.y - 1);
     expect(title.y + title.height).toBeLessThanOrEqual(arena.y + arena.height + 1);
     await fits('#startBtn');
@@ -45,3 +48,25 @@ for (const route of ['/minigame/survive-2026/index.html', '/gamehub/survive-2026
     await expect(page.locator('#timeValue')).not.toHaveText('0.0s');
   });
 }
+
+test('Survive touch is relative across lifts and mouse remains absolute', async ({page}) => {
+  await page.route('**/survive-2026/main.js*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({response, body:(await response.text()).replace('  bindInput();','  window.probe = state; bindInput();')});
+  });
+  await page.goto('/gamehub/survive-2026/');
+  const result = await page.evaluate(() => {
+    const canvas = document.querySelector('#gameCanvas');
+    const box = canvas.getBoundingClientRect();
+    const {player, pointer} = window.probe;
+    function send(type, x, pointerType='touch') {
+      canvas.dispatchEvent(new PointerEvent(type, {pointerId:1, pointerType,
+        clientX:box.left + x * box.width, clientY:box.top + box.height * .8}));
+      return Math.round(pointer.x - player.x);
+    }
+    return [send('pointerdown', .2), send('pointermove', .3), send('pointerup', .3),
+      send('pointerdown', .9), send('pointermove', .8), send('pointercancel', .8),
+      send('pointermove', .1, 'mouse')];
+  });
+  expect(result.map(Math.sign)).toEqual([0,1,0,0,-1,0,-1]);
+});
