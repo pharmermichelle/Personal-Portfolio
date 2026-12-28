@@ -551,6 +551,7 @@ button {
   .hud { gap: 6px; }
   .stats { margin-right: 50px; padding: 8px; gap: 4px; }
   .wardrobe { padding: 5px; gap: 4px; }
+  .wardrobe .wardrobeLabel { font-size: 14px; font-weight: 600; }
   .wardrobeSlot { min-height: 40px; padding: 2px; gap: 2px; }
   .wardrobeIcon { width: 24px; height: 22px; font-size: 15px; }
 }

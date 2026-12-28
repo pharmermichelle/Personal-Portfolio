@@ -194,7 +194,17 @@ class Tower {
         ? images.tower2
         : images.tower3;
 
-    ctx.drawImage(img, this.x - 24, this.y - 24, 48, 48);
+    // A cream plinth separates the pastel towers from the field.
+    ctx.save();
+    ctx.fillStyle = "#fff2d9";
+    ctx.strokeStyle = "#4b676b";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(this.x, this.y + 17, 29, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.drawImage(img, this.x - 34, this.y - 40, 68, 68);
+    ctx.restore();
   }
 }
 // Save only stable build-phase state, never partially completed waves.
@@ -300,12 +310,22 @@ class Projectile {
 
   draw() {
     ctx.beginPath();
+    ctx.save();
+    const angle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
+    ctx.moveTo(this.x, this.y);
+    ctx.lineTo(this.x - 18 * Math.cos(angle), this.y - 18 * Math.sin(angle));
+    ctx.strokeStyle = "#ffc3a5";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.beginPath();
     ctx.fillStyle = "#fff2c2";
     ctx.strokeStyle = "#24585c";
     ctx.lineWidth = 2;
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.arc(this.x, this.y, this.radius + 4, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
   }
 }
 // === EVENT: PLACE TOWER ===
