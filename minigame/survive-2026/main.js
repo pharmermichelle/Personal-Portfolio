@@ -1694,6 +1694,18 @@
     }
   }
 
+  const itemArt = new Map();
+
+  function getItemArt(type) {
+    if (!itemArt.has(type)) {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = `assets/art-v9/icons/${type}.webp`;
+      itemArt.set(type, image);
+    }
+    return itemArt.get(type);
+  }
+
   function drawEntity(entity) {
     ctx.save();
     ctx.translate(entity.x, entity.y);
@@ -1734,7 +1746,11 @@
       ctx.globalAlpha = 0.45;
     }
 
-    if (entity.data.drawMode === "bill") {
+    const art = getItemArt(entity.data.type);
+    if (art.complete && art.naturalWidth > 0) {
+      const size = entity.size * 1.42;
+      ctx.drawImage(art, -size / 2, -size / 2, size, size);
+    } else if (entity.data.drawMode === "bill") {
       drawBill(entity, false);
     } else if (entity.data.drawMode === "paidBill") {
       drawBill(entity, true);
@@ -1853,36 +1869,36 @@
   function getPointerPos(event) {
     const rect = canvas.getBoundingClientRect();
     return {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
+      x: Math.max(0,Math.min(state.width,(event.clientX - rect.left)*state.width/rect.width)),
+      y: Math.max(0,Math.min(state.height,(event.clientY - rect.top)*state.height/rect.height)),
     };
   }
 
   function bindInput() {
-    canvas.addEventListener("pointerdown", (event) => {
+    let drag = null;
+    function aim(event) {
       const pos = getPointerPos(event);
       state.pointer.x = pos.x;
       state.pointer.y = pos.y;
+    }
+    canvas.addEventListener("pointerdown", event => {
+      if (drag !== null || event.isPrimary === false && event.isTrusted) return;
+      drag = event.pointerId;
       state.pointer.active = true;
+      if (event.isTrusted) canvas.setPointerCapture(drag);
+      aim(event);
     });
-
-    canvas.addEventListener("pointermove", (event) => {
-      const pos = getPointerPos(event);
-      state.pointer.x = pos.x;
-      state.pointer.y = pos.y;
+    canvas.addEventListener("pointermove", event => {
+      if (event.pointerId === drag || (drag === null && event.pointerType === "mouse")) aim(event);
     });
-
-    canvas.addEventListener("pointerup", () => {
+    function finish(event) {
+      if (event && event.pointerId !== drag) return;
+      if (event?.type === "pointerup" && event.isTrusted) aim(event);
+      drag = null;
       state.pointer.active = false;
-    });
-
-    canvas.addEventListener("pointercancel", () => {
-      state.pointer.active = false;
-    });
-
-    canvas.addEventListener("pointerleave", () => {
-      state.pointer.active = false;
-    });
+    }
+    for (const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type, finish);
+    window.addEventListener("blur", () => finish());
   }
 
   function roundRect(ctxRef, x, y, width, height, radius) {

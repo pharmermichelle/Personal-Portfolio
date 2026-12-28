@@ -90,6 +90,12 @@
           let nextId = null;
           let limit;
           return {
+            async upsert(row) {
+              if(table!=="equipped_cosmetics"||row.user_id!==account.id||!data.player_inventory.some(i=>i.cosmetic_id===row.cosmetic_id))throw Error("Invalid equipment");
+              data[table]=[...data[table].filter(i=>i.slot!==row.slot),row];
+              return ok(null);
+            },
+            delete(){if(table!=="equipped_cosmetics")throw Error("Unexpected delete");update="remove";return this;},
             select() { return this; },
             eq(column, value) { filters.set(column, value); return this; },
             order() { return this; },
@@ -112,6 +118,10 @@
               return ok({ revision: update.revision });
             },
             then(resolve, reject) {
+              if(update==="remove"){
+                if(filters.get("user_id")!==account.id||!filters.has("slot"))throw Error("Unscoped equipment removal");
+                data[table]=data[table].filter(i=>i.slot!==filters.get("slot"));
+              }
               let rows = table === 'game_saves' ? [] : data[table];
               const ledgerSize = Number(localStorage.getItem('retro-test-ledger-size'));
               if (table === 'xp_ledger' && ledgerSize > 0) {
