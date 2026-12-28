@@ -1,5 +1,4 @@
-const SHELL = 'retro-arcade-shell-install-v3';
-const HUB = '/retro-game-hub.html';
+const SHELL = 'retro-arcade-shell-install-v4';
 const OFFLINE = '/arcade-app/offline.html';
 const ASSETS = new Set([OFFLINE,
   '/arcade-app/pwa.css',
@@ -11,7 +10,12 @@ const ASSETS = new Set([OFFLINE,
   '/arcade-app/favicon-mascot-v3.png',
   '/arcade-app/favicon-mascot-v3.ico',
 ]);
-const arcadeRoute = path => [HUB, '/retro-player-profile.html', '/retro-leaderboards.html', '/arcade-floor.html', '/retro-arcade-feedback.html'].includes(path) || path.startsWith('/gamehub/') || path.startsWith('/minigame/');
+const arcadeRoute = path => path.startsWith('/gamehub/');
+// Retire only the previous site-wide arcade registration. Leave app data intact.
+if (new URL(self.registration.scope).pathname === '/') {
+  self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+  self.addEventListener('activate', event => event.waitUntil(self.registration.unregister()));
+} else {
 self.addEventListener('install', event => event.waitUntil(caches.open(SHELL).then(cache => cache.addAll([...ASSETS]))));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) if (key.startsWith('retro-arcade-shell-') && key !== SHELL) await caches.delete(key);
@@ -30,3 +34,4 @@ self.addEventListener('message', event => {
   if (!event.source || !arcadeRoute(new URL(event.source.url).pathname)) return;
   if (event.data?.type === 'activate-update') event.waitUntil(self.skipWaiting());
 });
+}

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6eee4" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta name="referrer" content="no-referrer">
+    <title>Rambling — Notes, Poems &amp; Thoughts</title>
+    <meta name="description" content="A free offline journal with guided prompts, writing templates and a sketchbook. No account needed.">
+    <meta property="og:image" content="https://michellew.io/images/rambling.png">
+    <meta property="og:title" content="Rambling — Notes, Poems &amp; Thoughts">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://michellew.io/rambling/">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body spellcheck="false">
+<div id="app">
+    <header class="topbar">
+        <img src="icon-192.png" alt="" width="56" height="56">
+        <div>
+            <p class="eyebrow">YOUR PRIVATE WRITING SPACE</p>
+            <h1>Rambling</h1>
+        </div>
+        <button id="themeBtn" class="icon-btn" aria-label="Toggle dark mode">☾</button>
+    </header>
+
+    <main>
+        <div id="storageError" role="alert" hidden>
+            <p>Changes haven’t been saved. Storage may be full, unavailable or changed in another tab. Download your work before reloading.</p>
+            <button class="secondary-btn" id="rescue">Download backup</button>
+        </div>
+        <section id="libraryView" class="view active">
+            <div class="hero">
+                <p>A quiet place for poems, thoughts, and everything in between.</p>
+                <div class="hero-actions">
+                    <button id="newEntryBtn" class="primary-btn">＋ New writing</button>
+                    <button id="templatesBtn" class="secondary-btn">Guided journals</button>
+                    <button id="newSketchBtn" class="secondary-btn">＋ Sketch</button>
+                </div>
+            </div>
+
+            <div class="search-row">
+                <input id="searchInput" aria-label="Search writing" type="search" placeholder="Search your writing…" autocomplete="off" />
+                <button id="filterBtn" class="secondary-btn">Filter</button>
+            </div>
+
+            <div id="filterPanel" class="filter-panel hidden">
+                <label>
+                    Type
+                    <select id="typeFilter">
+                        <option value="all">All types</option>
+                        <option>Rambling</option>
+                        <option>Poem</option>
+                        <option>Journal</option>
+                        <option>Guided Journal</option>
+                        <option>Sketch</option>
+                        <option>Story</option>
+                        <option>Lyrics</option>
+                        <option>Idea</option>
+                        <option>Quote</option>
+                        <option>Other</option>
+                    </select>
+                </label>
+                <label>
+                    Status
+                    <select id="statusFilter">
+                        <option value="all">All statuses</option>
+                        <option value="unfinished">Unfinished</option>
+                        <option value="finished">Finished</option>
+                        <option value="favorites">Favorites</option>
+                    </select>
+                </label>
+                <label>
+                    Sort
+                    <select id="sortFilter">
+                        <option value="updated-desc">Recently edited</option>
+                        <option value="created-desc">Newest created</option>
+                        <option value="created-asc">Oldest created</option>
+                        <option value="title-asc">Title A–Z</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="section-heading">
+                <h2>Your writings</h2>
+                <span id="entryCount">0 entries</span>
+            </div>
+
+            <div id="entryList" class="entry-list"></div>
+
+            <div id="emptyState" class="empty-state">
+                <div class="empty-mark">〰</div>
+                <h3>Your first rambling is waiting.</h3>
+                <p>Write freely, choose a guided journal, or make a private sketch.</p>
+                <button class="primary-btn" id="emptyNewBtn">Start writing</button>
+            </div>
+        </section>
+
+        <section id="templatesView" class="view">
+            <div class="page-title">
+                <div>
+                    <p class="eyebrow">A LITTLE GUIDANCE WHEN YOU WANT IT</p>
+                    <h2>Guided Journals</h2>
+                </div>
+            </div>
+            <p class="template-intro">
+                Choose a gentle structure, then make it your own. Every response stays on this device.
+            </p>
+            <div id="templateGrid" class="template-grid"></div>
+        </section>
+
+        <section id="lookBackView" class="view">
+            <div class="page-title">
+                <div>
+                    <p class="eyebrow">REDISCOVER YOUR WORDS</p>
+                    <h2>Look Back</h2>
+                </div>
+            </div>
+            <div class="look-grid">
+                <button class="look-card" data-look="random"><span>✦</span><strong>Surprise me</strong><small>Open a random past entry</small></button>
+                <button class="look-card" data-look="unfinished"><span>◌</span><strong>Still unfinished</strong><small>Return to something incomplete</small></button>
+                <button class="look-card" data-look="favorite"><span>♡</span><strong>Old favorite</strong><small>Revisit something you loved</small></button>
+                <button class="look-card" data-look="onthisday"><span>⌁</span><strong>On this day</strong><small>See entries from this date in past years</small></button>
+            </div>
+            <div id="lookBackResult" class="look-result">
+                <p>Choose a way to look back through your writing.</p>
+            </div>
+        </section>
+
+        <section id="promptsView" class="view">
+            <div class="page-title">
+                <div>
+                    <p class="eyebrow">WHEN THE PAGE FEELS QUIET</p>
+                    <h2>Prompts</h2>
+                </div>
+            </div>
+            <div class="prompt-card">
+                <span class="prompt-label">TODAY'S SPARK</span>
+                <p id="promptText"></p>
+                <div class="prompt-actions">
+                    <button id="anotherPromptBtn" class="secondary-btn">Another prompt</button>
+                    <button id="writePromptBtn" class="primary-btn">Write from this</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="settingsView" class="view">
+            <div class="page-title">
+                <div>
+                    <p class="eyebrow">YOUR SPACE, YOUR WAY</p>
+                    <h2>Settings</h2>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <label class="setting-row">
+                    <span><strong>Dark mode</strong><small>Use a softer dark writing theme</small></span>
+                    <input id="darkModeToggle" type="checkbox" />
+                </label>
+
+                <label class="setting-block">
+                    <span><strong>Editor text size</strong></span>
+                    <select id="fontSizeSelect">
+                        <option value="17">Comfortable</option>
+                        <option value="20">Large</option>
+                        <option value="23">Extra large</option>
+                    </select>
+                </label>
+
+                <div class="setting-block">
+                    <strong>Install &amp; work offline</strong>
+                    <p id="offline" role="status">Open online once to prepare offline access.</p>
+                    <p>Choose Install app in your browser menu, or Share → Add to Home Screen in Safari.</p>
+                    <button class="secondary-btn full" id="install" hidden>Install Rambling</button>
+                </div>
+
+                <div class="setting-block">
+                    <span><strong>Backup</strong><small>Save all entries and sketches as an unencrypted JSON file. Keep it somewhere private before clearing browser data.</small></span>
+                    <button id="exportBtn" class="secondary-btn full">Download backup</button>
+                    <button id="importBtn" class="secondary-btn full">Restore backup</button>
+                </div>
+
+                <div class="feedback-card">
+                    <strong>Help shape Rambling</strong>
+                    <p>Suggest a journal template, report a problem, or share an idea for a future update.</p>
+                    <button id="feedbackBtn" class="secondary-btn full">Send feedback or suggest a template</button>
+                </div>
+
+                <div class="privacy-note">
+                    <strong>Private by default</strong>
+                    <p>Your writing and drawings stay on this device. No account, cloud sync, ads or analytics inside the journal. Anyone using this browser profile may be able to read your entries.</p>
+                    <p><a href="/privacy-policies-apps/rambling-privacy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="/projects.html#rambling">Portfolio</a></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="editorView" class="view editor-view">
+            <div class="editor-toolbar">
+                <button id="backBtn" class="icon-btn" aria-label="Back">←</button>
+                <span id="saveState">Saved</span>
+                <div>
+                    <button id="favoriteBtn" class="icon-btn" aria-label="Favorite">♡</button>
+                    <button id="moreBtn" class="icon-btn" aria-label="More options">⋯</button>
+                </div>
+            </div>
+
+            <div id="editorMoreMenu" class="more-menu hidden">
+                <button id="shareBtn">Share writing</button>
+                <button id="duplicateBtn">Duplicate</button>
+                <button id="deleteBtn" class="danger">Delete</button>
+            </div>
+
+            <input id="titleInput" aria-label="Title" class="title-input" placeholder="Untitled" maxlength="120" />
+            <textarea id="bodyInput" aria-label="Writing" class="body-input" placeholder="Let your thoughts wander…"></textarea>
+
+            <div class="editor-meta">
+                <div class="meta-row">
+                    <label>
+                        Type
+                        <select id="entryType">
+                            <option>Rambling</option>
+                            <option>Poem</option>
+                            <option>Journal</option>
+                            <option>Story</option>
+                            <option>Lyrics</option>
+                            <option>Idea</option>
+                            <option>Quote</option>
+                            <option>Other</option>
+                        </select>
+                    </label>
+                    <label>
+                        Status
+                        <select id="entryStatus">
+                            <option value="unfinished">Unfinished</option>
+                            <option value="finished">Finished</option>
+                        </select>
+                    </label>
+                </div>
+                <label>
+                    Tags
+                    <input id="tagsInput" placeholder="ocean, healing, dream" />
+                </label>
+                <div class="stats">
+                    <span id="wordCount">0 words</span>
+                    <span id="charCount">0 characters</span>
+                    <span id="lineCount">0 lines</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="guidedEditorView" class="view guided-view">
+            <div class="editor-toolbar">
+                <button id="guidedBackBtn" class="icon-btn" aria-label="Back">←</button>
+                <span id="guidedSaveState">Saved</span>
+                <button id="guidedFavoriteBtn" class="icon-btn" aria-label="Favorite">♡</button>
+            </div>
+
+            <div class="guided-header-card">
+                <span id="guidedBadge" class="template-badge">GUIDED JOURNAL</span>
+                <h2 id="guidedTitle">Journal</h2>
+                <p id="guidedDescription"></p>
+            </div>
+
+            <div id="guidedForm" class="guided-form"></div>
+
+            <div class="guided-actions">
+                <button id="guidedDeleteBtn" class="secondary-btn">Delete</button>
+                <button id="guidedDoneBtn" class="primary-btn">Done</button>
+            </div>
+        </section>
+
+        <section id="sketchView" class="view sketch-view">
+            <div class="editor-toolbar">
+                <button id="sketchBackBtn" class="icon-btn" aria-label="Back">←</button>
+                <span id="sketchSaveState">Saved</span>
+                <button id="sketchFavoriteBtn" class="icon-btn" aria-label="Favorite">♡</button>
+            </div>
+
+            <div class="sketch-title-row">
+                <input id="sketchTitle" aria-label="Sketch title" maxlength="120" placeholder="Untitled sketch" />
+            </div>
+
+            <div class="sketch-toolbar">
+                <div class="pencil-types">
+                    <button class="pencil-btn active" data-pencil="hard">Hard pencil</button>
+                    <button class="pencil-btn" data-pencil="soft">Soft pencil</button>
+                </div>
+                <div id="colorPalette" class="color-palette" aria-label="Pencil colors"></div>
+            </div>
+
+            <div class="sketch-stage">
+                <canvas id="sketchCanvas" aria-label="Drawing canvas"></canvas>
+            </div>
+
+            <div class="sketch-actions">
+                <button id="sketchUndoBtn" class="secondary-btn">Undo</button>
+                <button id="sketchClearBtn" class="secondary-btn">Clear</button>
+                <button id="sketchDoneBtn" class="primary-btn">Done</button>
+            </div>
+            <button class="secondary-btn full" id="deleteSketch">Delete sketch</button>
+            <p class="sketch-note">
+                Sketches are compressed and saved locally. A large number of detailed drawings can use more device storage.
+            </p>
+        </section>
+    </main>
+
+    <nav id="bottomNav" class="bottom-nav">
+        <button class="nav-btn active" data-view="libraryView"><span>⌂</span>Library</button>
+        <button class="nav-btn" data-view="templatesView"><span>▤</span>Journals</button>
+        <button class="nav-btn" data-view="lookBackView"><span>◴</span>Look Back</button>
+        <button class="nav-btn" data-view="promptsView"><span>✦</span>Prompts</button>
+        <button class="nav-btn" data-view="settingsView"><span>⚙</span>Settings</button>
+    </nav>
+    <dialog id="confirmDialog" class="confirm-dialog">
+        <form method="dialog">
+            <div class="confirm-icon">✦</div>
+
+            <h3 id="confirmTitle">Are you sure?</h3>
+
+            <p id="confirmMessage"></p>
+
+            <div class="dialog-actions confirm-actions">
+                <button
+                        id="confirmCancelBtn"
+                        value="cancel"
+                        class="secondary-btn"
+                >
+                    Keep it
+                </button>
+
+                <button
+                        id="confirmAcceptBtn"
+                        value="default"
+                        class="primary-btn danger-btn"
+                >
+                    Clear sketch
+                </button>
+            </div>
+        </form>
+    </dialog>
+    <dialog id="importDialog">
+        <form method="dialog">
+            <h3>Restore backup</h3>
+            <p>Choose a JSON backup or paste one below. Restore replaces this browser’s journal. Save a backup first.</p>
+            <input type="file" id="backupFile" accept=".json,application/json" aria-label="Choose backup">
+            <textarea aria-label="Paste JSON" id="importText" placeholder='{"version":2,"entries":[...]}'></textarea>
+            <div class="dialog-actions">
+                <button value="cancel" class="secondary-btn">Cancel</button>
+                <button id="confirmImportBtn" value="default" class="primary-btn">Restore</button>
+            </div>
+        </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
