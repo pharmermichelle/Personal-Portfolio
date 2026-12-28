@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const exempt = {
-  "daycurrent.html": "Unlisted local-first task workspace; intentionally no analytics or external scripts.",
+  "daycurrent.html": "Local-first task workspace; intentionally no analytics or external scripts.",
   "arcade-app/offline.html": "Service worker offline fallback, deliberately free of analytics.",
   "apps/public/index.html": "Separate React application; not a root static-site runtime entry.",
   "gaming/client-sites/boomwave/index.html": "Client-site example; separate owner/consent decision.",
@@ -125,4 +125,20 @@ test('Daycurrent remains an untracked local-first workspace', () => {
   assert.match(html, /<meta name="robots" content="noindex,nofollow,noarchive">/);
   assert.doesNotMatch(html, /portfolio-analytics|googletagmanager|<script\b[^>]*\bsrc\s*=/i);
   assert.doesNotMatch(html, /\bfetch\s*\(|\bXMLHttpRequest\b|\bsendBeacon\s*\(/);
+});
+
+test('productivity ads are confined to public listings and never run in app shells', () => {
+  const loader=fs.readFileSync(path.join(root,'productivity-sponsor.js'),'utf8');
+  const publicPages=['projects.html','projects/clearledger/index.html'];
+  for(const file of [...publicPages,'daycurrent.html','projects/clearledger/app/index.html','projects/captains-book/index.html']){
+    const eligible=publicPages.includes(file);
+    const html=fs.readFileSync(path.join(root,file),'utf8');
+    assert.equal(html.includes('/productivity-sponsor.js'),eligible,file);
+    assert.equal(html.includes('adsbygoogle'),eligible,file);
+    const window={};window.top=window.self=window;
+    const scripts=[];
+    const document={querySelector:()=>({dataset:{adClient:'test'}}),createElement:()=>({}),head:{append:script=>scripts.push(script)}};
+    vm.runInNewContext(loader,{window,document,location:new URL('https://michellew.io/'+file)});
+    assert.equal(scripts.length,Number(eligible),file);
+  }
 });
