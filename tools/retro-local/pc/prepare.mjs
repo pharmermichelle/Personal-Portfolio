@@ -20,7 +20,11 @@ if (createHash('sha256').update(sdk).digest('hex') !== '9f73dc4c7325b9eca904f9f2
 const config = 'supabase/config.toml';
 const edge = 'supabase/functions/retro-rewards/index.ts';
 const prepared = existsSync(local('prepared'));
-if (prepared && read('prepared') === 'cbdfccad0fc2a1ba0aaab5bbb3d5b16e39c04fdc ' + site) {
+const recoverable = [
+  'cbdfccad0fc2a1ba0aaab5bbb3d5b16e39c04fdc',
+  '873e0cc7e50bc4bad1f690b77ebcf6084ccee9d7'
+];
+if (prepared && recoverable.some(sha => read('prepared') === sha + ' ' + site)) {
   // Recover the original reviewed candidate without switching its app or database code.
   base = read('prepared').split(' ')[0];
   if (git('diff','--name-only',base,head,'--','supabase','minigame','retro-*.js').trim())
@@ -28,7 +32,6 @@ if (prepared && read('prepared') === 'cbdfccad0fc2a1ba0aaab5bbb3d5b16e39c04fdc '
 }
 if (!prepared) {
   const toml = read(config).replace(/^project_id = .*$/m, 'project_id = "retro111pc"')
-    .replace(/^enable_signup = true/gm, 'enable_signup = false')
     .replace(/^site_url = .*$/m, 'site_url = "' + site + '"')
     .replace(/^additional_redirect_urls = .*$/m, 'additional_redirect_urls = []');
   writeFileSync(local(config), toml);
@@ -42,9 +45,26 @@ if (!prepared) {
 }
 if (read('prepared') !== base + ' ' + site || /michellew\.io|supabase\.co/.test(read(edge)) ||
     !read(edge).includes(site) || !read(config).includes('project_id = "retro111pc"') ||
-    !read(config).includes('site_url = "' + site + '"') || !/^enable_signup = false/m.test(read(config)) ||
-    /^enable_signup = true/m.test(read(config)) || readdirSync(local('supabase/migrations')).filter(x=>x.endsWith('.sql')).length !== 43)
+    !read(config).includes('site_url = "' + site + '"') || readdirSync(local('supabase/migrations')).filter(x=>x.endsWith('.sql')).length !== 43)
   throw Error('Review local configuration and candidate version');
+// Supabase CLI v2 uses auth.email.enable_signup to switch on the email
+// provider. Only auth.enable_signup controls registration across providers.
+const toml = read(config);
+const required = new Map([['auth', false], ['auth.email', true], ['auth.sms', false]]);
+let section = '';
+const repaired = toml.replace(/^\[([^\]\r\n]+)\]|^enable_signup[ \t]*=[ \t]*(true|false)\b/gm,
+  (match, header) => {
+    if (header) {
+      section = header;
+      return match;
+    }
+    if (!required.has(section)) throw Error('Unexpected signup setting in ' + section);
+    const enabled = required.get(section);
+    required.delete(section);
+    return 'enable_signup = ' + enabled;
+  });
+if (required.size) throw Error('Missing local auth settings');
+if (toml !== repaired) writeFileSync(local(config), repaired);
 if (!process.env.RETRO_LOCAL_ANON) {
   // The CLI bundles Edge imports before the sanitized browser tree exists.
   // Include only the runtime sources, including the indirect Ferret Life map.
@@ -101,6 +121,7 @@ for (const path of files) {
       .replaceAll('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js','/sdk.js')
       .replace(/https?:\/\/(?:[\w-]+\.)*michellew\.io\b/gi,'/__disabled')
       .replace(/<script\b[^>]*\bsrc=["'](?:https?:\/\/|\/portfolio-analytics\.js|\/arcade-app\/install\.js)[^>]*>\s*<\/script>/gi,'')
+      .replace(/<link\b[^>]*\brel=["']manifest["'][^>]*>/gi, '')
       .replace(/<body\b[^>]*>/i,'$&<div>LOCAL TEST · Synthetic accounts only</div>');
     if (/supabase\.co\b|serviceWorker\.register|sb_secret_|sb_publishable_/i.test(data) || data.includes(ref))
       throw Error('Isolation check failed in ' + path);

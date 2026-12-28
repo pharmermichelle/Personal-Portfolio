@@ -22,11 +22,17 @@ jobs:
           set -euo pipefail
           npm install --prefix "$RUNNER_TEMP/cli" --no-fund --no-audit supabase@2.122.1
           export PATH="$RUNNER_TEMP/cli/node_modules/.bin:$PATH"
+          npm ci --no-audit --no-fund
+          curl -fsSL --retry 2 https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_linux_amd64.tar.gz -o "$RUNNER_TEMP/caddy.tar.gz"
+          echo "0e85544340290a16ce4bfb76fe7d65e9de1bf3a6e67f5ccfff30b30d27ea4c73e078077b7bf3e58ae60b6b12e44327705287059c775bca5782e8ee85ea7edd75  $RUNNER_TEMP/caddy.tar.gz" | sha512sum -c -
+          tar -xzf "$RUNNER_TEMP/caddy.tar.gz" -C "$RUNNER_TEMP" caddy
           builder="$PWD/tools/retro-local/pc/prepare.mjs"
           cd "$(mktemp -d)"
           supabase init
           curl -fsSL --retry 2 https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js -o sdk.js
           node "$builder" "$PWD"
+          # Reproduce the prior prepared workspace with all three switches off.
+          sed -i 's/^enable_signup = true$/enable_signup = false/' supabase/config.toml
           node "$builder" "$PWD"
           trap 'supabase stop >/dev/null' EXIT
           supabase start >/dev/null
@@ -48,3 +54,8 @@ jobs:
             http://127.0.0.1:54321/functions/v1/retro-rewards)
           test "$status" = 401
           jq -e '.error == "Sign in for verified rewards"' response.json
+          "$RUNNER_TEMP/caddy" run --config Caddyfile >caddy.log 2>&1 &
+          caddy_pid=$!
+          trap 'kill "$caddy_pid" || true; supabase stop >/dev/null' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8443/gamehub/ >/dev/null
+          node "$(dirname "$builder")/browser-login.mjs"
