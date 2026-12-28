@@ -2,6 +2,8 @@
 // Only this Edge Function uses the service role (server environment); browser cannot grant XP.
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
 
+import { handleReplay, replayGames } from "./replay.mjs";
+
 type Point = [number, number];
 const SUPABASE_URL=Deno.env.get("SUPABASE_URL")!;
 const anon=Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -123,8 +125,13 @@ Deno.serve(async req=>{
  const user=userResult.data.user;
  if(userResult.error||!user||user.is_anonymous)return response(401,{error:"Sign in for verified rewards"},origin);
  let body:any;
- try{const raw=await req.text();if(raw.length>18000)throw Error("Too large");body=JSON.parse(raw);}catch(_){return response(400,{error:"Invalid request"},origin);}
+ try{const raw=await req.text();if(raw.length>160000)throw Error("Too large");body=JSON.parse(raw);
+ if(raw.length>18000&&!replayGames.includes(body?.game_id))throw Error("Too large");}catch(_){return response(400,{error:"Invalid request"},origin);}
  if(!body||typeof body!=="object")return response(400,{error:"Invalid reward request"},origin);
+ if(replayGames.includes(body.game_id)){
+   const [status,payload]=await handleReplay(admin,user.id,body);
+   return response(Number(status),payload,origin);
+ }
  // Neon Pong awards at completed matches only. Score/rally are client-reported;
  // server enforces valid results, elapsed time, rate caps, and one-time attempts.
  if(body.game_id==="neon-pong"){

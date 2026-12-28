@@ -159,14 +159,8 @@ async function interact(page, route, mode, desktopOnly) {
     return page.keyboard.press('ArrowRight');
   }
   if (route.startsWith('hockey_shooter')) {
-    const canvas = page.locator('#game');
-    await canvas.scrollIntoViewIfNeeded({ timeout: 3500 });
-    await page.waitForFunction(() => HUD_HITS.slap, undefined, { timeout: 3500 });
-    const position = await page.evaluate(() => ({
-      x: (HUD_HITS.slap.x + HUD_HITS.slap.w / 2) * canvas.clientWidth / W,
-      y: (HUD_HITS.slap.y + HUD_HITS.slap.h / 2) * canvas.clientHeight / H,
-    }));
-    await canvas.tap({ position, timeout: 2500 });
+    await tap(page, '#btnSlap');
+    await page.locator('#btnSlap[aria-pressed="true"]').waitFor({ timeout: 3500 });
     return;
   }
   if (mode === "hangman") await tap(page, "#hm-play", desktopOnly);

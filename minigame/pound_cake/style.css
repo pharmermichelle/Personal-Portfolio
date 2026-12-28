@@ -1437,6 +1437,7 @@ body:has(dialog[open]) .kitchen * { animation-play-state: paused; }
   .stats { grid-column: 2; grid-row: 1 / 3; }
   .stat-box { padding: 16px 4px; }
   .passer-lane { top: 100px; height: 140px; }
+  .kitchen { min-height: 468px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .game-shell * { transition: none; animation-duration: 1ms; animation-iteration-count: 1; }
@@ -1456,4 +1457,82 @@ body:has(dialog[open]) .kitchen * { animation-play-state: paused; }
 [data-retro-arcade-header-slot] { height: 108px; }
 @media (max-width: 1050px) {
   [data-retro-arcade-header-slot] { height: 210px; }
+}
+
+/* Bakery stationery and lemon-glaze accents */
+.title-row h1 { flex: 1; line-height: 1.05; color: #4b2619; }
+.title-row h1 span, .ribbon {
+  display: block; font-size: .78rem; color: #186052; letter-spacing: .17em;
+  text-transform: uppercase; margin: .5em 0 .2em; font-weight: 800;
+}
+#pauseGame, #reviewResult {
+  border-radius: 12px; border: 2px solid #105345; background: #176352; color: white;
+  font-family: inherit; font-size: 1rem; font-weight: 700;
+  min-height: 44px; padding: 8px 11px; cursor: pointer;
+}
+#chanceMeter { height: 18px; accent-color: #176352; }
+#chanceMeter::-webkit-progress-bar { background: #eddaba; border-radius: 10px; }
+#chanceMeter::-webkit-progress-value { border-radius: 10px; background: linear-gradient(90deg,#217966,#579034); }
+.recipe, .about {
+  color: #492b1c; padding: 16px; border-radius: 18px; line-height: 1.45;
+  background: #fffbee; border: 2px solid #e0bf87;
+}
+.recipe { display: flex; gap: 14px; background: #fff1b8; }
+.recipe h2 { margin: 0; font-size: 1.25rem; }
+.recipe p, .about p { margin: 6px 0; }
+.seal { background: #176352; border: 3px solid #fffbe0; box-shadow: 0 0 0 2px #176352;
+  border-radius: 50%; width: 46px; height: 46px; flex: none; text-align: center; font-size: 26px; }
+.about { padding-block: 3px; }
+.about summary { padding: 12px 0; cursor: pointer; font-weight: bold; }
+.about summary:focus-visible, #trophyLink:focus-visible { outline: 3px solid #176352; }
+#statsLine, #resultStats { font-size: .94rem; font-variant-numeric: tabular-nums; }
+.win-modal-card { border-top: 9px solid #ffcf41; text-align: center; }
+.win-score-box { background: #fff1b8; padding: 10px; margin-bottom: 10px; }
+#resultNote { font-weight: bold; color: #125343; line-height: 1.45; }
+#trophyLink { color: #125343; padding: 12px; }
+.win-modal button { min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  #chanceMeter::-webkit-progress-value { transition: width .35s; }
+  .win-modal[open] .win-modal-card { animation: serve .42s ease-out; }
+  .win-modal[open] .ribbon { animation: serve .45s .22s backwards; }
+  @keyframes serve { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+}
+@media (max-width: 480px) {
+  .title-row { flex-wrap: wrap; }
+  .title-row h1 { flex-basis: 100%; font-size: 1.4rem; }
+  .title-row h1 span { display: inline-block; letter-spacing: .07em; }
+  .title-row button { flex: 1; }
+  .recipe { padding: 14px; }
+  .win-modal-card { padding: 16px; margin: 0 auto; }
+}
+
+.kitchen {
+  background: repeating-linear-gradient(90deg, #fff4db66 0 22px, transparent 22px 44px) top / 100% 50% no-repeat,
+    linear-gradient(#fae2b8, #fff5df 48%, #a56940 48% 50%, #edc18c 50%, #cd9161);
+}
+.wall-decor { color: #185546; border: 3px solid #266953; border-radius: 50px;
+  box-shadow: 0 4px #184937, inset 0 0 0 4px #fffdf0; }
+.wall-decor::before, .wall-decor::after { content: "✦"; color: #915919; }
+.passer .head { position: relative; }
+.passer:not(.sheriff) .head::before {
+  content: ""; position: absolute; inset: -2px 2px 68% -2px;
+  border-radius: 24px 18px 18px 0; background: #3f2626; transform: rotate(-12deg);
+}
+.passer:nth-child(3n):not(.sheriff) .head::before { background: #392336; box-shadow: -4px -4px #392336; }
+.expression {
+  position: absolute; inset: 20% 3% 12% 20%;
+  background: radial-gradient(ellipse 2px 3px at 35% 40%,#251a22 95%,transparent),
+    radial-gradient(ellipse 2px 3px at 77% 40%,#251a22 95%,transparent),
+    radial-gradient(circle 4px at 56% 76%, #55292b 90%,transparent) 0 0 / 100% 0 no-repeat;
+}
+.double-take .expression { transform: translateX(-20%); background-size: 100% 100%; }
+.double-take .expression::after {
+  content: ""; position: absolute; bottom: 6%; left: 40%; width: 32%; height: 20%;
+  background: #fff8dc; border-radius: 0 0 12px 12px;
+}
+.passer .body { border-top: 4px solid #fff6d9; }
+.passer-lane { overflow-y: visible; overflow-x: clip; }
+.scene-status { background: #fff9ed; color: #45251c; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .expression { transition: transform .16s ease; }
 }

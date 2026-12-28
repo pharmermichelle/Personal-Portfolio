@@ -132,11 +132,28 @@ ITEMS.push({
  kind:"hat",category:"event",active:true,color:"#c77f42"
 });
 ITEMS.push({id:"cornhole-25-holes-pants",title:"Bullseye Shorts",level:25,kind:"pants",category:"game",active:true,color:"#287e71",unlockText:"Land 25 lifetime Cornhole holes"},{id:"cornhole-champion-shirt",title:"Backyard Champion Tee",level:5,kind:"shirt",category:"game",active:true,color:"#c98529",unlockText:"Win the full Cornhole tournament"});
+ITEMS.push({id:"midnight-spark-crown",title:"Midnight Spark Crown",kind:"hat",category:"game",
+ active:true,color:"#182765",unlockText:"Midnight Survivor · Survive 120 verified active seconds in one run."});
+ITEMS.push({id:"lemon-beret",title:"Lemon Glaze Beret",kind:"hat",category:"game",
+ active:true,color:"#ffdb42",unlockText:"The Double Take · Finish two verified 100% displays in Lemon Pound Cake."});
 const byId=new Map(ITEMS.map(item=>[item.id,item]));
 const esc=v=>String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 function artwork(id){
  const item=byId.get(id);if(!item)return "";
  const c=esc(item.color),dark="#2e1b3a",white="#fff9f2";
+ if(id==="midnight-spark-crown"){
+   return '<g stroke="#ffce58" stroke-width="4" stroke-linejoin="round">'
+     +'<path fill="#182765" d="M46 44L37 9 68 26 90 4 112 26 143 9 134 44Q90 34 46 44Z"/>'
+     +'<path fill="#fff8c4" stroke-width="1" d="M90 12L94 22 104 25 94 28 90 37 86 28 76 25 86 22Z M27 3L30 11 37 13 30 15 27 23 24 15 17 13 24 11Z M153 4L156 12 164 15 156 17 153 25 150 17 143 15 150 12Z"/>'
+     +'<circle cx="57" cy="33" r="2"/><circle cx="123" cy="33" r="2"/></g>';
+ }
+ if(id==="lemon-beret"){
+   return '<g stroke="#472e38" stroke-width="4" stroke-linejoin="round">'
+    +'<path fill="#f5aa21" d="M44 31Q88 14 136 30L134 43Q94 37 48 46Z"/>'
+    +'<path fill="#ffda38" d="M34 32C24 7 86 3 111 11Q143 15 147 36Q92 29 48 39Z"/>'
+    +'<path fill="#60bb74" d="M91 12Q68 16 66 2Q82 0 91 12Q96 0 113 3Q110 16 91 12Z"/>'
+    +'<path stroke="#fff9d6" stroke-width="6" fill="none" stroke-linecap="round" d="M51 27Q61 19 75 20M101 26Q117 20 133 29"/></g>';
+ }
  if(item.id==="event-thanksgiving-2026-hat"){
    return '<g stroke="'+dark+'" stroke-width="4" stroke-linejoin="round">'
     +'<ellipse cx="90" cy="38" rx="53" ry="21" fill="#a96937"/>'

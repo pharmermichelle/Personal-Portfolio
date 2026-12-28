@@ -95,11 +95,18 @@ function record() {
   selected = null;
 }
 
+const proof = [];
+const rewards = verifiedRun('solitaire', ({opening}) => {
+  initial = opening;
+  start(true);
+});
 function choose(pile, index) {
+  rewards.begin();
   const cards = game.piles[pile];
   if (pile === 0) {
     const recycle = !cards.length;
     record();
+    proof.push('draw');
     Klondike.draw(game);
     render(recycle ? 'Deck recycled.' : 'Drew ' + nameOf(game.piles[1].at(-1)) + '.', 0);
     return;
@@ -113,7 +120,9 @@ function choose(pile, index) {
     if (accepts(game, from, start, pile)) {
       const card = game.piles[from][start];
       record();
+      proof.push([from,start,pile]);
       Klondike.move(game, from, start, pile);
+      if (game.piles.slice(2,6).every(p => p.length===13)) void rewards.finish(proof);
       return render('Moved ' + nameOf(card) + ' to ' + pileName(pile) + '.', pile);
     }
     if (index < 0) return render('That card cannot go there. Try another move.', from);
@@ -126,7 +135,11 @@ function choose(pile, index) {
 
 let initial;
 function start(restart = false) {
-  if (!restart) initial = Klondike.deal();
+  proof.length = 0;
+  if (!restart) {
+    initial = Klondike.deal();
+    void rewards.prepare();
+  }
   game = structuredClone(initial);
   historyStack.length = 0;
   selected = null;
@@ -134,11 +147,13 @@ function start(restart = false) {
 }
 
 element('undo').onclick = () => {
+  proof.pop();
   game = historyStack.pop();
   selected = null;
   render('Last move undone.', 0);
 };
 element('hint').onclick = () => {
+  rewards.begin();
   selected = Klondike.hint(game);
   if (selected) {
     const { from, index, to } = selected;

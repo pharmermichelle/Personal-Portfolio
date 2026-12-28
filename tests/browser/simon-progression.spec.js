@@ -50,7 +50,10 @@ test('account XP is confirmed through Continue, retry, reload and sign-out', asy
 });
 
 test('a guest can continue past ten and keeps a local best without account XP', async ({ page, openClassic }) => {
-  await page.clock.install();
+  // Pause before navigation so worker load cannot advance the game between actions.
+  const start = Date.now();
+  await page.clock.install({time: start});
+  await page.clock.pauseAt(start + 60_000);
   await openClassic('simon', [0]);
   await clearRounds(page, 11);
   await expect(page.locator('#score')).toHaveText('11');

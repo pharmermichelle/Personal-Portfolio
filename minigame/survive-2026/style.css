@@ -563,6 +563,45 @@ button {
   .wardrobe { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* The shared header, playfield and fixed ad occupy separate rows. On a
+   short screen let the header scroll away without shrinking the arena. */
+html body.retro-arcade-viewport {
+  overflow-y:auto!important;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+body {touch-action:pan-y}
+html body.retro-arcade-viewport > #gameWrap {min-height:max(208px,60dvh)!important}
+#gameCanvas {touch-action:none}
+body > [data-arcade-display-ad] {margin:0 auto!important; padding:4px 0!important; min-height:80px!important}
+body > [data-arcade-display-ad] p {margin:0!important}
+.overlay {grid-template:minmax(0,1fr)/minmax(0,1fr);padding:8px;z-index:30}
+#helpOverlay {z-index:31;background:#091925}
+.overlay .card {
+  max-height:100%; width:min(520px,100%); display:flex; flex-direction:column;
+  padding:12px; overflow:hidden; border-radius:18px; gap:8px;
+}
+.card .heroTitle {margin:0;font-size:clamp(20px,6vw,34px);line-height:1.12}
+.details {min-height:0;overflow:auto;font-size:15px;line-height:1.4;color:#e2f7ee}
+.details p {margin:0 0 6px}
+.details strong, #guide output {color:#ffdf88}
+.card .actions {flex-wrap:nowrap;gap:6px;margin:0}
+.card .actions button {flex:1;min-height:44px;font-size:14px;padding:5px 2px}
+#guide div {display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff29;padding:5px 0}
+#guide canvas {flex:none;width:42px;height:42px}
+#guide input {width:94%;height:36px;accent-color:#ffda78}
+#award:not(:empty) {position:absolute;left:5%;right:5%;bottom:5%;background:#142455;color:#ffe598;padding:8px;z-index:32;pointer-events:none}
+@media (max-height:500px) {
+  .hud .wardrobe,.hud .tiny {display:none}
+  .hud {top:4px;left:4px}
+  .stats {padding:4px}
+  .card .heroTitle {font-size:20px}
+  .overlay .card {padding:8px}
+}
+#helpBtn {padding:0}
+@media (max-width:780px) {
+  .bottomBar .legend {display:none}
+  .bottomBar .tiny {display:block;padding:5px;font-size:12px}
+}
 /* Fit overlays within the actual playfield, not the entire viewport.
    Keep the existing header/ad in normal flow and allow page scrolling on short screens. */
 html body.retro-arcade-viewport { overflow-y: auto !important; touch-action: pan-y; }
@@ -586,7 +625,6 @@ html body.retro-arcade-viewport > #gameWrap { min-height: max(280px, 60dvh) !imp
   .overlay .card { padding: 8px; }
   .overlay .heroTitle { font-size: 23px; }
 }
-
 /* Reserve a separate flow box for the publisher slot, including positioned children. */
 body > [data-arcade-display-ad] {position:relative!important;inset:auto!important;contain:layout;isolation:isolate;z-index:0}
 #gameWrap {isolation:isolate;z-index:1}
