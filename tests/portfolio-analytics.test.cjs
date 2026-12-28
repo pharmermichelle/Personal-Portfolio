@@ -6,6 +6,7 @@ const vm = require('node:vm');
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const exempt = {
+  "rambling/index.html": "Private journal and sketchbook. No advertising or analytics.",
   "daycurrent.html": "Local-first task workspace; intentionally no analytics or external scripts.",
   "arcade-app/offline.html": "Service worker offline fallback, deliberately free of analytics.",
   "apps/public/index.html": "Separate React application; not a root static-site runtime entry.",
@@ -129,8 +130,8 @@ test('Daycurrent remains an untracked local-first workspace', () => {
 
 test('productivity ads are confined to public listings and never run in app shells', () => {
   const loader=fs.readFileSync(path.join(root,'productivity-sponsor.js'),'utf8');
-  const publicPages=['projects.html','projects/clearledger/index.html'];
-  for(const file of [...publicPages,'daycurrent.html','projects/clearledger/app/index.html','projects/captains-book/index.html']){
+  const publicPages=['projects.html','projects/rambling/index.html','projects/clearledger/index.html'];
+  for(const file of [...publicPages,'rambling/index.html','daycurrent.html','projects/clearledger/app/index.html','projects/captains-book/index.html']){
     const eligible=publicPages.includes(file);
     const html=fs.readFileSync(path.join(root,file),'utf8');
     assert.equal(html.includes('/productivity-sponsor.js'),eligible,file);

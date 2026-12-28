@@ -1,0 +1,15 @@
+{
+  "id": "/rambling/",
+  "name": "Rambling — Notes, Poems & Thoughts",
+  "short_name": "Rambling",
+  "description": "Write, reflect and sketch in a private, offline journal.",
+  "start_url": "/rambling/",
+  "scope": "/rambling/",
+  "display": "standalone",
+  "background_color": "#f6eee4",
+  "theme_color": "#f6eee4",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}
