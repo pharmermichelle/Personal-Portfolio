@@ -15,6 +15,8 @@ test('static aliases match sources, clean library and manifest identity',async({
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://michellew.io/gamehub/');
   const manifest=await (await page.request.get('/arcade-app/manifest.webmanifest')).json();
   expect(manifest.id).toBe('/retro-game-hub.html');
+  expect(manifest.scope).toBe('/gamehub/');
+  for(const shortcut of manifest.shortcuts)expect(shortcut.url.startsWith(manifest.scope)).toBe(true);
   expect(manifest.start_url).toBe('/gamehub/');
 });
 

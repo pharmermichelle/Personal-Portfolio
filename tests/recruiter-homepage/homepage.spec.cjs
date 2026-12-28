@@ -115,8 +115,8 @@ test('preserves navigation, local destinations, downloads and social metadata', 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /oncology pharmacy/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://michellew.io/');
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://michellew.io/');
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://michellew.io/images/portfolio-icon.png');
-  await fs.access(path.join(repository, 'images/portfolio-icon.png'));
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://michellew.io/images/portrait-navy.jpg');
+  await fs.access(path.join(repository, 'images/portrait-navy.jpg'));
   await navigation.getByRole('link', { name: 'Experience', exact: true }).click();
   const downloads = page.locator('a[download].resume-download');
   await expect(downloads).toHaveCount(3);
