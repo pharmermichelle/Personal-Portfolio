@@ -601,3 +601,26 @@ body > [data-arcade-display-ad] p {margin:0!important}
   .bottomBar .legend {display:none}
   .bottomBar .tiny {display:block;padding:5px;font-size:12px}
 }
+/* Fit overlays within the actual playfield, not the entire viewport.
+   Keep the existing header/ad in normal flow and allow page scrolling on short screens. */
+html body.retro-arcade-viewport { overflow-y: auto !important; touch-action: pan-y; }
+html body.retro-arcade-viewport > #gameWrap { min-height: max(280px, 60dvh) !important; flex-shrink: 0 !important; }
+#gameCanvas { touch-action: none; }
+.overlay { grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 8px; z-index: 30; }
+#helpOverlay { z-index: 31; }
+.overlay .card {
+  max-height: 100%; width: min(620px, 100%); display: flex; flex-direction: column;
+  min-height: 0; padding: 12px; overflow: hidden; border-radius: 18px; gap: 8px;
+}
+.overlay .heroTitle { flex: none; margin: 0; font-size: clamp(24px, 6vw, 36px); line-height: 1.12; }
+.overlay .sub { margin: 0; }
+.overlayDetails { min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior-y: contain; }
+.overlayDetails .columns { margin: 8px 0; }
+.overlayDetails:focus-visible { outline: 2px solid #ffe19a; outline-offset: -2px; }
+.overlay .actions { flex: none; flex-wrap: nowrap; gap: 8px; margin: 0; }
+.overlay .actions button { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; font-size: 15px; padding: 8px; }
+#helpBtn { padding: 0; }
+@media (max-height: 500px) {
+  .overlay .card { padding: 8px; }
+  .overlay .heroTitle { font-size: 23px; }
+}

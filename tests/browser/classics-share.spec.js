@@ -8,7 +8,7 @@ for (const [mode, title] of [['memory', 'Memory Match'], ['2048', '2048'], ['inv
       .getByRole('button', { name: 'Share' }).click();
 
     const link = page.getByLabel('Shareable game link');
-    await expect(link).toHaveValue(`${baseURL}${route}?game=${mode === 'invalid' ? 'coin' : mode}`);
+    await expect(link).toHaveValue(`${baseURL}/gamehub/${mode === 'invalid' ? 'heads-or-tails' : mode === 'memory' ? 'memory-match' : mode}/`);
     await page.goto(await link.inputValue());
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   });

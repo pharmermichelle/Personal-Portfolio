@@ -235,3 +235,6 @@ window.RetroGameCatalog = [
     platform: ["desktop", "mobile"],
   },
 ];
+
+// Keep original href stable for cabinet identity and installed legacy pages.
+for (const game of window.RetroGameCatalog) game.publicHref = '/gamehub/' + game.id + '/';

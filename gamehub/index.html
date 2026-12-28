@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+<base href="/retro-game-hub.html">
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      const hubSdkReady = new Promise(resolve => {
+        const sdk = document.createElement("script");
+        sdk.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js";
+        sdk.onload = () => resolve(window.supabase);
+        sdk.onerror = () => resolve(null);
+        document.head.append(sdk);
+      });
+    </script>
+    <script src="retro-gear-wearables.js?v=20261125-cornhole1"></script>
+    <script src="retro-hub-avatars.js?v=20261123-collection2"></script>
+    <title>Retro Games Hub — Free Retro Arcade Games</title>
+    <meta name="description" content="Play free retro arcade games, track your XP, earn avatar rewards, and explore new challenges. Play as a guest or create an arcade profile.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Retro Games Hub — Free Retro Arcade Games">
+    <meta property="og:description" content="Play free retro games, track arcade XP, and earn avatar rewards at Michelle's Retro Games Hub.">
+
+    <meta property="og:image" content="https://michellew.io/images/retro-game-hub-social.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Retro Game Hub — Free browser arcade. Mint and gold arcade cabinet with the Hope &amp; Hotfixes pixel-heart logo.">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://michellew.io/images/retro-game-hub-social.jpg">
+    <meta name="twitter:image:alt" content="Retro Game Hub — Free browser arcade. Mint and gold arcade cabinet with the Hope &amp; Hotfixes pixel-heart logo.">
+    <!-- Google tag (gtag.js) -->
+    <script defer src="/portfolio-analytics.js"></script>
+    <script src="retro-trophies.js?v=4"></script>
+    <script src="retro-game-catalog.js?v=routes1"></script>
+    <script src="retro-personal-library.js?v=1"></script>
+    <script src="retro-daily-spotlight.js?v=1"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
+  <style id="retro-compact-ad-sizes">
+    ins.adsbygoogle.retro-compact-ad-unit {
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      height: 50px;
+      margin-inline: auto;
+    }
+    .guest-header-copy a { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; }
+  .guest-header-copy a:focus-visible { outline:3px solid #ffdf4f; outline-offset:2px; }
+  .browse-help { color:#e2d9f6; margin:.35rem 0 .65rem; font-size:.875rem; }
+  .game-tile .game-tile-description { color:#e2dcf4; font-size:.8125rem; line-height:1.35; margin:0; overflow-wrap:anywhere; }
+  .game-tile .game-tile-play { margin-top:auto; }
+  #browse-heading { scroll-margin-top:1rem; }
+  .search-input-row { flex-wrap:wrap; }
+  #game-search { flex:1 1 8ch; width:0; }
+  @media (max-width:400px) { .search-icon { display:none; } }
+
+</style>
+  <meta name="theme-color" content="#120B2B">
+  <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/arcade-app/favicon-mascot-v3.png">
+  <link rel="manifest" href="/arcade-app/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/arcade-app/apple-mascot-v3.png">
+
+  <link rel="stylesheet" href="/arcade-app/pwa.css">
+  <script defer src="/arcade-app/install.js?v=install-card-1"></script>
+
+<link rel="canonical" href="https://michellew.io/gamehub/">
+<meta property="og:url" content="https://michellew.io/gamehub/">
+<meta name="twitter:url" content="https://michellew.io/gamehub/">
+<meta name="twitter:title" content="Retro Game Hub">
+</head>
+    <style>
+      :root {
+        --bg: #0a1220;
+        --bg-2: #0f1b32;
+        --ink: #e6f0ff;
+        --muted: #a9b8d9;
+        --accent: #6dc1ff;
+        --accent-2: #8ff1e6;
+        --chip: #0b1429;
+        --chip-border: #203152;
+        --chip-active-ink: #f7fbff;
+        --card: #0e1a31;
+        --card-2: #0b1429;
+        --shadow: 0 8px 24px rgba(0, 0, 0, 0.35),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+        --header-h: 64px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(
+            1200px 800px at 20% -10%,
+            #12203b 0%,
+            #0a1220 55%
+          )
+          fixed;
+        color: var(--ink);
+        font: 16px/1.4 system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      }
+      /* Layout */
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        height: var(--header-h);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 20px;
+        background: linear-gradient(
+          180deg,
+          rgba(10, 18, 32, 0.95),
+          rgba(10, 18, 32, 0.65)
+        );
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        backdrop-filter: saturate(120%) blur(6px);
+      }
+      header .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        letter-spacing: 0.5px;
+      }
+      .crt {
+        position: relative;
+        padding: 0.25rem 0.5rem;
+        border-radius: 6px;
+        background: #0b1429;
+        color: #98c8ff;
+        box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.07),
+          0 0 0 1px rgba(109, 193, 255, 0.25);
+      }
+      header .spacer {
+        flex: 1;
+      }
+
+      .page {
+  min-height: 100dvh;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 18px;
+  min-height: calc(100dvh - var(--header-h));
+  padding: 18px;
+}
+
+.left,
+.right {
+  min-height: 0;
+}
+
+.left {
+  align-self: start;
+}
+
+.right {
+  min-width: 0;
+}
+
+.soon-btn {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  cursor: pointer; /* ✅ FIX */
+  opacity: 1;       /* ✅ FIX */
+  transition: all 0.15s ease;
+}
+
+.soon-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(109, 193, 255, 0.22);
+}
+
+
+
+      /* Filters column */
+      .panel {
+        background: linear-gradient(180deg, var(--bg-2), #0b1429);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+      }
+      .panel h2 {
+        margin: 0;
+        padding: 14px 14px 6px;
+        font-size: 15px;
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0.4px;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px;
+      }
+      .chip {
+        appearance: none;
+        -webkit-appearance: none;
+        border: none;
+        outline: none;
+        cursor: pointer;
+        user-select: none;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: var(--chip);
+        color: var(--muted);
+        box-shadow: inset 0 0 0 1px var(--chip-border);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.15s ease, color 0.15s ease,
+          box-shadow 0.15s ease, transform 0.06s ease;
+      }
+      .chip:hover {
+        transform: translateY(-1px);
+      }
+      .chip .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #4b5d7f;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      }
+      .chip[aria-pressed="true"] {
+        background: linear-gradient(180deg, #1c2a46, #13253f);
+        color: var(--chip-active-ink);
+        box-shadow: 0 0 0 2px rgba(109, 193, 255, 0.25),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+          inset 0 0 0 1px rgba(109, 193, 255, 0.45);
+      }
+      .chip[aria-pressed="true"] .dot {
+        background: var(--accent);
+      }
+      .chip .tag {
+        font-weight: 600;
+        letter-spacing: 0.2px;
+      }
+
+      /* Game list (left) */
+      .navlist {
+        padding: 8px 0 2px;
+      }
+      .navlist a {
+        display: flex;
+        align-items: center;
+        padding: 10px 14px;
+        gap: 10px;
+        color: var(--muted);
+        text-decoration: none;
+        border-left: 3px solid transparent;
+      }
+      .navlist a:hover {
+        background: #0b1429;
+        color: #dfe9ff;
+        border-left-color: var(--accent);
+      }
+
+      /* Gallery */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: linear-gradient(180deg, var(--card), var(--card-2));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+      }
+      .card .thumb {
+        aspect-ratio: 16/9;
+        background: #0b1429 center/cover no-repeat;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .card .body {
+        padding: 12px 14px 14px;
+      }
+      .card h3 {
+        margin: 0.1rem 0 0.35rem;
+        font-size: 18px;
+      }
+      .meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        color: #9eb4d8;
+        font-size: 12px;
+      }
+      .meta .pill {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #101d35;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .card .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .btn {
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: #0b1429;
+        color: #eaf2ff;
+        padding: 0.5rem 0.75rem;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(109, 193, 255, 0.22);
+      }
+
+      /* Scrollbars for desktop */
+      .left::-webkit-scrollbar,
+      .right::-webkit-scrollbar {
+        width: 10px;
+      }
+      .left::-webkit-scrollbar-thumb,
+      .right::-webkit-scrollbar-thumb {
+        background: #12243f;
+        border-radius: 10px;
+      }
+
+@media (max-width: 900px) {
+  :root {
+    --header-h: auto;
+  }
+
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  header {
+    position: static;
+    height: auto;
+    flex-wrap: wrap;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  header .brand {
+    flex: 1 1 100%;
+  }
+
+  .crt {
+    font-size: 0.9rem;
+  }
+
+  header .brand > div:last-child {
+    font-size: 1rem !important;
+  }
+
+  .auth-area {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  #auth-status {
+    font-size: 0.85rem;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .left,
+  .right {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .left {
+    order: 1;
+  }
+
+  .right {
+    order: 2;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    border-radius: 16px;
+  }
+
+  .filters {
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 8px 10px;
+    font-size: 0.9rem;
+  }
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.auth-area {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body {
+  position: relative;
+  overflow-x: hidden;
+}
+
+.page {
+  position: relative;
+  isolation: isolate;
+}
+
+.page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.22;
+  background:
+    linear-gradient(
+      180deg,
+      transparent 0%,
+      rgba(232, 201, 74, 0.08) 48%,
+      rgba(232, 201, 74, 0.28) 50%,
+      rgba(232, 201, 74, 0.08) 52%,
+      transparent 100%
+    );
+  background-size: 100% 220px;
+  animation: arcade-bg-scan 4s linear infinite;
+}
+
+@keyframes arcade-bg-scan {
+  from {
+    background-position: 0 -220px;
+  }
+  to {
+    background-position: 0 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page::before {
+    animation: none;
+  }
+}
+
+/* Arcade account entry points */
+header { min-height:var(--header-h); height:auto; }
+header .brand { flex-wrap:wrap; }
+.auth-area { flex-wrap:wrap; justify-content:flex-end; }
+.auth-area .soon-btn { min-height:46px; font-size:15px; font-weight:850; }
+.auth-area .account-primary {
+  color:#20103c; background:linear-gradient(135deg,#fff17b,#ffcb64);
+  border:2px solid #ffe76d; box-shadow:0 3px 0 #ac7e31;
+}
+.auth-area .account-primary:hover {background:#fff7b0;box-shadow:0 0 0 3px #ffed6455;}
+.auth-area .account-secondary { border:2px solid #8dece9; background:#102b48; color:#f8ffff; }
+.auth-area .account-secondary:hover {background:#21486d;}
+.auth-area .profile-link {display:inline-flex;align-items:center;text-decoration:none;border:2px solid #69dce4;}
+.account-intro {
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  margin:18px 18px 0;padding:20px 23px;
+  background:linear-gradient(112deg,#1b1440,#24295c 66%,#104451);
+  border:2px solid #7e75d2;border-left:7px solid #ff64b8;
+  border-radius:13px;box-shadow:0 8px 22px #050d2d88;
+}
+.account-intro[hidden] {display:none!important;}
+.account-eyebrow {color:#ffeb78;font-size:12px;font-weight:950;letter-spacing:1.5px;margin:0 0 5px;}
+.account-intro h1 {font-size:clamp(21px,2.5vw,30px);line-height:1.13;margin:0 0 9px;color:#fff;}
+.account-intro p {color:#e4e8ff;margin:0 0 6px;font-size:15px;max-width:760px;}
+.account-intro .account-details {font-size:12px;color:#aee8ee;margin-top:10px;}
+.account-intro-actions {display:grid;gap:10px;min-width:min(260px,100%);}
+.hub-action {cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center;min-height:48px;padding:11px 17px;border-radius:10px;border:2px solid transparent;font-size:15px;font-weight:950;}
+.hub-action.primary {color:#1e1746;background:#ffe770;border-color:#ffed9b;box-shadow:0 3px 0 #bd893d;}
+.hub-action.primary:hover {background:#fff4ae;}
+.hub-action.outline {background:#111d40;color:#fff;border-color:#77e5e4;}
+.hub-action.outline:hover {background:#20395c;}
+.hub-action:focus-visible,.auth-area button:focus-visible,.auth-area a:focus-visible,.auth-close:focus-visible {outline:3px solid #ffdf4f;outline-offset:3px;}
+.auth-box {border:2px solid #9ae4ef;max-height:90dvh;overflow-y:auto;width:min(92vw,420px);}
+.auth-box h2 {font-size:24px;color:#fff;margin:0 35px 8px 0;}
+.auth-box label {display:block;margin-top:12px;font-size:13px;font-weight:750;color:#e9f7ff;}
+.auth-box input {min-height:45px;}
+.auth-box .auth-summary {color:#dae4fc;margin:0 0 10px;font-size:14px;}
+.auth-box .auth-protection {font-size:12px;line-height:1.5;color:#b6d8ef;margin:13px 0 0;}
+.auth-box .auth-protection a {color:#a7f5f3;}
+.auth-box .auth-actions .btn {flex:1;min-height:46px;cursor:pointer;}
+.auth-box .auth-actions .btn.is-primary {color:#17132f;background:#ffe87a;border-color:#f8d35b;}
+.auth-box .auth-actions .btn:not(.is-primary) {background:#162548;border-color:#84dad8;}
+.auth-box #auth-message {min-height:22px;}
+@media(max-width:900px) {
+ .account-intro {flex-direction:column;align-items:stretch;margin:12px 14px 0;padding:17px;}
+ .account-intro-actions {min-width:0;grid-template-columns:1fr 1fr;}
+ header .auth-area {width:100%;justify-content:space-between;}
+}
+@media(max-width:560px) {
+ .auth-area .soon-btn {font-size:14px;min-height:46px;padding:9px 10px;}
+ .auth-area {gap:6px;}
+ .auth-area #auth-status {width:100%;}
+ .auth-area #auth-status:empty {display:none;}
+ .account-intro-actions {grid-template-columns:1fr;}
+ .auth-actions {flex-wrap:wrap;}
+}
+
+
+.hub-arcade-actions{display:grid;gap:9px;min-width:190px}.hub-arcade-actions .hub-action{justify-content:center}.walkable-arcade-promo{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:12px auto 17px;padding:16px;border:2px solid #69e9ee;border-radius:16px;background:linear-gradient(115deg,#20234c,#3e2055 65%,#2a1b4e);box-shadow:0 5px 0 #11102a;max-width:1100px}
+.walkable-arcade-promo h2{margin:4px 0 7px;color:#fff3b3;font-size:clamp(20px,3.7vw,29px)}
+.walkable-arcade-promo p{color:#f0e8fc;margin:0;max-width:720px;line-height:1.45;font-size:15px}
+.arcade-promo-kicker{color:#8cf7f1;font-size:12px;font-weight:950;letter-spacing:.08em}
+.walkable-arcade-promo .hub-action{flex:0 0 auto;white-space:normal;min-height:52px;font-size:15px}
+@media(max-width:700px){.walkable-arcade-promo{display:grid;margin:10px 10px 13px;padding:13px;gap:12px}.walkable-arcade-promo .hub-action{width:100%}}
+/* Player status header: arcade hub only */
+header.hub-player-header{background:linear-gradient(110deg,#0c1529,#172641 60%,#0b1a30);border-bottom:2px solid #46cdd0;box-shadow:0 3px 0 #e44cdb55;padding:10px 16px;gap:14px;min-height:82px;flex-wrap:wrap}
+.hub-player-header .crt{font-weight:950;letter-spacing:1.1px;color:#fff;font-size:18px;text-shadow:2px 2px #a635d1}
+.hub-feedback-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}
+.hub-feedback-actions a{display:grid;place-items:center;min-height:44px;padding:5px 3px;border:1px solid #75dce5;border-radius:8px;background:#24184a;color:#f4efff;text-decoration:none;text-align:center;font-size:clamp(11px,2.8vw,13px);font-weight:800;line-height:1.2}
+.hub-feedback-actions a:hover{background:#342366}
+.hub-feedback-actions #hub-coffee-link{background:linear-gradient(135deg,#ffe69a,#ffbf55);border-color:#ffe5a0;color:#30200c;box-shadow:0 2px 0 #a56b24,0 0 12px #ffc85b38;gap:3px;overflow-wrap:anywhere}
+.hub-feedback-actions #hub-coffee-link:hover{background:#fff0bd}
+.hub-feedback-actions #hub-coffee-link:active{box-shadow:none;transform:translateY(1px)}
+#hub-coffee-link .coffee-icon{font-size:16px;line-height:1}
+.hub-feedback-actions a:focus-visible{outline:2px solid #ffed56;outline-offset:2px}
+.hub-player-header .spacer{display:none}
+.player-header-card{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 330px}
+.player-header-card[hidden],.guest-header-copy[hidden]{display:none!important}
+.player-header-avatar{width:56px;height:56px;flex:none;border:2px solid #75dce5;border-radius:12px;background:#332854;display:grid;place-items:center;overflow:hidden;font-size:27px}
+.player-header-avatar svg{width:100%;height:100%;object-fit:contain}
+.player-header-details{min-width:0;flex:1}
+.player-header-name{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-header-level{color:#ffdf62;font-size:14px;font-weight:850}
+.player-header-xp{font-size:12px;color:#cce9ff;margin-top:2px}
+.player-header-track{height:12px;border:2px solid #75dce5;background:#101229;border-radius:30px;overflow:hidden;margin-top:4px}
+.player-header-fill{height:100%;width:0;background:linear-gradient(90deg,#7fdbf1,#f2cc69);transition:width .3s}
+.guest-header-copy{flex:1 1 320px;color:#e6edff;font-size:14px;line-height:1.45}
+.guest-header-copy strong{color:#ffe47c}
+.hub-player-header .auth-area{margin-left:0;gap:8px}
+.hub-player-header .auth-area .soon-btn{min-height:42px;font-size:13px;padding:8px 11px}
+.hub-player-header #auth-status{display:none}
+@media(max-width:900px){header.hub-player-header{gap:10px;padding:12px}.hub-player-header .brand{flex:1 1 auto}.hub-player-header .auth-area{width:auto;flex:1 1 100%;justify-content:flex-start}.player-header-card,.guest-header-copy{order:2;flex-basis:100%}.hub-player-header .auth-area{order:3}}
+@media(max-width:520px){.hub-player-header .crt{font-size:15px}.player-header-avatar{width:48px;height:48px}.player-header-name{font-size:15px}.hub-player-header .auth-area .soon-btn{font-size:13px}}
+
+/* Keep the feedback controls together above the player and account controls. */
+@media(max-width:900px){
+ header.hub-player-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 12px;padding:12px 14px}
+ .hub-player-header .brand{grid-column:1/-1;grid-row:1;min-width:0;display:block}
+ .hub-player-header .crt{font-size:clamp(12px,3.4vw,17px);white-space:nowrap;padding:7px 8px}
+ .hub-player-header .player-header-card,.hub-player-header .guest-header-copy{grid-column:1;grid-row:2;order:initial;flex-basis:auto;min-width:0}
+ .hub-player-header .auth-area{grid-column:2;grid-row:2;order:initial;width:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;min-width:96px}
+ .hub-player-header .auth-area .soon-btn{font-size:12px;min-height:36px;padding:7px 8px;text-align:center;justify-content:center;white-space:nowrap}
+ .hub-player-header .player-header-avatar{width:48px;height:48px}
+ .hub-player-header .player-header-card{gap:8px}
+ .hub-player-header .player-header-name{font-size:14px}
+ .hub-player-header .player-header-level{font-size:13px}
+ .hub-player-header .player-header-xp{font-size:11px}
+ .hub-player-header .player-header-track{height:10px}
+}
+@media(max-width:440px){
+ header.hub-player-header{grid-template-columns:minmax(0,1fr) 102px;gap:9px 8px}
+ .hub-player-header .brand{gap:5px}
+ .hub-player-header .crt{font-size:11px;letter-spacing:0;padding:8px 5px}
+ .hub-player-header .player-header-avatar{width:40px;height:40px}
+ .hub-player-header .player-header-name{font-size:13px}
+ .hub-player-header .player-header-xp{font-size:10px}
+}
+
+.auth-remember{display:flex;align-items:center;gap:9px;font-size:14px;margin:12px 0 5px;cursor:pointer}.auth-remember input{width:19px;height:19px;accent-color:#35d5df;flex:none}.auth-session-note,.auth-social-note{font-size:12px;line-height:1.5;color:#b8c9e6;margin:5px 0 12px}.auth-social-divider{text-align:center;color:#c5d3ed;font-size:13px;margin:14px 0 10px}.auth-social-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.auth-social-btn{min-height:44px;border:1px solid #6b8ca9!important;background:#172a4a!important;color:#fff!important;font-weight:700}.auth-social-btn:focus-visible{outline:3px solid #45e5f3;outline-offset:3px}
+
+/* 2026-11-21: unified player-profile-inspired arcade library styling */
+:root{
+ --bg:#120b2b;--bg-2:#211449;--ink:#fff8ff;--muted:#d9cff2;
+ --accent:#4eeaff;--accent-2:#61e9cd;
+ --chip:#21163e;--chip-border:#7455a5;--chip-active-ink:#211038;
+ --card:#26194e;--card-2:#171335;
+ --shadow:6px 7px 0 #09061f66;
+}
+body{
+ background:radial-gradient(ellipse at 10% 5%,#38236a 0,transparent 38%),
+ radial-gradient(ellipse at 94% 25%,#192c74 0,transparent 36%),#120b2b;
+ color:var(--ink);
+ font-size:16px;
+}
+header.hub-player-header{background:linear-gradient(110deg,#180c38,#251748 65%,#12163f);border-bottom:2px solid #ff4fba;box-shadow:0 4px 0 #08051b}
+.hub-player-header .crt{color:#fffbe7;text-shadow:2px 2px #932d9a}
+.hub-player-header .player-header-avatar{border-color:#ff4fba}
+.hub-player-header .player-header-level{color:#ffed56}
+.hub-player-header .player-header-fill{background:linear-gradient(90deg,#4eeaff,#ff4fba)}
+.soon-btn,.auth-area .account-secondary{background:#2b2050;border-color:#8670b6;color:#fff8ff}
+.auth-area .account-primary,.hub-action.primary{background:#ffed56;border-color:#fff49a;color:#20113e;box-shadow:3px 3px 0 #ed4a9f}
+.account-intro{background:linear-gradient(112deg,#29194f,#1c1744 67%,#192e55);border-color:#815bb4;border-left-color:#ff4fba;box-shadow:7px 7px 0 #0c061f77}
+.account-eyebrow{color:#4eeaff}
+.account-intro .account-details{color:#9df8e9}
+.account-intro .hub-action.outline{background:#2b2058;border-color:#9180cb}
+.content{
+ display:grid;grid-template-columns:minmax(235px,290px) minmax(0,1fr);
+ grid-template-areas:"filters search" "filters gallery";
+ grid-template-rows:max-content minmax(0,1fr);align-items:start;align-content:start;min-height:0;
+ gap:14px 18px;max-width:1360px;margin:0 auto;padding:18px 20px 55px;
+}
+.left{grid-area:filters;min-width:0}
+.right{grid-area:gallery;min-width:0}
+.browse-search{grid-area:search;min-width:0;background:linear-gradient(120deg,#29194d,#19163d);border:2px solid #7756ac;border-radius:13px;padding:17px 20px;box-shadow:6px 6px 0 #09061b55}
+.browse-heading-row{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:14px}
+.browse-kicker{font-size:11px;letter-spacing:1.5px;font-weight:950;color:#4eeaff;margin:0 0 6px}
+.browse-heading-row h2{margin:0;font-size:clamp(21px,2.6vw,31px);line-height:1.15;color:#fff8ff}
+.browse-results{flex:none;font-size:12px;font-weight:950;color:#26133b;background:#ffed56;border-radius:7px;padding:7px 10px}
+.search-field label{display:block;font-size:12px;font-weight:900;letter-spacing:.7px;color:#e8d8ff;margin-bottom:8px}
+.search-input-row{display:flex;align-items:center;gap:9px;min-height:52px;padding:0 10px 0 15px;background:#110d2b;border:2px solid #9a80ca;border-radius:10px}
+.search-input-row:focus-within{border-color:#4eeaff;box-shadow:0 0 0 3px #4eeaff33}
+.search-icon{font-size:28px;color:#4eeaff;line-height:1}
+#game-search{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:16px;min-height:48px}
+#game-search::placeholder{color:#bfb2d7;opacity:1}
+.search-clear,.reset-filters{border:1px solid #a690cf;background:#342359;color:#fff;border-radius:7px;min-height:36px;padding:6px 12px;font-size:12px;font-weight:850;cursor:pointer}
+.search-clear[hidden],.reset-filters[hidden],.game-empty-state[hidden]{display:none!important}
+.filter-disclosure{background:linear-gradient(145deg,#25174c,#171335);border:2px solid #7052a1;overflow:hidden}
+.filter-toggle{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#4eeaff;padding:13px 15px;min-height:54px;color:#1b1240;font-size:15px}
+.filter-toggle::-webkit-details-marker{display:none}
+.filter-toggle strong{font-weight:1000}
+.filter-toggle-right{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:850}
+.filter-chevron{font-size:25px;transition:transform .15s}
+.filter-disclosure[open] .filter-chevron{transform:rotate(180deg)}
+.filter-contents{padding:10px 11px 14px}
+.filter-control-row{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:5px 4px 4px;color:#ffed56;font-size:11px;font-weight:950;letter-spacing:.8px}
+.filter-contents h2{color:#e6d8ff;font-size:13px;padding:12px 5px 3px;font-weight:900}
+.filters{padding:7px 2px;gap:8px}
+.chip{min-height:42px;background:#2b1d50;color:#f3eaff;box-shadow:inset 0 0 0 1px #8f72c1;font-size:13px;padding:9px 12px}
+.chip .dot{background:#9482be}
+.chip[aria-pressed="true"]{background:#ffed56;color:#23143c;box-shadow:inset 0 0 0 2px #fff8ba}
+.chip[aria-pressed="true"] .dot{background:#d9439a;box-shadow:none}
+.chip:focus-visible,.filter-toggle:focus-visible,.search-clear:focus-visible,.reset-filters:focus-visible,#reset-game-browse:focus-visible,.card .btn:focus-visible{outline:3px solid #ffed56;outline-offset:3px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:linear-gradient(145deg,#28194f,#171335);border:2px solid #7959a9;border-radius:13px;box-shadow:5px 6px 0 #08051e77}
+.card .thumb{border-bottom:2px solid #6e4ba4;background-color:#1a1239}
+.card h3{font-size:19px;line-height:1.25;color:#fff}
+.card .meta{color:#e3d5ff}
+.meta .pill{background:#322052;border:1px solid #866ab9;color:#eddefd;font-size:12px}
+.card .body{padding:14px}
+.card .body p{color:#e0d4f0;font-size:14px;line-height:1.45}
+.card .actions{margin-top:15px}
+.card .btn{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:10px 18px;border:2px solid #ffed56;background:#ffed56;color:#24133f;font-weight:950;box-shadow:3px 3px 0 #e7489e}
+.card .btn:hover{background:#fff59d;box-shadow:3px 3px 0 #e7489e}
+.game-empty-state{border:2px dashed #9a78c5;border-radius:13px;background:#20143f;text-align:center;padding:40px 15px;color:#eee5ff}
+.game-empty-state span{font-size:38px}
+.game-empty-state h3{font-size:22px;margin:9px 0}
+.game-empty-state p{margin:0 auto 15px;max-width:360px;font-size:14px}
+#reset-game-browse{min-height:46px;padding:11px 17px;background:#ffed56;color:#26143e;border:0;border-radius:8px;font-weight:950;cursor:pointer}
+@media(min-width:901px){.filter-disclosure:not([open]) .filter-contents{display:block!important}.filter-disclosure .filter-chevron{display:none}}
+@media(max-width:900px){
+ .content{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"search" "filters" "gallery";grid-template-rows:auto;gap:12px;padding:14px 12px 45px}
+ .browse-search{padding:14px 13px}
+ .left,.right{width:100%;min-width:0}
+ .filter-contents{padding:7px 11px 12px}
+ .filter-toggle{min-height:51px}
+ .filter-toggle-right{font-size:11px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .card .thumb{aspect-ratio:16/10}
+ .card .body{padding:11px}
+ .card h3{font-size:16px}
+ .card .body p{font-size:12px}
+ .card .btn{min-height:42px}
+}
+@media(max-width:560px){
+ .account-intro{padding:14px;margin:12px 12px 0}
+ .account-intro h1{font-size:23px}
+ .browse-heading-row{align-items:flex-start}
+ .browse-heading-row h2{font-size:23px}
+ .browse-results{font-size:11px;white-space:nowrap}
+ .grid{grid-template-columns:1fr;gap:13px}
+ .card .thumb{aspect-ratio:16/9}
+ .card .body p{font-size:14px}
+ .card h3{font-size:19px}
+ .card .actions .btn{width:100%}
+ .filter-toggle-right{font-size:11px}
+}
+
+
+/* Personal library: same gallery, no duplicate play links. */
+.library-views{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.library-views button,.game-favorite{font:inherit;min-height:44px;border:1px solid #9a80ca;border-radius:9px;background:#251b46;color:#fff8ff;padding:8px 12px;cursor:pointer}.library-views button[aria-pressed="true"],.game-favorite[aria-pressed="true"]{background:#ffed56;color:#27133b;border-color:#ffed56}.library-views button:focus-visible,.game-favorite:focus-visible{outline:3px solid #4eeaff;outline-offset:2px}.library-note{font-size:14px;color:#e2dcf4;margin:0 0 10px}.card.game-tile{display:flex;flex-direction:column}.game-tile .game-tile-link{flex:1;height:auto}.game-favorite{margin:0 8px 8px;font-size:14px;font-weight:800}.library-views button[hidden]{display:none}
+.daily-spotlight{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 14px;padding:14px;border:2px solid #a690cf;border-radius:14px;background:#251b46;color:#fff8ff}.daily-spotlight[hidden]{display:none}.daily-spotlight-copy{flex:1 1 180px;min-width:0}.daily-spotlight h2{margin:3px 0;font-size:clamp(19px,4vw,25px);overflow-wrap:anywhere}.daily-spotlight p{margin:3px 0;font-size:14px}.daily-spotlight-icon{font-size:34px;line-height:1}.daily-spotlight-kicker{color:#ffed56;font-weight:800;letter-spacing:.06em;font-size:12px}.daily-spotlight .hub-action{min-height:44px;text-align:center}.daily-spotlight .hub-action:focus-visible{outline:3px solid #4eeaff;outline-offset:3px}
+ /* Icon-first game library: compact, touch-friendly tiles instead of screenshots. */
+.grid.compact-game-grid {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+#trophy-link{display:inline-flex;align-items:center;min-height:44px;color:#ffe889;font-weight:700;padding:5px 8px;text-underline-offset:4px}
+#trophy-link:focus-visible{outline:3px solid #4eeaff;outline-offset:2px}
+.game-goals{margin:0 6px 9px;padding:6px 4px;border-radius:9px;background:#231944;color:#ffdf83;text-align:center;font:700 .94rem/1.35 system-ui;overflow-wrap:anywhere}
+.game-goals small{display:block;font:600 .875rem/1.35 system-ui;color:#aaf8ed}
+#goal-filter{overflow-wrap:anywhere;max-width:100%}
+.card.game-tile {
+  min-width: 0;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.game-tile .game-tile-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: auto;
+  flex: 1;
+  min-height: 213px;
+  padding: 13px 10px 11px;
+  color: #fff8ff;
+  text-align: center;
+  text-decoration: none;
+}
+.game-tile .game-tile-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 1px solid #8270b7;
+  border-radius: 17px;
+  background: radial-gradient(circle at 35% 20%, #493572, #1b143d 77%);
+  box-shadow: inset 0 1px 0 #ffffff22, 0 3px 0 #09061d;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 43px;
+  line-height: 1;
+}
+.game-tile h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5em;
+  max-width: 100%;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.game-tile .game-tile-category {
+  color: #aaf4f4;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.game-tile .game-tile-play {
+  display: grid;
+  place-items: center;
+  margin-top: auto;
+  width: 100%;
+  max-width: 130px;
+  min-height: 33px;
+  border-radius: 8px;
+  background: #ffed56;
+  color: #27133b;
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: .7px;
+  box-shadow: 2px 2px 0 #e7489e;
+}
+.card.game-tile:hover,
+.card.game-tile:focus-within {
+  border-color: #4eeaff;
+  box-shadow: 0 0 0 2px #4eeaff33, 4px 5px 0 #08051e77;
+}
+.card.game-tile:hover { transform: translateY(-2px); }
+.game-tile .game-tile-link:focus-visible {
+  outline: 3px solid #4eeaff;
+  outline-offset: -4px;
+  border-radius: 11px;
+}
+@media(max-width:900px) {
+  .grid.compact-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+@media(max-width:560px) {
+  .grid.compact-game-grid { gap: 9px; }
+  .game-tile .game-tile-link { min-height: 196px; gap: 6px; padding: 11px 7px 10px; }
+  .game-tile .game-tile-icon { width: 56px; height: 56px; border-radius: 14px; font-size: 38px; }
+  .game-tile h3 { font-size: 15px; }
+  .game-tile .game-tile-category { font-size: 10px; }
+  .game-tile .game-tile-play { min-height: 32px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .card.game-tile { transition: none; }
+  .card.game-tile:hover { transform: none; }
+}
+
+
+.auth-recovery-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.auth-recovery-actions button {flex:1 1 150px;min-height:44px;padding:9px 10px;border:1px solid #7bd9e8;border-radius:9px;background:#172a4a;color:#eaf7ff;font:600 14px/1.35 system-ui,sans-serif;cursor:pointer}
+.auth-recovery-actions button:focus-visible {outline:3px solid #ffe87a;outline-offset:2px}
+.auth-recovery-actions button:disabled {opacity:.65;cursor:wait}
+.auth-modal[data-mode="recovery"] label[for="auth-email"],
+.auth-modal[data-mode="recovery"] #auth-email,
+.auth-modal[data-mode="recovery"] .auth-remember,
+.auth-modal[data-mode="recovery"] .auth-session-note,
+.auth-modal[data-mode="recovery"] #signup-btn,
+.auth-modal[data-mode="recovery"] .auth-recovery-actions,
+.auth-modal[data-mode="recovery"] .auth-social-divider,
+.auth-modal[data-mode="recovery"] .auth-social-actions,
+.auth-modal[data-mode="recovery"] .auth-social-note {display:none}
+/* Mobile layout repair: remove the legacy grid's large empty vertical track.
+   Keep browse controls directly below the header, full-width and in reading order. */
+@media (max-width: 900px) {
+  .page {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+  .page > header.hub-player-header { order: 0; flex: 0 0 auto; }
+  .page > .content {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 12px 12px 36px;
+    gap: 8px;
+  }
+  .page > .account-intro { order: 2; flex: 0 0 auto; }
+  .content > .browse-search,
+  .content > .left,
+  .content > .right {
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+  }
+  .content > .browse-search { order: 0; }
+  .content > .left { order: 1; }
+  .content > .right { order: 2; }
+}
+
+
+/* Arcade-only installation card; native installation and worker logic are unchanged. */
+.arcade-app-panel.arcade-install-card {
+  box-sizing:border-box; width:calc(100% - 24px); max-width:680px; margin:12px auto;
+  padding:12px 14px; border:2px solid #4eeaff; border-radius:14px;
+  background:linear-gradient(120deg,#26194e,#171335); color:#fff8ff;
+  box-shadow:4px 4px 0 #09061f66; text-align:center;
+}
+.arcade-install-card button {
+  min-height:44px; max-width:100%; border:1px solid #ffed56; border-radius:9px;
+  background:#ffed56; color:#26133b; box-shadow:0 3px 0 #ff4fba;
+  padding:.55rem 1rem; font-weight:850; line-height:1.3; white-space:normal;
+}
+.arcade-install-card button:focus-visible {outline:3px solid #4eeaff;outline-offset:4px}
+.arcade-install-card #arcade-update {margin-top:8px;background:#26194e;color:#fff8ff;border-color:#4eeaff;box-shadow:none}
+.arcade-install-card [hidden] {display:none!important}
+.arcade-install-card:has(> #install-arcade[hidden]):has(> #arcade-update[hidden]):has(> #install-arcade-help[hidden]) {display:none}
+.arcade-install-card #install-arcade-help {text-align:left; margin-top:12px; color:#f0e8fc; font-size:inherit; line-height:1.45; overflow-wrap:anywhere}
+.arcade-install-card #install-arcade-help ul {margin:0; padding-inline-start:1.35em; list-style:disc outside}
+.arcade-install-card #install-arcade-help li {margin:0 0 .45em}
+.arcade-install-card #install-arcade-help li::marker {color:#4eeaff}
+.arcade-install-card .arcade-install-note {margin:.65em 0 0;color:#d9cff2;font-size:.9em}
+
+/* The visible release number belongs to the served hub document, not cached JavaScript. */
+.hub-player-header .crt {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;white-space:normal}
+.hub-player-header .crt .arcade-brand-title {min-width:0;overflow-wrap:anywhere}
+.hub-player-header .arcade-release-version {flex:none;white-space:nowrap;font:700 .8rem/1.4 system-ui,sans-serif;letter-spacing:0;text-shadow:none;color:#d9cff2}
+
+
+    </style>
+  <link rel="stylesheet" href="retro-player-hq.css">
+<script defer src="retro-player-hq.js"></script>
+</head>
+  <body>
+    <div class="page">
+      <div data-hub-nav="games"></div>
+      <header class="hub-player-header">
+        <div class="brand">
+          <div class="crt"><span class="arcade-brand-title">RETRO GAMES HUB</span><span class="arcade-release-version" id="arcade-release-version" aria-label="Arcade version 1.10.2">v1.10.2</span></div>
+          <nav class="hub-feedback-actions" aria-label="Developer support and feedback">
+            <a id="hub-coffee-link" href="https://venmo.com/pharmermichelle" target="_blank" rel="noopener noreferrer" title="Support the independent developer via Venmo (opens in a new tab)"><span class="coffee-icon" aria-hidden="true">☕</span><span>Buy the Dev a Coffee</span></a>
+            <a href="retro-arcade-feedback.html?type=bug&amp;game=Game%20Hub">Report a Bug</a>
+            <a href="retro-arcade-feedback.html?type=suggestion">Suggest a Game</a>
+          </nav>
+        </div>
+        <div class="spacer"></div>
+<div class="player-header-card" id="player-header-card" hidden aria-live="polite"><div class="player-header-avatar" id="player-header-avatar">🎮</div><div class="player-header-details"><div class="player-header-name" id="player-header-name">Player</div><div class="player-header-level" id="player-header-level">★ Level 1</div><div class="player-header-xp" id="player-header-xp">Loading XP…</div><div class="player-header-track" id="player-header-track" role="progressbar" aria-label="XP toward next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="player-header-fill" id="player-header-fill"></div></div></div></div>
+<div class="guest-header-copy" id="guest-header-copy"><a href="/gamehub/#browse-heading"><strong>Browse games</strong></a><br>Play free as a guest.</div>
+
+<div class="auth-area" aria-label="Player account">
+  <span id="auth-status" aria-live="polite"></span>
+  <button id="auth-open-btn" class="soon-btn account-secondary" type="button">Log In</button>
+  <button id="auth-create-btn" class="soon-btn account-primary" type="button">★ Sign Up Free</button>
+  <button id="logout-btn" class="soon-btn" type="button" style="display:none">Log Out</button>
+  <a href="retro-player-profile.html" class="soon-btn profile-link">★ My Profile</a>
+  <a href="projects.html" class="soon-btn profile-link" aria-label="Return to professional projects">← Projects</a>
+</div>
+      </header>
+
+      <p id="session-storage-notice" role="status" hidden style="margin:8px 14px;padding:12px;border:1px solid #ffed56;border-radius:9px;color:#fff1ba;background:#302147;font-size:15px"></p>
+      <section class="account-intro" id="account-intro" aria-labelledby="intro-title">
+        <div>
+          <h1 id="intro-title">Play free. Pick any game.</h1>
+          <p>Create a free Arcade ID to customize your avatar and earn XP in eligible games while signed in.</p>
+        </div>
+        <div class="account-intro-actions">
+          <button type="button" id="intro-signup-btn" class="hub-action primary">Create Free Account</button>
+          <button type="button" id="intro-login-btn" class="hub-action outline">Log In</button>
+        </div>
+      </section>
+
+      <section class="arcade-app-panel arcade-install-card" aria-label="Arcade app">
+        <button id="install-arcade" type="button" aria-controls="install-arcade-help" aria-expanded="false">Install Arcade App</button>
+        <div id="install-arcade-help" role="status" hidden></div>
+        <button id="arcade-update" type="button" hidden>Reload to update Arcade</button>
+      </section>
+      <section class="walkable-arcade-promo" aria-label="Walkable arcade room">
+        <div>
+          <span class="arcade-promo-kicker">✦ NEW: EXPLORE THE ARCADE FLOOR</span>
+          <h2>Step into the arcade.</h2>
+          <p>Explore the solo arcade floor and play from its cabinets using a keyboard or touchscreen.</p>
+        </div>
+        <div class="hub-arcade-actions">
+          <a href="arcade-floor.html" class="hub-action primary">🎮 Enter the Arcade Floor</a>
+          <a href="retro-leaderboards.html" class="hub-action secondary">🏆 View Leaderboards</a>
+        </div>
+      </section>
+      <section id="daily-spotlight" class="daily-spotlight" aria-labelledby="daily-spotlight-title" hidden>
+        <span class="daily-spotlight-icon" id="daily-spotlight-icon" aria-hidden="true"></span>
+        <div class="daily-spotlight-copy">
+          <span class="daily-spotlight-kicker">✦ GAME OF THE DAY</span>
+          <h2 id="daily-spotlight-title"></h2>
+          <p id="daily-spotlight-description"></p>
+          <p id="daily-spotlight-date"></p>
+        </div>
+        <a id="daily-spotlight-play" class="hub-action primary" target="_blank" rel="noopener noreferrer">Try today's pick ↗</a>
+      </section>
+      <div class="content">
+        <section class="browse-search" aria-labelledby="browse-heading">
+          <div class="browse-heading-row">
+            <div>
+              <p class="browse-kicker">✦ THE GAME LIBRARY</p>
+              <h2 id="browse-heading" tabindex="-1">Find your next game</h2>
+            </div>
+            <span class="browse-results" id="game-result-count" role="status" aria-live="polite"></span>
+          </div>
+          <p class="browse-help">Search by title or filter by genre and device. Select a game to open it in a new tab.</p>
+          <div class="search-field">
+            <label for="game-search">SEARCH GAMES</label>
+            <div class="search-input-row">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="game-search" type="search" placeholder="Find a game, e.g. Fallen Grid" autocomplete="off" spellcheck="false" aria-controls="gallery">
+              <button class="search-clear" id="game-search-clear" type="button" hidden aria-label="Clear game search">Clear</button>
+            </div>
+          </div>
+        </section>
+        <!-- Mobile: collapsible filters; desktop: open filter rail. -->
+        <aside class="left" aria-label="Browse filters">
+          <details class="panel filter-disclosure" id="filter-disclosure">
+            <summary class="filter-toggle">
+              <span>☷ <strong>Filter games</strong></span>
+              <span class="filter-toggle-right"><span id="active-filter-count">All genres &amp; devices</span><span aria-hidden="true" class="filter-chevron">⌄</span></span>
+            </summary>
+            <div class="filter-contents">
+              <div class="filter-control-row">
+                <span>CHOOSE TAGS</span>
+                <button id="clear-tag-filters" type="button" class="reset-filters" hidden>Clear filters</button>
+              </div>
+            <h2>Device</h2>
+            <div class="filters" id="f-platform">
+              <button
+                class="chip"
+                data-key="platform"
+                data-val="mobile"
+                aria-pressed="false"
+              >
+                <span class="dot"></span><span class="tag">Mobile</span>
+              </button>
+              <button
+                class="chip"
+                data-key="platform"
+                data-val="desktop"
+                aria-pressed="false"
+              >
+                <span class="dot"></span><span class="tag">Desktop</span>
+              </button>
+            </div>
+            <h2>Filter by genre</h2>
+            <div class="filters" id="f-genre">
+              <button class="chip" data-key="genre" data-val="word" aria-pressed="false"><span class="dot"></span><span class="tag">Word</span></button>
+              <button class="chip" data-key="genre" data-val="memory" aria-pressed="false"><span class="dot"></span><span class="tag">Memory</span></button>
+              <button class="chip" data-key="genre" data-val="reflex" aria-pressed="false"><span class="dot"></span><span class="tag">Reflex</span></button>
+              <button class="chip" data-key="genre" data-val="dice" aria-pressed="false"><span class="dot"></span><span class="tag">Dice</span></button>
+              <button class="chip" data-key="genre" data-val="classics" aria-pressed="false"><span class="dot"></span><span class="tag">Classics</span></button>
+              <button class="chip" data-key="genre" data-val="cards" aria-pressed="false"><span class="dot"></span><span class="tag">Cards</span></button>
+              <button class="chip" data-key="genre" data-val="board" aria-pressed="false"><span class="dot"></span><span class="tag">Board</span></button>
+              <button class="chip" data-key="genre" data-val="sports" aria-pressed="false"><span class="dot"></span><span class="tag">Sports</span></button>
+              <button class="chip" data-key="genre" data-val="chance" aria-pressed="false"><span class="dot"></span><span class="tag">Chance</span></button>
+              <button
+                class="chip"
+                data-key="genre"
+                data-val="puzzle"
+                aria-pressed="false"
+              >
+                <span class="dot"></span><span class="tag">Puzzle</span>
+              </button>
+              <button
+                class="chip"
+                data-key="genre"
+                data-val="arcade"
+                aria-pressed="false"
+              >
+                <span class="dot"></span><span class="tag">Arcade</span>
+              </button>
+              <button
+                class="chip"
+                data-key="genre"
+                data-val="sim"
+                aria-pressed="false"
+              >
+                <span class="dot"></span><span class="tag">Sim</span>
+              </button>
+              <button
+                class="chip"
+                data-key="genre"
+                data-val="pop-culture"
+                aria-pressed="false"
+              >
+                <span class="dot"></span><span class="tag">Pop Culture</span>
+              </button>
+              <button
+                class="chip"
+                data-key="genre"
+                data-val="text"
+                aria-pressed="false"
+              >
+                <span class="dot"></span><span class="tag">Text</span>
+              </button>
+              <button
+                class="chip"
+                data-key="genre"
+                data-val="clicker"
+                aria-pressed="false"
+              >
+                <span class="dot"></span><span class="tag">Clicker</span>
+              </button>
+            </div>
+            </div>
+          </details>
+        </aside>
+
+        <!-- Responsive gallery: search and tags filter the same cards. -->
+        <main class="right" id="game-results">
+          <div class="library-views" role="group" aria-label="Game library views">
+            <button type="button" data-library-view="all" aria-pressed="true">All games</button>
+            <button type="button" data-library-view="favorites" aria-pressed="false">★ Favorites</button>
+            <button type="button" data-library-view="recent" aria-pressed="false">Recently opened</button>
+            <button type="button" id="clear-recent-games" hidden>Clear recent games</button>
+            <button type="button" id="goal-filter" aria-pressed="false" aria-controls="gallery" hidden>Achievements</button>
+            <a id="trophy-link" href="retro-player-profile.html#trophy-room">Trophy Room ↗</a>
+          </div>
+          <p class="library-note" id="library-note" role="status" aria-live="polite">Favorites and recently opened games are saved in this browser.</p>
+          <p class="library-note" id="goal-note" hidden></p>
+          <div id="gallery" class="grid compact-game-grid" aria-label="Browse games"></div>
+          <div id="game-empty-state" class="game-empty-state" hidden>
+            <span aria-hidden="true">🕹️</span>
+            <h3>No games match those filters</h3>
+            <p>Try a different game name, or clear your filters to browse the full arcade.</p>
+            <button id="reset-game-browse" type="button">Show all games</button>
+          </div>
+        </main>
+      </div>
+    </div>
+
+      <div id="auth-modal" class="auth-modal" hidden role="dialog" aria-modal="true" aria-labelledby="auth-heading" aria-describedby="auth-summary">
+        <div class="auth-box">
+          <button id="auth-close-btn" class="auth-close" type="button" aria-label="Close login window">×</button>
+          <h2 id="auth-heading">Log In to Your Arcade ID</h2>
+          <p class="auth-summary" id="auth-summary">Sign in to access your avatar and player profile.</p>
+          <label for="auth-email">Email address</label>
+          <input id="auth-email" type="email" placeholder="you@example.com" inputmode="email" autocomplete="email" />
+          <label for="auth-password" id="auth-password-label">Password</label>
+          <input id="auth-password" type="password" placeholder="Password" autocomplete="current-password" />
+          <label class="auth-remember"><input id="remember-email" type="checkbox" checked /> Remember my email on this device</label>
+          <p class="auth-session-note">✓ Stay signed in is enabled by default on this device. Use Log Out to end your session.</p>
+          <div class="auth-actions">
+            <button id="login-btn" class="btn" type="button">Log In</button>
+            <button id="signup-btn" class="btn" type="button">Create Account</button>
+          </div>
+          <div class="auth-recovery-actions"><button id="forgot-password-btn" type="button">Forgot password?</button><button id="resend-confirm-btn" type="button">Resend confirmation email</button></div>
+          <div class="auth-social-divider">or continue with</div>
+          <div class="auth-social-actions"><button id="google-auth-btn" type="button" class="btn auth-social-btn">Google</button><button id="facebook-auth-btn" type="button" class="btn auth-social-btn">Facebook</button></div>
+          <p class="auth-social-note">Social sign-in requires provider setup. Existing players should link a provider to their account before using it to sign in.</p>
+          <p id="auth-message" role="status" aria-live="polite"></p>
+          <p class="auth-protection">Account authentication is provided by <a href="https://supabase.com/docs/guides/auth" target="_blank" rel="noopener noreferrer">Supabase Auth</a>. Player profile records have user-specific access rules. We never claim that any website is risk-free.</p>
+        </div>
+      </div>
+
+    <script src="retro-player-avatar.js?v=20261121-cheesehat-1"></script>
+    <script>
+
+const SUPABASE_URL = "https://dxemotgroklcjsbunspg.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR4ZW1vdGdyb2tsY2pzYnVuc3BnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczMjcyMjgsImV4cCI6MjA5MjkwMzIyOH0.3129v6Uc_XFv-XPfJv99jlQ9mYTuj492hM07TZdpnDo";
+
+const ARCADE_AUTH_KEY="sb-dxemotgroklcjsbunspg-auth-token";
+let supabaseClient;
+function reportSessionStorage(user){
+ const notice=document.getElementById("session-storage-notice");if(!notice)return;
+ let available=true,stored=false;
+ try{const probe=ARCADE_AUTH_KEY+"-probe";localStorage.setItem(probe,"1");available=localStorage.getItem(probe)==="1";localStorage.removeItem(probe);stored=!!localStorage.getItem(ARCADE_AUTH_KEY)}catch(_){available=false}
+ notice.hidden=available&&(!user||stored);
+ if(!notice.hidden)notice.textContent=available?"Your login is active, but the browser has not saved the session. Try opening the arcade in your regular browser.":"Browser storage is unavailable. Sign-in may not survive a reload. Use a regular browser with site storage enabled.";
+}
+
+      const GAMES = window.RetroGameCatalog;
+      const playLink = game => location.pathname.startsWith('/gamehub/') ? game.publicHref : game.href;
+
+      // Daily discovery uses a fixed UTC rotation and the existing mobile-ready catalog.
+      let spotlightTimer;
+      function refreshSpotlight(){
+        clearTimeout(spotlightTimer);
+        const panel=document.getElementById("daily-spotlight");
+        const now=Date.now(),pick=window.RetroDailySpotlight?.pick(GAMES,now);
+        if(!pick){panel.hidden=true;return;}
+        if(panel.dataset.day!==pick.date){
+          panel.dataset.day=pick.date;
+          document.getElementById("daily-spotlight-icon").textContent=pick.game.icon;
+          document.getElementById("daily-spotlight-title").textContent=pick.game.title;
+          document.getElementById("daily-spotlight-description").textContent=pick.game.desc;
+          document.getElementById("daily-spotlight-date").textContent="Daily pick • "+pick.date+" UTC • New pick at 00:00 UTC";
+          const link=document.getElementById("daily-spotlight-play");
+          link.href=playLink(pick.game);
+          link.dataset.gameId=pick.game.id;
+          link.setAttribute("aria-label","Try today's pick: "+pick.game.title);
+        }
+        panel.hidden=false;
+        spotlightTimer=setTimeout(refreshSpotlight,Math.max(1000,pick.nextAt-now+100));
+      }
+      refreshSpotlight();
+      window.addEventListener("pageshow",refreshSpotlight);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshSpotlight();});
+
+      // --- Modern library browse: live title search + combinable tag filters. ---
+      const state = { filters: { platform: new Set(), genre: new Set() }, query: "", view:"all", goals:false };
+      const library=window.RetroPersonalLibrary?.createLibrary(GAMES.map(g=>g.id));
+      document.getElementById("daily-spotlight-play").addEventListener("click",event=>{
+        // Record the game actually displayed and linked, even if UTC midnight
+        // passes before the scheduled refresh fires in a backgrounded tab.
+        library?.opened(event.currentTarget.dataset.gameId);
+      });
+      const librarySnapshot=()=>library?.snapshot()||{favorites:[],recent:[],persistent:false};
+      const $ = (q, el = document) => el.querySelector(q);
+      const $$ = (q, el = document) => Array.from(el.querySelectorAll(q));
+      const normalizeSearch = text => String(text || "").normalize("NFKD").toLocaleLowerCase().trim();
+
+      // Count public, game-specific goals only. A shared or secret crest
+      // should neither inflate a tile nor reveal a hidden challenge.
+      const gameGoals=new Map();
+      let earnedGoals=null;
+      if(window.arcadeCatalog && window.arcadeEvidence){
+        const catalog=window.arcadeCatalog(GAMES.map(g=>[g.title,g.id]));
+        const {rules}=window.arcadeEvidence([],[],[]);
+        const mastery={'acorn-complete':'acorn-ascent','cheese-ten-levels':'cut-the-cheese'};
+        for(const badge of catalog){
+          if(!rules.has(badge.id)||badge.id.startsWith('secret-'))continue;
+          const id=mastery[badge.id]||badge.id.match(/^(?:debut|return|trial|best)-(.+)$/)?.[1];
+          if(!id)continue;
+          if(!gameGoals.has(id))gameGoals.set(id,{keys:[],kinds:new Set()});
+          const {keys,kinds}=gameGoals.get(id);
+          keys.push(badge.id);
+          if(mastery[badge.id])kinds.add('mastery');
+          else if(/^(trial|best)-/.test(badge.id))kinds.add('verified skill');
+          else kinds.add(rules.get(badge.id).participation?'Participation':'Qualifying play');
+        }
+        $("#goal-filter").hidden=false;
+      }
+      function goalLabel(id){
+        const {keys,kinds}=gameGoals.get(id);
+        const count=earnedGoals ? keys.filter(key=>earnedGoals.has(key)).length+' / '+keys.length : keys.length;
+        return '<span aria-hidden="true">🏆</span> '+count+' achievements<small>'+[...kinds].join(' + ')+'</small>';
+      }
+      function showProgress(earned,player){
+        earnedGoals=earned;
+        const note=$("#goal-note");
+        note.hidden=!gameGoals.size;
+        note.textContent=(earned?'Showing earned / supported goals. ':player?'Showing supported goals. ':'Sign in to earn achievements. Guest play does not save achievement progress. ')+
+          'Participation counts qualifying sessions. Verified skill requires a confirmed result.';
+        for(const label of $$(".game-goals"))label.innerHTML=goalLabel(label.dataset.game);
+      }
+      showProgress(null,null);
+      // A restored history entry must wait for a fresh session before showing progress.
+      window.addEventListener("pagehide",event=>{
+        if(event.persisted){
+          ++headerProfileRequest;
+          showProgress(null,null);
+        }
+      });
+      function passFilters(game) {
+        if(state.goals && !gameGoals.has(game.id))return false;
+        const { platform, genre } = state.filters;
+        if (state.query && !normalizeSearch(game.title).includes(state.query)) return false;
+        if (platform.size && !game.platform.some(p => platform.has(p))) return false;
+        if (genre.size && !game.genre.some(g => genre.has(g))) return false;
+        return true;
+      }
+
+      function updateBrowseControls(count) {
+        $("#goal-filter").setAttribute("aria-pressed",String(state.goals));
+        const num = $("#game-result-count");
+        num.textContent = count + " of " + GAMES.length + " games";
+        const active = state.filters.platform.size + state.filters.genre.size;
+        $("#active-filter-count").textContent = active ? active + (active === 1 ? " tag selected" : " tags selected") : "All genres & devices";
+        $("#clear-tag-filters").hidden = active === 0;
+        $("#game-search-clear").hidden = !$("#game-search").value;
+        $("#game-empty-state").hidden = count !== 0;
+      }
+
+      function renderGallery() {
+        const wrap = $("#gallery");
+        wrap.innerHTML = "";
+        const saved=librarySnapshot();
+        const eligible=state.view==="all"?GAMES: (state.view==="favorites"?saved.favorites:saved.recent).map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
+        const visibleGames = eligible.filter(passFilters);
+        $("#library-note").textContent=saved.persistent?"Favorites and recently opened games are saved in this browser.":"Browser storage unavailable. Preferences may not survive reload.";
+        $("#clear-recent-games").hidden=state.view!=="recent"||saved.recent.length===0;
+        $$("[data-library-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.libraryView===state.view)));
+        $("#game-empty-state h3").textContent=state.view==="all"||eligible.length?"No games match those filters":state.view==="favorites"?"No favorite games yet":"No recently opened games yet";
+        $("#game-empty-state p").textContent=state.view==="favorites"&&!eligible.length?"Add a favorite using the star button on any game.":state.view==="recent"&&!eligible.length?"Open a game from the library to see it here.":"Try a different game name, or clear your filters to browse the full arcade.";
+        visibleGames.forEach((g) => {
+          wrap.insertAdjacentHTML("beforeend", `
+            <article class="card game-tile" id="${g.id}">
+              <a class="game-tile-link" href="${playLink(g)}" target="_blank" rel="noopener noreferrer" aria-label="Play ${g.title}" ${gameGoals.has(g.id)?'aria-describedby="goals-'+g.id+'"':''}>
+                <span class="game-tile-icon" aria-hidden="true">${g.icon}</span>
+                <h3>${g.title}</h3>
+                <span class="game-tile-category">${g.genre[0]}</span>
+                <p class="game-tile-description">${g.desc}</p>
+                <span class="game-tile-play" aria-hidden="true">PLAY ↗</span>
+              </a>
+              ${gameGoals.has(g.id)?'<div class="game-goals" id="goals-'+g.id+'" data-game="'+g.id+'">'+goalLabel(g.id)+'</div>':''}
+              <button type="button" class="game-favorite" data-favorite-id="${g.id}" aria-label="${saved.favorites.includes(g.id)?"Remove":"Add"} ${g.title} ${saved.favorites.includes(g.id)?"from":"to"} favorites" aria-pressed="${saved.favorites.includes(g.id)}">${saved.favorites.includes(g.id)?"★ Favorited":"☆ Favorite"}</button>
+            </article>
+          `);
+        });
+        updateBrowseControls(visibleGames.length);
+      }
+
+      function bindFilters() {
+        $("#goal-filter").onclick=()=>{state.goals=!state.goals;renderGallery();};
+        $$("[data-library-view]").forEach(btn=>btn.addEventListener("click",()=>{
+          state.view=btn.dataset.libraryView;
+          renderGallery();
+        }));
+        $("#clear-recent-games").addEventListener("click",()=>{library?.clearRecent();renderGallery();$('[data-library-view="recent"]').focus();});
+        $("#gallery").addEventListener("click",event=>{
+          const favorite=event.target.closest("[data-favorite-id]");
+          if(favorite){
+            const id=favorite.dataset.favoriteId;
+            library?.toggle(id);renderGallery();
+            const next=$$("[data-favorite-id]").find(b=>b.dataset.favoriteId===id);
+            (next||$('[data-library-view="favorites"]')).focus();
+            return;
+          }
+          const link=event.target.closest(".game-tile-link");
+          if(link)library?.opened(link.closest(".game-tile")?.id);
+        });
+        window.addEventListener("storage",event=>{if(event.key===window.RetroPersonalLibrary?.key||event.key===null){library?.read();renderGallery();}});
+        window.addEventListener("pageshow",event=>{if(event.persisted){library?.read();renderGallery();}});
+        const drawer = $("#filter-disclosure");
+        const desktop = window.matchMedia("(min-width: 901px)");
+        // Filter rail is always visible at desktop width; on phones it is
+        // collapsed to a single, accessible disclosure.
+        drawer.open = desktop.matches;
+        const syncDrawer = event => {
+          if (event.matches) drawer.open = true;
+          else drawer.open = false;
+        };
+        if (desktop.addEventListener) desktop.addEventListener("change",syncDrawer);
+        else desktop.addListener(syncDrawer);
+        $$(".chip").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.key, val = btn.dataset.val;
+            const on = btn.getAttribute("aria-pressed") === "true";
+            btn.setAttribute("aria-pressed", String(!on));
+            const set = state.filters[key];
+            if(on) set.delete(val);
+            else set.add(val);
+            renderGallery();
+          });
+        });
+        const clearTags = () => {
+          state.filters.platform.clear();
+          state.filters.genre.clear();
+          $$(".chip").forEach(btn => btn.setAttribute("aria-pressed","false"));
+        };
+        $("#clear-tag-filters").addEventListener("click",() => {clearTags();renderGallery();});
+        const search = $("#game-search");
+        search.addEventListener("input",() => {
+          state.query = normalizeSearch(search.value);
+          renderGallery();
+        });
+        $("#game-search-clear").addEventListener("click",() => {
+          search.value = "";
+          state.query = "";
+          search.focus();
+          renderGallery();
+        });
+        $("#reset-game-browse").addEventListener("click",() => {
+          state.view="all";state.goals=false;
+          clearTags();
+          search.value = "";
+          state.query = "";
+          renderGallery();
+          search.focus();
+        });
+      }
+
+// Account entry points and Supabase Auth.
+const authModal = document.getElementById("auth-modal");
+const authOpenBtn = document.getElementById("auth-open-btn");
+const authCreateBtn = document.getElementById("auth-create-btn");
+const authCloseBtn = document.getElementById("auth-close-btn");
+const loginBtn = document.getElementById("login-btn");
+const signupBtn = document.getElementById("signup-btn");
+const logoutBtn = document.getElementById("logout-btn");
+const authStatus = document.getElementById("auth-status");
+const authMessage = document.getElementById("auth-message");
+const authEmail = document.getElementById("auth-email");
+const authPassword = document.getElementById("auth-password");
+const rememberEmail = document.getElementById("remember-email");
+const REMEMBER_EMAIL_KEY = "retroHubRememberedEmail";
+// Stable HTTPS callback URLs matching our live static pages.
+const AUTH_HUB_URL = "https://michellew.io/retro-game-hub.html";
+const AUTH_PROFILE_URL = "https://michellew.io/retro-player-profile.html";
+const OAUTH_GAME_RETURN_KEY = "retroHubOAuthReturnToGame";
+try { const savedEmail=localStorage.getItem(REMEMBER_EMAIL_KEY); if(savedEmail)authEmail.value=savedEmail; rememberEmail.checked=!!savedEmail; } catch(_) { rememberEmail.checked=false; }
+function storeRememberedEmail(){try{if(rememberEmail.checked)localStorage.setItem(REMEMBER_EMAIL_KEY,authEmail.value.trim());else localStorage.removeItem(REMEMBER_EMAIL_KEY);}catch(_){}}
+rememberEmail.addEventListener("change",storeRememberedEmail);
+const authHeading = document.getElementById("auth-heading");
+const authSummary = document.getElementById("auth-summary");
+const accountIntro = document.getElementById("account-intro");
+const entryParams = new URLSearchParams(window.location.search);
+const requestedAccountMode = entryParams.get("auth");
+const requestedGameReturn = entryParams.get("return_to");
+// Never allow a redirect to an external URL or a path unrelated to the arcade.
+function validGameReturn() {
+  if (!requestedGameReturn || !requestedGameReturn.startsWith("/") || requestedGameReturn.startsWith("//") || requestedGameReturn.includes("\\\\")) return null;
+  try {
+    const dest = new URL(requestedGameReturn, window.location.origin);
+    if (dest.origin !== window.location.origin || dest.username || dest.password || dest.hash) return null;
+    return GAMES.some(game => game.publicHref === dest.pathname || new URL(game.href, window.location.origin).pathname === dest.pathname) ? dest.pathname + dest.search : null;
+  } catch (_error) { return null; }
+}
+const returnGameAfterLogin = validGameReturn();
+// The provider round-trip uses an exact allowlisted URL; preserve a validated
+// game return separately, rather than embedding arbitrary query strings.
+function resumeAfterSocialLogin(signedInUser) {
+  if (!signedInUser) return;
+  let saved = null;
+  try {
+    saved = sessionStorage.getItem(OAUTH_GAME_RETURN_KEY);
+    sessionStorage.removeItem(OAUTH_GAME_RETURN_KEY);
+  } catch (_error) { return; }
+  if (!saved || !saved.startsWith("/") || saved.startsWith("//") || saved.includes("\\")) return;
+  try {
+    const target = new URL(saved, window.location.origin);
+    if (target.origin !== window.location.origin || target.hash || target.username || target.password) return;
+    if (GAMES.some(game => game.publicHref === target.pathname || new URL(game.href, window.location.origin).pathname === target.pathname)) {
+      window.location.replace(target.pathname + target.search);
+    }
+  } catch (_error) { /* Never redirect offsite on sign-in. */ }
+}
+let currentPlayer = null;
+let authMode = "login";
+let lastAuthTrigger = null;
+
+function setAuthMessage(message) {
+  authMessage.textContent = message || "";
+}
+function openAuthModal(mode = "login") {
+  if (!supabaseClient) return;
+  const isSignup = mode === "signup";
+  authMode = isSignup ? "signup" : "login";
+  authModal.dataset.mode = "normal";
+  document.getElementById("auth-password-label").textContent = "Password";
+  loginBtn.textContent = "Log In";
+  authPassword.minLength = 0;
+  lastAuthTrigger = document.activeElement;
+  authHeading.textContent = isSignup ? "Create Your Free Arcade ID" : "Log In to Your Arcade ID";
+  authSummary.textContent = isSignup
+    ? "Pick an avatar and earn account XP in eligible games while signed in."
+    : "Welcome back! Sign in to your avatar and player profile.";
+  loginBtn.classList.toggle("is-primary", !isSignup);
+  signupBtn.classList.toggle("is-primary", isSignup);
+  authPassword.autocomplete = isSignup ? "new-password" : "current-password";
+  authModal.hidden = false;
+  setAuthMessage("");
+  authEmail.focus();
+}
+function closeAuthModal() {
+  authModal.hidden = true;
+  authMode = "login";
+  authModal.dataset.mode = "normal";
+  authPassword.value = "";
+  if (lastAuthTrigger && typeof lastAuthTrigger.focus === "function" && lastAuthTrigger.isConnected) {
+    lastAuthTrigger.focus();
+  }
+}
+
+function showRecoveryForm() {
+  // Supabase grants a temporary recovery session when the email link is valid.
+  // Only that authenticated session may call updateUser to set the password.
+  authMode = "recovery";
+  lastAuthTrigger = null;
+  authModal.dataset.mode = "recovery";
+  authHeading.textContent = "Set a New Password";
+  authSummary.textContent = "Your recovery link was accepted. Choose a new password (at least 8 characters).";
+  document.getElementById("auth-password-label").textContent = "New password";
+  authPassword.autocomplete = "new-password";
+  authPassword.minLength = 8;
+  authPassword.value = "";
+  loginBtn.textContent = "Save New Password";
+  loginBtn.classList.add("is-primary");
+  authModal.hidden = false;
+  setAuthMessage("");
+  authPassword.focus();
+}
+let headerProfileRequest=0;
+async function refreshPlayerHeader(player){
+ const request=++headerProfileRequest;
+ showProgress(null,player);
+ const card=document.getElementById("player-header-card"),guest=document.getElementById("guest-header-copy");
+ card.hidden=!player;guest.hidden=!!player;
+ if(!player)return;
+ const name=document.getElementById("player-header-name"),avatar=document.getElementById("player-header-avatar");
+ const xpText=document.getElementById("player-header-xp"),fill=document.getElementById("player-header-fill"),track=document.getElementById("player-header-track");
+ name.textContent=player.email?.split("@")[0]||"Player";avatar.textContent="🎮";
+ document.getElementById("player-header-level").textContent="★ Level —";
+ xpText.textContent="Loading XP…";fill.style.width="0%";track.setAttribute("aria-valuenow","0");
+ const fetchPlayerData=async()=>{
+  const {readAccountXP}=await import("./retro-xp-ledger.js?v=2");
+  return Promise.all([
+  supabaseClient.from("profiles").select("username,avatar_key").eq("id",player.id).maybeSingle(),
+  readAccountXP(supabaseClient,player.id,()=>request===headerProfileRequest,true),
+   supabaseClient.from("equipped_cosmetics").select("cosmetic_id,slot").eq("user_id",player.id),
+  supabaseClient.from("player_inventory").select("cosmetic_id").eq("user_id",player.id)
+  ]);
+ };
+ try{
+  let [profile,xp,equipped,inventory]=await fetchPlayerData();
+  if(request!==headerProfileRequest)return;
+  // A cached or expired browser session can affect both table reads. Refresh once.
+  if(profile.error&&xp.error&&[401,403].includes(Number(profile.status||xp.status))){
+   const refreshed=await supabaseClient.auth.getSession();
+   if(!refreshed.error){[profile,xp,equipped,inventory]=await fetchPlayerData();}
+  }
+  if(request!==headerProfileRequest)return;
+  if(profile.error)console.warn("Player profile request:",profile.error.code,profile.error.message);
+  const p=profile.error?{}:(profile.data||{});
+  name.textContent=p.username||player.email?.split("@")[0]||"Player";
+  if(p.avatar_key&&window.RetroHubAvatars){
+   try{
+    const owned=new Set((inventory?.data||[]).map(item=>item.cosmetic_id));
+    const gear={};
+    for(const item of equipped?.data||[]){
+      if(owned.has(item.cosmetic_id)&&window.RetroGearWearables?.get(item.cosmetic_id)?.kind===item.slot)
+        gear[item.slot]=item.cosmetic_id;
+    }
+    avatar.innerHTML=window.RetroHubAvatars.render(p.avatar_key,{
+      gearWearables:gear,
+      equippedShirt:!equipped.error&&(equipped.data||[]).some(x=>x.slot==="shirt"&&x.cosmetic_id==="shirt-acorn-ascent"),
+      equippedHat:!equipped.error&&(equipped.data||[]).some(x=>x.slot==="hat"&&x.cosmetic_id==="hat-cheese-wedge")
+    });}
+   catch(avatarError){console.warn("Avatar display failed:",avatarError);avatar.textContent="🎮";}
+  }
+  if(xp.error)throw xp.error;
+  if(gameGoals.size){
+    // Badge loading must not delay the header or make XP unavailable.
+    void (async()=>{
+      try{
+        const badges=await supabaseClient.from("earned_badges").select("badge_id,earned_at").eq("user_id",player.id);
+        if(request!==headerProfileRequest||badges.error||!Array.isArray(badges.data))return;
+        showProgress(window.arcadeEvidence(badges.data,[],xp.data).earned,player);
+      }catch{ /* Keep supported totals when account evidence is unavailable. */ }
+    })();
+  }
+  const total=(xp.data||[]).reduce((n,row)=>n+Number(row.amount||0),0);
+  const level=Math.floor(Math.sqrt(total/50))+1;
+  const start=50*(level-1)*(level-1),next=50*level*level;
+  const percent=Math.max(0,Math.min(100,100*(total-start)/(next-start)));
+  document.getElementById("player-header-level").textContent="★ Level "+level;
+  xpText.textContent=total.toLocaleString()+" total XP · "+(total-start)+" / "+(next-start)+" to next level";
+  fill.style.width=percent+"%";track.setAttribute("aria-valuenow",String(Math.round(percent)));
+ }catch(error){
+  if(request!==headerProfileRequest)return;
+  const code=String(error?.code||error?.status||"network").slice(0,24);
+  xpText.textContent="XP unavailable ("+code+")";
+  console.warn("Player XP request failed:",code,error?.message||error);
+ }
+}
+
+function updateAuthUI(user) {
+  currentPlayer = user || null;
+  refreshPlayerHeader(currentPlayer);
+  if (currentPlayer) {
+    authStatus.textContent = "Player signed in";
+    authOpenBtn.style.display = "none";
+    authCreateBtn.style.display = "none";
+    logoutBtn.style.display = "inline-flex";
+    accountIntro.hidden = true;
+  } else {
+    authStatus.textContent = "";
+    authOpenBtn.style.display = "inline-flex";
+    authCreateBtn.style.display = "inline-flex";
+    logoutBtn.style.display = "none";
+    accountIntro.hidden = false;
+  }
+}
+
+authOpenBtn.addEventListener("click", () => openAuthModal("login"));
+authCreateBtn.addEventListener("click", () => openAuthModal("signup"));
+document.getElementById("intro-signup-btn").addEventListener("click", () => openAuthModal("signup"));
+document.getElementById("intro-login-btn").addEventListener("click", () => openAuthModal("login"));
+authCloseBtn.addEventListener("click", closeAuthModal);
+authModal.addEventListener("click", event => { if (event.target === authModal) closeAuthModal(); });
+document.addEventListener("keydown", event => {
+  if (authModal.hidden) return;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closeAuthModal();
+  }
+  if (event.key === "Enter" && (event.target === authEmail || event.target === authPassword)) {
+    event.preventDefault();
+    if (authMode === "signup") signupBtn.click(); else loginBtn.click();
+  }
+  if (event.key === "Tab") {
+    const focusable = [...authModal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled])')].filter(el => el.offsetParent !== null);
+    if (!focusable.length) return;
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+});
+
+loginBtn.addEventListener("click", async () => {
+  if (authMode === "recovery") {
+    if (authPassword.value.length < 8) { setAuthMessage("Use a password with at least 8 characters."); return; }
+    loginBtn.disabled = true;
+    setAuthMessage("Updating password…");
+    try {
+      const { data, error } = await supabaseClient.auth.updateUser({ password: authPassword.value });
+      if (error) throw error;
+      closeAuthModal();
+      updateAuthUI(data?.user || currentPlayer);
+      authStatus.textContent = "Password updated successfully.";
+    } catch (error) {
+      setAuthMessage(error.message || "Could not update your password. Request a new reset link.");
+    } finally { loginBtn.disabled = false; }
+    return;
+  }
+  if (!authEmail.value.trim() || !authPassword.value) { setAuthMessage("Enter your email and password."); return; }
+  loginBtn.disabled = true; signupBtn.disabled = true;
+  setAuthMessage("Logging in...");
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: authEmail.value.trim(),
+      password: authPassword.value
+    });
+    if (error) throw error;
+    storeRememberedEmail();
+    const restored=await supabaseClient.auth.getSession();
+    if(restored.error||!restored.data?.session?.user){setAuthMessage("Sign-in succeeded, but session restoration failed. Please try your regular browser.");reportSessionStorage(data.user);return;}
+    window.portfolioAnalytics?.("login", {method:"email"});
+    updateAuthUI(restored.data.session.user);
+    reportSessionStorage(restored.data.session.user);
+    closeAuthModal();
+    if (returnGameAfterLogin) {
+      window.location.assign(returnGameAfterLogin);
+      return;
+    }
+  } catch (error) {
+    setAuthMessage(error.message || "Couldn't sign in. Please try again.");
+  } finally { loginBtn.disabled = false; signupBtn.disabled = false; }
+});
+signupBtn.addEventListener("click", async () => {
+  if (!authEmail.value.trim() || !authPassword.value) { setAuthMessage("Enter your email and a password."); return; }
+  signupBtn.disabled = true; loginBtn.disabled = true;
+  setAuthMessage("Creating account...");
+  try {
+    const {data,error} = await supabaseClient.auth.signUp({
+      email: authEmail.value.trim(),
+      password: authPassword.value,
+      options: { emailRedirectTo: AUTH_PROFILE_URL }
+    });
+    if (error) throw error;
+    storeRememberedEmail();
+    if (data.session?.user) {
+      window.portfolioAnalytics?.("sign_up", {method:"email"});
+      updateAuthUI(data.session.user);
+      window.location.href = "retro-player-profile.html";
+      return;
+    }
+    setAuthMessage("Check your email for a confirmation link. After confirming, log in and open My Profile to choose your character.");
+    updateAuthUI(null);
+  } catch (error) {
+    setAuthMessage(error.message || "Couldn't create the account. Please try again.");
+  } finally { signupBtn.disabled = false; loginBtn.disabled = false; }
+});
+async function requestAccountEmail(action) {
+  const email = authEmail.value.trim();
+  if (!email || !authEmail.checkValidity()) {
+    setAuthMessage("Enter a valid email address above first.");
+    authEmail.focus();
+    return;
+  }
+  const button = document.getElementById(action === "reset" ? "forgot-password-btn" : "resend-confirm-btn");
+  button.disabled = true;
+  setAuthMessage("Requesting an email…");
+  try {
+    let error;
+    if (action === "reset") {
+      ({ error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: AUTH_HUB_URL }));
+    } else {
+      ({ error } = await supabaseClient.auth.resend({
+        type: "signup", email, options: { emailRedirectTo: AUTH_PROFILE_URL }
+      }));
+    }
+    if (error) throw error;
+    setAuthMessage("If this email address is eligible, instructions have been sent. Check your inbox and spam folder.");
+  } catch (error) {
+    setAuthMessage("Email request could not be completed: " + (error.message || "Please try again later."));
+  } finally { button.disabled = false; }
+}
+document.getElementById("forgot-password-btn").addEventListener("click", () => requestAccountEmail("reset"));
+document.getElementById("resend-confirm-btn").addEventListener("click", () => requestAccountEmail("confirm"));
+async function startSocialLogin(provider){
+ const btn=document.getElementById(provider+"-auth-btn");btn.disabled=true;
+ setAuthMessage("Connecting to "+(provider==="google"?"Google":"Facebook")+"…");
+ try{
+  storeRememberedEmail();
+  try {
+    if (returnGameAfterLogin) sessionStorage.setItem(OAUTH_GAME_RETURN_KEY, returnGameAfterLogin);
+    else sessionStorage.removeItem(OAUTH_GAME_RETURN_KEY);
+  } catch (_error) { /* OAuth itself does not depend on browser storage. */ }
+  const {error}=await supabaseClient.auth.signInWithOAuth({
+    provider,
+    options:{redirectTo: AUTH_HUB_URL}
+  });
+  if(error)throw error;
+ }catch(error){
+  try { sessionStorage.removeItem(OAUTH_GAME_RETURN_KEY); } catch (_error) {}
+  setAuthMessage("Social sign-in could not start: "+(error.message||"Please try again.")+" You can still use email and password.");
+  btn.disabled=false;
+ }
+}
+document.getElementById("google-auth-btn").addEventListener("click",()=>startSocialLogin("google"));
+document.getElementById("facebook-auth-btn").addEventListener("click",()=>startSocialLogin("facebook"));
+logoutBtn.addEventListener("click", async () => {
+  logoutBtn.disabled = true;
+  const {error} = await supabaseClient.auth.signOut();
+  if (error) { alert("Could not sign out. Please try again."); }
+  else updateAuthUI(null);
+  logoutBtn.disabled = false;
+});
+
+// Browse and launch games even while account services are loading.
+renderGallery();
+bindFilters();
+
+const accountEntries = [authOpenBtn, authCreateBtn, document.getElementById("intro-signup-btn"), document.getElementById("intro-login-btn")];
+accountEntries.forEach(button => { button.disabled = true; });
+
+hubSdkReady.then(sdk => {
+  if (!sdk?.createClient) throw new Error("Account SDK unavailable");
+  supabaseClient = sdk.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:ARCADE_AUTH_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  // Defer auth callback work until the SDK releases its auth lock.
+  let authRevision=0;
+  function applyRestoredSession(user){updateAuthUI(user);reportSessionStorage(user);if(user)resumeAfterSocialLogin(user);}
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+   const revision=++authRevision;
+   setTimeout(()=>{
+     if(revision!==authRevision)return;
+     const user=session?.user||null;
+     if(event==="PASSWORD_RECOVERY"){updateAuthUI(user);reportSessionStorage(user);try{sessionStorage.removeItem(OAUTH_GAME_RETURN_KEY)}catch(_){}showRecoveryForm();return}
+     if(event==="INITIAL_SESSION"&&!user&&currentPlayer)return;
+     applyRestoredSession(user);
+   },0);
+  });
+  const initialAuthRevision=authRevision;
+  supabaseClient.auth.getSession().then(({data,error})=>{
+   if(error){reportSessionStorage(currentPlayer);console.warn("Session restoration:",error.code||error.message);return}
+   const user=data?.session?.user||null;
+   if(initialAuthRevision===authRevision)applyRestoredSession(user);
+   if(!user&&!currentPlayer&&(requestedAccountMode==="login"||requestedAccountMode==="signup"))openAuthModal(requestedAccountMode);
+  }).catch(error=>{reportSessionStorage(currentPlayer);console.warn("Session restoration unavailable:",error?.message)});
+  window.addEventListener("pageshow",event=>{if(!event.persisted)return;const revision=authRevision;supabaseClient.auth.getSession().then(({data,error})=>{if(!error&&revision===authRevision)applyRestoredSession(data?.session?.user||null)}).catch(()=>{})});
+  accountEntries.forEach(button => { button.disabled = false; });
+}).catch(() => {
+  supabaseClient = undefined;
+  const notice = document.getElementById("session-storage-notice");
+  notice.textContent = "Account services are temporarily unavailable. You can still play as a guest.";
+  notice.hidden = false;
+});
+    </script>
+
+    <!-- Responsive ad below gameplay; never overlays game controls. -->
+    <section aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:980px;margin:32px auto 24px;padding:14px 12px 20px;text-align:center;clear:both;flex-shrink:0;min-height:110px;border-top:1px solid rgba(128,128,128,.35);">
+      <p style="font:12px/1.5 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:0 0 12px;">Advertisement</p>
+      <ins class="adsbygoogle retro-compact-ad-unit" style="display:block" data-ad-client="ca-pub-9258275639543826" data-ad-slot="4366267404"></ins>
+    </section>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+  </body>
+</html>

@@ -23,7 +23,7 @@ let points = 0;
 let doubleTakes = 0;
 let uninterestedPassers = 0;
 let gameWon = false;
-const gameUrl = window.location.href;
+const gameUrl = new URL('/gamehub/lemon-pound-cake/', location.origin).href;
 
 let upgrades = {
   cake: 0,
