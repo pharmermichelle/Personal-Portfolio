@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="/minigame/hockey-gear-rush/index.html">
+  <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/arcade-app/favicon-mascot-v3.png">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#9d1230">
+  <title>Hockey Gear Rush — Retro Games Hub</title>
+  <meta name="description" content="Get ready for faceoff! Find hockey gear, beat the clock, tidy the locker room, and collect stars in this free mobile-friendly arcade game.">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Hockey Gear Rush | Retro Games Hub">
+  <meta property="og:description" content="Race through the locker room, find your hockey gear, collect stars, and make it to the rink.">
+
+  <meta property="og:image" content="https://michellew.io/images/portfolio-icon.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="gear-rush.css?v=20261123-clear-art1">
+  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="hockey-gear-rush" data-layout="scroll" defer></script>
+  <script src="../../retro-rewards.js?v=gh189-2" defer></script>
+  <script src="../../retro-level-xp.js?v=gh189-2" data-game-id="hockey-gear-rush" defer></script>
+  <script src="gear-rush.js?v=20261203-art-recovery" defer></script>
+  <!-- Keep collapsible Google anchor ads at the bottom, never over the rink/header. -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" data-overlays="collapsed-bottom" crossorigin="anonymous"></script>
+  <script defer src="/portfolio-analytics.js"></script>
+<link rel="canonical" href="https://michellew.io/gamehub/hockey-gear-rush/">
+<meta property="og:url" content="https://michellew.io/gamehub/hockey-gear-rush/">
+<meta name="twitter:url" content="https://michellew.io/gamehub/hockey-gear-rush/">
+<meta name="twitter:title" content="Hockey Gear Rush">
+<meta name="twitter:description" content="Dig through a chaotic bedroom pile to find hockey gear before practice starts. Beat the clock or clean the room.">
+<meta name="twitter:image" content="https://michellew.io/images/portfolio-icon.png">
+</head>
+<body>
+<main id="game-root" class="arcade-shell">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">★ RETRO ARCADE / LOCKER ROOM CHALLENGE</p>
+      <h1>Hockey Gear Rush</h1>
+      <p class="subtitle">Find your gear. Beat the buzzer. Get to the rink.</p>
+    </div>
+    <div class="mast-emblem" aria-hidden="true">🏒</div>
+  </header>
+
+  <section class="scoreboard" aria-label="Current round statistics" data-arcade-gameplay="">
+    <div class="scorebox"><span>Room</span><strong id="level-value">1 / 15</strong></div>
+    <div class="scorebox is-clock"><span id="clock-label">Clock</span><strong id="clock-value">0:00</strong></div>
+    <div class="scorebox is-progress"><span>Found</span><strong id="found-value">0 / 0</strong></div>
+    <div class="scorebox"><span>Best Time</span><strong id="best-value">—</strong></div>
+  </section>
+
+  <div class="game-grid" data-arcade-gameplay="">
+    <section class="play-column" aria-label="Hockey gear search game">
+      <div class="card board-card">
+        <div class="board-topline">
+          <span id="counter-note">Ready when you are</span>
+          <strong id="best-stars" aria-label="Best stars for this room">☆☆☆</strong>
+        </div>
+        <div id="pile-area" class="playfield" role="group" aria-label="Find and collect hockey equipment in the locker room">
+          <span class="board-sticker" aria-hidden="true">LOCKER ROOM / HOME ICE</span>
+          <div id="pieces-layer" class="pieces-layer" aria-label="Gear and objects"></div>
+          <div id="overlay" class="overlay">
+            <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlay-heading" aria-describedby="overlay-text">
+              <p id="overlay-kicker" class="overlay-kicker">Room 1 • Beat the Clock</p>
+              <h2 id="overlay-heading">Ready for Faceoff?</h2>
+              <p id="overlay-text">Find the hockey equipment to complete your checklist.</p>
+              <div class="overlay-actions">
+                <button id="overlay-primary" class="btn btn--primary" type="button">▶ Start Round</button>
+                <button id="overlay-secondary" class="btn btn--quiet" type="button" hidden>↻ Replay Room</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="board-controls" aria-label="Game controls">
+          <button id="pause-button" class="btn" type="button" disabled>Ⅱ Pause</button>
+          <button id="restart-button" class="btn" type="button" disabled>↻ Restart</button>
+          <button id="hint-button" class="btn" type="button" disabled>✧ Spotlight</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite">Tap Start to begin.</p>
+      </div>
+    </section>
+
+    <aside class="side-column" aria-label="Game rules and equipment checklist">
+      <section class="card side-card mode-card" aria-label="Choose your game mode">
+        <div class="side-title"><h2>Choose Your Challenge</h2><span>YOUR GAME, YOUR PACE</span></div>
+        <div class="mode-list" role="group" aria-label="Game mode">
+          <button class="mode-button" type="button" data-mode="rush" aria-pressed="true">⏱ Rush</button>
+          <button class="mode-button" type="button" data-mode="relaxed" aria-pressed="false">☁ Relaxed</button>
+          <button class="mode-button" type="button" data-mode="cleanup" aria-pressed="false">🧹 Cleanup</button>
+        </div>
+        <button id="tutorial-open" class="tutorial-trigger" type="button" aria-haspopup="dialog">? How to Play</button>
+        <p id="mode-help" class="mode-help">Beat the target time for more stars. You can still finish if the clock runs over.</p>
+        <div class="level-selector" role="group" aria-label="Choose unlocked room">
+          <button id="level-back" class="btn" type="button" aria-label="Previous room">‹</button>
+          <span id="level-selector-value">Room 1 of 15</span>
+          <button id="level-forward" class="btn" type="button" aria-label="Next unlocked room">›</button>
+        </div>
+        <button id="start-button" class="btn btn--primary" type="button" style="margin-top:10px">▶ Start Round</button>
+      </section>
+
+      <section class="card side-card targets-card" aria-label="Find these pieces of gear">
+        <div class="side-title"><h2 id="targets-title">Equipment Checklist</h2><span>FIND THEM ALL</span></div>
+        <ul id="target-list" class="target-list"></ul>
+        <div class="progress-strip" aria-hidden="true"><span id="progress-fill"></span></div>
+        <p class="side-footnote">Tap gear from your checklist to collect it. Some hockey items are decoys. Drag clutter aside to search.</p>
+      </section>
+
+      <section class="card side-card collection-card">
+        <div class="side-title"><h2>Equipment Collection</h2><span>PERSONAL PROGRESS</span></div>
+        <div class="collection"><strong id="collection-count">0 / 10</strong><span>gear types discovered on this device</span></div>
+        <p class="side-footnote">Collect equipment, earn up to three stars per room, and unlock all 15 rooms. Progress is saved locally while cloud syncing is being built.</p>
+      </section>
+
+      <details class="card rules">
+        <summary>★ Rewards, hints &amp; how to play</summary>
+        <p>Rush mode: finish quickly for more stars. Relaxed and Cleanup are optional modes without account XP. Your one free Spotlight shows a remaining piece of gear; using it marks that round as assisted, so no account XP is claimed. Eligible signed-in first clears of all 15 timed rooms can earn XP. Unique hockey wearables unlock at milestone Rooms 5, 10 and 15. Other stars and records are personal device progress, not competitive rankings. Rewarded ads are not active in this game.</p>
+      </details>
+    </aside>
+  </div>
+
+  <section class="ad-slot" aria-label="Advertisement" data-arcade-display-ad="">
+    <span>Advertisement</span>
+    <ins class="adsbygoogle" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins>
+  </section>
+</main>
+
+<!-- First-play guide remains separate from the game so active controls can be inert. -->
+<div id="tutorial" class="tutorial-modal" hidden data-arcade-gameplay="">
+  <section class="tutorial-card" role="dialog" aria-modal="true" aria-label="How to play Hockey Gear Rush">
+    <div class="tutorial-topline">
+      <span class="tutorial-eyebrow">🏒 NEW PLAYER GUIDE</span>
+      <span id="tutorial-count" class="tutorial-count" aria-live="polite">1 of 4</span>
+    </div>
+    <div class="tutorial-content">
+      <div class="tutorial-step" data-tutorial-step="0">
+        <div class="tutorial-illustration tutorial-illustration--goal" aria-hidden="true">🏒 <span>FACE OFF!</span></div>
+        <h2 id="tutorial-heading">Get to the rink!</h2>
+        <p>Your job is to find every piece of hockey equipment before heading onto the ice. Find everything on your list to finish the room and unlock the next one.</p>
+      </div>
+      <div class="tutorial-step" data-tutorial-step="1" hidden>
+        <div class="tutorial-example" aria-hidden="true">
+          <div class="tutorial-example-label">YOUR EQUIPMENT CHECKLIST</div>
+          <div class="tutorial-sample-row">
+            <span><picture style="display:contents"><source type="image/webp" srcset="assets/gear/helmet.webp"><img src="assets/gear/helmet.png" alt=""></picture> Helmet ✓</span>
+            <span><picture style="display:contents"><source type="image/webp" srcset="assets/gear/stick.webp"><img src="assets/gear/stick.png" alt=""></picture> Hockey Stick</span>
+          </div>
+        </div>
+        <h2>Check your gear list.</h2>
+        <p>Look for the <strong>Equipment Checklist</strong> directly below the rink on your phone, or beside it on desktop. The pictures and names show exactly which items to find. Found items get a checkmark.</p>
+      </div>
+      <div class="tutorial-step" data-tutorial-step="2" hidden>
+        <div class="tutorial-example tutorial-example--rink" aria-hidden="true">
+          <div class="tutorial-example-label">SEARCH THE HOCKEY RINK BOARD</div>
+          <div class="tutorial-sample-items"><span>🧦</span><picture style="display:contents"><source type="image/webp" srcset="assets/gear/helmet.webp"><img src="assets/gear/helmet.png" alt=""></picture><span>🎒</span><picture style="display:contents"><source type="image/webp" srcset="assets/gear/puck.webp"><img src="assets/gear/puck.png" alt=""></picture></div>
+        </div>
+        <h2>Find it. Tap it. Collect it.</h2>
+        <p>The hockey gear is scattered around the rink board. <strong>Compare each piece with your checklist</strong> and tap a match to collect it. Some hockey equipment is extra and won't count. Tap or drag clutter aside, then find every item on your list.</p>
+      </div>
+      <div class="tutorial-step" data-tutorial-step="3" hidden>
+        <div class="tutorial-illustration tutorial-illustration--stars" aria-hidden="true"><span>★★★</span><small>ROOM COMPLETE</small></div>
+        <h2>Earn stars and unlock rooms.</h2>
+        <p><strong>Rush</strong> rewards fast finishes. <strong>Relaxed</strong> removes time pressure. <strong>Cleanup</strong> is an optional bonus. Pause whenever you need. The free <strong>Spotlight</strong> hint shows an item, but that assisted round won't earn account XP.</p>
+      </div>
+    </div>
+    <div class="tutorial-dots" aria-hidden="true">
+      <span class="is-active"></span><span></span><span></span><span></span>
+    </div>
+    <div class="tutorial-actions">
+      <button id="tutorial-back" type="button" class="btn btn--quiet" hidden>← Back</button>
+      <button id="tutorial-next" type="button" class="btn btn--primary">Next →</button>
+    </div>
+    <button id="tutorial-skip" type="button" class="tutorial-skip">Skip tutorial</button>
+  </section>
+</div>
+</body>
+</html>

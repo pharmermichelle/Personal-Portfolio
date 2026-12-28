@@ -24,6 +24,7 @@ const controls = {
   'Revive-nature/revive-index.html': 'button[data-buy-start]',
   'hockey_shooter/index.html': '#game',
   'hockey-gear-rush/index.html': '#start-button',
+  'focus-garden/index.html': '#board button:nth-child(13)',
   'survive-2026/index.html': '#startBtn',
   'acorn-ascent/index.html': 'button.piece-tile',
   'bugged-out/index.html': '#startWaveBtn',
@@ -159,14 +160,8 @@ async function interact(page, route, mode, desktopOnly) {
     return page.keyboard.press('ArrowRight');
   }
   if (route.startsWith('hockey_shooter')) {
-    const canvas = page.locator('#game');
-    await canvas.scrollIntoViewIfNeeded({ timeout: 3500 });
-    await page.waitForFunction(() => HUD_HITS.slap, undefined, { timeout: 3500 });
-    const position = await page.evaluate(() => ({
-      x: (HUD_HITS.slap.x + HUD_HITS.slap.w / 2) * canvas.clientWidth / W,
-      y: (HUD_HITS.slap.y + HUD_HITS.slap.h / 2) * canvas.clientHeight / H,
-    }));
-    await canvas.tap({ position, timeout: 2500 });
+    await tap(page, '#btnSlap');
+    await page.locator('#btnSlap[aria-pressed="true"]').waitFor({ timeout: 3500 });
     return;
   }
   if (mode === "hangman") await tap(page, "#hm-play", desktopOnly);

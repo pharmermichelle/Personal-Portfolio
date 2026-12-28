@@ -38,3 +38,37 @@ test('invalid checkpoint data safely starts a fresh game',async({page})=>{
   await page.reload();
   expect(await page.evaluate(()=>({level,score}))).toEqual({level:1,score:0});
 });
+
+test('Rink skips an in-flight hole and reports only the scored hole to HQ', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('retro-browser-test-session','signed-in');
+    window.attempts = [];
+    const original = window.fetch;
+    window.fetch = async (url,options) => {
+      if (!String(url).endsWith('/functions/v1/retro-rewards')) return original(url,options);
+      const {action,level,attempt_id} = JSON.parse(options.body);
+      window.attempts.push([action,level,attempt_id ?? null]);
+      if (action === 'start') {
+        if (level === 1) await new Promise(resolve => { window.releaseHole = resolve; });
+        return Response.json({attempt_id:'hole-'+level});
+      }
+      if (level !== 2 || attempt_id !== 'hole-2') return Response.json({}, {status:409});
+      localStorage.setItem('retro-test-ledger',JSON.stringify([{id:'001',game_id:'rink-putt',amount:6}]));
+      return Response.json({accepted:true,awarded_xp:6});
+    };
+  });
+  await page.goto('/minigame/hockey_shooter/index.html');
+  await page.waitForFunction(() => Boolean(window.releaseHole));
+  await page.evaluate(() => {
+    nextLevel();
+    strokes=3;
+    onGoalScored();
+    onGoalScored();
+    window.releaseHole();
+  });
+  await expect(page.locator('#retro-arcade-header #xp-total')).toHaveText('XP 6');
+  expect(await page.evaluate(() => window.attempts.filter(([action])=>action==='complete')))
+    .toEqual([['complete',2,'hole-2']]);
+  await page.goto('/retro-player-profile.html');
+  await expect(page.locator('#game-records tr').filter({hasText:'Rink Putt'}).locator('td').nth(3)).toHaveText('6 XP');
+});

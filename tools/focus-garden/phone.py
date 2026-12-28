@@ -18,8 +18,10 @@ class Garden(BaseHTTPRequestHandler):
             return self.send_error(404)
         data = ((root.parents[1] / 'gamehub/focus-garden/index.html') if clean else (root / file)).read_bytes()
         if file == 'index.html':
-            data = data.replace(b'/gamehub/' if clean else b'../../retro-game-hub.html', b'/')
-            data = data.replace('‹ Retro Game Hub'.encode(), b'Reload garden')
+            data = data.replace(b'href="/gamehub/"' if clean else b'href="../../retro-game-hub.html"', b'href="/"')
+            data = data.replace(b'<script defer src="/portfolio-analytics.js"></script>', b'')
+            data = data.replace(b'id="share"', b'id="share" hidden')
+            data = data.replace('‹ Hub'.encode(), b'Reload garden')
         self.send_response(200)
         self.send_header('Content-Type', allowed[file])
         self.send_header('Content-Length', str(len(data)))

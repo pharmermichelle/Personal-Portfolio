@@ -155,6 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   restore();
+  const proof = window.arcadeProgress('wizards-mana', null, () => !totalManaCollected && !golemCount && !coins);
   for (let i = 1; i <= golemCount; i++) appendGolem(i);
   updateDisplay();
   updateBoostDisplay();
@@ -168,6 +169,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const now = Date.now();
     const manaPerClick = (now < surgeUntil ? 2 : 1) * (now < tomeUntil ? 2 : 1);
     if (!addMana(manaPerClick)) return;
+    proof.record("click");
     const nextMilestone = Math.floor(totalManaCollected / 500) * 500;
     if (nextMilestone > lastManaMilestone) {
       lastManaMilestone = nextMilestone;
@@ -189,6 +191,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (coins < upgradeCost || golemCount >= 80 || !Number.isSafeInteger(costFor(golemCount + 1))) return;
     coins -= upgradeCost;
     golemCount++;
+    proof.record("buy");
+    if (golemCount === 5 || golemCount === 10) proof.claim(golemCount / 5);
     cps = golemCount;
     upgradeCost = costFor(golemCount);
     appendGolem(golemCount);
@@ -200,6 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
   powerupBtn.addEventListener("click", () => {
     const now = Date.now();
     if (coins < 100 || now < tomeUntil || now < cooldownUntil) return;
+    proof.record("tome");
     coins -= 100;
     tomeUntil = now + TOME_MS;
     cooldownUntil = tomeUntil + COOLDOWN_MS;
@@ -211,6 +216,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // No catch-up or offline earnings: only the existing live interval awards mana.
   setInterval(() => {
     if (cps > 0 && addMana(cps)) {
+      proof.record("tick");
       updateDisplay();
       save();
     }

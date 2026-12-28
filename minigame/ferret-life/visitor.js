@@ -11,11 +11,11 @@ export const entry = 2500;
 export const exit = 5000;
 export const duration = 7000;
 
-export function newVisit() {
-  return { elapsed: -(60000 + Math.random() * 30000), caught: false };
+export function newVisit(random = Math.random) {
+  return { elapsed: -(60000 + random() * 30000), caught: false };
 }
 
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const reduced = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)");
 
 export function drawNooks(ctx, room, size) {
   ctx.save();

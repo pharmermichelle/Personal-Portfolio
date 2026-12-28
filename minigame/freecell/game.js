@@ -48,11 +48,19 @@ function render(message,focus){
   if(won)$('again').focus();
   else if(focus!==undefined)$('table').children[focus].lastChild.focus({preventScroll:true});
 }
+const proof = [];
+const rewards = verifiedRun('freecell', ({opening: deal}) => {
+  opening = deal;
+  start(false);
+});
 function choose(p,i){
+  rewards.begin();
   const card=piles[p][i];
   if(selection && FreeCell.legal(piles,...selection,p)){
     historyStack.push(piles.map(pile=>pile.slice()));
+    proof.push([...selection,p]);
     FreeCell.move(piles,...selection,p);
+    if (FreeCell.finished(piles)) void rewards.finish(proof);
     selection=null;
     return render('Moved to '+label(p)+'.',p);
   }
@@ -68,13 +76,17 @@ function choose(p,i){
   render(name(card)+' selected. Choose a highlighted destination.',p);
 }
 function start(fresh){
-  if(fresh)opening=FreeCell.deal();
+  proof.length=0;
+  if(fresh){
+    opening=FreeCell.deal();
+    void rewards.prepare();
+  }
   piles=opening.map(p=>p.slice());
   selection=null;
   historyStack.length=0;
   render('Select a card or run, then its destination.');
 }
-$('undo').onclick=()=>{piles=historyStack.pop();selection=null;render('Last move undone.',8);};
+$('undo').onclick=()=>{proof.pop();piles=historyStack.pop();selection=null;render('Last move undone.',8);};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && selection && !document.querySelector('dialog').open){
     const [p]=selection;selection=null;render('Selection cleared.',p);

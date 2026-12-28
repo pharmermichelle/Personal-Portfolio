@@ -12,8 +12,6 @@ const exempt = {
   "gaming/client-sites/boomwave/index.html": "Client-site example; separate owner/consent decision.",
   "gaming/client-sites/wastelens/index.html": "Client-site example; separate owner/consent decision.",
   "minigame/Revive-nature/.trashed-1789507012-index.html": "Trashed legacy file.",
-  "gamehub/focus-garden/index.html": "Same isolated playtest as the original Focus Garden entry.",
-  "minigame/focus-garden/index.html": "Unlisted development build. Keep playtests analytics-free until public catalog approval.",
   "minigame/_template/index.html": "Developer template, not a published game; copy the analytics include when creating a public game.",
   "minigame/revive-nature/Index.html": "Empty legacy duplicate (case differs).",
   "privacy-policies-apps/rambling-privacy.html": "Privacy-policy page, deliberately untracked.",
@@ -76,10 +74,10 @@ test('UTM attribution and allowlisted event fields', () => {
   assert.equal(h.window.dataLayer.length,count);
 });
 
-test('both new Hub games can emit selection events', () => {
+test('catalog games can emit selection events', () => {
   const h = harness('https://michellew.io/retro-game-hub.html');
   h.run();
-  for (const game_id of ['plinko', 'solitaire']) {
+  for (const game_id of ['plinko', 'solitaire', 'focus-garden']) {
     h.window.portfolioAnalytics('game_select', { game_id });
     const event = h.window.dataLayer.at(-1);
     assert.equal(event[1], 'game_select');

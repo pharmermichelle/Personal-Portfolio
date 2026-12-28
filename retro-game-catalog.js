@@ -234,4 +234,8 @@ window.RetroGameCatalog = [
     genre: ["arcade", "reflex"],
     platform: ["desktop", "mobile"],
   },
+  {"id": "focus-garden", "title": "Focus Garden", "href": "minigame/focus-garden/index.html", "icon": "🐌", "img": "minigame/focus-garden/media/thumbnail.png", "desc": "Guide Pip through 40 living trail puzzles and a rotating daily garden.", "genre": ["puzzle"], "platform": ["desktop", "mobile"]},
 ];
+
+// Keep original href stable for cabinet identity and installed legacy pages.
+for (const game of window.RetroGameCatalog) game.publicHref = '/gamehub/' + game.id + '/';

@@ -1,9 +1,9 @@
-import { newVisit, nooks, warning, entry, exit, duration, drawNooks, drawVisitor } from "./visitor.js?v=1";
-import { TILE_SIZE, TILE } from "./maps.js?v=house-122";
+import { newVisit, nooks, warning, entry, exit, duration, drawNooks, drawVisitor } from "./visitor.js?v=2";
+import { TILE_SIZE, TILE } from "./maps.js";
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
-import { LEVELS } from "./levels.js?v=house-122";
+import { LEVELS } from "./levels.js?v=house-123";
 const goalDiv = document.getElementById("levelGoal");
 const treasureTypes = Object.keys(LEVELS[0].goal);
 const emptyDeposits = () => ({ apple: 0, yarn: 0, coin: 0 });
@@ -29,6 +29,7 @@ function visitRoom(index) {
     return;
   }
   depositInventory();
+  logHouse('room',index);
   looseByRoom[currentLevelIndex] = collectibles;
   furthestRoom = Math.max(index, furthestRoom);
   gotoLevel(index);
@@ -84,6 +85,8 @@ function updateLevelSummary() {
   goalDiv.querySelector("#ferretAdvance")?.addEventListener("click", () => {
     if (!roomGoalMet() || complete) return;
     if (!finalRoom) return visitRoom(currentLevelIndex + 1);
+    logHouse('finish',chapter);
+    if (house) progress.claim(chapter,structuredClone(house.events));
     if (chapter === 1) chapterComplete = true;
     else secondComplete = true;
     saveFerretProgress();
@@ -93,6 +96,8 @@ function updateLevelSummary() {
   });
 }
 function replayChapter() {
+  house=null;
+  progress.stop();
   if (chapterNumber() === 2) {
     secondComplete = false;
     furthestRoom = 2;
@@ -164,7 +169,43 @@ rebuildSolids();
 
 let justPressedEnter = false;
 const SPAWN_MS = 5500;
-const MAX_ITEMS = 14;
+import {place} from './treasure.js';
+let house;
+function logHouse(kind, value=0) {
+  if (!house) return;
+  if (house.events.length>=8500) { house=null; return; }
+  house.events.push([Math.floor(performance.now()-house.start),kind,value]);
+}
+
+// Merge straight or stationary steps. Include endpoints so the verifier can
+// reproduce movement and collision geometry without trusting a pickup count.
+function logStep(x,y) {
+  if (!house) return;
+  const dx=player.x-x, dy=player.y-y;
+  const phase=visit.elapsed < -warning ? 0 : visit.elapsed < entry ? 1 : visit.elapsed < exit ? 2 : 3;
+  const last=house.events.at(-1);
+  const time=Math.floor(performance.now()-house.start);
+  if(last?.[1]==='walk' && house.phase===phase && Math.abs(house.dx-dx)<1e-7 && Math.abs(house.dy-dy)<1e-7) {
+    last[0]=time;
+    last[2][0]++;
+    last[2][1]=player.x;
+    last[2][2]=player.y;
+    last[2][3]=visit.elapsed;
+  } else {
+    Object.assign(house,{phase,dx,dy});
+    logHouse('walk',[1,player.x,player.y,visit.elapsed]);
+  }
+}
+const progress=window.arcadeProgress('ferret-life', ({seed})=>{
+  if (currentLevelIndex || furthestRoom || player.inventory.length || player.x!==128 || player.y!==128 ||
+      Object.values(roomDeposits[0]).some(Boolean) || player.speed!==1 || player.capacity!==1) return;
+  // Stock and upgrades from a legacy checkpoint cannot establish a fresh run.
+  if (collectibles.length!==3 || !collectibles.every((item,i) =>
+      item.type===treasureTypes[i] && item.x===[256,384,512][i] && item.y===[128,256,192][i])) return;
+  house={start:performance.now(),events:[],random:retroRunRandom(seed),visitor:retroRunRandom(seed^12345)};
+  visit=newVisit(house.visitor);
+  nextSpawn=performance.now()+SPAWN_MS;
+},()=>true);
 let nextSpawn = performance.now() + SPAWN_MS;
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) nextSpawn = performance.now() + SPAWN_MS;
@@ -649,6 +690,7 @@ function upgradeSpeed() {
   const cost = [3, 6, 10][upgradeState.speed];
   if (globalStash.apple >= cost) {
     globalStash.apple -= cost;
+    logHouse('speed');
     upgradeState.speed++;
     player.speed += 0.5;
     saveFerretProgress();
@@ -669,6 +711,7 @@ function activateMagnetBoost() {
   globalStash.yarn -= 10;
   globalStash.coin -= 5;
   saveFerretProgress();
+  logHouse('magnet');
   magnetBoostActive = true;
   magnetBoostTimer = MAGNET_BOOST_DURATION;
   magnetCooldown = 600; // 10 seconds cooldown
@@ -682,6 +725,7 @@ function upgradeCapacity() {
   const cost = 2;
   if (globalStash.coin >= cost) {
     globalStash.coin -= cost;
+    logHouse('capacity');
     upgradeState.capacity++;
     player.capacity++;
     updateInventoryDisplay();
@@ -707,6 +751,7 @@ function isInCage(p) {
 function depositInventory() {
   if (alertActive()) return;
   if (player.inventory.length > 0) {
+    logHouse('deposit');
     for (const item of player.inventory) {
       if (globalStash[item] !== undefined) {
         globalStash[item]++;
@@ -756,26 +801,12 @@ function stockRoom() {
 }
 
 function spawnRandomItem(requestedType) {
-  if (collectibles.length >= MAX_ITEMS) return;
-  const available = reachableSpawnSites().filter(site =>
-    !collectibles.some(item => Math.hypot(item.x - site.x, item.y - site.y) < TILE_SIZE));
-  if (!available.length) return;
-  // Prefer separated sites, but keep narrow rooms playable as the board fills.
-  const spaced = available.filter(site =>
-    Math.hypot(player.x - site.x, player.y - site.y) >= TILE_SIZE &&
-    collectibles.every(item => Math.hypot(item.x - site.x, item.y - site.y) >= TILE_SIZE * 1.5));
-  const pool = spaced.length ? spaced : available;
-  const counts = emptyDeposits();
-  for (const item of collectibles) counts[item.type]++;
-  const least = Math.min(...Object.values(counts));
-  const choices = treasureTypes.filter(type => counts[type] === least);
-  const type = requestedType ?? choices[Math.floor(Math.random() * choices.length)];
-  const site = pool[Math.floor(Math.random() * pool.length)];
-  collectibles.push({ ...site, type });
+  place(collectibles,player,reachableSpawnSites(),house?.random ?? Math.random,requestedType);
 }
 
 function replenishTreasure(now) {
   if (document.hidden || now < nextSpawn) return;
+  logHouse('spawn');
   nextSpawn = now + SPAWN_MS;
   spawnRandomItem();
 }
@@ -803,6 +834,7 @@ function update() {
     }
   }
 
+  const oldX=player.x, oldY=player.y;
   const nx = player.x + vx;
   const ny = player.y + vy;
 
@@ -821,6 +853,7 @@ function update() {
       player.y += vy;
   }
 
+  logStep(oldX,oldY);
   if (magnetBoostActive && magnetBoostTimer > 0) {
     magnetBoostTimer--;
 
@@ -1098,13 +1131,15 @@ function advanceVisit(ms) {
   }
   if (visit.elapsed >= duration) {
     escapeRoute = undefined;
-    visit = newVisit();
+    logHouse('exit',visit.elapsed);
+    visit = newVisit(house?.visitor);
     visit.elapsed += duration; // Measure intervals from arrival to arrival.
     if (isInCage(player) && player.inventory.length) depositInventory();
     updateAlert();
     return;
   }
   if (!grace && visit.elapsed >= entry && visit.elapsed < exit && !visit.caught && !sheltered()) {
+    logHouse('caught',visit.elapsed);
     visit.caught = true;
     clearMovement();
     player.inventory = [];

@@ -5,7 +5,14 @@
   const names = ['Circle', 'Triangle', 'Star'];
   const colors = ['#51fbe3', '#ff79bc', '#ffda64'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const pick = () => Math.floor(Math.random() * 3);
+  let random = Math.random;
+  const pick = () => Math.floor(random() * 3);
+  const proof = [];
+  const rewards = verifiedRun('neon-dispatch', ({seed}) => {
+    random = retroRunRandom(seed);
+    next = pick();
+    update();
+  });
   const digits = n => String(n).padStart(5, '0');
   const prefix = 'neon-dispatch:';
   const saved = new Map();
@@ -99,6 +106,9 @@
   }
   function reset() {
     cancelAnimationFrame(frame);
+    random = Math.random;
+    proof.length = 0;
+    void rewards.prepare();
     score = delivered = streak = elapsed = 0;
     lives = 3;
     current = 0;
@@ -117,11 +127,13 @@
   }
   function toggle() {
     if (state==='over') reset();
+    if (state==='ready' && rewards.defer(toggle)) return;
     if (state==='play') {
       state = 'paused';
       cancelAnimationFrame(frame);
     } else {
       dismiss();
+      rewards.begin();
       state = 'play';
       tone(330,660);
       last = performance.now();
@@ -130,6 +142,7 @@
     update();
   }
   function resolve(i) {
+    proof.push([i, i===-1 ? duration() : elapsed, current]);
     phase = 'exit';
     destination = i;
     elapsed = 0;
@@ -159,6 +172,7 @@
       if (phase==='in') resolve(-1);
       else if (!lives) {
         state = 'over';
+        if (delivered) void rewards.finish(proof);
         update();
         draw();
         return;
@@ -175,10 +189,12 @@
     frame = requestAnimationFrame(tick);
   }
   function route(i) {
+    if (state==='ready' && rewards.defer(() => route(i))) return;
     if (state==='ready') toggle();
     if (state!=='play' || phase!=='in') return;
     const now = performance.now();
-    resolve(elapsed + now-last >= duration() ? -1 : i);
+    elapsed += now-last;
+    resolve(elapsed >= duration() ? -1 : i);
     last = now;
   }
   buttons.forEach((button,i) => button.onclick = () => route(i));

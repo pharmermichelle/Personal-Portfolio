@@ -3,7 +3,7 @@
   const locationId = host.dataset.hubNav;
   const routes = new Map([
     ['games', 'Games'], ['scores', 'Scores'], ['profile', 'My Profile'],
-    ['studio', 'Avatar Studio'], ['trophy-room', 'Trophy Room'],
+    ['wardrobe', 'My Closet'], ['studio', 'Avatar Studio'], ['trophy-room', 'Trophy Room'],
     ['game-stats', 'My Stats'], ['card-press', 'Player Cards'], ['privacy', 'Settings & Privacy']
   ]);
   const url = id => id === 'games' ? 'retro-game-hub.html' :
@@ -65,7 +65,7 @@
     const page = target?.closest('[data-page]') || document.getElementById('profile');
     const id = page.dataset.page;
     const inStudio = ['studio','wardrobe','character-creator'].includes(id);
-    const section = inStudio ? 'studio' : id;
+    const section = inStudio && id !== 'wardrobe' ? 'studio' : id;
     for (const panel of document.querySelectorAll('[data-page]')) panel.hidden = panel !== page;
     studio.hidden = !inStudio;
     for (const a of studio.querySelectorAll('a')){

@@ -36,3 +36,4 @@ const FreeCell = (() => {
   return {deal,suit,capacity,legal,move,finished};
 })();
 if (typeof module!=='undefined') module.exports=FreeCell;
+if (typeof window === "undefined") globalThis.FreeCell = FreeCell;

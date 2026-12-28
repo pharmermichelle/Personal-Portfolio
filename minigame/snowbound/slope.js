@@ -56,3 +56,4 @@ class Slope {
   }
 }
 if(typeof module!=='undefined')module.exports=Slope;
+if (typeof window === "undefined") globalThis.Slope = Slope;

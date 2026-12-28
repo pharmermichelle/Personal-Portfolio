@@ -54,7 +54,9 @@
    if(!identity||requested!==level)return;
    if(active===level&&beginTask)return beginTask;
    active=level;
-   beginTask=rewards.begin(level);
+   // Start the server timer now, even if a skipped level is still loading.
+   // Same-level starts are already coalesced above.
+   beginTask=rewards.begin(level,true);
    return beginTask;
  }
  async function complete(level){

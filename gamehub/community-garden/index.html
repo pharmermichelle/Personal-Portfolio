@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+<base href="/minigame/community-garden.html">
+  <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/arcade-app/favicon-mascot-v3.png">
+
+    <!-- Google tag (gtag.js) -->
+    <script defer src="/portfolio-analytics.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Community Garden</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #ecf1d9;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      h1 {
+        margin-top: 1rem;
+        color: #2e7d32;
+      }
+
+      #garden-container {
+        width: 90%;
+        max-width: 900px;
+        background: #ffffffcc;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+        text-align: center;
+        position: relative;
+      }
+
+      #button-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 1rem;
+      }
+
+      .good-button {
+        background-color: #81c784;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .bad-button {
+        background-color: #e57373;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      #map-grid {
+        display: grid;
+        gap: 5px;
+        margin: 1rem auto;
+        grid-template-columns: repeat(auto-fill, 60px);
+        justify-content: center;
+      }
+
+      .map-tile {
+        width: 60px;
+        height: 60px;
+        background: #f1f8e9;
+        border: 1px solid #ccc;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      #log {
+        background: #f0f0f0;
+        padding: 0.25rem;
+        border-radius: 6px;
+        text-align: left;
+        max-height: 50px;
+        overflow-y: auto;
+        font-size: 0.7rem;
+        width: 100%;
+        margin-top: 0.5rem;
+      }
+
+      #health-bar,
+      #resource-display,
+      #community-health-container,
+      #merge-guide {
+        margin-top: 1rem;
+        width: 100%;
+      }
+
+      #health-bar {
+        background: #ddd;
+        height: 20px;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      #health-fill {
+        height: 100%;
+        background: #66bb6a;
+        width: 100%;
+        transition: width 0.3s;
+      }
+
+      #community-health-bar {
+        background: #ddd;
+        height: 20px;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 5px;
+      }
+
+      #community-health-fill {
+        height: 100%;
+        background: #42a5f5;
+        width: 0%;
+        transition: width 0.3s;
+      }
+
+      #kpi-container {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        z-index: 10;
+        width: 250px;
+      }
+
+      #kpi {
+        background: #fff8e1;
+        padding: 0.5rem;
+        border: 1px solid #ffecb3;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      #merge-guide {
+        background: #fff;
+        border: 1px solid #ccc;
+        padding: 0.5rem;
+        font-size: 0.85rem;
+        text-align: left;
+      }
+      /* A warm seed-packet palette with local, procedural soil texture. */
+      body { color:#243d2d; font-family:system-ui,sans-serif; background:radial-gradient(ellipse at 50% 0,#f9f3d6,#dcebd2 70%); }
+      h1 { color:#214a34; font-size:clamp(1.65rem,6vw,2.65rem); letter-spacing:-.035em; }
+      #garden-container { box-sizing:border-box; width:min(94%,900px); background:#fffaf0; border:1px solid #a1b785; border-radius:1.1rem; padding:clamp(.7rem,3vw,1.5rem); }
+      #button-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; }
+      #garden-container button { min-height:44px; font:700 .9rem/1.2 system-ui,sans-serif; white-space:normal; overflow-wrap:anywhere; }
+      .good-button,.bad-button { padding:.55rem .35rem; border-radius:.6rem; }
+      .good-button { background:#30664a; color:#fffdf0; }
+      .bad-button { background:#eedbca; color:#5d2d2d; }
+      #garden-container button[onclick] { margin-top:1rem; border:1px solid #6b4a32; border-radius:.65rem; padding:.45rem .8rem; background:#f1d29a; color:#412f22; }
+      #garden-container :focus-visible { outline:3px solid #8a3e0d; outline-offset:2px; }
+      #resource-display { padding:.7rem; border-radius:.65rem; background:#f0e4bd; box-sizing:border-box; font-weight:750; }
+      #community-health-bar,#health-bar { background:#dce3ca; height:.8rem; }
+      #community-health-fill { background:#317257; }
+      #map-grid { max-width:100%; box-sizing:border-box; background:#e4edcd; border:1px solid #a9bc90; border-radius:.8rem; padding:.65rem; min-width:0; overflow:auto; justify-content:safe center; }
+      #map-grid .map-tile { box-sizing:border-box; width:100%; min-height:44px; height:auto; aspect-ratio:1; color:#fdf1cd; background:repeating-linear-gradient(155deg,#8c624a 0 5px,#956a4f 5px 8px); border:2px solid #744d38; border-radius:.55rem; box-shadow:inset 0 2px #b48a66; font-size:clamp(1.05rem,4.8vw,1.65rem); padding:0; }
+      #map-grid .map-tile[data-stage="empty"] { color:transparent; }
+      #map-grid .map-tile[data-stage="plant"] { background:radial-gradient(ellipse,#c7dfa0 15%,#a7c78d 48%,#8c624a 51%); }
+      #map-grid .map-tile[data-stage="structure"] { background:linear-gradient(145deg,#fae8b8,#c8d9a8 76%); }
+      #map-grid .map-tile[data-stage="spent"] { background:#725146; }
+      #map-grid .map-tile:active { filter:brightness(1.13); }
+      #merge-guide,#log { box-sizing:border-box; color:#254433; background:#f6efd8; border-color:#c3b796; border-radius:.65rem; font-size:.85rem; }
+      #kpi-container { position:static; width:min(94%,900px); margin:0 auto 1rem; }
+      #kpi { background:#f6efd8; color:#23402e; }
+      @media(prefers-reduced-motion:reduce) { #health-fill,#community-health-fill{transition:none} }
+    </style>
+
+    <!-- AdSense: responsive display advertisement -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
+
+  <!-- Shared Retro Games Hub navigation -->
+  <script src="../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="community-garden" data-layout="normal" defer></script>
+  <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
+  <style id="retro-compact-ad-sizes">
+    ins.adsbygoogle.retro-compact-ad-unit {
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      height: 50px;
+      margin-inline: auto;
+    }
+  </style>
+<link rel="canonical" href="https://michellew.io/gamehub/community-garden/">
+<meta property="og:url" content="https://michellew.io/gamehub/community-garden/">
+<meta name="twitter:url" content="https://michellew.io/gamehub/community-garden/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Community Garden">
+<meta name="twitter:title" content="Community Garden">
+<meta property="og:description" content="Grow a garden by making positive choices.">
+<meta name="twitter:description" content="Grow a garden by making positive choices.">
+<meta property="og:image" content="https://michellew.io/images/garden-thumb.png">
+<meta name="twitter:image" content="https://michellew.io/images/garden-thumb.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+  <body>
+    <h1>🌿 Community Garden</h1>
+    <div id="garden-container" data-arcade-gameplay="">
+      <p>
+        Build your community by making positive decisions. Each choice you make
+        will impact how your garden grows. Progress saves automatically on this device.
+      </p>
+      <div id="button-grid"></div>
+
+      <div id="health-bar"><div id="health-fill"></div></div>
+      <div id="resource-display">🤝 Community Points: 0</div>
+      <div id="community-health-container">
+        <strong>Community Health:</strong>
+        <div id="community-health-bar">
+          <div id="community-health-fill"></div>
+        </div>
+      </div>
+
+      <button onclick="expandGrid()">
+        🌾 Spend 10 Points to Expand Garden
+      </button>
+
+      <div id="map-grid"></div>
+      <div id="merge-guide"></div>
+      <div id="log"></div>
+    </div>
+    <div id="kpi-container" data-arcade-gameplay="">
+      <div id="kpi"></div>
+    </div>
+
+    <script src="/retro-progress.js"></script>
+    <script>
+      let resources = 0;
+      let communityHealth = 0;
+      const maxCommunityHealth = 100;
+      let growthScore = 0;
+      let gridSize = 3;
+      const KPIs = [10, 25, 50, 75, 100];
+      let reachedKPIs = new Set();
+      let currentGoals = new Set();
+      const plantStages = [
+        "🌱",
+        "🌿",
+        "🌷",
+        "🌳",
+        "🏡",
+        "🏪",
+        "🚗",
+        "🏢",
+        "🏞️",
+        "🏛️",
+        "🫂",
+      ];
+
+      const stageDescriptions = {
+        "🌱": "Baby Plant",
+        "🌿": "Leafy Growth",
+        "🌷": "Flowering Plant",
+        "🌳": "Tree",
+        "🏡": "House",
+        "🏪": "Store",
+        "🚗": "Community Outreach",
+        "🏢": "Building",
+        "🏞️": "Park",
+        "🏛️": "City Hall",
+        "🫂": "Thriving Community",
+      };
+
+      const actions = [
+        { type: "approve", label: "Approve Message", isGood: true },
+        { type: "resolve", label: "Resolve Conflict", isGood: true },
+        { type: "clean", label: "Delete Spam", isGood: true },
+        { type: "mistake", label: "Post Rude Comment", isGood: false },
+        { type: "mistake", label: "Ignore Feedback", isGood: false },
+        { type: "mistake", label: "Accuse Someone", isGood: false },
+      ];
+
+      const mapGrid = document.getElementById("map-grid");
+      const mergeGuide = document.getElementById("merge-guide");
+      let tiles = [];
+      const GARDEN_SAVE_KEY="retro-community-garden-checkpoint-v1";
+      function saveGarden(){
+        try{localStorage.setItem(GARDEN_SAVE_KEY,JSON.stringify({version:1,resources,communityHealth,growthScore,gridSize,tiles}));}catch{}
+      }
+      function restoreGarden(){
+        try{
+          const c=JSON.parse(localStorage.getItem(GARDEN_SAVE_KEY)||"null");
+          const count=n=>Number.isSafeInteger(n)&&n>=0;
+          if(!c||c.version!==1||!count(c.resources)||!count(c.communityHealth)||!count(c.growthScore)||!Number.isInteger(c.gridSize)||c.gridSize<3||c.gridSize>128||!Array.isArray(c.tiles)||c.tiles.length!==c.gridSize*c.gridSize||!c.tiles.every(t=>t==="⬜"||t==="💀"||plantStages.includes(t)))return;
+          resources=c.resources;communityHealth=c.communityHealth;growthScore=c.growthScore;gridSize=c.gridSize;tiles=c.tiles.slice();
+        }catch{}
+      }
+
+      function createGrid() {
+        const focused = mapGrid.contains(document.activeElement) ? document.activeElement.dataset.index : null;
+        mapGrid.innerHTML = "";
+        mapGrid.style.gridTemplateColumns = `repeat(${gridSize}, minmax(44px, 60px))`;
+        const total = gridSize * gridSize;
+        for (let i = 0; i < total; i++) {
+          if (!tiles[i]) tiles[i] = "⬜";
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "map-tile";
+          tile.dataset.index = i;
+          tile.textContent = tiles[i];
+          const stage = plantStages.indexOf(tiles[i]);
+          tile.dataset.stage = tiles[i] === "⬜" ? "empty" : stage < 0 ? "spent" : stage < 4 ? "plant" : "structure";
+          tile.setAttribute("aria-label", "Plot " + (i + 1) + ": " + (stageDescriptions[tiles[i]] || (stage < 0 && tiles[i] !== "⬜" ? "Spent plant" : "Empty soil")));
+          tile.onclick = () => tryMerge(i);
+          mapGrid.appendChild(tile);
+        }
+        if (focused !== null) mapGrid.children[Number(focused)]?.focus({preventScroll:true});
+      }
+
+      const proof = window.arcadeProgress('community-garden', null, () => !growthScore && !resources && gridSize===3 && tiles.every(t=>t==="⬜"));
+      function expandGrid() {
+        if (resources >= 10) {
+          proof.record("expand");
+          resources -= 10;
+          gridSize += 1;
+          createGrid();
+          log(
+            `🌾 Spent 10 Community Points to expand your garden to ${gridSize}x${gridSize}!`
+          );
+          updateResourceDisplay();
+          saveGarden();
+        } else {
+          log("🚫 Not enough Community Points to expand the garden.");
+        }
+      }
+
+      function randomizeButtons() {
+        const grid = document.getElementById("button-grid");
+        grid.innerHTML = "";
+        const shuffled = [...actions]
+          .sort(() => 0.5 - Math.random())
+          .slice(0, 6);
+        shuffled.forEach((action) => {
+          const btn = document.createElement("button");
+          btn.textContent = action.label;
+          btn.onclick = () => performAction(action);
+          btn.className = action.isGood ? "good-button" : "bad-button";
+          grid.appendChild(btn);
+        });
+      }
+
+      function performAction(action) {
+        proof.record("action",actions.indexOf(action));
+        const index = tiles.findIndex((t) => t === "⬜");
+
+        if (action.isGood) {
+          resources += 5;
+          communityHealth += 10;
+          growthScore++;
+          if (index !== -1) {
+            tiles[index] = plantStages[0];
+          }
+          log(
+            `🌱 ${action.label}. Points: ${resources}, Growth: ${growthScore}`
+          );
+        } else {
+          resources = Math.max(0, resources - 5);
+          communityHealth = Math.max(0, communityHealth - 10);
+          const liveIndex = tiles.findIndex((t) => plantStages.includes(t));
+          if (liveIndex !== -1) {
+            tiles[liveIndex] = "💀";
+          }
+          log(`💔 ${action.label}. Mistake made. Points: ${resources}`);
+        }
+
+        updateCommunityHealth();
+        updateResourceDisplay();
+        updateKPI();
+        createGrid();
+        saveGarden();
+      }
+
+      function tryMerge(index) {
+        const current = tiles[index];
+        const stage = plantStages.indexOf(current);
+        if (stage !== -1 && stage < plantStages.length - 1) {
+          const upgradeCost = (stage + 1) * 5;
+          if (resources >= upgradeCost) {
+            proof.record("upgrade",index);
+            resources -= upgradeCost;
+            tiles[index] = plantStages[stage + 1];
+            log(`✨ Upgraded tile ${index + 1} to ${plantStages[stage + 1]}`);
+            updateResourceDisplay();
+            updateKPI();
+            createGrid();
+            saveGarden();
+          } else {
+            log(`🚫 Not enough Community Points. Need ${upgradeCost}`);
+          }
+        }
+      }
+
+      function updateCommunityHealth() {
+        const fill = document.getElementById("community-health-fill");
+        fill.style.width =
+          Math.min((communityHealth / maxCommunityHealth) * 100, 100) + "%";
+      }
+
+      function updateResourceDisplay() {
+        document.getElementById(
+          "resource-display"
+        ).textContent = `🤝 Community Points: ${resources}`;
+      }
+
+      function updateKPI() {
+        const box = document.getElementById("kpi");
+        let msg = "<strong>Community Goals (KPIs):</strong><br>";
+
+        KPIs.forEach((kpi) => {
+          const met = growthScore >= kpi;
+          if (met) {
+            reachedKPIs.add(kpi);
+            currentGoals.add(kpi);
+            msg += `✅ Maintain ${kpi} growth<br>`;
+          } else {
+            currentGoals.delete(kpi);
+            msg += `⬜ Maintain ${kpi} growth<br>`;
+          }
+        });
+
+        const requirements = [
+          { emoji: "🚗", count: 2, label: "Outreach vehicles" },
+          { emoji: "🏢", count: 2, label: "Buildings" },
+          { emoji: "🏞️", count: 1, label: "Park" },
+          { emoji: "🏛️", count: 1, label: "City Hall" },
+          { emoji: "🫂", count: 1, label: "Thriving Community" },
+        ];
+
+        requirements.forEach((req) => {
+          const count = tiles.filter((t) => t === req.emoji).length;
+          if (count >= req.count) {
+            msg += `✅ ${req.label}<br>`;
+            currentGoals.add(req.label);
+          } else {
+            msg += `⬜ ${req.label}<br>`;
+            currentGoals.delete(req.label);
+          }
+        });
+
+        box.innerHTML = msg;
+        if (growthScore >= 50) {
+          const complete = growthScore >= 100 && requirements.every(req =>
+            tiles.filter(tile => tile === req.emoji).length >= req.count);
+          proof.claim(complete ? 2 : 1);
+        }
+      }
+
+      function updateMergeGuide() {
+        let guide = "<strong>Merge Guide:</strong><br>";
+        for (let i = 0; i < plantStages.length - 1; i++) {
+          guide += `${plantStages[i]} → ${plantStages[i + 1]} — ${
+            stageDescriptions[plantStages[i + 1]]
+          }<br>`;
+        }
+        mergeGuide.innerHTML = guide;
+      }
+
+      function log(message) {
+        const logBox = document.getElementById("log");
+        logBox.innerHTML += `<p>${message}</p>`;
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+
+      restoreGarden();
+      createGrid();
+      updateCommunityHealth();
+      updateResourceDisplay();
+      updateKPI();
+      randomizeButtons();
+      updateMergeGuide();
+      setInterval(randomizeButtons, 5000);
+    </script>
+
+    <!-- Responsive ad below gameplay; never overlays game controls. -->
+    <section aria-label="Advertisement" style="box-sizing:border-box;width:100%;max-width:980px;margin:32px auto 24px;padding:14px 12px 20px;text-align:center;clear:both;flex-shrink:0;min-height:110px;border-top:1px solid rgba(128,128,128,.35);" data-arcade-display-ad="">
+      <p style="font:12px/1.5 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin:0 0 12px;">Advertisement</p>
+      <ins class="adsbygoogle retro-compact-ad-unit" style="display:block" data-ad-client="ca-pub-9258275639543826" data-ad-slot="4366267404"></ins>
+    </section>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{
+  "profileName": "low",
+  "profile": {
+    "width": 360,
+    "height": 800,
+    "cpu": 6,
+    "latency": 180,
+    "down": 160000,
+    "up": 75000
+  },
+  "browserVersion": "156.0.8078.79",
+  "games": [
+    {
+      "name": "Survive 2026",
+      "path": "/minigame/survive-2026/index.html",
+      "cold": {
+        "loadedAt": 1841.1000000000931,
+        "playableMs": 1405.9000000000233,
+        "lcpMs": 1020,
+        "layoutShift": 0,
+        "idleRafFps": 61.12809113642283,
+        "viewportWidthPx": 360,
+        "horizontalOverflowPx": 0,
+        "navigationVisible": true,
+        "timedOut": false,
+        "initialBytes": 143400,
+        "imageBytes": 0,
+        "audioBytes": 0,
+        "scriptMs": 210.71200000000002,
+        "jsHeapBytes": 1673356,
+        "incomplete": [],
+        "failed": [],
+        "largest": [
+          {
+            "path": "/minigame/survive-2026/main.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 57978
+          },
+          {
+            "path": "/retro-arcade-header.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 23922
+          },
+          {
+            "path": "/minigame/survive-2026/style.css",
+            "type": "Stylesheet",
+            "status": 200,
+            "bytes": 11618
+          },
+          {
+            "path": "/portfolio-analytics.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 10221
+          },
+          {
+            "path": "/retro-player-avatar.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 9687
+          },
+          {
+            "path": "/arcade-app/favicon-mascot-v3.ico",
+            "type": "Other",
+            "status": 200,
+            "bytes": 9099
+          },
+          {
+            "path": "/retro-gear-wearables.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 8503
+          },
+          {
+            "path": "/minigame/survive-2026/index.html",
+            "type": "Document",
+            "status": 200,
+            "bytes": 7392
+          },
+          {
+            "path": "/retro-objectives.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 4448
+          },
+          {
+            "path": "/retro-run-random.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 532
+          }
+        ],
+        "blockedHosts": [
+          "cdn.jsdelivr.net",
+          "pagead2.googlesyndication.com"
+        ],
+        "pageErrors": []
+      },
+      "warm": {
+        "loadedAt": 1073.5,
+        "playableMs": 612,
+        "lcpMs": 380,
+        "layoutShift": 0,
+        "idleRafFps": 61.46109791870173,
+        "viewportWidthPx": 360,
+        "horizontalOverflowPx": 0,
+        "navigationVisible": true,
+        "timedOut": false,
+        "initialBytes": 105,
+        "imageBytes": 0,
+        "audioBytes": 0,
+        "scriptMs": 282.05400000000003,
+        "jsHeapBytes": 1672696,
+        "incomplete": [],
+        "failed": [],
+        "largest": [
+          {
+            "path": "/minigame/survive-2026/main.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 105
+          }
+        ],
+        "blockedHosts": [
+          "cdn.jsdelivr.net",
+          "pagead2.googlesyndication.com"
+        ],
+        "pageErrors": []
+      }
+    }
+  ]
+}

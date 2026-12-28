@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+<base href="/minigame/coastline-cruiser/cruiser.html">
+  <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/arcade-app/favicon-mascot-v3.png">
+
+    <!-- AdSense -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826"
+      crossorigin="anonymous"
+    ></script>
+    <!-- Google tag (gtag.js) -->
+    <script defer src="/portfolio-analytics.js"></script>
+    <script>
+      if (location.hostname === "michellew.io") {
+        // Load Google Analytics here
+      }
+    </script>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>Coastline Cruiser</title>
+    <link rel="stylesheet" href="cruiser.css?v=20261205-coastal-art" />
+
+  <!-- Shared Retro Games Hub navigation -->
+  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="coastline-cruiser" data-layout="normal" defer></script>
+  <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
+  <style id="retro-compact-ad-sizes">
+    ins.adsbygoogle.retro-compact-ad-unit {
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      height: 50px;
+      margin-inline: auto;
+    }
+  </style>
+<link rel="canonical" href="https://michellew.io/gamehub/coastline-cruiser/">
+<meta property="og:url" content="https://michellew.io/gamehub/coastline-cruiser/">
+<meta name="twitter:url" content="https://michellew.io/gamehub/coastline-cruiser/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Coastline Cruiser">
+<meta name="twitter:title" content="Coastline Cruiser">
+<meta property="og:description" content="Drive the coast, dodge obstacles, grab points.">
+<meta name="twitter:description" content="Drive the coast, dodge obstacles, grab points.">
+<meta property="og:image" content="https://michellew.io/images/cruiser-thumbnail.png">
+<meta name="twitter:image" content="https://michellew.io/images/cruiser-thumbnail.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+  <body>
+    <div class="game-header" data-arcade-gameplay="">
+      <h1>Coastline Cruiser</h1>
+      <p>
+        Steer with the arrow keys or the buttons below. Dodge obstacles and collect shark teeth.
+        After a run, tap Play again or press Enter.
+      </p>
+    </div>
+    <div class="scoreboard" data-arcade-gameplay="">
+      <h3>Top scores on this browser</h3>
+      <ul id="highScoresList" class="high-score-list"></ul>
+    </div>
+
+    <canvas id="gameCanvas" width="800" height="400" data-arcade-gameplay=""></canvas>
+    <div class="controls" data-arcade-gameplay="">
+      <button id="leftBtn" aria-label="Steer left">←</button>
+      <button id="rightBtn" aria-label="Steer right">→</button>
+    </div>
+    <section class="ad-section" aria-label="Advertisement" data-arcade-display-ad="">
+      <p class="ad-label">Advertisement</p>
+
+      <ins
+        class="adsbygoogle retro-compact-ad-unit"
+        style="display:block"
+        data-ad-client="ca-pub-9258275639543826"
+        data-ad-slot="4366267404"
+
+
+      ></ins>
+
+      <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </section>
+    <script src="/retro-run-random.js"></script>
+    <script src="/retro-objectives.js"></script>
+    <script src="cruiser.js?v=20261213-collision"></script>
+  </body>
+</html>

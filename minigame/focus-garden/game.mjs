@@ -442,3 +442,17 @@ load(record.current);
 if(notice)$('message').textContent=notice;
 $('save').textContent=readOnly?'Session only':'On this device';
 performance.mark('retro-game-playable');
+
+// Keep the device-only game's navigation lightweight. Never share tracking or save data.
+document.getElementById('share').onclick=async event=>{
+  const button=event.currentTarget;
+  const url=document.querySelector('link[rel="canonical"]').href;
+  try{
+    if(navigator.share)return await navigator.share({title:document.title,url});
+    await navigator.clipboard.writeText(url);
+    button.textContent='Copied';
+    setTimeout(()=>button.textContent='Share',1800);
+  }catch(error){
+    if(error.name!=='AbortError')window.prompt('Copy this garden link',url);
+  }
+};
