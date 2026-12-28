@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 170" role="img" aria-label="First roots">
+  <path d="M43 87L24 161L50 150L67 166L83 102L96 166L113 150L139 161L117 87" fill="#ee8661" stroke="#173b37" stroke-width="5"/>
+  <circle cx="80" cy="76" r="71" fill="#ffda7d" stroke="#173b37" stroke-width="6"/>
+  <circle cx="80" cy="76" r="60" fill="#9ed7ba" stroke="#173b37" stroke-width="3"/>
+  <svg x="27" y="22" width="106" height="106" aria-hidden="true" viewBox="0 0 80 80" stroke="#293e30" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#293e30"><ellipse cx="40" cy="65" rx="31" ry="8" fill="#472613" opacity=".2" stroke="none"/><path d="M40 55Q9 60 8 28Q37 25 40 55" fill="#75b855"/><path d="M40 55Q43 23 72 24Q72 52 40 55" fill="#a7d948"/><path d="M21 40L40 55L59 36" fill="none"/><path d="M40 54V25"/><path fill="#ff746e" d="M40 39Q17 33 22 10L33 18L40 6L48 18L58 10Q61 33 40 39Z"/><path fill="#bd603d" d="M21 51H59L54 72H26Z"/><rect x="17" y="46" width="46" height="11" rx="4" fill="#f19461"/><path d="M29 63H38" stroke="#ffd39c"/></svg>
+  <g fill="#fff3ae"><path d="M37 24L41 35L52 39L41 43L37 54L33 43L22 39L33 35Z"/>
+  <path d="M117 91L121 102L132 106L121 110L117 121L113 110L102 106L113 102Z"/></g>
+</svg>

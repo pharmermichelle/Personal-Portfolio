@@ -13,7 +13,7 @@ test('HQ menu, legacy links and browser history',async({page,isMobile})=>{
     await expect(opener).toBeFocused();
   }
   const games=await page.evaluate(()=>window.RetroGameCatalog.map(game=>game.id).sort());
-  expect(new Set(games).size).toBe(38);
+  expect(new Set(games).size).toBe(39);
   await page.locator('.hq-bar button').click();
   await page.locator('#hq-menu [data-destination="profile"]').click();
   await page.locator('#tour-skip').click();

@@ -24,6 +24,7 @@ const controls = {
   'Revive-nature/revive-index.html': 'button[data-buy-start]',
   'hockey_shooter/index.html': '#game',
   'hockey-gear-rush/index.html': '#start-button',
+  'focus-garden/index.html': '#board button:nth-child(13)',
   'survive-2026/index.html': '#startBtn',
   'acorn-ascent/index.html': 'button.piece-tile',
   'bugged-out/index.html': '#startWaveBtn',

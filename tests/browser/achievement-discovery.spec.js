@@ -6,7 +6,7 @@ test('achievement discovery combines with library, search and tags',async({page,
   await page.goto('/retro-game-hub.html');
   const filter=page.locator('#goal-filter'),games=page.locator('#gallery .game-tile-link');
   const spotlight=await page.locator('#daily-spotlight-play').getAttribute('href');
-  await expect(games).toHaveCount(38);
+  await expect(games).toHaveCount(39);
   await expect(page.locator('#goal-note')).toContainText('Sign in to earn');
   await expect(page.locator('#plinko .game-goals')).toHaveCount(0);
   await expect(page.locator('#memory-match .game-tile-link')).toHaveAccessibleDescription(/2 achievements.*Participation/);
@@ -33,7 +33,7 @@ test('achievement discovery combines with library, search and tags',async({page,
   await expect(games).toHaveCount(0);
   await page.locator('#reset-game-browse').click();
   await expect(filter).toHaveAttribute('aria-pressed','false');
-  await expect(games).toHaveCount(38);
+  await expect(games).toHaveCount(39);
   await filter.click();
   await page.fill('#game-search','memory match');
   await expect(games).toHaveCount(1);

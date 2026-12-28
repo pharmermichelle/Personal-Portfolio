@@ -1,0 +1,47 @@
+{
+  "profile": "mid",
+  "seconds": 8,
+  "browser": "156.0.8078.79",
+  "instrumented": false,
+  "settled": false,
+  "games": [
+    {
+      "game": "Focus Garden",
+      "route": "/minigame/focus-garden/index.html",
+      "desktopOnly": false,
+      "firstActionCompletedMs": 2248,
+      "durationMs": 8608.900000000373,
+      "rafFps": 54.943140238587915,
+      "p95FrameMs": 16.800000000000182,
+      "intervalsOver33Ms": 13,
+      "longTaskCount": 3,
+      "longTaskMs": 332,
+      "inputSamples": 1,
+      "p95InputToCallbackMs": 36.39999999925499,
+      "layoutShift": 0,
+      "canvasCount": 0,
+      "before": {
+        "heap": 6015516,
+        "scriptMs": 409.819,
+        "documents": 6,
+        "nodes": 689,
+        "jsEventListeners": 41
+      },
+      "after": {
+        "heap": 4401600,
+        "scriptMs": 591.881,
+        "documents": 6,
+        "nodes": 1176,
+        "jsEventListeners": 80
+      },
+      "gameplayRequests": [],
+      "afterReturn": {
+        "heap": 958308,
+        "scriptMs": 0,
+        "documents": 1,
+        "nodes": 8,
+        "jsEventListeners": 2
+      }
+    }
+  ]
+}

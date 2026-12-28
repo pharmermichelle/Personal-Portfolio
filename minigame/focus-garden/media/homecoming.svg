@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 170" role="img" aria-label="Homecoming">
+  <path d="M43 87L24 161L50 150L67 166L83 102L96 166L113 150L139 161L117 87" fill="#fc786d" stroke="#173b37" stroke-width="5"/>
+  <circle cx="80" cy="76" r="71" fill="#ffda7d" stroke="#173b37" stroke-width="6"/>
+  <circle cx="80" cy="76" r="60" fill="#85d4e0" stroke="#173b37" stroke-width="3"/>
+  <svg x="27" y="22" width="106" height="106" aria-hidden="true" viewBox="0 0 80 80" stroke="#293e30" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#293e30"><ellipse cx="40" cy="65" rx="31" ry="8" fill="#472613" opacity=".2" stroke="none"/><path fill="#ffe488" d="M8 56Q37 62 43 39Q51 22 64 33Q72 40 67 55Q77 63 59 68H24Q10 68 8 56Z"/>
+     <path d="M49 32L46 18M62 31L68 16"/><circle cx="46" cy="17" r="4" fill="#253d31"/><circle cx="68" cy="15" r="4" fill="#253d31"/>
+     <circle cx="28" cy="41" r="23" fill="var(--shell,#fa8544)"/><path d="M31 62Q4 53 16 34Q24 22 38 31Q49 41 38 48Q27 55 23 44Q22 37 30 38" fill="none" stroke="var(--spiral,#943f27)" stroke-width="5"/>
+     <path d="M17 22Q6 10 18 6L31 18Q32 5 43 5Q45 20 29 23Z" fill="#a5d95d"/>
+     <g class="face"><path d="M56 47Q60 51 64 46" fill="none"/><circle cx="53" cy="43" r="2"/><circle cx="64" cy="41" r="2"/><circle cx="51" cy="48" r="3" stroke="none" fill="#ff9771"/></g></svg>
+  <g fill="#fff3ae"><path d="M37 24L41 35L52 39L41 43L37 54L33 43L22 39L33 35Z"/>
+  <path d="M117 91L121 102L132 106L121 110L117 121L113 110L102 106L113 102Z"/></g>
+</svg>
