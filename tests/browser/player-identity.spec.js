@@ -316,6 +316,7 @@ test('studio previews, mixes and saves only local layers',async({page,isMobile})
   await visit(page,'wardrobe');
   await page.locator('#gear-filter').selectOption('owned');
   await expect(page.locator('.gear-reward-card.is-locked:not([hidden])')).toHaveCount(0);
+  await page.locator('#closet summary').click();
   await page.locator('#shuffle-owned').click();
   await expect(page.locator('#trial-label')).toContainText('Wear Rookie Rink Cap');
   await expect(page.locator('#costume-parts select').nth(2)).toBeEnabled();
@@ -501,8 +502,7 @@ test('official Double Take notifies once and shows the owned beret in Gear',asyn
   await expect(page.locator('#badge-count')).toHaveText('1');
   await expect(page.locator('#unlock-news')).toBeEmpty();
   await visit(page,'wardrobe');
-  await page.locator("#wardrobe-games summary").click();
-  const card=page.locator('#gear-wardrobe-grid article').filter({hasText:'Lemon Glaze Beret'});
+  const card=page.locator('#closet-items article').filter({hasText:'Lemon Glaze Beret'});
   await expect(card.getByRole('button',{name:'Wear'})).toBeEnabled();
   expect(await card.locator('svg path').count()).toBeGreaterThan(1);
 });
@@ -523,8 +523,29 @@ test('official Midnight Survivor notifies once and shows the owned crown in Gear
   await expect(page.locator('#badge-count')).toHaveText('1');
   await expect(page.locator('#unlock-news')).toBeEmpty();
   await visit(page,'wardrobe');
-  await page.locator("#wardrobe-games summary").click();
-  const card=page.locator('#gear-wardrobe-grid article').filter({hasText:'Midnight Spark Crown'});
+  const card=page.locator('#closet-items article').filter({hasText:'Midnight Spark Crown'});
   await expect(card.getByRole('button',{name:'Wear'})).toBeEnabled();
   expect(await card.locator('svg path').count()).toBeGreaterThan(1);
+});
+
+test('My Closet filters earned pieces and switches a hat without losing inventory',async({page})=>{
+  const mock=fs.readFileSync(path.join(__dirname,'supabase-mock.js'),'utf8')
+    .replace('player_inventory: []',"player_inventory: [{cosmetic_id:'gear-rush-l01',awarded_at:new Date().toISOString()},{cosmetic_id:'shirt-acorn-ascent'}]");
+  await page.addInitScript(()=>localStorage.setItem('retro-browser-test-session','signed-in'));
+  await page.route('https://cdn.jsdelivr.net/**supabase-js**',r=>r.fulfill({contentType:'application/javascript',body:mock}));
+  await page.goto(profile);
+  await page.locator('#tour-skip').click();
+  await page.locator('#profile a[href="#wardrobe"]').click();
+  const items=page.locator('#closet-items > :visible');
+  await expect(items).toHaveCount(2);
+  await page.locator('#gear-kind').selectOption('hat');
+  await expect(items).toHaveCount(1);
+  await expect(items).toContainText('New');
+  await items.getByRole('button',{name:'Wear'}).click();
+  await expect(page.locator('#wearing')).toContainText('Rookie Rink Cap');
+  await items.getByRole('button',{name:'Remove'}).click();
+  await expect(items.getByRole('button',{name:'Wear'})).toBeEnabled();
+  await page.locator('#gear-filter').selectOption('locked');
+  await expect(items.first()).toContainText('Locked');
+  await expect(items.locator('button:visible')).toHaveCount(0);
 });

@@ -624,3 +624,6 @@ html body.retro-arcade-viewport > #gameWrap { min-height: max(280px, 60dvh) !imp
   .overlay .card { padding: 8px; }
   .overlay .heroTitle { font-size: 23px; }
 }
+/* Reserve a separate flow box for the publisher slot, including positioned children. */
+body > [data-arcade-display-ad] {position:relative!important;inset:auto!important;contain:layout;isolation:isolate;z-index:0}
+#gameWrap {isolation:isolate;z-index:1}

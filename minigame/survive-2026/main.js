@@ -1934,30 +1934,30 @@ globalThis.survivalEngine = function(replay) {
   }
 
   function bindInput() {
-    canvas.addEventListener("pointerdown", (event) => {
+    let drag = null;
+    function aim(event) {
       const pos = getPointerPos(event);
       state.pointer.x = pos.x;
       state.pointer.y = pos.y;
+    }
+    canvas.addEventListener("pointerdown", event => {
+      if (drag !== null || event.isPrimary === false && event.isTrusted) return;
+      drag = event.pointerId;
       state.pointer.active = true;
+      if (event.isTrusted) canvas.setPointerCapture(drag);
+      aim(event);
     });
-
-    canvas.addEventListener("pointermove", (event) => {
-      const pos = getPointerPos(event);
-      state.pointer.x = pos.x;
-      state.pointer.y = pos.y;
+    canvas.addEventListener("pointermove", event => {
+      if (event.pointerId === drag || (drag === null && event.pointerType === "mouse")) aim(event);
     });
-
-    canvas.addEventListener("pointerup", () => {
+    function finish(event) {
+      if (event && event.pointerId !== drag) return;
+      if (event?.type === "pointerup" && event.isTrusted) aim(event);
+      drag = null;
       state.pointer.active = false;
-    });
-
-    canvas.addEventListener("pointercancel", () => {
-      state.pointer.active = false;
-    });
-
-    canvas.addEventListener("pointerleave", () => {
-      state.pointer.active = false;
-    });
+    }
+    for (const type of ["pointerup","pointercancel","lostpointercapture"]) canvas.addEventListener(type, finish);
+    window.addEventListener("blur", () => finish());
   }
 
   function roundRect(ctxRef, x, y, width, height, radius) {
