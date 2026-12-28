@@ -502,7 +502,8 @@ nav .occupied{background:#d9f6eb}
 @media(max-width:42rem){body.enlarged header.top nav{position:static;display:flex;flex-wrap:wrap}body.enlarged header.top nav button{min-width:7rem;flex:1}}
 .pouring .glass{visibility:hidden}
 #journey{text-align:center;font-size:.9rem;color:#245666;margin:6px auto}
-.simple #journey{display:none}
+.simple #date-line{display:none}
+ #today-panel .today-heading{gap:0}
 #feedback{flex-wrap:nowrap;scroll-padding:6px}
 #feedback #status{flex:1;min-width:0;margin:0;position:relative}
 #feedback #status[data-result]{padding-left:46px}
@@ -712,6 +713,93 @@ body.kid #chores{position:relative;padding:24px;border-radius:24px;background:li
 #delay form{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 #delay .field input{min-width:0}
 #delay::backdrop{background:#143a4a88}
+/* Keep the editor usable with a software keyboard and enlarged text. */
+#editor,#tour{width:min(34rem,calc(100% - 12px));max-width:none;max-height:94dvh;margin:auto;padding:clamp(12px,3vw,24px);border:none;border-radius:22px;color:#163d50;background:white;overscroll-behavior:contain;overflow-wrap:anywhere;scroll-padding-bottom:5rem}
+#editor{padding-bottom:0}
+#task-form,#task-options[open]{display:grid;gap:.55rem}
+#task-form .pair,#presets,.tour-head,#welcome{display:flex;flex-wrap:wrap;gap:.45rem;align-items:end}
+#task-form .pair>*{flex:1 1 7.5rem;min-width:0}
+#task-form .pair>label:has(#name){flex-grow:1.7}
+#task-form .pair>label:has(#deadline,#start){flex-basis:100%}
+#task-form label:not(.controls label){display:grid;min-width:0;gap:2px;font-weight:600}
+#task-form :is(input:not([type=checkbox]),select,textarea){min-width:0;max-width:100%;width:100%;font:400 1rem/1.3 system-ui;color:inherit;background:white;padding:7px;border:1px solid #8aa8b1;border-radius:10px;min-height:44px}
+#task-form :is(fieldset,details,.pair,.controls){min-width:0}
+#weekdays{border:1px solid #aecdd1;border-radius:14px}
+#task-options{padding:2px 10px;color:#145c57}
+#task-options[open]{padding-bottom:12px}
+#timing,#fixed-help{color:#305565;line-height:1.35;font-size:1rem}
+#timing{padding-left:10px;border-left:4px solid #39afa4}
+#presets button{font-size:.9375rem;color:#155753;background:#edf9f5;border-color:#c5e6df;border-radius:22px;padding:6px 10px}
+#presets{gap:4px}
+.save-bar{background:white;position:sticky;bottom:0;padding:8px 0 12px;box-shadow:0 -7px 10px #ffffffed}
+#invalid{color:#922f24}
+#invalid:empty,.pair:not(:has(>label:not([hidden]),button)){display:none}
+#task-form .pair>button.primary{flex-grow:3}
+#task-form button{font-size:1rem}
+#tour .tour-head,#welcome{align-items:center;justify-content:space-between}
+#welcome{padding:8px 12px;background:#edf9f5}
+#tour h2{margin-top:1rem}
+#tour p{margin:.6rem 0 1rem;font-size:1.0625rem}
+#demo{position:relative;isolation:isolate;overflow:hidden;border-radius:18px;margin-top:10px;min-height:175px;display:grid;place-items:end center;padding:8px}
+#demo>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#demo-label{background:#fffe;border-radius:22px;padding:4px 14px;z-index:1}
+#demo-vessel{position:absolute;top:26px;left:50%;transform:translateX(-50%)}
+#demo .glass{width:88px;height:88px}
+#demo .spark{position:relative;inset:auto}
+#demo[data-step="1"] #demo-track,#demo[data-step="3"] .glass{filter:drop-shadow(0 0 5px #ffda56)}
+#demo[data-step="4"]>svg{filter:brightness(.78) saturate(.7)}
+#demo:is([data-step="0"],[data-step="7"]) #demo-track{visibility:hidden}
+#demo[data-step="7"]:before{content:'✦';position:absolute;top:7px;font-size:5rem;color:#ffeb89;text-shadow:0 4px #a36a19}
+#dayboard .today-item{grid-template-columns:minmax(0,1fr) auto;gap:4px 6px}
+#dayboard .today-item :is(.jump,small){grid-column:1}
+#dayboard .today-item button:not(.jump){grid-column:2;width:auto;padding:6px 10px;background:#e0f5ee;color:#105c53;border:1px solid #a8d6cc}
+#dayboard .today-item button:not(.jump):before{display:none}
+#dayboard .today-item .jump,.task-info strong{font-size:1.125rem}
+#dayboard .today-item small{margin-top:0;line-height:1.35}
+#dayboard .today-item small,#date-line,#today-summary,#today-actions button,.task-info small,.task button,#controls12 button,#viewbar button,.forecast.compact strong,.forecast.compact span:last-child,#journey,.muted,#forecast-tip,.sky-strip small,.stat span{font-size:1rem}
+#today-title,main h2,dialog h2{font-size:1.4rem}
+#controls12{margin:12px 0}
+#controls12 button{padding-inline:6px}
+#controls12 #go-tasks{grid-column:1/-1}
+#dayboard .bucket-label{font-size:.9375rem;line-height:1.25}
+.spacious .glass{width:88px;height:88px}
+#orbit{min-height:max(285px,calc(150px + 7rem))}
+#orbit.spacious{min-height:max(306px,calc(170px + 7rem))}
+header.top nav button{font-size:.9rem}
+@media(max-width:700px){
+ header.top nav{grid-template-columns:1fr 1fr .85fr 1.1fr 1.2fr}
+ header.top nav button{font-size:.875rem}
+ header.top #new{font-size:1rem}
+ .spacious .glass{width:min(22vw,76px);height:min(22vw,76px)}
+ #date-line{display:none}
+ #today-panel .today-heading{gap:0}
+ #today-actions button{min-width:7rem}
+}
+body.enlarged #dayboard{grid-template-columns:minmax(0,1fr)}
+body.enlarged header.top nav{position:static;display:flex;flex-wrap:wrap}
+body.enlarged header.top nav button{flex:auto}
+body.enlarged #controls12{grid-template-columns:minmax(0,1fr)}
+body.enlarged #dayboard .today-item{display:flex;flex-direction:column;align-items:stretch}
+body.enlarged #dayboard .today-item button:not(.jump){order:3}
+body.enlarged #dayboard .today-item small{order:2}
+body.enlarged #today-actions{flex-direction:column}
+body.enlarged :is(header.top,.brand,.task,.panel,#view,#today-panel,#home-forecast){min-width:0;overflow-wrap:anywhere}
+@media(max-height:500px){.save-bar{position:static}}
+#progress-note summary{justify-content:center;color:#17665f}
+#progress-note summary:after{content:'＋'}
+#progress-note[open] summary:after{content:'−'}
+#orbit .forecast span:last-child{font-size:.9375rem}
+#demo[data-step="1"] #demo-vessel{top:54px;left:24%}
+#demo[data-step="1"] .glass{width:58px;height:58px}
+.simple #progress-note{display:none}
+#orbit .bucket-label{max-width:140%;background-clip:padding-box;translate:calc(var(--inset) * 15%) 0}
+#orbit.spacious .bucket-label{max-width:160%;translate:calc(var(--inset) * 19%) 0}
+#viewbar .scene-note{font-size:1rem}
+#editor .pair label:has(#name){flex-basis:8rem}
+@media(max-width:700px){
+ #viewbar{width:100%;gap:6px}
+ #dayboard .today-item .jump{line-height:1.25}
+}
 </style>
 </head>
 <body>
@@ -726,21 +814,13 @@ body.kid #chores{position:relative;padding:24px;border-radius:24px;background:li
 <div class="brand"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="17" fill="#076962"/><circle cx="32" cy="16" r="8" fill="#ffdd83"/><path fill="#fff" d="M6 24Q16 17 26 24T46 24Q43 44 26 44T6 24"/><path fill="#53c9df" d="M10 29Q16 24 26 29T42 29Q38 41 26 41T10 29"/></svg>
 <div><h1>Daycurrent<span aria-hidden="true">.</span></h1><p class="muted">Make room for a brighter day.</p></div></div>
 <nav aria-label="Daycurrent">
-<button id="go-tasks">Tasks</button><button id="go-inbox">Inbox</button><button id="go-horizon">Plan</button>
+<button id="home">Home</button><button id="go-inbox">Inbox</button><button id="go-horizon">Plan</button>
 <button id="more" popovertarget="extras">Explore</button><button id="prefs" aria-expanded="false">Settings</button>
 </nav>
 <div popover id="extras"><button id="timer-start">Focus timer</button><button id="goals">Personal goals</button><button id="hours">Availability</button><button id="layout">Dashboard</button><button id="immerse">World View</button><button id="routines">Routines</button><button id="balance">Life balance</button><button id="journal">Collection journal</button><button id="go-progress">Progress</button><button id="go-gallery">Collection</button><button id="go-worlds">Worlds</button><button id="go-history">History</button></div>
-<button class="primary" id="new">New task</button></header>
-<p role="alert" id="warning"></p><div id="controls12" class="controls" aria-label="Household and planning">
-<button id="profiles">Household</button><button id="prepare">Stay Ahead</button><button id="reminders">Reminders</button>
-<button id="reset-day">Clear the Skies</button><button id="pending" hidden></button><button id="session" hidden></button>
-</div>
-<section id="chores" hidden aria-label="Chore Mode"></section>
-
-<section class="panel" id="welcome"><h2>Make room for a brighter day.</h2>
-<p>Each task fills a bucket as its deadline approaches. Select the circle beside a priority to pour it out.</p>
-<details><summary>How Daycurrent works</summary><p>Flexible repeats refill from completion. Fixed dates stay on schedule. Workload shapes the weather. Each pour earns 10 Flow Points toward worlds and designs. Tasks stay in this browser. Export a backup before clearing it.</p></details>
-<div class="controls"><button id="choose" class="primary">Try a template</button><button id="begin">Start empty</button><button id="skip">Skip</button></div></section>
+<button class="primary" id="new">Quick Add</button></header>
+<p role="alert" id="warning"></p><section class="panel" id="welcome" aria-label="Welcome">
+<button class="primary" id="begin">Try a practice task</button><button id="skip">Skip</button></section>
 <section id="settings"  class="panel" hidden>
 <h2>Settings &amp; data</h2>
 <div class="controls"><button id="dashboard-settings">Dashboard</button><button id="schedule-settings">Availability</button><button id="reminder-settings">Reminders</button><button id="family-settings">Household</button></div>
@@ -763,7 +843,7 @@ body.kid #chores{position:relative;padding:24px;border-radius:24px;background:li
 </div>
 <p>Only this browser stores your tasks. Clearing browser data can erase them. Export a backup before switching devices.</p>
 <details><summary>Vacation Mode</summary><p>Select recurring responsibilities to pause. Everything else keeps its schedule.</p><div id="breaks"></div></details>
-<div id="recovery" hidden>Welcome back. Postpone what can wait or <button id="recover">Choose three priorities</button></div><button id="replay">Replay introduction</button><p id="error"  role="alert">
+<div id="recovery" hidden>Welcome back. Postpone what can wait or <button id="recover">Choose three priorities</button></div><button id="replay">Replay Tutorial</button><p id="error"  role="alert">
 </p>
 </section>
 
@@ -877,15 +957,22 @@ body.kid #chores{position:relative;padding:24px;border-radius:24px;background:li
 </div>
 </div>
 </section>
-<div id="viewbar"><button id="look">World View</button><p class="scene-note" id="scene-note">One revolution every 24 hours · Select a bucket to find its task</p>
-</div><p id="journey"></p><div id="pager" hidden>
+<div id="viewbar"><button id="look">Open World View</button><p class="scene-note" id="scene-note">One revolution every 24 hours · Select a bucket to find its task</p>
+</div><div id="pager" hidden>
 <button id="prev">Previous</button> <span id="page">
 </span> <button id="next">Next</button>
 </div>
 </div><section id="today-panel" class="panel" aria-labelledby="today-title">
-<div class="today-heading"><div><p id="date-line"></p><h2 id="today-title">Daily priorities</h2><p id="today-summary"></p></div><div id="today-actions"><button id="rhythm">Daily rhythm</button><button id="today-focus" type="button">Focus</button></div></div>
-<div id="today-items"></div></section>
-</div><button class="panel" id="home-forecast"><span class="grow"><strong>Workload forecast</strong><span id="forecast-tip"></span><small>Explore Stay Ahead →</small></span><span id="horizon-weather" class="sky-strip"></span></button>
+<div class="today-heading"><div><p id="date-line"></p><h2 id="today-title">Daily priorities</h2><p id="today-summary"></p></div></div>
+<div id="today-items"></div><div id="today-actions"><button id="rhythm">Daily rhythm</button><button id="today-focus" type="button">Focus</button></div></section>
+</div><details id="progress-note"><summary>World progress</summary><p id="journey"></p></details>
+<div id="controls12" class="controls" aria-label="Household and planning">
+<button id="go-tasks">All tasks</button><button id="profiles">Household</button><button id="prepare">Stay Ahead</button><button id="reminders">Reminders</button>
+<button id="reset-day">Clear the Skies</button><button id="pending" hidden></button><button id="session" hidden></button>
+</div>
+<section id="chores" hidden aria-label="Chore Mode"></section>
+
+<button class="panel" id="home-forecast"><span class="grow"><strong>Workload forecast</strong><span id="forecast-tip"></span><small>Explore Stay Ahead →</small></span><span id="horizon-weather" class="sky-strip"></span></button>
 <div id="shortcuts" class="controls"></div>
 <section class="stats" aria-label="Progress">
 <div class="stat">
@@ -916,66 +1003,7 @@ body.kid #chores{position:relative;padding:24px;border-radius:24px;background:li
 <form id="capture"><label>One responsibility per line · no weather impact until scheduled<textarea id="dump" rows="3" required maxlength="5000"></textarea></label><button class="primary">Capture</button></form>
 <div id="captures"></div></details>
 <div class="controls"><label>Templates <select id="templates"></select></label><button id="use">Customize template</button><button id="bundles">Routines</button></div></section>
-<section class="panel" id="editor"  hidden>
-<h2 id="editor-title">New task</h2>
-<form id="task-form">
-<div class="fields">
-<label>Task name<input id="name" maxlength="100" required placeholder="Laundry">
-</label>
-<label>Fill interval<input id="interval" type="number" min="1" max="8760" step="1" required value="4">
-</label>
-<label>Unit<select id="unit">
-<option value="168">Weeks</option><option value="24">Days</option>
-<option value="1">Hours</option>
-</select>
-</label>
-<label>Priority<select id="priority">
-<option value="low">Low</option>
-<option value="normal" selected>Normal</option>
-<option value="high">High</option>
-<option value="critical">Critical</option>
-</select>
-</label>
-<label>Schedule<select id="repeat">
-<option value="flex">Flexible · from completion</option>
-<option value="fixed">Fixed interval</option>
-<option value="weekly">Selected weekdays</option>
-<option value="monthly">Monthly</option>
-<option value="no">One-time interval</option><option value="once">One-time deadline</option>
-</select></label>
-<label>Deadline<input type="datetime-local" required id="deadline"></label>
-<label>Local due time (day schedules)<input type="time" required id="clock"></label>
-<label>Day of month<input type="number" required min="1" max="31" id="monthday"></label>
-<fieldset class="wide controls" id="weekdays"></fieldset>
-<details class="wide" id="task-options"><summary>Assignment, early completion &amp; reminders</summary>
-<div class="fields"><label>Assigned to<select id="owner"></select></label>
-<label>Early warning<select id="warning-hours"></select></label></div>
-<div class="controls"><label><input type="checkbox" id="early">Suitable for early suggestions</label>
-<label><input type="checkbox" id="needs-review">Review child submissions</label></div></details>
-<label class="wide">Optional steps · one per line<textarea rows="3" id="checks" maxlength="3000"></textarea></label>
-<label>Category<select id="category">
-</select>
-</label>
-<label>Start · local time<input type="datetime-local" required id="start">
-</label>
-<label>Effort (minutes)<input id="effort" type="number" min="1" max="1440">
-</label>
-<label>Bucket design<select id="style">
-<option value="auto">Match category</option>
-</select>
-</label>
-<label class="wide">Description<input maxlength="500" id="description">
-</label>
-</div>
-<p class="muted">Flexible intervals use elapsed time. Fixed days and weeks follow local time. Fixed hours stay elapsed. Early completion advances to the following date. Missed dates share one bucket until completed. Short months use their last day. Checklists reset each cycle.</p>
-<p role="alert" id="invalid">
-</p>
-<div class="controls">
-<button class="primary" type="submit">Save task</button>
-<button type="button" id="cancel">Cancel</button>
-</div>
-</form>
-</section>
+
 <section class="panel">
 <div class="top" style="margin-bottom:0">
 <h2>Your tasks</h2>
@@ -1028,8 +1056,81 @@ body.kid #chores{position:relative;padding:24px;border-radius:24px;background:li
 <p id="status" role="status"></p>
 <button id="undo" hidden>Undo</button>
 </div>
-<p class="footer"><strong>Daycurrent v1.2.0</strong> · Clearing browser data can erase your tasks. Data stays in this browser on this device. No account, analytics or cloud sync. Weather reflects task load, not your mood or real-world weather. This unlisted page is not access-controlled.</p>
+<p class="footer"><strong>Daycurrent v1.3.0</strong> · Clearing browser data can erase your tasks. Data stays in this browser on this device. No account, analytics or cloud sync. Weather reflects task load, not your mood or real-world weather. This unlisted page is not access-controlled.</p>
 </main>
+<dialog id="tour" aria-labelledby="lesson">
+<div class="tour-head"><strong id="step-count"></strong><button id="tour-skip">Skip</button></div>
+<div id="demo" aria-hidden="true">
+<svg viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="dawn13" x2="0" y2="1"><stop stop-color="#8bd5f6"/><stop offset="1" stop-color="#fff2cd"/></linearGradient></defs>
+<path fill="url(#dawn13)" d="M0 0H360V180H0Z"/>
+<circle cx="283" cy="39" r="25" fill="#ffe28c" stroke="#fff4c2" stroke-width="6"/>
+<path fill="#fcffff" d="M28 47q0-16 19-15a23 23 0 0145 0q22-2 22 15zM247 58q1-16 17-13a19 19 0 0137 0q21-2 20 13z"/>
+<path fill="#589789" d="M0 65Q63 46 130 85Q240 48 360 74V126H0"/>
+<path fill="#ffecbd" d="M0 76Q65 51 147 98L0 109"/>
+<path fill="#fff9e3" d="M64 77L69 34H82L87 77Z"/>
+<path fill="#b8533b" d="M61 34L75 22L90 34ZM67 45H83L84 54H66Z"/>
+<path fill="#339eaf" d="M0 86H360V180H0Z"/>
+<path fill="none" stroke="#8ae0db" stroke-width="3" d="M0 95h64m4 9h42m146-9h52m-12 34h60M24 162h70m120 9h70"/>
+<g id="demo-track"><ellipse cx="180" cy="125" rx="125" ry="34" fill="#156a8055" stroke="#17596e" stroke-width="14"/><ellipse cx="180" cy="120" rx="125" ry="34" fill="none" stroke="#fff5d9" stroke-width="10"/></g>
+</svg>
+<div id="demo-vessel"></div><strong id="demo-label"></strong>
+</div>
+<h2 id="lesson" tabindex="-1"></h2><p id="lesson-text"></p>
+<div class="tour-head"><button id="tour-back">Back</button><button id="tour-next" class="primary">Next</button></div>
+</dialog>
+<dialog id="editor" aria-labelledby="editor-title">
+<form id="task-form">
+<h2 id="editor-title">Quick Add</h2>
+<div id="presets" aria-label="Chore presets"></div>
+<div class="pair"><label>Task name<input id="name" maxlength="100" required placeholder="What needs doing?">
+</label> <label>Priority<select id="priority">
+<option value="low">Low</option>
+<option value="normal" selected>Normal</option>
+<option value="high">High</option>
+<option value="critical">Critical</option>
+</select>
+</label></div>
+<label>Schedule<select id="repeat">
+<option value="flex">Repeat after completion</option>
+<option value="daily">Every day</option>
+<option value="weeklyDay">Every week</option>
+<option value="weekly">Specific weekdays</option>
+<option value="monthly">Every month</option>
+<option value="once">Just once</option>
+<option value="no">Just once · after an interval</option>
+<option value="fixed">Custom schedule</option>
+</select></label>
+<div class="pair"><label>Interval<input id="interval" type="number" min="1" max="8760" step="1" required value="1">
+</label> <label>Unit<select id="unit">
+<option value="168">Weeks</option><option value="24">Days</option>
+<option value="1">Hours</option>
+</select>
+</label> <label>Day of month<input type="number" required min="1" max="31" id="monthday"></label> <label>Due time<input type="time" required id="clock"></label> <label>Deadline<input type="datetime-local" required id="deadline"></label></div>
+<fieldset class="controls" id="weekdays"><legend>Repeat on</legend></fieldset>
+<div class="pair"><label>Category<select id="category">
+</select>
+</label> <label>Assigned to<select id="owner"></select></label></div>
+<p id="timing" role="status"></p>
+<details id="task-options"><summary>More Options</summary>
+<label class="wide">Optional steps · one per line<textarea rows="3" id="checks" maxlength="3000"></textarea></label>
+<div class="pair"><label>Effort (minutes)<input id="effort" type="number" min="1" max="1440">
+</label> <label>Bucket design<select id="style">
+<option value="auto">Match category</option>
+</select>
+</label></div>
+<label class="wide">Description<input maxlength="500" id="description">
+</label>
+<label>Start · local time<input type="datetime-local" required id="start">
+</label>
+<label>Early warning<select id="warning-hours"></select></label>
+<div class="controls"><label><input type="checkbox" id="early">Suitable for early suggestions</label> <label><input type="checkbox" id="needs-review">Review child submissions</label></div>
+<p id="fixed-help">Calendar repeats stay on schedule even if finished early. Missed dates share one bucket. Short months use their last day.</p>
+</details>
+<div class="save-bar"><p role="alert" id="invalid"></p>
+<div class="pair"><button type="button" id="cancel">Cancel</button><button class="primary" type="submit">Save task</button></div></div>
+</form>
+</dialog>
 <dialog id="delay" aria-labelledby="delay-title">
 <form id="delay-form">
 <h2 id="delay-title">Make room in your schedule</h2>
@@ -1432,7 +1533,7 @@ function advance(t,at){
 }
 function cycle(t){
  const rule=t.rule;
- if(!t.repeat)return 'One-time';
+ if(!t.repeat)return 'Just once';
  if(rule?.mode==='weekly')return rule.days.map(i=>weekdays[i]).join(', ');
  if(rule?.mode==='monthly')return 'Monthly · day '+rule.date;
  const span=rule?.span??t.duration;
@@ -1461,21 +1562,27 @@ function postpone(t,after){
  dialog.showModal();
 }
 function legacyRule(t){
- const span=t?.duration??4*DAY;
+ const span=t?.duration??DAY;
  return {mode:t&&!t.repeat?'once':'flex',span,unit:span%DAY?1:24,clock:540,date:1,days:[]};
 }
 function readRule(){
- const mode=$('repeat').value,unit=+$('unit').value;
- const [hour,min]=$('clock').value.split(':').map(Number);
- const span=['fixed','flex','no'].includes(mode)?+$('interval').value*unit*H:DAY;
- return {mode:mode==='no'?'once':mode,unit,span,date:+$('monthday').value,clock:hour*60+min,days:[...$('weekdays').querySelectorAll('input:checked')].map(x=>+x.value)};
+ const choice=$('repeat').value;
+ const preset=choice==='daily'||choice==='weeklyDay';
+ const mode=preset?'fixed':choice,unit=preset?(choice==='daily'?24:168):+$('unit').value;
+ const [hour,min]=($('clock').value||'09:00').split(':').map(Number);
+ const date=+$('monthday').value;
+ const span=preset?unit*H:['fixed','flex','no'].includes(mode)?+$('interval').value*unit*H:DAY;
+ return {mode:mode==='no'?'once':mode,unit,span,date:Number.isInteger(date)&&date>=1&&date<=31?date:1,clock:hour*60+min,days:[...$('weekdays').querySelectorAll('input:checked')].map(x=>+x.value)};
 }
 function fields(){
  const mode=$('repeat').value;
  const show=(id,yes)=>{$(id).closest('label').hidden=!yes;$(id).disabled=!yes};
  for(const id of ['interval','unit'])show(id,['fixed','flex','no'].includes(mode));
  show('deadline',mode==='once');show('monthday',mode==='monthly');
- show('clock',['weekly','monthly','fixed'].includes(mode));
+ const calendar=['weekly','monthly','daily','weeklyDay'].includes(mode)||mode==='fixed'&&$('unit').value!=='1';
+ show('clock',calendar);
+ $('fixed-help').hidden=!calendar;
+ $('weekdays').disabled=mode!=='weekly';
  $('weekdays').hidden=mode!=='weekly';
 }
 let originalRule,captureId;
@@ -1483,11 +1590,15 @@ function setup(t){
  captureId=null;
  const rule=t?.rule??legacyRule(t);
  $('repeat').value=rule.mode;$('unit').value=rule.unit;
- $('interval').value=rule.span/H/rule.unit;
+ $('interval').value=['weekly','monthly','once'].includes(rule.mode)?1:rule.span/H/rule.unit;
+ if(rule.mode==='fixed'&&rule.unit!==1){
+  if(rule.span===DAY)$('repeat').value='daily';
+  if(rule.span===7*DAY&&rule.unit===168)$('repeat').value='weeklyDay';
+ }
  $('deadline').defaultValue=$('deadline').value=localTime(t?due(t):Date.now()+DAY);
  $('clock').value=[Math.floor(rule.clock/60),rule.clock%60].map(i=>String(i).padStart(2,'0')).join(':');
  $('monthday').value=rule.date;
- $('weekdays').replaceChildren();
+ $('weekdays').replaceChildren(el('legend','','Repeat on'));
  weekdays.forEach((day,i)=>{
   const label=el('label','choice'),input=el('input');input.type='checkbox';input.value=i;input.checked=rule.days.includes(i);
   label.append(input,day);$('weekdays').append(label);
@@ -1495,7 +1606,37 @@ function setup(t){
  $('checks').value=(t?.steps||[]).map(x=>x.name).join('\n');
  fields();originalRule=JSON.stringify(readRule());
 }
-$('repeat').onchange=fields;
+function timingPreview(){
+ fields();
+ const task=state.tasks.find(t=>t.id===editing);
+ const start=$('start').value===$('start').defaultValue?(task?.start??Date.now()):Date.parse($('start').value);
+ const note=$('timing');
+ $('invalid').textContent='';
+ if(task?.paused!=null){note.textContent='Paused. Resume to change the schedule.';return}
+ try{
+  const {duration,rule}=schedule(task,start);
+  const date=new Date(start+duration).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+  const count=rule.span/H/rule.unit;
+  const interval=count+' '+({1:'hour',24:'day',168:'week'}[rule.unit])+(count===1?'':'s');
+  const next=rule.mode==='flex'?'Repeats '+interval+' after you finish.':
+   rule.mode==='once'?'Does not repeat.':
+   rule.mode==='weekly'?'Every '+rule.days.map(i=>weekdays[i]).join(', ')+', even if finished early.':
+   rule.mode==='monthly'?'Day '+rule.date+' each month or the last day if shorter.':
+   'Every '+interval+' on a fixed schedule, even if finished early.';
+  note.textContent='Due '+date+'. '+next;
+ }catch(error){note.textContent=error.message}
+}
+$('task-form').oninput=timingPreview;
+$('task-form').addEventListener('invalid',e=>{
+ if(e.target.closest('details'))$('task-options').open=true;
+},true);
+for(const [name,count,unit,category] of [['Laundry',2,24,'laundry'],['Dishes',1,24,'home'],['Vacuum',1,168,'cleaning'],['Feed the pets',12,1,'home']]){
+ const preset=btn(name,()=>{
+  $('name').value=name;$('category').value=category;$('repeat').value='flex';
+  $('unit').value=unit;$('interval').value=count;timingPreview();
+ });
+ $('presets').append(preset);
+}
 function schedule(t,start){
  const rule=readRule();
  if(t&&start===t.start&&originalRule===JSON.stringify(rule)&&$('deadline').value===$('deadline').defaultValue)
@@ -1556,6 +1697,7 @@ const glyphs={
  rhythm:'M3 16h18m-14 4h10M6 16a6 6 0 0 1 12 0M12 3v3M3 6l2 2m16-2-2 2',
  'go-inbox':'M3 13l3-9h12l3 9v7H3zM3 13h5l2 3h4l2-3h5',
  'go-horizon':'M3 6h18v15H3zM7 3v6m10-6v6M3 11h18M7 15h2m4 0h3',
+ home:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',
  'go-tasks':'M3 6l2 2 4-5M3 16l2 2 4-5M12 6h9m-9 10h9',
  prefs:'M4 7h5m4 0h7M4 17h10m4 0h2M9 4h4v6H9zM14 14h4v6h-4z',
  more:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
@@ -1645,6 +1787,7 @@ function updateBuckets(n){
  $('pager').hidden=pages===1;
  $('page').textContent=(page+1)+' / '+pages;
  const shown=tasks.slice(page*size,(page+1)*size);
+ orbit.classList.toggle('spacious',shown.length<=2&&shown.length>0);
  const existing=new Map([...orbit.querySelectorAll('.bucket')].map(b=>[b.dataset.id,b]));
  shown.forEach((t,i)=>{
   let b=existing.get(t.id);
@@ -1660,13 +1803,15 @@ function updateBuckets(n){
   }
   existing.delete(t.id);
   const a=angle(n)+i*Math.PI*2/shown.length-Math.PI/2,pct=Math.floor(fill(t,n)*100);
-  const x=50+37*Math.cos(a),y=50+33*Math.sin(a);
+  const x=50+37*Math.cos(a),y=50+(mobile.matches?30:33)*Math.sin(a);
   // Only interpolate small clock steps. Paging and resumed sessions snap into place.
   b.dataset.glide=Math.hypot(parseFloat(b.style.left)-x,parseFloat(b.style.top)-y)<1;
   b.dataset.priority=t.priority;
   b.dataset.empty=fill(t,n)===0;
   b.style.filter='drop-shadow(0 '+(3+2*Math.sin(a)).toFixed(1)+'px 3px #234b6059)';
   b.style.left=x+'%';
+  // Keep the label on the track even at the left and right edges.
+  b.style.setProperty('--inset',Math.min(1,Math.max(-1,(50-x)/27)));
   b.style.top=y+'%';
   b.style.setProperty('--rim',colors[t.priority]);
   b.style.setProperty('--rim',colors[t.priority]);
@@ -2062,6 +2207,7 @@ function landscape(key,n){
  const scene=$('scene'),host=$('district'),season=seasonAt(n);
  const stage=worldPreview?10:stageAt(key,state.history.length);
  scene.dataset.season=season;
+ $('look').textContent='Open World View'+(season==='off'?'':' · '+season+' theme');
  const stamp=[key,stage,season].join();
  if(host.dataset.stage===stamp)return;
  host.setAttribute('data-chapter',stage);
@@ -2268,7 +2414,7 @@ for(const [section,items] of Object.entries(templates)){
 }
 $('use').onclick=()=>{
  const x=JSON.parse($('templates').value);
- openEditor();$('name').value=x.name;$('interval').value=x.days;$('effort').value=x.effort;$('category').value=x.category;
+ openEditor();$('presets').hidden=true;$('name').value=x.name;$('interval').value=x.days;$('effort').value=x.effort;$('category').value=x.category;timingPreview();
 };
 $('capture').onsubmit=e=>{
  e.preventDefault();
@@ -2291,7 +2437,7 @@ function inbox(){
    select.onchange=()=>{item[key]=select.value;save()};row.append(select);
   }
   row.append(btn('Schedule',()=>{
-   openEditor();captureId=item.id;
+   openEditor();$('presets').hidden=true;captureId=item.id;
    for(const key of ['name','category','priority'])$(key).value=item[key];
   }),btn('Delete',()=>{
    if(!confirm('Delete this inbox item?'))return;
@@ -2749,7 +2895,7 @@ function members(value='',all='Shared'){
 }
 function switchView(id){
  if($('studio').open)$('studio').close();
- if(!$('editor').hidden)$('cancel').click();
+ if($('editor').open)$('cancel').click();
  household().selected=id;page=0;worldPreview=null;showAll();
  $('plan-category').value='';
  if(childView()){activeSound=false;stopBed();$('ambience').textContent='Play ambience';$('ambience').setAttribute('aria-pressed','false');$('settings').hidden=true;$('prefs').setAttribute('aria-expanded','false')}
@@ -2835,7 +2981,7 @@ function choreCards(n){
   if(opened.has(t.id)&&card.querySelector('details'))card.querySelector('details').open=true;
   card.append(action);grid.append(card);
  }
- root.append(grid);
+ root.append(grid,btn('Show me how',()=>tutorial(true)));
 }
 function recovery(mode='one'){
  studio('Clear the Skies');
@@ -2966,6 +3112,7 @@ function renderHome(n,refreshOnly=false){
   return;
  }
  $('view').hidden=!show('world')&&!worldPreview;
+ $('progress-note').hidden=$('view').hidden;
  $('today-panel').hidden=!show('today');
  $('dayboard').classList.toggle('single',!show('today')||!show('world')||state.settings.list||state.settings.plain);
  document.querySelector('.stats').hidden=!show('stats');
@@ -3026,7 +3173,7 @@ function renderToday(n){
   });
   open.setAttribute('aria-label','View task '+t.name);
   open.className='jump';
-  const pour=btn('',e=>completeFromButton(t,e));
+  const pour=btn('Done',e=>completeFromButton(t,e));
   pour.setAttribute('aria-label','Finish '+t.name);pour.title='Finish '+t.name;
   item.append(pour,el('small','',t.priority+' · '+remaining(t,n)+(t.effort?' · '+t.effort+' min':'')),open);
   host.append(item);
@@ -3034,7 +3181,7 @@ function renderToday(n){
 }
 $('today-focus').onclick=()=>{showAll();$('focus').checked=true;$('sort').value='urgency';renderList(Date.now());$('go-tasks').click()};
 function render(){
- inbox();$('begin').hidden=!!(state.tasks.length||state.history.length||state.inbox.length);
+ inbox();updateInvitation();
  const n=Date.now();updateForecast(n);updateBuckets(n);renderList(n);renderHorizon(n);renderWorlds();
  updateStreak(n);dashboard(n);vacation();renderToday(n);renderHome(n);
  $('completed').textContent=state.history.length;
@@ -3071,7 +3218,7 @@ function openEditor(t){
  $('warning-hours').replaceChildren(...warnings.options);$('warning-hours').value=t?.warning??'';
  $('early').checked=t?.early!==false;
  $('needs-review').checked=!!t?.review;
- $('task-options').open=household().people.length>0;
+ $('task-options').open=false;$('presets').hidden=!!t;
 
 $('invalid').textContent='';
 
@@ -3085,22 +3232,18 @@ $('start').disabled=t?.paused!=null;
 
 $('start').defaultValue=$('start').value=localTime(t?.start??Date.now());
 
-$('editor-title').textContent=t?'Edit task':'New task';
+$('editor-title').textContent=t?'Edit task':'Quick Add';
 $('name').value=t?.name||'';
-const hours=t?t.duration/H:96;
-const unit=hours%24===0?'24':'1';
-$('unit').value=unit;
-$('interval').value=hours/Number(unit);
 $('priority').value=t?.priority||'normal';
 setup(t);
 $('category').value=t?.category||'general';
-$('editor').hidden=false;
-$('editor').scrollIntoView({block:'nearest'});
-$('name').focus()}
+timingPreview();
+$('editor').showModal();
+$('editor').scrollTop=0;
+$('name').focus({preventScroll:true})}
 $('first-task').onclick=$('new').onclick=()=>openEditor();
-$('cancel').onclick=()=>{$('editor').hidden=true;
-editing=null;
-$('new').focus()};
+$('cancel').onclick=()=>$('editor').close();
+$('editor').onclose=()=>{editing=null};
 
 $('task-form').onsubmit=e=>{e.preventDefault();
 const name=$('name').value.trim();
@@ -3128,11 +3271,11 @@ else state.tasks.push({...make(name,1,data.priority,data.repeat,data.category),.
 if(captureId)state.inbox=state.inbox.filter(x=>x.id!==captureId);
 showAll();
 save();
-$('editor').hidden=true;
+$('editor').close();
 editing=null;
 render();
 message('Task saved.');
-$('new').focus()};
+$('new').focus({preventScroll:true})};
 
 $('samples').onclick=()=>{if(state.tasks.length||state.history.length)return;
 state.tasks=[make('Laundry',96,'normal',true,'laundry',.75),make('Dishes',24,'normal',true,'home',.35),make('Electric bill',720,'critical',true,'finance',.95),make('School paperwork',72,'high',false,'family',.85),make('Groceries',168,'low',true,'home',.45)];
@@ -3197,8 +3340,7 @@ function preferences(){
  for(const id of ['plain','list','sound','calm'])$(id).checked=s[id];
  for(const id of ['motion','light'])$(id).value=s[id];
  $('sort').value=s.sort;
- $('welcome').hidden=s.seen;
- $('begin').hidden=!!(state.tasks.length||state.history.length||state.inbox.length);
+ updateInvitation();
  document.body.classList.toggle('plain',s.plain);
  document.body.classList.toggle('simple',s.list||s.plain);
  if(s.list||s.plain)worldPreview=null;
@@ -3208,11 +3350,76 @@ function preferences(){
 for(const id of ['plain','list','motion','light','sort'])$(id).onchange=()=>{
  state.settings[id]=$(id).type==='checkbox'?$(id).checked:$(id).value;save();preferences();render();
 };
-for(const id of ['begin','choose','skip','replay'])$(id).onclick=()=>{
- state.settings.seen=id!=='replay';save();preferences();
- if(id==='choose'){$('templates').focus();$('templates').scrollIntoView({block:'center'})}
- if(id==='replay')$('skip').focus();
+$('home').onclick=()=>{
+ $('settings').hidden=true;$('prefs').setAttribute('aria-expanded','false');
+ if(worldPreview){worldPreview=null;render()}
+ $('new').focus({preventScroll:true});window.scrollTo(0,0);
 };
+function updateInvitation(){
+ $('welcome').hidden=state.settings.seen||!!(state.tasks.length||state.history.length||state.inbox.length);
+}
+function dismissIntro(){
+ if(!state.settings.seen){state.settings.seen=true;save();$('welcome').hidden=true}
+}
+$('skip').onclick=()=>{dismissIntro();$('new').focus()};
+$('begin').onclick=$('replay').onclick=()=>tutorial(false);
+function tutorial(child){
+ // This illustration has no task ID and never enters the completion pipeline.
+ const lessons=[
+  ['Your living world','Your world grows as you finish tasks. Open World View to enjoy it without controls.','Coastal Haven'],
+  ['One lap a day','Each bucket is a task. Select one on the moving track to find it in your list.','24 hours',30],
+  ['Water measures time','A two-day task is half full after one day. A full bucket is due.','50% full',50],
+  ['Read the rim','Teal ↓ means low priority, blue • normal, amber ↑ high and coral ! critical. The water tells you when.','↑ High priority',78],
+  ['A workload forecast','Due tasks bring clouds. The season is decoration. Weather reflects your workload, never your worth.','Clouds forming',90],
+  ['Try a practice pour','Imagine you’ve put away the laundry. On your dashboard, choose Done beside a task to empty it.','Laundry',100],
+  ['A fresh start','The water pours away. With Repeat after completion, a new cycle starts when you finish.','Practice only',0],
+  ['Make it yours','Real tasks earn 10 Flow Points each toward worlds and bucket designs. Practice earns no points.','✦ Flow Points'],
+  ['Start small','Choose a preset or type a task. Check the due date before saving. Tasks stay in this browser. Back them up in Settings.','Quick Add']
+ ];
+ if(child)lessons.splice(0,lessons.length,
+  ['Your chores','Watch the water. Full means it’s time to help!','Put away toys',75],
+  ['Try it','Pretend you put your toys away. Tap below to practice.','Put away toys',100],
+  ['Nice work!','For real chores, tap I did it! or Ready for review when you finish.','Practice only',0]);
+ let i=0;
+ const dialog=$('tour'),next=$('tour-next'),back=$('tour-back');
+ function show(){
+  const [title,copy,label,level]=lessons[i];
+  const index=child?[2,5,6][i]:i;
+  $('demo').dataset.step=index;
+  $('demo-label').textContent=label;
+  const holder=$('demo-vessel');
+  holder.replaceChildren();
+  if(level!=null){
+   const glass=el('span','glass');
+   glass.style.setProperty('--rim',index===3?colors.high:colors.normal);
+   const animate=index===6&&!document.body.classList.contains('quiet')&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+   vesselArt(glass,{category:'laundry',count:0},animate?100:level);
+   const stage=el('div',animate?'spark':'still');
+   stage.append(glass);holder.append(stage);
+  }
+  $('step-count').textContent=(child?'Practice':'Take a tour')+' · '+(i+1)+' / '+lessons.length;
+  $('lesson').textContent=title;$('lesson-text').textContent=copy;
+  back.disabled=i===0;
+  next.textContent=i===lessons.length-1?(child?'My chores':'Create a task'):index===5?(child?'I did it!':'Done · Laundry'):'Next';
+  $('lesson').focus({preventScroll:true});dialog.scrollTop=0;
+ }
+ back.onclick=()=>{i--;show()};
+ next.onclick=()=>{
+  if(i<lessons.length-1){i++;show();return}
+  dialog.close();
+  if(!child){dismissIntro();$('home').click();openEditor()}
+ };
+ $('tour-skip').onclick=()=>dialog.close();
+ dialog.onclose=()=>{
+  if(child)return;
+  dismissIntro();
+  if(!$('editor').open){
+   const target=$('settings').hidden?'new':'replay';
+   $(target).focus();
+  }
+ };
+ dialog.showModal();show();
+}
 $('world-link').onclick=()=>$('go-worlds').click();
 $('bucket-link').onclick=()=>$('go-gallery').click();
 preferences();
