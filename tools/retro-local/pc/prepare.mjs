@@ -7,7 +7,8 @@ const dir = process.argv[2];
 const root = resolve(import.meta.dirname, '../../..');
 const pc = '127.0.0.1';
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
-const base = git('rev-parse','HEAD').trim();
+const head = git('rev-parse','HEAD').trim();
+let base = head;
 if (!relative(root,resolve(dir)).startsWith('..')) throw Error('Use an external work directory');
 const site = 'http://127.0.0.1:8443', api = 'http://127.0.0.1:8444';
 const ref = 'dxemotgroklcjsbunspg';
@@ -18,7 +19,14 @@ if (createHash('sha256').update(sdk).digest('hex') !== '9f73dc4c7325b9eca904f9f2
   throw Error('Wrong SDK');
 const config = 'supabase/config.toml';
 const edge = 'supabase/functions/retro-rewards/index.ts';
-if (!existsSync(local('prepared'))) {
+const prepared = existsSync(local('prepared'));
+if (prepared && read('prepared') === 'cbdfccad0fc2a1ba0aaab5bbb3d5b16e39c04fdc ' + site) {
+  // Recover the original reviewed candidate without switching its app or database code.
+  base = read('prepared').split(' ')[0];
+  if (git('diff','--name-only',base,head,'--','supabase','minigame','retro-*.js').trim())
+    throw Error('Candidate code differs from the reviewed PC workspace');
+}
+if (!prepared) {
   const toml = read(config).replace(/^project_id = .*$/m, 'project_id = "retro111pc"')
     .replace(/^enable_signup = true/gm, 'enable_signup = false')
     .replace(/^site_url = .*$/m, 'site_url = "' + site + '"')
@@ -37,7 +45,27 @@ if (read('prepared') !== base + ' ' + site || /michellew\.io|supabase\.co/.test(
     !read(config).includes('site_url = "' + site + '"') || !/^enable_signup = false/m.test(read(config)) ||
     /^enable_signup = true/m.test(read(config)) || readdirSync(local('supabase/migrations')).filter(x=>x.endsWith('.sql')).length !== 43)
   throw Error('Review local configuration and candidate version');
-if (!process.env.RETRO_LOCAL_ANON) process.exit(0);
+if (!process.env.RETRO_LOCAL_ANON) {
+  // The CLI bundles Edge imports before the sanitized browser tree exists.
+  // Include only the runtime sources, including the indirect Ferret Life map.
+  const deps = ['retro-run-random.js', ...[
+    'ferret-life/levels','ferret-life/treasure','ferret-life/visitor','ferret-life/maps',
+    'freecell/rules','solitaire/rules','snowbound/slope','plinko/physics',
+    'pound_cake/passers','survive-2026/main'
+  ].map(name => 'minigame/' + name + '.js')];
+  const archive = local('gateway.tar');
+  git('archive','--format=tar','--output=' + archive,base,...deps);
+  execFileSync('tar',['-xf',archive,'-C',dir]);
+  rmSync(archive);
+  const migration = 'supabase/migrations/20261117161311_restrict_public_rls_helper_execution.sql';
+  const lf = text => text.replaceAll('\r\n','\n');
+  const original = lf(git('show',base + ':' + migration));
+  const sql = lf(readFileSync(join(import.meta.dirname,'local-rls.sql'),'utf8')) + '\n' + original;
+  const current = lf(read(migration));
+  if (![original, sql].includes(current)) throw Error('Unexpected local RLS migration');
+  if (current === original) writeFileSync(local(migration), sql);
+  process.exit(0);
+}
 const anon = process.env.RETRO_LOCAL_ANON;
 if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(anon)) throw Error('Expected local anon JWT');
 const claims = JSON.parse(Buffer.from(anon.split('.')[1], 'base64url'));

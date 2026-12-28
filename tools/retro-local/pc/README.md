@@ -39,3 +39,12 @@ Require two distinct identities, isolated ledgers and four explicit Realtime den
 Reuse the isolated migration, rollback, duplicate claim and 38-path evidence for unchanged database code. Require passing hosted checks and [read-only parity](SCHEMA.md), a recoverable backup, and explicit approval of the seven additions before any production change. Deploy compatible backend changes before dependent UI. Stop on mismatches or duplicate awards. Restore the prior frontend and compatible service if needed, preserve the ledger and saves and review database recovery separately. Never blindly drop tables or roll back player writes.
 
 Defer manual replay of the catalog, device matrix, physical TalkBack, installed PWA and ad-network checks. Use synthetic ads only. Check both Survive URLs in AdSense Auto ads exclusions before relying on placement, including anchors and vignettes. No live settings are changed by this kit.
+
+### Recover the failed cbdfccad startup
+
+With Docker Desktop running, open PowerShell at the corrected #220 checkout and run
+`./tools/retro-local/pc/Retro.ps1 Start`. Skip Setup. Start recognizes the original
+reviewed marker, restores the gateway imports from that commit, and supplies the
+hosted RLS helper only in the disposable copy of migration 20261117161311.
+The original REVOKE still runs. No database reset, volume deletion or tool
+reinstallation is required. Leave any manually extracted files in place.

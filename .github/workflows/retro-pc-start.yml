@@ -1,0 +1,50 @@
+name: Arcade PC startup
+on:
+  pull_request:
+    paths:
+      - 'tools/retro-local/pc/**'
+      - '.github/workflows/retro-pc-start.yml'
+permissions:
+  contents: read
+jobs:
+  fresh-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Boot a disposable local stack and verify the reward gateway
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/cli" --no-fund --no-audit supabase@2.122.1
+          export PATH="$RUNNER_TEMP/cli/node_modules/.bin:$PATH"
+          builder="$PWD/tools/retro-local/pc/prepare.mjs"
+          cd "$(mktemp -d)"
+          supabase init
+          curl -fsSL --retry 2 https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js -o sdk.js
+          node "$builder" "$PWD"
+          node "$builder" "$PWD"
+          trap 'supabase stop >/dev/null' EXIT
+          supabase start >/dev/null
+          docker exec -i supabase_db_retro111pc psql -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          DO $check$
+          BEGIN
+            IF (SELECT count(*) FROM supabase_migrations.schema_migrations) <> 43 OR
+               has_function_privilege('anon','public.rls_auto_enable()','execute') OR
+               has_function_privilege('authenticated','public.rls_auto_enable()','execute') OR
+               EXISTS (SELECT FROM pg_tables WHERE schemaname='public' AND NOT rowsecurity)
+            THEN RAISE EXCEPTION 'Check migration count and RLS'; END IF;
+          END;
+          $check$;
+          SQL
+          anon=$(supabase status -o json | jq -er .ANON_KEY)
+          RETRO_LOCAL_ANON="$anon" node "$builder" "$PWD"
+          status=$(curl -sS --max-time 60 -o response.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $anon" -H "apikey: $anon" -H 'Origin: http://127.0.0.1:8443' \
+            http://127.0.0.1:54321/functions/v1/retro-rewards)
+          test "$status" = 401
+          jq -e '.error == "Sign in for verified rewards"' response.json
