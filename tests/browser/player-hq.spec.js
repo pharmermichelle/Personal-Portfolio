@@ -8,7 +8,7 @@ test('HQ menu, legacy links and browser history',async({page,isMobile})=>{
     const opener=page.locator('.hq-bar button');
     await opener.focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('#hq-menu a')).toHaveCount(8);
+    await expect(page.locator('#hq-menu a')).toHaveCount(9);
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
   }
