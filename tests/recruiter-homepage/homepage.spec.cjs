@@ -185,7 +185,7 @@ test('flagship case studies expose guided walkthroughs without mobile overflow',
 });
 
 test('productivity apps have working private launches and unavailable downloads', async ({page})=>{
-  for(const [id,route] of [['clearledger','/projects/clearledger/app/'],['daycurrent','/daycurrent.html'],['captains-book','/projects/captains-book/index.html']]){
+  for(const [id,route] of [['rambling','/rambling/'],['clearledger','/projects/clearledger/app/'],['daycurrent','/daycurrent.html'],['captains-book','/projects/captains-book/index.html']]){
     await page.goto(origin+'/projects.html');
     const card=page.locator('#portfolio-featured-grid #'+id);
     await card.scrollIntoViewIfNeeded();

@@ -1,7 +1,7 @@
 // Public information pages only. Never include this loader in an app shell.
 (() => {
   if (location.origin !== 'https://michellew.io' ||
-      !['/projects.html','/projects/clearledger/','/projects/clearledger/index.html'].includes(location.pathname) ||
+      !['/projects.html','/projects/rambling/','/projects/rambling/index.html','/projects/clearledger/','/projects/clearledger/index.html'].includes(location.pathname) ||
       location.search || window.top !== window.self) return;
   const slot = document.querySelector('.public-sponsor ins.adsbygoogle');
   if (!slot) return;
