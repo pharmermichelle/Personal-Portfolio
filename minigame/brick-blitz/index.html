@@ -14,7 +14,7 @@
 <meta property="og:title" content="Brick Blitz | Retro Game Hub">
 <meta property="og:description" content="Break the bricks, clear twelve levels, and unlock new stages in Michelle's Retro Game Hub.">
 <meta property="og:url" content="https://michellew.io/minigame/brick-blitz/index.html">
-<meta property="og:image" content="https://michellew.io/images/portfolio-icon.png">
+<meta property="og:image" content="https://michellew.io/images/retro-game-hub-social.jpg">
 <meta name="twitter:card" content="summary">
 <style>
 :root{color-scheme:dark;--bg:#0c1026;--panel:#172244;--line:#5e76af;--cyan:#7df6fc;--pink:#ff85d9;--gold:#ffdf7b}
@@ -281,8 +281,13 @@ $("main-button").addEventListener("click",advance);
 $("pause").addEventListener("click",()=>state==="running"?pause():resume());
 $("reset").addEventListener("click",()=>{state="idle";levelRun++;$("pause").disabled=true;prepare();overlay("LEVEL "+level+" RESET","Bricks restored and all three lives returned.","▶ START LEVEL "+level);say("Level restarted. Account XP requires a fresh completed level.");});
 
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSteering();if(state==="running")pause();}});
-window.addEventListener("blur",()=>{stopSteering();if(state==="running")pause();});
+function pauseWhenBackgrounded(){
+ keyL=false;keyR=false;touchX=null;
+ stopSteering();
+ if(state==="running")pause();
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseWhenBackgrounded();});
+window.addEventListener("blur",pauseWhenBackgrounded);
 window.addEventListener("retro-level-xp",e=>{
  if(e.detail?.gameId!=="brick-blitz")return;
  if(e.detail.type==="award"){

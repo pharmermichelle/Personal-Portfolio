@@ -125,6 +125,7 @@ test('inbox, calendar checklist and restoration', async ({ page }) => {
   await page.locator('#captures button').first().click();
   await page.locator('#repeat').selectOption('monthly');
   await page.locator('#monthday').fill('31');
+  await page.locator('#task-options summary').click();
   await page.locator('#checks').fill('Draft\nReview');
   await action(page, 'Save task').click();
   await page.locator('.task-info summary').click();
@@ -164,11 +165,13 @@ test('daily priorities and world preview do not award or persist progress', asyn
 test('reordered checklist retains completed steps across edits and reload', async ({ page }) => {
   await page.locator('#new').click();
   await page.locator('#name').fill('Prepare report');
+  await page.locator('#task-options summary').click();
   await page.locator('#checks').fill('Draft\nReview\nSend');
   await action(page, 'Save task').click();
   await page.locator('.task-info summary').click();
   await page.locator('.task-info input').first().check();
   await action(page, 'Edit Prepare report').click();
+  await page.locator('#task-options summary').click();
   await page.locator('#checks').fill('Review\nDraft\nSend');
   await action(page, 'Save task').click();
   await expect(page.locator('.task-info summary')).toContainText('1 / 3');
@@ -430,6 +433,7 @@ test('shared chores wait for review, return with a note, confirm once and undo t
   await page.keyboard.press('Escape');
   await page.locator('#new').click();
   await page.locator('#name').fill('Pack a bag');
+  await page.locator('#task-options summary').click();
   await page.locator('#needs-review').check();
   await action(page,'Save task').click();
   async function switchTo(label){
@@ -504,4 +508,85 @@ test('availability changes suggestions without moving deadlines, recovery postpo
   await page.reload();
   expect(await deadline()).toBeGreaterThan(initial);
   await expect(page.locator('#points')).toHaveText('0');
+});
+
+test('practice is isolated and can be skipped or replayed with the keyboard', async ({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('#begin').press('Enter');
+  const next=page.locator('#tour-next');
+  await next.press('Enter');
+  await page.locator('#tour-back').press('Enter');
+  await expect(page.locator('#lesson')).toHaveText('Your living world');
+  await page.locator('#tour-skip').click();
+  await page.reload();
+  await expect(page.locator('#welcome')).toBeHidden();
+  await page.locator('#prefs').click();
+  await page.locator('#replay').click();
+  for(let step=0;step<5;step++)await next.press('Enter');
+  await expect(next).toHaveText('Done · Laundry');
+  await next.press('Enter');
+  await expect(page.locator('#demo .spark')).toHaveCount(0);
+  await expect(page.locator('#lesson')).toHaveText('A fresh start');
+  for(let step=0;step<3;step++)await next.press('Enter');
+  await expect(page.locator('#name')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  expect(await page.evaluate(()=>[state.tasks.length,state.history.length])).toEqual([0,0]);
+  await expect(page.locator('#points')).toHaveText('0');
+});
+
+test('Quick Add previews a two-day cycle, keeps child assignment and resets from completion',async({page})=>{
+  await page.locator('#profiles').click();
+  await page.locator('#studio form input').fill('Moon');
+  await page.locator('#studio form select').first().selectOption('Child');
+  await action(page,'Create profile').click();
+  await page.keyboard.press('Escape');
+  await page.locator('#new').click();
+  await expect(page.locator('#checks')).toBeHidden();
+  await page.locator('#presets button').first().click();
+  await page.locator('#owner').selectOption({label:'Moon'});
+  await expect(page.locator('#timing')).toContainText('2 days after you finish');
+  expect(await page.evaluate(()=>state.tasks.length)).toBe(0);
+  await page.locator('#name').press('Enter');
+  await revisit(page,24);
+  await expect(page.locator('.bucket')).toHaveAccessibleName(/Laundry, normal priority, 50 percent/);
+  await expect(page.locator('.task-info')).toContainText('Moon');
+  await action(page,'Finish Laundry').click();
+  await revisit(page,36);
+  await expect(page.locator('.bucket')).toHaveAccessibleName(/25 percent/);
+  await action(page,'Edit Laundry').click();
+  await expect(page.locator('#owner option:checked')).toHaveText('Moon');
+  await page.locator('#cancel').click();
+  await page.locator('#home').click();
+  await expect(page.locator('#new')).toBeFocused();
+  await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBe(0);
+});
+
+test('calendar aliases keep their anchor and compact form reflows at double text size',async({page})=>{
+  await page.locator('#new').click();
+  await page.locator('#name').fill('Example call');
+  await page.locator('#repeat').selectOption('weeklyDay');
+  await expect(page.locator('#interval')).toBeHidden();
+  await page.locator('#clock').fill('10:00');
+  await action(page,'Save task').click();
+  const timing=()=>page.evaluate(()=>{const {rule,anchor,start,duration}=state.tasks[0];return {rule,anchor,start,duration}});
+  const original=await timing();
+  expect(original.rule.mode).toBe('fixed');
+  expect(original.rule.span).toBe(168*hour);
+  await revisit(page,1);
+  await action(page,'Edit Example call').click();
+  await page.locator('#priority').selectOption('high');
+  await action(page,'Save task').click();
+  expect(await timing()).toEqual(original);
+  await action(page,'Complete Example call').click();
+  expect((await timing()).anchor).toBe(original.anchor+168*hour);
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';render()});
+  await page.locator('#new').click();
+  await page.locator('#repeat').selectOption('once');
+  await expect(page.locator('#deadline')).toBeVisible();
+  await page.locator('#task-options summary').click();
+  for(const width of [320,390,1200]){
+    await page.setViewportSize({width,height:740});
+    expect(await page.evaluate(()=>[document.documentElement,document.getElementById('editor')].every(e=>e.scrollWidth<=e.clientWidth+1))).toBe(true);
+  }
 });

@@ -8,15 +8,9 @@
     <meta property="og:url" content="https://michellew.io/projects.html" />
     <meta property="og:title" content="Michelle Waite | Projects" />
     <meta property="og:description" content="Explore Michelle Waite’s featured professional demos, productivity applications, and creative technology projects." />
-    <meta property="og:image" content="https://michellew.io/images/portfolio-icon.png" />
-    <meta property="og:image:alt" content="MichelleW.io portfolio logo" />
-    <meta name="twitter:card" content="summary" />
-
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-
-    <link rel="icon" type="image/png" sizes="64x64" href="images/favicon-64.png" />
 
     <!-- Google tag (gtag.js) -->
     <script defer src="/portfolio-analytics.js"></script>
@@ -29,7 +23,13 @@
     />
 
     <link rel="stylesheet" href="portfolio.css" />
-    <link rel="stylesheet" href="portfolio-projects.css?v=featured-projects" />
+    <link rel="stylesheet" href="portfolio-projects.css?v=productivity" />
+      <link rel="icon" type="image/png" sizes="64x64" href="/images/portrait-64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/portrait-touch.png" />
+    <meta property="og:image" content="https://michellew.io/images/portrait-navy.jpg" />
+    <meta property="og:image:alt" content="Portrait of Michelle Waite" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:image" content="https://michellew.io/images/portrait-navy.jpg" />
   </head>
   <body>
     <nav class="site-nav portfolio-nav" aria-label="Main navigation">
@@ -261,79 +261,44 @@
             </div>
           </div>
 
-          <div class="project-card" id="clearledger" data-tags="apps webdev" data-project-id="clearledger" data-section="productivity" data-visibility="listed" data-featured="false">
-            <span class="project-status">Free Web App · Installable PWA</span>
+          <div class="project-card productivity-tool" id="clearledger" data-tags="apps webdev fav" data-project-id="clearledger" data-section="productivity" data-visibility="listed" data-featured="true">
             <h3>ClearLedger</h3>
-            <p>A local-storage personal finance application for tracking accounts, transaction histories, recurring bills, budgets and debt payoff scenarios. Explore fictional sample data or import your own JSON backup. Financial records stay in your browser profile; no account, bank connection or cloud sync.</p>
-            <p class="project-meta"><strong>Features:</strong> Cash Flow · Transaction Ledger · Debt Payoff Sliders · JSON/CSV Import and Export · Offline PWA</p>
+            <img src="images/productivity/clearledger.jpg" alt="Sample cash and net balance charts with projected balances." width="1100" height="770" loading="lazy" decoding="async">
+            <p>Track bills and spending, then see how a different payment plan could change your debt payoff date. Start with fictional figures or import a backup. No bank connection required.</p>
+            <p class="tool-privacy"><strong>No account required.</strong> Data stays in this browser. Works offline after setup. <a class="secondary-link" href="projects/clearledger/">Installation &amp; privacy guide</a></p>
             <div class="card-actions">
-              <a href="projects/clearledger/" class="button button-filled">Explore ClearLedger</a>
-              <a href="projects/clearledger/app/import-guide.html#install" class="project-link secondary-link">Install on Your Device</a>
-              <a href="projects/clearledger/app/import-guide.html" class="project-link secondary-link">JSON &amp; Privacy Guide</a>
+              <a href="projects/clearledger/app/" class="button button-filled">Launch Free Web App</a>
+              <button type="button" disabled>Download — Coming Soon</button>
             </div>
           </div>
-          <div class="project-card" data-tags="apps writing webdev fav" data-project-id="captains-book" data-section="productivity" data-visibility="listed" data-featured="true">
-            <span class="project-status">Free Web App · Installable PWA</span>
-
+          <div class="project-card productivity-tool" id="daycurrent" data-tags="apps webdev fav" data-project-id="daycurrent" data-section="productivity" data-visibility="listed" data-featured="true">
+            <h3>Daycurrent</h3>
+            <img src="images/productivity/daycurrent.jpg" alt="Example tasks around a moonlit clock with a list of daily priorities." width="1100" height="770" loading="lazy" decoding="async">
+            <p>Turn recurring tasks into a visual forecast. See what’s coming up in the next 24 hours, choose one priority and start a focus timer.</p>
+            <p class="tool-privacy"><strong>No account required.</strong> Data stays in this browser. Works offline after setup. </p>
+            <div class="card-actions">
+              <a href="daycurrent.html" class="button button-filled">Launch Free Web App</a>
+              <button type="button" disabled>Download — Coming Soon</button>
+            </div>
+          </div>
+          <div class="project-card productivity-tool" id="captains-book" data-tags="apps webdev fav" data-project-id="captains-book" data-section="productivity" data-visibility="listed" data-featured="true">
             <h3>Captain's Book Viewer</h3>
-
-            <p>
-              Turn your PNG images into a digital book! Add pages one at a time,
-              rearrange them, flip through your story, and export your finished
-              book as a PDF. Works offline and can be installed on your phone
-              like an app. All imported pages are stored locally on your device,
-              with no account or cloud uploads required.
-            </p>
-
-            <p class="project-meta">
-              <strong>Features:</strong>
-              PNG Book Builder · Page Organization · Offline Reading · PDF
-              Export · Local Storage · PWA
-            </p>
-
+            <img src="images/productivity/captains-book.jpg" alt="The Quiet Tide, a sample illustrated cover displayed in the book reader." width="1100" height="770" loading="lazy" decoding="async">
+            <p>Make a picture book from your own images. Rearrange pages, flip through the story offline and export a PDF to share when you’re ready.</p>
+            <p class="tool-privacy"><strong>No account required.</strong> Data stays in this browser. Works offline after setup. </p>
             <div class="card-actions">
-              <a
-                href="projects/captains-book/index.html"
-                class="project-link secondary-link"
-              >
-                Create Your Book →
-              </a>
+              <a href="projects/captains-book/index.html" class="button button-filled">Launch Free Web App</a>
+              <button type="button" disabled>Download — Coming Soon</button>
             </div>
           </div>
-
-          <div class="project-card" data-tags="apps fav" data-project-id="rambling" data-section="productivity" data-visibility="listed" data-featured="true">
-            <span class="project-status">Closed Beta Testing</span>
-
+          <div class="project-card productivity-tool" id="rambling" data-tags="apps writing fav" data-project-id="rambling" data-section="productivity" data-visibility="listed" data-featured="true">
             <h3>Rambling</h3>
-
-            <p>
-              A private Android writing app for journaling, poetry, prayers,
-              short stories, and everyday thoughts. Entries are stored locally
-              on the user's device rather than in an online account.
-            </p>
-
-            <p class="project-meta">
-              <strong>Stage:</strong> Closed beta testing through Google Play
-            </p>
-
-            <p class="project-meta">
-              <strong>Focus:</strong> Android development · Local storage ·
-              Search · Writing templates · Privacy-focused UX
-            </p>
-
+            <img src="images/productivity/rambling.jpg" alt="Rambling library showing a guided mindfulness journal and a favorite seaside entry." width="1100" height="770" loading="lazy" decoding="async">
+            <p>Write a poem, follow a guided prompt or sketch an idea. Search your journal by word or tag, save favorites and rediscover older entries with Look Back.</p>
+            <p class="tool-privacy"><strong>No account required.</strong> Entries and sketches stay in this browser. Works offline after setup. <a href="/projects/rambling/">Installation &amp; backups</a> · <a href="/privacy-policies-apps/rambling-privacy.html">Privacy policy</a></p>
             <div class="card-actions">
-              <a href="#beta-testing" class="project-link secondary-link">
-                Join the Beta Test →
-              </a>
-
-              <a
-                href="privacy-policies-apps/rambling-privacy.html"
-                class="project-link secondary-link"
-              >
-                Privacy Policy →
-              </a>
-            
-              <a href="https://www.facebook.com/share/p/192AqAbsuJ/" target="_blank" rel="noopener noreferrer" class="project-link secondary-link">Facebook Beta Post →</a>
+              <a href="/rambling/" class="button button-filled">Launch Free Web App</a>
+              <button type="button" disabled>Download — Coming Soon</button>
             </div>
           </div>
           <div class="project-card" data-tags="games fav" data-project-id="retro-hub" data-section="hobby" data-visibility="listed" data-featured="true">
@@ -967,6 +932,12 @@
         </div>
       </section>
 
+      <aside class="public-sponsor" aria-label="Advertisement" style="max-width:970px;margin:3rem auto;text-align:center">
+          <small>Advertisement</small>
+          <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-9258275639543826" data-ad-slot="4366267404" data-ad-format="horizontal" data-full-width-responsive="false"></ins>
+        </aside>
+        <script defer src="/productivity-sponsor.js"></script>
+
       <section class="beta-testing-section" id="beta-testing">
         <div class="beta-testing-copy">
           <span class="hero-badge">ANDROID BETA TESTING</span>
@@ -974,8 +945,7 @@
           <h2>Help Test Upcoming Apps</h2>
 
           <p>
-            I’m currently gathering testers for Rambling and may invite
-            interested testers to future Android projects. Testers help confirm
+            Rambling is free on the web. The Android edition has a separate Google Play beta. Testers help confirm
             that apps install correctly, work across real devices, and are
             understandable before public release.
           </p>

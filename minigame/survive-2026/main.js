@@ -1740,7 +1740,7 @@ globalThis.survivalEngine = function(replay) {
     ctx.restore();
   }
 
-  function drawBill(entity, paid = false) {
+  function drawBill(entity, paid = false, ctx = canvas.getContext("2d")) {
     const w = entity.size * 1.5;
     const h = entity.size * 1.9;
 
@@ -1765,6 +1765,18 @@ globalThis.survivalEngine = function(replay) {
       ctx.fillText("PAST", 0, -2);
       ctx.fillText("DUE", 0, 11);
     }
+  }
+
+  const itemArt = new Map();
+
+  function getItemArt(type) {
+    if (!itemArt.has(type)) {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = `assets/art-v9/icons/${type}.webp`;
+      itemArt.set(type, image);
+    }
+    return itemArt.get(type);
   }
 
   function drawEntity(entity, brush=ctx) {
@@ -1807,10 +1819,14 @@ globalThis.survivalEngine = function(replay) {
       brush.globalAlpha = 0.45;
     }
 
-    if (entity.data.drawMode === "bill") {
-      drawBill(entity, false);
+    const art = brush === ctx ? getItemArt(entity.data.type) : null;
+    if (art?.complete && art.naturalWidth > 0) {
+      const size = entity.size * 1.42;
+      brush.drawImage(art, -size / 2, -size / 2, size, size);
+    } else if (entity.data.drawMode === "bill") {
+      drawBill(entity, false, brush);
     } else if (entity.data.drawMode === "paidBill") {
-      drawBill(entity, true);
+      drawBill(entity, true, brush);
     } else {
       brush.font = `${entity.size * 1.42}px Arial`;
       brush.textAlign = "center";
@@ -1934,9 +1950,24 @@ globalThis.survivalEngine = function(replay) {
   }
 
   function bindInput() {
-    let drag = null;
+    let drag = null, previousTouch = null;
     function aim(event) {
       const pos = getPointerPos(event);
+      if (event.pointerType === "touch") {
+        // Re-grip anywhere without steering toward the finger. Limit queued
+        // movement to keep reversals responsive at the existing speed cap.
+        for (const axis of ["x", "y"]) {
+          const player = state.player[axis];
+          const delta = previousTouch ? pos[axis] - previousTouch[axis] : 0;
+          const pending = state.pointer[axis] - player;
+          const lead = delta + (delta * pending > 0 ? pending : 0);
+          const limit = axis === "x" ? state.width : state.height;
+          if (!previousTouch || delta) state.pointer[axis] = Math.max(20,
+            Math.min(limit - 20, player + Math.max(-80, Math.min(80, lead))));
+        }
+        previousTouch = pos;
+        return;
+      }
       state.pointer.x = pos.x;
       state.pointer.y = pos.y;
     }
@@ -1953,6 +1984,11 @@ globalThis.survivalEngine = function(replay) {
     function finish(event) {
       if (event && event.pointerId !== drag) return;
       if (event?.type === "pointerup" && event.isTrusted) aim(event);
+      if (previousTouch) {
+        state.pointer.x = state.player.x;
+        state.pointer.y = state.player.y;
+        previousTouch = null;
+      }
       drag = null;
       state.pointer.active = false;
     }

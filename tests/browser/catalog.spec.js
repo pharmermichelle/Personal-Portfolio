@@ -28,7 +28,7 @@ for (let start = 0; start < catalogSize; start += batchSize) {
           await expect(page.locator('#share')).toBeVisible();
         } else await expect(page.locator('#retro-arcade-header')).toBeVisible();
         await expect(page.getByRole('navigation', { name: 'Arcade navigation' })
-          .getByRole('link', { name: 'Arcade Hub' })).toHaveAttribute('href', `${baseURL}/retro-game-hub.html`);
+          .getByRole('link', { name: 'Arcade Hub' })).toHaveJSProperty('href', `${baseURL}/retro-game-hub.html`);
 
         if (new URL(game.url).searchParams.has('game')) {
           await expect(page.locator('h1#title')).toHaveText(game.name.replace(/^Play /, ''));

@@ -800,10 +800,13 @@ function openPanel(mode) {
     : "Branch "+(currentLevel+1)+" · "+levelData().label;
   modal.showModal();
 }
-modal.addEventListener("close", () => {
-  if (hintTarget && !modal.open) startHintTimer(remainingHint);
-});
-$("resume-btn").onclick = () => modal.close();
+// Native close events are queued. Resume the clock in the same turn as play.
+function resumeClimb() {
+  modal.close();
+  if (hintTarget) startHintTimer(remainingHint);
+}
+modal.addEventListener("cancel", event => {event.preventDefault(); resumeClimb();});
+$("resume-btn").onclick = resumeClimb;
 $("confirm-restart").onclick = () => { modal.close(); restartLevel(); };
 $("pause-btn").onclick = () => openPanel("pause");
 $("help-btn").onclick = () => openPanel("help");
@@ -814,7 +817,7 @@ window.addEventListener("keydown", e => {
   if (e.key.toLowerCase()==="p") {
     if (!modal.open) openPanel("pause");
     else if (!$("confirm-restart").hidden || !$("guide").hidden) return;
-    else modal.close();
+    else resumeClimb();
     return;
   }
   if (modal.open || levelLocked || pointerDrag) return;
