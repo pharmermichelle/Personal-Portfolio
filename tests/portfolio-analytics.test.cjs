@@ -135,7 +135,7 @@ test('productivity ads are confined to public listings and never run in app shel
     const html=fs.readFileSync(path.join(root,file),'utf8');
     assert.equal(html.includes('/productivity-sponsor.js'),eligible,file);
     assert.equal(html.includes('adsbygoogle'),eligible,file);
-    const window={};window.top=window;
+    const window={};window.top=window.self=window;
     const scripts=[];
     const document={querySelector:()=>({dataset:{adClient:'test'}}),createElement:()=>({}),head:{append:script=>scripts.push(script)}};
     vm.runInNewContext(loader,{window,document,location:new URL('https://michellew.io/'+file)});
