@@ -1,4 +1,6 @@
 (() => {
+  const path = location.pathname;
+  if (!path.startsWith('/gamehub/') && !['/retro-game-hub.html','/retro-player-profile.html'].includes(path)) return;
   const button = document.getElementById('install-arcade');
   const help = document.getElementById('install-arcade-help');
   const update = document.getElementById('arcade-update');
@@ -36,7 +38,7 @@
     button?.setAttribute('aria-expanded', 'true');
   });
   if (!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.register('/arcade-sw.js').then(result => {
+  navigator.serviceWorker.register('/arcade-sw.js', {scope:'/gamehub/', updateViaCache:'none'}).then(result => {
     registration = result;
     const reveal = () => { if (update && navigator.serviceWorker.controller) update.hidden = false; };
     if (result.waiting) reveal();
