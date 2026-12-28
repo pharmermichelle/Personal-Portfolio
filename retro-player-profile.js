@@ -44,7 +44,7 @@
     ["Backyard Cornhole", "backyard-cornhole", "minigame/retro-classics/index.html?game=cornhole"]
   ];
   const studio=window.costumeStudio(renderAvatar);
-  const cards=window.cardPress(GAMES,()=>outfitAvatarSVG(selected));
+  const cards=window.cardPress([...GAMES,["Focus Garden","focus-garden","minigame/focus-garden/index.html"]],()=>outfitAvatarSVG(selected));
   const identity=window.createIdentity(GAMES,studio,cards);
   const avatars = [
     {key:"chrome-byte", name:"Chrome Byte", type:"Friendly robot", color:"#b6e5fa", dark:"#5583b2", eyes:"#101b46"},

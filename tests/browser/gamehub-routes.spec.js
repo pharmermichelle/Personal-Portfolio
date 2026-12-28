@@ -23,7 +23,7 @@ test('static aliases match sources, clean library and manifest identity',async({
 for(const game of games){
   test('legacy, clean navigation and refresh for '+game.id,async({page,baseURL,isMobile})=>{
     // Full matrix once plus a touch sample of both standalone and shared engines.
-    test.skip(isMobile&&!['survive-2026','2048','neon-dispatch'].includes(game.id));
+    test.skip(isMobile&&!['focus-garden','survive-2026','2048','neon-dispatch'].includes(game.id));
     test.setTimeout(60000);
     const failures=[];
     page.on('response',r=>{
@@ -37,10 +37,17 @@ for(const game of games){
         const response=reload?await page.reload():await page.goto(url);
         expect(response.status()).toBe(200);
         expect(page.url()).toBe(url);
+        if(game.id==='focus-garden'){
+          await expect(page.locator('#arcade-link')).toHaveJSProperty('href',baseURL+(legacy?'/retro-game-hub.html':'/gamehub/'));
+          await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.shared=data.url}}));
+          await page.locator('#share').click();
+          expect(await page.evaluate(()=>window.shared)).toBe('https://michellew.io/gamehub/focus-garden/');
+        }else{
         const header=page.locator('#retro-arcade-header');
         await expect(header).toBeVisible();
         await expect(header.locator('#share-link')).toHaveValue(expected);
         await expect(header.locator('#arcade-link')).toHaveAttribute('href',baseURL+(legacy?'/retro-game-hub.html':'/gamehub/'));
+        }
         if(game.href.includes('?game='))await expect(page.locator('h1#title')).toHaveText(game.title);
         if(!legacy){
           for(const selector of ['link[rel=canonical]','meta[property="og:url"]','meta[name="twitter:url"]'])

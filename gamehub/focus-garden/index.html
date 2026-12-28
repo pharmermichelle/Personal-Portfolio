@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Focus Garden: Grow Your Goal · Hope &amp; Hotfixes</title>
+<meta name="description" content="Guide Pip the snail through 40 garden puzzles. Pull weeds, grow flowers and leave a living trail.">
+
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Focus Garden: Grow Your Goal · Hope &amp; Hotfixes">
+<meta property="og:description" content="Every step grows a leaf. Guide Pip through 40 puzzles and bring the glade to life.">
+<meta property="og:image" content="https://michellew.io/minigame/focus-garden/media/social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pip the snail in a moonlit garden beside a frog and flowering trees.">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://michellew.io/minigame/focus-garden/media/social.jpg">
+<meta name="twitter:image:alt" content="Pip the snail in a moonlit garden beside a frog and flowering trees.">
+<link rel="stylesheet" href="/minigame/focus-garden/style.css">
+<link rel="icon" href="/minigame/focus-garden/meadow.svg">
+<link rel="preload" href="/minigame/focus-garden/meadow.svg" as="image">
+<link rel="modulepreload" href="/minigame/focus-garden/engine.mjs">
+<link rel="modulepreload" href="/minigame/focus-garden/beds.mjs">
+<link rel="modulepreload" href="/minigame/focus-garden/art.mjs">
+<link rel="modulepreload" href="/minigame/focus-garden/glade.mjs">
+<script type="module" src="/minigame/focus-garden/game.mjs"></script>
+<script defer src="/portfolio-analytics.js"></script>
+<link rel="canonical" href="https://michellew.io/gamehub/focus-garden/">
+<meta property="og:url" content="https://michellew.io/gamehub/focus-garden/">
+<meta name="twitter:url" content="https://michellew.io/gamehub/focus-garden/">
+<meta name="twitter:title" content="Focus Garden">
+<meta name="twitter:description" content="Guide Pip through 40 living trail puzzles and a rotating daily garden.">
+</head>
+<body>
+<header><nav aria-label="Arcade navigation"><a id="arcade-link" aria-label="Arcade Hub" href="/gamehub/">‹ Hub</a></nav><button id="share">Share</button><button id="audio" aria-pressed="false">Sound off</button><button id="help">Guide</button></header>
+<main>
+<section class="journal">
+<div class="eyebrow">Hope &amp; Hotfixes</div>
+<h1>Focus Garden</h1>
+<p class="intro">A little snail. A trail of leaves. A garden to grow.</p>
+<button id="map">Garden journal <span id="progress"></span></button>
+<button id="daily">Daily garden</button>
+<div id="legend"></div>
+</section>
+<section class="game" aria-label="Garden puzzle">
+<div class="heading"><div><small id="chapter"></small><h2 id="name"></h2></div><div id="counts"></div></div>
+<div id="board" role="group" aria-label="Garden. Move Pip with arrow keys or choose a neighboring square."></div>
+<div id="message" role="status">Move Pip right onto the purple weed. Tap it or press →.</div>
+<div id="location" aria-live="polite" aria-atomic="true"></div>
+<div class="bar"><button id="undo">↶ Undo</button><button id="hint">Hint</button><button id="reset">Restart</button></div>
+<div class="foot"><span id="moves"></span><span id="save"></span></div>
+<button id="home">Pip’s glade</button>
+</section>
+</main>
+<dialog aria-labelledby="title"><h2 id="title"></h2><div id="content"></div></dialog>
+</body></html>

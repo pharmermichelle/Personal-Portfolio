@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 170" role="img" aria-label="Moonwalker">
+  <path d="M43 87L24 161L50 150L67 166L83 102L96 166L113 150L139 161L117 87" fill="#7788ed" stroke="#173b37" stroke-width="5"/>
+  <circle cx="80" cy="76" r="71" fill="#ffda7d" stroke="#173b37" stroke-width="6"/>
+  <circle cx="80" cy="76" r="60" fill="#484279" stroke="#173b37" stroke-width="3"/>
+  <svg x="27" y="22" width="106" height="106" aria-hidden="true" viewBox="0 0 80 80" stroke="#293e30" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#293e30"><ellipse cx="40" cy="65" rx="31" ry="8" fill="#472613" opacity=".2" stroke="none"/><path d="M30 35L23 62Q40 76 57 62L50 35Z" fill="#fff0c4"/><path d="M8 39C16 -2 64 -2 72 39Q40 53 8 39Z" fill="#f45c58"/><circle cx="30" cy="23" r="6" fill="white"/><circle cx="53" cy="30" r="5" fill="white"/><path d="M33 56H47M42 51L47 56L42 61" fill="none"/></svg>
+  <g fill="#fff3ae"><path d="M37 24L41 35L52 39L41 43L37 54L33 43L22 39L33 35Z"/>
+  <path d="M117 91L121 102L132 106L121 110L117 121L113 110L102 106L113 102Z"/></g>
+</svg>

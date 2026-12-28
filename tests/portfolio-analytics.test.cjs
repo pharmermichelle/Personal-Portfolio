@@ -75,10 +75,10 @@ test('UTM attribution and allowlisted event fields', () => {
   assert.equal(h.window.dataLayer.length,count);
 });
 
-test('both new Hub games can emit selection events', () => {
+test('catalog games can emit selection events', () => {
   const h = harness('https://michellew.io/retro-game-hub.html');
   h.run();
-  for (const game_id of ['plinko', 'solitaire']) {
+  for (const game_id of ['plinko', 'solitaire', 'focus-garden']) {
     h.window.portfolioAnalytics('game_select', { game_id });
     const event = h.window.dataLayer.at(-1);
     assert.equal(event[1], 'game_select');

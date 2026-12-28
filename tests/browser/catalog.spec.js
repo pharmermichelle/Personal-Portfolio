@@ -1,6 +1,6 @@
 const { expect, test } = require('./fixtures');
 
-const catalogSize = 38;
+const catalogSize = 39;
 const batchSize = 9;
 
 for (let start = 0; start < catalogSize; start += batchSize) {
@@ -23,9 +23,12 @@ for (let start = 0; start < catalogSize; start += batchSize) {
         expect(new URL(game.url).origin).toBe(baseURL);
         const response = await page.goto(game.url, { waitUntil: 'domcontentloaded' });
         expect(response?.ok()).toBe(true);
-        await expect(page.locator('#retro-arcade-header')).toBeVisible();
+        if (new URL(game.url).pathname==='/minigame/focus-garden/index.html') {
+          await expect(page.locator('#board button')).toHaveCount(25);
+          await expect(page.locator('#share')).toBeVisible();
+        } else await expect(page.locator('#retro-arcade-header')).toBeVisible();
         await expect(page.getByRole('navigation', { name: 'Arcade navigation' })
-          .getByRole('link', { name: 'Arcade Hub' })).toHaveAttribute('href', `${baseURL}/retro-game-hub.html`);
+          .getByRole('link', { name: 'Arcade Hub' })).toHaveJSProperty('href', `${baseURL}/retro-game-hub.html`);
 
         if (new URL(game.url).searchParams.has('game')) {
           await expect(page.locator('h1#title')).toHaveText(game.name.replace(/^Play /, ''));
