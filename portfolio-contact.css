@@ -1,3 +1,20 @@
+.contact-skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2000;
+  padding: 10px 14px;
+  background: #fff;
+  color: #111;
+  transform: translateY(calc(-100% - 12px));
+}
+
+.contact-skip-link:focus {
+  transform: none;
+  outline: 2px solid #111;
+  outline-offset: -4px;
+}
+
 .contact-form {
   max-width: 820px;
   margin: 56px auto 72px;
