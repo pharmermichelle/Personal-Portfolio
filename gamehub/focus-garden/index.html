@@ -36,11 +36,11 @@
 </head>
 <body>
 <header><nav aria-label="Arcade navigation"><a id="arcade-link" aria-label="Arcade Hub" href="/gamehub/">‹ Hub</a></nav><button id="share">Share</button><button id="audio" aria-pressed="false">Sound off</button><button id="help">Guide</button></header>
-<main>
+<main data-arcade-gameplay>
 <section class="journal">
 <div class="eyebrow">Hope &amp; Hotfixes</div>
 <h1>Focus Garden</h1>
-<p class="intro">A little snail. A trail of leaves. A garden to grow.</p>
+<p class="intro">I’m Pip the snail. Let’s grow together in 2027, one leaf at a time.</p>
 <button id="map">Garden journal <span id="progress"></span></button>
 <button id="daily">Daily garden</button>
 <div id="legend"></div>
@@ -48,12 +48,21 @@
 <section class="game" aria-label="Garden puzzle">
 <div class="heading"><div><small id="chapter"></small><h2 id="name"></h2></div><div id="counts"></div></div>
 <div id="board" role="group" aria-label="Garden. Move Pip with arrow keys or choose a neighboring square."></div>
-<div id="message" role="status">Move Pip right onto the purple weed. Tap it or press →.</div>
+<div id="message" role="status">Pip’s 2027 trail · Move Pip right. Tap the purple weed or press →.</div>
 <div id="location" aria-live="polite" aria-atomic="true"></div>
 <div class="bar"><button id="undo">↶ Undo</button><button id="hint">Hint</button><button id="reset">Restart</button></div>
 <div class="foot"><span id="moves"></span><span id="save"></span></div>
 <button id="home">Pip’s glade</button>
+<button id="skip" hidden>Skip tutorial</button>
 </section>
 </main>
+<aside data-arcade-display-ad aria-label="Advertisement">
+  Advertisement
+  <ins class="adsbygoogle" data-ad-client="ca-pub-9258275639543826" data-ad-slot="8767009395"></ins>
+</aside>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826" crossorigin="anonymous"></script>
+<script>
+try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+</script>
 <dialog aria-labelledby="title"><h2 id="title"></h2><div id="content"></div></dialog>
 </body></html>

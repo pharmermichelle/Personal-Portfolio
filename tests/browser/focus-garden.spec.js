@@ -381,3 +381,31 @@ test('clean garden and original entry resume the same trail',async({page})=>{
   await page.goto(path);
   await expect(page.locator('#progress')).toHaveText('1/40');
 });
+
+test('2027 coaching and a stable inline ad on the public route',async({page,isMobile})=>{
+  await page.route('https://pagead2.googlesyndication.com/**',r=>r.fulfill({contentType:'application/javascript',body:'window.adsbygoogle ||= []'}));
+  for(const width of isMobile?[320,390,430]:[1200]){
+    await page.setViewportSize({width,height:width===320?568:844});
+    await page.goto('/gamehub/focus-garden/');
+    const ad=page.locator('[data-arcade-display-ad] ins');
+    await expect(ad).toHaveCount(1);
+    expect(await page.evaluate(()=>window.adsbygoogle.length)).toBe(1);
+    const geometry=()=>page.evaluate(()=>['header','main','#board','.bar','#skip','aside'].map(s=>document.querySelector(s).getBoundingClientRect().toJSON()));
+    const before=await geometry();
+    expect(before[5].top).toBeGreaterThan(before[1].bottom);
+    await ad.evaluate(el=>el.innerHTML='<iframe width="100%" height="50" style="border:0"></iframe>');
+    expect(await geometry()).toEqual(before);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await page.click('#skip');
+  await expect(page.locator('#message')).not.toContainText('2027');
+  await page.click('#help');
+  await page.getByText('Try tutorial').click();
+  await expect(page.locator('#message')).toContainText('2027');
+  for(let i=0;i<2;i++){
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('.pip-note')).toHaveCount(i===0?1:0);
+    if(!i)await page.locator('dialog').getByText('Replay',{exact:true}).click();
+  }
+});
