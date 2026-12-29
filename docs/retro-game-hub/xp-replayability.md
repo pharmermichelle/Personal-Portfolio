@@ -1,5 +1,9 @@
 # XP and replayability audit
 
+The [Phase 2D owner decisions](xp-policy-decisions.md) supersede the historical proposals below. Four games now have candidate receipt paths. Five have daily ceiling approval only.
+
+See the [38-game XP integrity matrix](xp-integrity.md) for current fixture coverage and remaining release checks.
+
 Baseline `875e99a1`. See the [game matrix](game-matrix.md) for routes and device support and the [backend audit](backend-and-rewards.md) for the existing trust tiers. This review covers the 34 catalog entries. Existing account awards and local records are preserved. The rules in the last column are proposals unless explicitly marked implemented or verified.
 
 All games share account navigation. Estimated focused-page time is recorded separately where enabled and confers no XP. Grass Snake uses verified survival checkpoints as its own progression input. The ledger drives account XP on the hub, shared header and profile through the paginated reader. Public leaderboards opt in and expose only supported metrics. Device bests stay local and confer no account XP.

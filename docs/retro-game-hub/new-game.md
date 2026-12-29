@@ -37,3 +37,9 @@ Copy [the template](../../minigame/_template/index.html) to `minigame/<game-id>/
 - [ ] Size images to the maximum drawn area at the required pixel density. Preserve source artwork, alpha and animation. Optional art and audio can load after play becomes available. Keep a verified fallback before changing an existing asset URL.
 
 See [mobile performance procedures](mobile-performance.md) for profiles and commands.
+
+## Publishing a stable game address
+
+Keep scripts and artwork with the original entry page. Use the same permanent lowercase hyphenated ID in the catalog and shared header. Set href to the original file, with its exact case. The catalog derives publicHref. Supply game-specific Open Graph and X artwork using absolute HTTPS URLs. Use https://michellew.io/gamehub/ followed by the ID and a trailing slash for canonical and share URLs.
+
+Run `node tools/gamehub/build.cjs` and commit the generated entries and CSV after any entry HTML or catalog change. Run `node tools/gamehub/build.cjs --check` and the gamehub route tests. Check direct load, reload, duplicate query keys, SVG fragments and a saved session through both paths. Never rename a published slug or remove a legacy route. Keep unapproved game releases separate.

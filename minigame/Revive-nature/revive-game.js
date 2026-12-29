@@ -1,3 +1,4 @@
+const objective = window.objectiveRun('revive-nature');
 const SAVE_KEY = "reviveNatureSave_v2";
 const TUTORIAL_KEY = "reviveNatureTutorial_v1";
 const MAX_HEALTH = 10;
@@ -131,6 +132,7 @@ function startNewGame(startBiomeId) {
     totalHarvests: 0
   };
 
+  objective?.begin(['land',startBiomeId]);
   state.biomes[startBiomeId] = generateBiomeState(startBiomeId);
   saveGame();
   showGame();
@@ -456,6 +458,7 @@ function applyTreatment(index, type) {
   if (!plant || plant.mature) return;
   if (state.inventory[type] <= 0) return;
 
+  objective?.add('care',index,type,objective.elapsed());
   state.inventory[type] -= 1;
   state.carrying = null;
 
@@ -548,9 +551,12 @@ function harvestPlant(index) {
   state.totalHarvests++;
   let milestoneBonus = 0;
 
-  if (!tile.restored) {
+  const firstRestoration = !tile.restored;
+  if (firstRestoration) {
     tile.restored = true;
     biomeState.restoredCount += 1;
+    objective?.add('restore',index,objective.elapsed());
+    if (biomeState.restoredCount % 5 === 0) objective?.claim(biomeState.restoredCount / 5);
     if (biomeState.restoredCount % 5 === 0) {
       const idx = biomeState.restoredCount / 5 - 1;
       if (biomeState.rewardMilestones < idx + 1) {
@@ -564,13 +570,12 @@ function harvestPlant(index) {
   tile.plant = null;
   tile.hydroDays = 0;
 
+  const completedNow = firstRestoration && biomeState.restoredCount === 25;
+  if (completedNow) state.money += 500;
   saveGame();
   renderEverything();
 
-  if (biomeState.restoredCount === 25) {
-    state.money += 500;
-    saveGame();
-    renderEverything();
+  if (completedNow) {
     openCompletionModal();
     return;
   }
@@ -627,6 +632,7 @@ function plantCrop(index, plantId) {
     return;
   }
 
+  objective?.clear();
   state.money -= info.seedCost;
   tile.plant = createPlant(plantId, false);
   tile.plant.originalRestoration = false;
@@ -645,6 +651,7 @@ function buildHydro(index) {
     return;
   }
 
+  objective?.clear();
   state.money -= HYDRO_BUILD_COST;
   tile.mode = "hydro";
   tile.hydroDays = 0;
@@ -868,6 +875,7 @@ function purchaseBiome(id) {
   state.ownedBiomes.push(id);
   state.ownedPlots += 1;
   state.biomes[id] = generateBiomeState(id);
+  objective?.clear();
   state.currentBiome = id;
   selectedTileIndex = null;
 
@@ -881,6 +889,7 @@ function purchaseBiome(id) {
 function travelToBiome(id) {
   if (!state.ownedBiomes.includes(id)) return;
 
+  objective?.clear();
   state.currentBiome = id;
   selectedTileIndex = null;
   saveGame();
@@ -1037,7 +1046,7 @@ function getNextLandPrice() {
 }
 
 function randomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+  return Math.floor((objective ? objective.random() : Math.random()) * (max - min + 1)) + min;
 }
 
 function clamp(value, min, max) {

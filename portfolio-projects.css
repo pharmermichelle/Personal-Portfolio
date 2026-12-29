@@ -665,3 +665,32 @@ body .featured-projects a:focus, body .project-filter-nav button:focus { outline
   .project-filter-nav button { transition: none; }
   .project-card:hover { transform: none; }
 }
+
+.productivity-tool img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-subtle);
+}
+.productivity-tool .tool-privacy { margin-block: .75rem; }
+.productivity-tool .card-actions { display: grid; grid-template-columns: minmax(0,1fr); gap: .55rem; }
+.productivity-tool .card-actions > * {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 48px;
+  width: 100%;
+  padding: .65rem .5rem;
+  font: 700 .95rem/1.35 system-ui,sans-serif;
+  white-space: normal;
+}
+.productivity-tool button:disabled {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px dashed currentColor;
+  border-radius: 12px;
+  cursor: not-allowed;
+}

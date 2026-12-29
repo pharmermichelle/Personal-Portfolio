@@ -55,10 +55,18 @@ test('Bugged Out reset requires confirmation and removes saved progress',async({
   page.once('dialog',d=>d.dismiss());
   await page.locator('#bugged-reset').click();
   expect((await state(page)).levels[0]).toBe(1);
+  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).spots[0].level,key)).toBe(1);
   page.once('dialog',d=>d.accept());
-  await page.locator('#bugged-reset').click();
-  await expect.poll(()=>page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
-  expect((await state(page)).levels[0]).toBe(0);
+  // Reset deletes storage before reloading. Wait for the new game's scripts.
+  await Promise.all([
+    page.waitForEvent('domcontentloaded'),
+    page.locator('#bugged-reset').click()
+  ]);
+  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
+  expect(await state(page)).toMatchObject({
+    wave:1,strawberries:3,score:0,upgradeTokens:0,inBuildPhase:true,
+    levels:[0,0,0,0,0,0,0],locked:[false,false,false,false,true,true,true]
+  });
 });
 
 test('Bugged Out invalid save falls back and storage failure allows play',async({page})=>{

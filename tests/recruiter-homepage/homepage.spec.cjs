@@ -29,7 +29,7 @@ test('groups the featured registry entries and preserves category filters and de
   const featured = registry.getByRole('region', { name: 'Featured Projects' });
   const featuredCards = featured.locator('[data-project-id]:visible');
   const expected = ['patient-care-journey', 'community-operations-console', 'safety-incident-management',
-    'puck-in-play', 'captains-book', 'rambling', 'retro-hub'];
+    'puck-in-play', 'clearledger', 'daycurrent', 'captains-book', 'rambling', 'retro-hub'];
   const ids = cards => cards.evaluateAll(elements => elements.map(card => card.dataset.projectId));
   const allIds = await ids(registry.locator('[data-project-id]'));
   expect(new Set(allIds).size).toBe(allIds.length);
@@ -115,8 +115,8 @@ test('preserves navigation, local destinations, downloads and social metadata', 
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /oncology pharmacy/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://michellew.io/');
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://michellew.io/');
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://michellew.io/images/portfolio-icon.png');
-  await fs.access(path.join(repository, 'images/portfolio-icon.png'));
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://michellew.io/images/portrait-navy.jpg');
+  await fs.access(path.join(repository, 'images/portrait-navy.jpg'));
   await navigation.getByRole('link', { name: 'Experience', exact: true }).click();
   const downloads = page.locator('a[download].resume-download');
   await expect(downloads).toHaveCount(3);
@@ -181,5 +181,22 @@ test('flagship case studies expose guided walkthroughs without mobile overflow',
       await page.addStyleTag({ content: 'html { font-size: 200%; }' });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     }
+  }
+});
+
+test('productivity apps have working private launches and unavailable downloads', async ({page})=>{
+  for(const [id,route] of [['rambling','/rambling/'],['clearledger','/projects/clearledger/app/'],['daycurrent','/daycurrent.html'],['captains-book','/projects/captains-book/index.html']]){
+    await page.goto(origin+'/projects.html');
+    const card=page.locator('#portfolio-featured-grid #'+id);
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.getByRole('button',{name:'Download — Coming Soon'})).toBeDisabled();
+    await expect.poll(()=>card.locator('img').evaluate(img=>img.naturalWidth)).toBe(1100);
+    const launch=card.getByRole('link',{name:'Launch Free Web App'});
+    const rect=await launch.boundingBox();
+    expect(rect.x+rect.width).toBeLessThanOrEqual(page.viewportSize().width+1);
+    await launch.click();
+    await expect(page).toHaveURL(origin+route);
+    await expect(page.locator('main')).toBeVisible();
+    await expect(page.locator('script[src*="sponsor"],script[src*="adsbygoogle"],script[src*="portfolio-analytics"],ins.adsbygoogle')).toHaveCount(0);
   }
 });

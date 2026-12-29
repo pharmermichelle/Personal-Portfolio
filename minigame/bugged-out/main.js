@@ -26,6 +26,16 @@ loadSprite(images.tower1, "assets/tower-1-blue.png", "assets/tower-1-r34.webp");
 loadSprite(images.tower2, "assets/tower-2-teal.png", "assets/tower-2-r34.webp");
 loadSprite(images.tower3, "assets/tower-3-green.png", "assets/tower-3-r34.webp");
 
+const waveProof = window.objectiveRun('bugged-out');
+let recording = false;
+function recordBuild(spot) {
+  if (!waveProof) return;
+  if (!recording && wave === 1 && inBuildPhase) {
+    recording = true;
+    waveProof.begin(['garden']);
+  }
+  waveProof.add('build',towerSpots.indexOf(spot));
+}
 let bugs = [];
 let towers = [];
 let projectiles = [];
@@ -194,7 +204,17 @@ class Tower {
         ? images.tower2
         : images.tower3;
 
-    ctx.drawImage(img, this.x - 24, this.y - 24, 48, 48);
+    // A cream plinth separates the pastel towers from the field.
+    ctx.save();
+    ctx.fillStyle = "#fff2d9";
+    ctx.strokeStyle = "#4b676b";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(this.x, this.y + 17, 29, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.drawImage(img, this.x - 34, this.y - 40, 68, 68);
+    ctx.restore();
   }
 }
 // Save only stable build-phase state, never partially completed waves.
@@ -300,12 +320,22 @@ class Projectile {
 
   draw() {
     ctx.beginPath();
+    ctx.save();
+    const angle = Math.atan2(this.target.y - this.y, this.target.x - this.x);
+    ctx.moveTo(this.x, this.y);
+    ctx.lineTo(this.x - 18 * Math.cos(angle), this.y - 18 * Math.sin(angle));
+    ctx.strokeStyle = "#ffc3a5";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.beginPath();
     ctx.fillStyle = "#fff2c2";
     ctx.strokeStyle = "#24585c";
     ctx.lineWidth = 2;
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.arc(this.x, this.y, this.radius + 4, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+    ctx.restore();
   }
 }
 // === EVENT: PLACE TOWER ===
@@ -324,6 +354,7 @@ canvas.addEventListener("click", (e) => {
       upgradeTokens > 0 &&
       tower.level < 3
     ) {
+      recordBuild(towerSpots.find(s => s.x===tower.x && s.y===tower.y));
       tower.upgrade();
       upgradeTokens--;
       saveCheckpoint();
@@ -337,11 +368,13 @@ canvas.addEventListener("click", (e) => {
     const dy = my - spot.y;
     if (Math.sqrt(dx * dx + dy * dy) < 20) {
       if (spot.locked && upgradeTokens >= 3) {
+        recordBuild(spot);
         spot.locked = false;
         upgradeTokens -= 3;
         saveCheckpoint();
         return;
       } else if (!spot.filled && !spot.locked) {
+        recordBuild(spot);
         towers.push(new Tower(spot.x, spot.y));
         spot.filled = true;
         saveCheckpoint();
@@ -353,6 +386,7 @@ canvas.addEventListener("click", (e) => {
 
 // === SPAWN BUGS ===
 function startNextWave() {
+  waveProof?.add('start');
   inBuildPhase = false;
 
   const numBugs = 5 + wave * 2; // More bugs each wave
@@ -362,6 +396,7 @@ function startNextWave() {
   pendingSpawns = numBugs;
   for (let i = 0; i < numBugs; i++) {
     setTimeout(() => {
+      waveProof?.add('spawn');
       pendingSpawns--;
       const bug = new Bug();
       bug.hp += hpBoost;
@@ -373,6 +408,7 @@ function startNextWave() {
   if (wave % 5 === 0) {
     pendingSpawns++;
     setTimeout(() => {
+      waveProof?.add('spawn');
       pendingSpawns--;
       bugs.push(new BossBug());
     }, numBugs * 600 + 1000);
@@ -435,6 +471,7 @@ let lastTime = 0;
 function updateGame(timestamp) {
   const deltaTime = timestamp - lastTime;
   lastTime = timestamp;
+  if (recording && wave <= 6) waveProof.frame(deltaTime);
 
   drawGarden();
 
@@ -499,6 +536,7 @@ function updateGame(timestamp) {
 
   // Check if wave is done and no bugs remain
   if (!inBuildPhase && pendingSpawns === 0 && bugs.length === 0) {
+    waveProof?.claim(wave-1);
     inBuildPhase = true;
     projectiles = [];
     waveText.textContent = "Wave: " + wave;

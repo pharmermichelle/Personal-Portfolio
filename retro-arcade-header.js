@@ -5,7 +5,8 @@
  if (!script||document.getElementById("retro-arcade-header")) return;
  const root=new URL("./",script.src);
  const url=name=>new URL(name,root).href;
- const arcade=url("retro-game-hub.html"), projects=url("projects.html"), profile=url("retro-player-profile.html");
+ const clean=location.pathname.startsWith("/gamehub/");
+ const arcade=url(clean?"gamehub/":"retro-game-hub.html"), projects=url("projects.html"), profile=url("retro-player-profile.html");
  const gameId=script.dataset.gameId||"game";
  const reportURL=new URL(url("retro-arcade-feedback.html"));reportURL.searchParams.set("type","bug");reportURL.searchParams.set("game",gameId);reportURL.searchParams.set("from",location.pathname+(new URLSearchParams(location.search).has("game")?"?game="+encodeURIComponent(new URLSearchParams(location.search).get("game")):""));
  function accountURL(mode){
@@ -48,7 +49,7 @@
    appearanceRequested=true;
    for(const [global,source] of [
      ["RetroHubAvatars","retro-player-avatar.js?v=20261123-gear15"],
-     ["RetroGearWearables","retro-gear-wearables.js?v=20261125-cornhole1"]
+     ["RetroGearWearables","retro-gear-wearables.js?v=midnight1"]
    ]){
      if(window[global])continue;
      const asset=document.createElement("script");
@@ -136,9 +137,8 @@
  const sharePanel=shadow.getElementById("retro-share-panel");
  const shareLink=shadow.getElementById("share-link");
  const shareFeedback=shadow.getElementById("share-feedback");
- const shareTarget=new URL(location.pathname,location.origin);
- if(script.dataset.shareGame)shareTarget.searchParams.set("game",script.dataset.shareGame);
- const shareURL=shareTarget.href;
+ // Never share tracking parameters, credentials or player state.
+ const shareURL=url(gameId==="game-template"||gameId==="game" ? location.pathname : "gamehub/"+gameId+"/");
  const shareTitle=document.title||"Retro Games Hub";
  shareLink.value=shareURL;
  shadow.getElementById("share-facebook").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shareURL);
@@ -265,7 +265,14 @@
    }catch(_error){}
  }
  shadow.getElementById("site-brand").addEventListener("click",noteReturn);
- shadow.getElementById("arcade-link").addEventListener("click",noteReturn);
+ const hubLink=shadow.getElementById("arcade-link");
+ // Only games entered from the clubhouse get a contextual back link.
+ // The brand and sign-in flow always keep their original Hub destination.
+ if((clean||location.pathname.includes("/minigame/")) &&
+    document.referrer.split(/[?#]/)[0]===url("arcade-floor.html")){
+   hubLink.href=url("arcade-floor.html");
+   hubLink.textContent="← Clubhouse";
+ }else hubLink.addEventListener("click",noteReturn);
  logout.addEventListener("click",async function(){
    if(!client)return;
    logout.disabled=true;

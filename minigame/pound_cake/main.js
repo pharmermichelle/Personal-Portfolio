@@ -23,7 +23,7 @@ let points = 0;
 let doubleTakes = 0;
 let uninterestedPassers = 0;
 let gameWon = false;
-const gameUrl = window.location.href;
+const gameUrl = new URL('/gamehub/lemon-pound-cake/', location.origin).href;
 
 let upgrades = {
   cake: 0,
@@ -82,12 +82,14 @@ function restoreProgress() {
     if (!["cake", "case", "table"].every(k =>
       [1, 2, 3].every((level, i) =>
         data.purchased[k + [15, 50, 100][i]] === (data.upgrades[k] >= level)))) return;
+    if (data.gameWon !== ["cake", "case", "table"].every(key => data.upgrades[key] === 3)) return;
     points = data.points;
     doubleTakes = data.doubleTakes;
     uninterestedPassers = data.uninterestedPassers;
     gameWon = data.gameWon;
     upgrades = { cake: data.upgrades.cake, case: data.upgrades.case, table: data.upgrades.table };
     Object.keys(purchased).forEach(k => { purchased[k] = data.purchased[k]; });
+    return true;
   } catch (_) { /* Invalid checkpoint: start fresh. */ }
 }
 
@@ -122,14 +124,28 @@ const startGameBtn = document.getElementById("startGameBtn");
 
 let gameStarted = false;
 
+const bonuses = {
+  cake: [0, 10, 22, 36],
+  case: [0, 7, 15, 24],
+  table: [0, 5, 11, 20],
+};
+const tiers = [];
+for (const category of Object.keys(bonuses)) {
+  [15, 50, 100].forEach((suffix, index) => {
+    const id = category + suffix;
+    const button = buttons[id];
+    const group = button.closest(".upgrade-group");
+    const name = group.querySelector("h3").textContent;
+    const level = index + 1;
+    const bonus = bonuses[category][level];
+    button.innerHTML = `${costs[id]} pts<small>+${bonus}%</small>`;
+    button.addEventListener("click", () => tryBuy(id, category, level));
+    tiers.push({ id, category, name, level, bonus, button, counter: group.querySelector(".level") });
+  });
+}
+
 function getDoubleTakeChance() {
-  const base = 20;
-
-  const cakeBonus = [0, 10, 22, 36][upgrades.cake];
-  const caseBonus = [0, 7, 15, 24][upgrades.case];
-  const tableBonus = [0, 5, 11, 20][upgrades.table];
-
-  return Math.min(base + cakeBonus + caseBonus + tableBonus, 100);
+  return Object.keys(bonuses).reduce((chance, key) => chance + bonuses[key][upgrades[key]], 20);
 }
 
 function updateUI() {
@@ -163,20 +179,19 @@ function updateUI() {
 
   buildSummary.textContent = `${tableText}, ${cakeText}, ${caseText}.`;
 
-  chanceSummary.textContent = `Current double-take chance: ${getDoubleTakeChance()}%`;
+  chanceSummary.textContent = `Double-take chance · ${getDoubleTakeChance()}%`;
+  document.getElementById("chanceMeter").value = getDoubleTakeChance();
 
-  Object.keys(buttons).forEach((id) => {
-    const isPurchased = purchased[id];
-
-    buttons[id].disabled = isPurchased || points < costs[id];
-
-    if (isPurchased) {
-      buttons[id].classList.add("completed");
-    } else {
-      buttons[id].classList.remove("completed");
-    }
-  });
+  for (const { id, category, name, level, bonus, button, counter } of tiers) {
+    const current = upgrades[category];
+    counter.textContent = `Tier ${current} of 3`;
+    button.disabled = gameWon || level !== current + 1 || points < costs[id];
+    button.classList.toggle("completed", purchased[id]);
+    const state = purchased[id] ? "purchased" : level > current + 1 ? "locked" : "next";
+    button.setAttribute("aria-label", `${name} tier ${level}, ${costs[id]} pts, +${bonus}%, ${state}`);
+  }
   saveProgress();
+  bakery.render();
 }
 
 function getShareText() {
@@ -186,7 +201,9 @@ function getShareText() {
 function showWinModal() {
   finalUninterestedEl.textContent = uninterestedPassers;
   sharePreviewEl.textContent = getShareText();
-  winModal.classList.remove("hidden");
+  document.getElementById("reviewResult").hidden = false;
+  winModal.showModal();
+  document.getElementById("winTitle").focus();
 
   setTimeout(() => {
     const winAd = document.querySelector(".win-ad ins");
@@ -202,10 +219,24 @@ function showWinModal() {
 }
 
 function hideWinModal() {
-  winModal.classList.add("hidden");
+  winModal.close();
 }
 
+let run = null;
+const replay = globalThis.verifiedRun?.('lemon-pound-cake', ({seed}) => {
+  if (!points && !doubleTakes && !uninterestedPassers && !gameWon && !Object.values(purchased).some(Boolean)) {
+    run = {random:retroRunRandom(seed), tick:0, serial:0, actions:[seed]};
+  }
+});
+
 function restartGame() {
+  document.getElementById("reviewResult").hidden = true;
+  bakery.reset();
+  run = null;
+  const ready = replay?.prepare();
+  resetClock();
+  gameStarted = true;
+  document.getElementById("tip").textContent = defaultTip;
   points = 0;
   doubleTakes = 0;
   uninterestedPassers = 0;
@@ -224,10 +255,13 @@ function restartGame() {
   statusText.textContent = "A few people are walking by...";
   updateUI();
   hideWinModal();
+  help.focus();
+  if (ready) ready.finally(resumeClock);
+  else resumeClock();
 }
 
 function tryBuy(id, category, newLevel) {
-  if (purchased[id]) return;
+  if (!playing() || purchased[id]) return;
   if (points < costs[id]) return;
 
   const currentLevel = upgrades[category];
@@ -237,9 +271,16 @@ function tryBuy(id, category, newLevel) {
     return;
   }
 
+  document.querySelector(".suggested")?.classList.remove("suggested");
+  const previous = getDoubleTakeChance();
+  run?.actions.push([run.tick, "buy", category]);
   points -= costs[id];
   purchased[id] = true;
   upgrades[category] = newLevel;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const piece = {cake:cakeEl,case:caseEl,table:tableEl}[category];
+    piece.animate([{scale:"1"},{scale:"1.08"},{scale:"1"}], {duration:350,easing:"ease-out"});
+  }
 
   const categoryLabel = {
     cake: "More cake added",
@@ -250,21 +291,11 @@ function tryBuy(id, category, newLevel) {
   statusText.textContent = `${categoryLabel[category]}. That setup looks better already.`;
   updateUI();
   checkWin();
+  if (previous === 20) tip("first", "Try another category. Its bonus adds to the one you just bought.");
+  if (previous < 50 && getDoubleTakeChance() >= 50) {
+    tip("half", "Halfway there! Compare the next tier in each row to find the biggest gain for your points.");
+  }
 }
-
-buttons.cake15.addEventListener("click", () => tryBuy("cake15", "cake", 1));
-buttons.cake50.addEventListener("click", () => tryBuy("cake50", "cake", 2));
-buttons.cake100.addEventListener("click", () => tryBuy("cake100", "cake", 3));
-
-buttons.case15.addEventListener("click", () => tryBuy("case15", "case", 1));
-buttons.case50.addEventListener("click", () => tryBuy("case50", "case", 2));
-buttons.case100.addEventListener("click", () => tryBuy("case100", "case", 3));
-
-buttons.table15.addEventListener("click", () => tryBuy("table15", "table", 1));
-buttons.table50.addEventListener("click", () => tryBuy("table50", "table", 2));
-buttons.table100.addEventListener("click", () =>
-  tryBuy("table100", "table", 3),
-);
 
 downloadScoreBtn.addEventListener("click", downloadScoreImage);
 
@@ -274,16 +305,22 @@ function createPasser() {
 
   const passer = document.createElement("div");
   passer.className = "passer";
-  const isSheriff = Math.random() < 0.08;
+  const spec = run ? cakePasser(run.random) : null;
+  const serial = run ? ++run.serial : null;
+  const isSheriff = spec ? spec.sheriff : Math.random() < 0.08;
 
   if (isSheriff) {
     passer.classList.add("sheriff");
   }
 
-  passer.style.left = "-60px";
+  passer.style.left = "0";
+  passer.style.translate = "-60px";
 
   const head = document.createElement("div");
   head.className = "head";
+  const face = document.createElement("span");
+  face.className = "expression";
+  head.append(face);
 
   const body = document.createElement("div");
   body.className = "body";
@@ -308,10 +345,10 @@ function createPasser() {
   passerLane.appendChild(passer);
 
   let x = -60;
-  const speed = 1.6 + Math.random() * 1.4;
+  const speed = spec?.speed ?? 1.6 + Math.random() * 1.4;
   let reacted = false;
 
-  const randomModifier = Math.floor(Math.random() * 15) - 6;
+  const randomModifier = spec?.modifier ?? Math.floor(Math.random() * 15) - 6;
   const chance = Math.max(
     3,
     Math.min(getDoubleTakeChance() + randomModifier, 98),
@@ -333,9 +370,7 @@ function createPasser() {
 
     passerLane.appendChild(popup);
 
-    setTimeout(() => {
-      popup.remove();
-    }, 900);
+    popup.addEventListener("animationend", () => popup.remove(), { once: true });
   }
 
   function rewardDoubleTake(source = "normal") {
@@ -364,7 +399,7 @@ function createPasser() {
     }
 
     updateUI();
-    checkWin();
+    offerUpgrade();
   }
 
   function markUninterested() {
@@ -389,7 +424,8 @@ function createPasser() {
     const tapSheriff = (event) => {
       event.preventDefault();
       event.stopPropagation();
-      if (reacted || gameWon) return;
+      if (reacted || !playing() || !passer.isConnected) return;
+      run?.actions.push([run.tick, "tap", serial]);
       rewardDoubleTake("tap");
     };
 
@@ -399,18 +435,12 @@ function createPasser() {
     passer.appendChild(tapTarget);
   }
 
-  const interval = setInterval(() => {
-    if (gameWon) {
-      clearInterval(interval);
-      passer.remove();
-      return;
-    }
-
+  walkers.add(function advance() {
     x += speed;
-    passer.style.left = `${x}px`;
+    passer.style.translate = `${x}px`;
 
     if (!reacted && x > 220) {
-      const roll = Math.random() * 100;
+      const roll = spec?.roll ?? Math.random() * 100;
 
       if (roll < chance) {
         rewardDoubleTake("normal");
@@ -420,16 +450,72 @@ function createPasser() {
     }
 
     if (x > passerLane.offsetWidth + 60) {
-      clearInterval(interval);
+      walkers.delete(advance);
       passer.remove();
     }
-  }, 16);
+  });
+  return spec?.delay;
 }
 
-function spawnLoop() {
-  createPasser();
-  const nextSpawn = 550 + Math.random() * 700;
-  setTimeout(spawnLoop, nextSpawn);
+// One active-time clock. Keep the partial movement tick and spawn countdown
+// when a dialog interrupts a frame, even in the middle of several reactions.
+const walkers = new Set();
+let frame = null;
+let lastTime;
+let elapsed = 0;
+let untilSpawn = 0;
+let pending = [];
+
+function playing() {
+  return gameStarted && !gameWon && !startModal.open && !document.hidden;
+}
+
+function tick() {
+  frame = null;
+  const now = performance.now();
+  elapsed += now - lastTime;
+  lastTime = now;
+  while (playing() && (pending.length || elapsed >= 16)) {
+    if (!pending.length) {
+      replay?.begin();
+      if (run) run.tick++;
+      bakery.tick();
+      elapsed -= 16;
+      untilSpawn -= 16;
+      if (untilSpawn <= 0) {
+        untilSpawn += createPasser() ?? 550 + Math.random() * 700;
+      }
+      pending = [...walkers];
+    }
+    while (pending.length && playing()) pending.shift()();
+  }
+  if (playing()) frame = requestAnimationFrame(tick);
+}
+
+function pauseClock() {
+  if (frame === null) return;
+  elapsed += performance.now() - lastTime;
+  cancelAnimationFrame(frame);
+  frame = null;
+}
+
+function resumeClock() {
+  if (!playing() || frame !== null) return;
+  lastTime = performance.now();
+  frame = requestAnimationFrame(tick);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pauseClock();
+  else resumeClock();
+});
+
+function resetClock() {
+  pauseClock();
+  pending = [];
+  walkers.clear();
+  passerLane.replaceChildren();
+  elapsed = untilSpawn = 0;
 }
 
 function checkWin() {
@@ -437,6 +523,8 @@ function checkWin() {
 
   if (getDoubleTakeChance() >= 100) {
     gameWon = true;
+    bakery.finish(run ? replay.finish(run.actions) : null, uninterestedPassers);
+    resetClock();
     statusText.textContent = `Perfect display! 100% reached with ${uninterestedPassers} uninterested passers.`;
     updateUI();
     showWinModal();
@@ -487,6 +575,11 @@ shareBtn.addEventListener("click", async () => {
   }
 });
 
+document.getElementById("reviewResult").addEventListener("click", showWinModal);
+document.getElementById("pauseGame").addEventListener("click", () => {
+  if (gameWon) return showWinModal();
+  guide("pause","Bakery paused","Your display and points are safe here. Resume this tab to keep your verified run. Reloading restores the local display only.");
+});
 restartBtn.addEventListener("click", restartGame);
 winBackdrop.addEventListener("click", hideWinModal);
 
@@ -604,12 +697,123 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
   ctx.fillText(line, x, y);
 }
 
-restoreProgress();
+const help = document.getElementById("help");
+const back = document.getElementById("back");
+const next = document.getElementById("next");
+const title = document.getElementById("guideTitle");
+const suggestion = document.getElementById("suggestion");
+const defaultTip = document.getElementById("tip").textContent;
+const guideKey = "retro-pound-cake-guide-v1";
+const seen = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(guideKey));
+  if (Array.isArray(saved)) saved.forEach(key => seen.add(key));
+} catch (_) { /* Keep session guidance available offline. */ }
+
+function remember(key) {
+  seen.add(key);
+  try {
+    localStorage.setItem(guideKey, JSON.stringify([...seen]));
+  } catch (_) { /* Session only. */ }
+}
+
+function tip(key, message) {
+  if (seen.has(key)) return;
+  remember(key);
+  document.getElementById("tip").textContent = message;
+}
+
+const lessons = [
+  ["Welcome to the bakery", "Build an irresistible lemon pound cake display. Start with a single slice and watch the people walking by."],
+  ["Catch a second look", "A double take earns 1 point. The sheriff is worth 2. Tap the sheriff before he reacts to guarantee both points."],
+  ["Spend your points", "Choose a lit button under Cake, Display Case or Table. Buy tiers from left to right. The first tier costs 5 points."],
+  ["Aim for 100%", "Each passer who keeps walking adds to your uninterested count. Upgrade all three rows to reach 100% double-take chance with as few misses as possible."],
+];
+let pageIndex = 0;
+let mode;
+let target;
+let pausedAnimations = [];
+
+function guide(kind, heading, message) {
+  pauseClock();
+  if (!startModal.open) {
+    pausedAnimations = passerLane.getAnimations({ subtree: true });
+    pausedAnimations.forEach(animation => animation.pause());
+  }
+  mode = kind;
+  const lesson = mode === "lesson";
+  const last = pageIndex === lessons.length - 1;
+  document.getElementById("step").textContent = lesson ? `How to play · ${pageIndex + 1} of 4` : "Lemon Pound Cake";
+  title.textContent = heading;
+  document.getElementById("guideText").textContent = message;
+  back.hidden = !lesson || !pageIndex;
+  startGameBtn.hidden = mode === "offer" || (lesson && last);
+  startGameBtn.textContent = lesson ? "Skip" : mode === "pause" ? "Resume" : "Play";
+  next.textContent = lesson ? (last ? "Finish" : "Next") : mode === "offer" ? "Show upgrade" : "Help";
+  suggestion.hidden = mode !== "offer";
+  if (!startModal.open) startModal.showModal();
+  title.focus();
+}
+
+function lesson(index) {
+  pageIndex = index;
+  guide("lesson", ...lessons[index]);
+}
+
+function offerUpgrade() {
+  if (seen.has("offer") || !playing()) return;
+  const tier = tiers.find(item => !item.button.disabled);
+  if (!tier) return;
+  remember("offer");
+  target = tier.button;
+  target.classList.add("suggested");
+  suggestion.textContent = `${tier.name} · Tier ${tier.level} · ${costs[tier.id]} pts`;
+  const gain = tier.bonus - bonuses[tier.category][tier.level - 1];
+  guide("offer", "Your first upgrade is ready", `You have ${points} points. Buy the highlighted upgrade to raise your double-take chance from ${getDoubleTakeChance()}% to ${getDoubleTakeChance() + gain}%.`);
+}
+
+function dismiss() {
+  if (!gameStarted && replay?.defer(dismiss)) return;
+  if (mode === "lesson") remember("welcome");
+  startModal.close();
+  pausedAnimations.forEach(animation => animation.play());
+  pausedAnimations = [];
+  gameStarted = true;
+  if (mode === "offer") {
+    target.scrollIntoView({ block: "center" });
+    target.focus();
+  } else {
+    (mode === "pause" ? document.getElementById("pauseGame") : help).focus({ preventScroll: true });
+    offerUpgrade();
+  }
+  resumeClock();
+}
+
+help.addEventListener("click", () => lesson(0));
+back.addEventListener("click", () => lesson(pageIndex - 1));
+next.addEventListener("click", () => {
+  if (mode === "return" || mode === "pause") lesson(0);
+  else if (mode === "lesson" && pageIndex < lessons.length - 1) lesson(pageIndex + 1);
+  else dismiss();
+});
+startGameBtn.addEventListener("click", dismiss);
+startModal.addEventListener("cancel", event => {
+  event.preventDefault();
+  dismiss();
+});
+
+const restored = restoreProgress();
+if (restored && (points || doubleTakes || uninterestedPassers || Object.values(purchased).some(Boolean))) {
+  remember("welcome");
+  if (Object.values(purchased).some(Boolean)) {
+    remember("offer");
+    remember("first");
+    if (getDoubleTakeChance() >= 50) remember("half");
+  }
+}
+bakery.init(Boolean(restored && (points || doubleTakes || uninterestedPassers || gameWon)));
 updateUI();
 if (gameWon) showWinModal();
-// wait for start
-startGameBtn.addEventListener("click", () => {
-  startModal.style.display = "none";
-  gameStarted = true;
-  if (!gameWon) spawnLoop();
-});
+else if (seen.has("welcome")) guide("return", "Ready to bake?", `${points} points · ${getDoubleTakeChance()}% double-take chance` +
+  (restored && (points || doubleTakes || uninterestedPassers) ? " · Saved display. Finish locally, then start fresh for verified rewards." : ""));
+else lesson(0);

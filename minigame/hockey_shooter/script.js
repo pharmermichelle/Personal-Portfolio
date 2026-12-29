@@ -129,9 +129,6 @@ const arenaScore = ["level", "par", "strokes", "best"].map(id => document.getEle
 let showLegacyHud = false;
 const btnSlap = document.getElementById("btnSlap");
 const btnClear = document.getElementById("btnClear");
-[btnPass, btnSlap, btnClear].forEach((b) => {
-  if (b) b.style.display = "none";
-});
 
 // HUD hit areas populated each frame by drawHUD()
 const HUD_HITS = {
@@ -991,6 +988,7 @@ function drawGoalFX() {
 // ---- Input ----
 let mouse = { x: 0, y: 0, down: false, aiming: false };
 let activePointer = null;
+let touchAimStart = null;
 function rinkPointerPosition(e) {
   const r = canvas.getBoundingClientRect();
   const sideways = document.getElementById("rink-stage")?.classList.contains("is-playing")
@@ -1002,6 +1000,7 @@ function rinkPointerPosition(e) {
 function cancelRinkAim() {
   const id = activePointer;
   activePointer = null;
+  touchAimStart = null;
   mouse.down = mouse.aiming = state.aiming = false;
   if (id !== null && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
 }
@@ -1038,10 +1037,16 @@ canvas.addEventListener("pointerdown", (e) => {
   mouse.x = mx;
   mouse.y = my;
   const d = dist(mouse.x, mouse.y, state.puck.x, state.puck.y);
-  if (d <= PUCK_R + 14 && speed(state.puck) < 3) {
+  const rinkBox = canvas.getBoundingClientRect();
+  const cssPixelsPerUnit = Math.min(rinkBox.width, rinkBox.height) / H;
+  const aimRadius = e.pointerType === "touch"
+    ? Math.max(PUCK_R + 14, 18 / cssPixelsPerUnit)
+    : PUCK_R + 14;
+  if (d <= aimRadius && speed(state.puck) < 3) {
     mouse.aiming = true;
     state.aiming = true;
     activePointer = e.pointerId;
+    if (e.pointerType === "touch") touchAimStart = { x: e.clientX, y: e.clientY };
     canvas.setPointerCapture(e.pointerId);
   }
 });
@@ -1051,7 +1056,8 @@ canvas.addEventListener("pointerup", (e) => {
   const point = rinkPointerPosition(e);
   mouse.x = point.x;
   mouse.y = point.y;
-  if (mouse.aiming) {
+  const dragged = !touchAimStart || Math.hypot(e.clientX - touchAimStart.x, e.clientY - touchAimStart.y) >= 4;
+  if (mouse.aiming && dragged) {
     const dx = state.puck.x - mouse.x,
       dy = state.puck.y - mouse.y;
     const len = Math.hypot(dx, dy);

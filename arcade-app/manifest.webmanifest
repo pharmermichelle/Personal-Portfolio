@@ -3,8 +3,8 @@
   "name": "Retro Game Hub",
   "short_name": "Retro Arcade",
   "description": "Play the Retro Game Hub arcade.",
-  "start_url": "/retro-game-hub.html",
-  "scope": "/",
+  "start_url": "/gamehub/",
+  "scope": "/gamehub/",
   "display": "standalone",
   "theme_color": "#120B2B",
   "background_color": "#120B2B",
@@ -31,18 +31,7 @@
   "shortcuts": [
     {
       "name": "Browse games",
-      "url": "/retro-game-hub.html#browse-heading",
-      "icons": [
-        {
-          "src": "/arcade-app/shortcut-mascot-v3.png",
-          "sizes": "96x96",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Player profile",
-      "url": "/retro-player-profile.html",
+      "url": "/gamehub/#browse-heading",
       "icons": [
         {
           "src": "/arcade-app/shortcut-mascot-v3.png",

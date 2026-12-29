@@ -8,6 +8,7 @@ for (const mode of modes) {
     const ad=page.locator('#arcade-display-ad');
     await expect(play).toBeVisible();
     await expect(play.locator('#arena')).toBeVisible();
+    if (mode !== "hangman") await expect(page.locator("#hm-guide, .hm-title, .hm-sheet")).toHaveCount(0);
     await expect(play.locator('#reset')).toHaveCount(1);
     await expect(play.locator('#tile-save-panel')).toHaveCount(1);
     await expect(play.locator('ins.adsbygoogle')).toHaveCount(0);

@@ -44,12 +44,12 @@
   });
   window.gtag("event", "page_view", { ...pageContext, send_to: measurementId });
 
-  const gameIds = ["simon-says","2048","minesweeper","word-scramble","hangman","reaction-time","five-dice-challenge","memory-match","four-in-a-row","heads-or-tails","higher-or-lower","rock-paper-scissors","tic-tac-toe","backyard-cornhole","brick-blitz","neon-pong","grass-snake","claws-vs-paws","cut-the-cheese","fallen-grid","revive-nature","rink-putt","hockey-gear-rush","survive-2026","acorn-ascent","bugged-out","coastline-cruiser","lemon-pound-cake","wizards-mana","whack-a-bug","ferret-life","inbox-hero","community-garden"];
+  const gameIds = ["focus-garden","simon-says","2048","minesweeper","word-scramble","hangman","reaction-time","five-dice-challenge","memory-match","four-in-a-row","heads-or-tails","freecell","snowbound","solitaire","higher-or-lower","rock-paper-scissors","tic-tac-toe","backyard-cornhole","brick-blitz","neon-pong","grass-snake","claws-vs-paws","cut-the-cheese","fallen-grid","revive-nature","rink-putt","hockey-gear-rush","survive-2026","acorn-ascent","bugged-out","coastline-cruiser","lemon-pound-cake","wizards-mana","whack-a-bug","ferret-life","inbox-hero","community-garden","plinko"];
   const classicIds = {coin:"heads-or-tails",cards:"higher-or-lower",rps:"rock-paper-scissors",ttt:"tic-tac-toe",cornhole:"backyard-cornhole",dice:"five-dice-challenge",memory:"memory-match",four:"four-in-a-row",simon:"simon-says","2048":"2048",mines:"minesweeper",scramble:"word-scramble",hangman:"hangman",reaction:"reaction-time"};
   const skills = ["healthcare","operations","live-events","development","community","gaming","customer-support","leadership","compliance","data-ai","retail-hospitality","marketing-monetization"];
   const filters = ["mobile","desktop","word","memory","reflex","dice","classics","cards","board","sports","chance","puzzle","arcade","sim","pop-culture","text","clicker"];
   const projects = ["patient-care-journey", "community-operations-console", "safety-incident-management",
-    "puck-in-play", "captains-book", "rambling", "clearledger"];
+    "puck-in-play", "captains-book", "daycurrent", "rambling", "clearledger"];
   const placements = ["featured", "catalog", "other"];
   const destinations = { "/": "home", "/index.html": "home", "/resume.html": "resume",
     "/projects.html": "projects", "/hobbies.html": "hobbies", "/contact.html": "contact" };
@@ -78,7 +78,9 @@
     }
   };
   const emit=window.portfolioAnalytics;
-  const onHub = page.pathname==="/retro-game-hub.html";
+  const hubPaths = ["/retro-game-hub.html","/gamehub/","/gamehub/index.html"];
+  const onHub = hubPaths.includes(page.pathname);
+  const cleanClassic = Object.values(classicIds).find(id => page.pathname==="/gamehub/"+id+"/" || page.pathname==="/gamehub/"+id+"/index.html");
   let searchUsed=false, engaged=false;
   document.addEventListener("click",event=>{
     const target=event.target;
@@ -91,7 +93,7 @@
     }
     if (button?.dataset.resumeFilter) emit("experience_filter",{filter_name:button.dataset.resumeFilter});
     if (page.pathname==="/projects.html" && button?.dataset.filter) emit("project_filter",{filter_name:button.dataset.filter});
-    const classic=classicIds[page.searchParams.get("game")];
+    const classic=cleanClassic || classicIds[page.searchParams.get("game")];
     if (classic && target.closest("#arena") && !engaged) {engaged=true;emit("game_engage",{game_id:classic});}
     if (classic && button?.id==="reset") {engaged=false;emit("game_reset_click",{game_id:classic});}
     const link=target.closest("a[href]");
@@ -102,7 +104,7 @@
     }
     let url;
     try {url=new URL(link.href,location.origin);}catch(_){return;}
-    if (!onHub && url.origin === location.origin && url.pathname === "/retro-game-hub.html") {
+    if (!onHub && url.origin === location.origin && hubPaths.includes(url.pathname)) {
       emit("arcade_entry", { source_page: ["home", "projects", "hobbies"].includes(sourcePage) ? sourcePage : "other" });
       return;
     }

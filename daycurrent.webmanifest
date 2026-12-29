@@ -1,0 +1,15 @@
+{
+ "id": "/daycurrent.html",
+ "name": "Daycurrent",
+ "short_name": "Daycurrent",
+ "description": "Make room for a brighter day.",
+ "start_url": "/daycurrent.html",
+ "scope": "/daycurrent.html",
+ "display": "standalone",
+ "background_color": "#f5f8f9",
+ "theme_color": "#076962",
+ "icons": [
+  {"src":"/daycurrent-192.png","sizes":"192x192","type":"image/png"},
+  {"src":"/daycurrent-512.png","sizes":"512x512","type":"image/png"}
+ ]
+}

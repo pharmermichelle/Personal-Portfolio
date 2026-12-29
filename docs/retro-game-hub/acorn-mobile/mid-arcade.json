@@ -1,0 +1,148 @@
+{
+  "profileName": "mid",
+  "profile": {
+    "width": 390,
+    "height": 844,
+    "cpu": 4,
+    "latency": 100,
+    "down": 500000,
+    "up": 125000
+  },
+  "browserVersion": "156.0.8078.79",
+  "games": [
+    {
+      "name": "Acorn Ascent",
+      "path": "/minigame/acorn-ascent/index.html",
+      "cold": {
+        "loadedAt": 1716.3999999985099,
+        "playableMs": 1446.3999999985099,
+        "lcpMs": 980,
+        "layoutShift": 0,
+        "idleRafFps": 61.20996441281139,
+        "viewportWidthPx": 390,
+        "horizontalOverflowPx": 0,
+        "navigationVisible": true,
+        "timedOut": false,
+        "initialBytes": 321868,
+        "imageBytes": 182134,
+        "audioBytes": 0,
+        "scriptMs": 813.98,
+        "jsHeapBytes": 2279388,
+        "incomplete": [],
+        "failed": [],
+        "largest": [
+          {
+            "path": "/minigame/acorn-ascent/assets/chip.webp",
+            "type": "Image",
+            "status": 200,
+            "bytes": 132069
+          },
+          {
+            "path": "/minigame/acorn-ascent/assets/moon.webp",
+            "type": "Image",
+            "status": 200,
+            "bytes": 43716
+          },
+          {
+            "path": "/minigame/acorn-ascent/main.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 40299
+          },
+          {
+            "path": "/retro-arcade-header.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 23931
+          },
+          {
+            "path": "/retro-save-service.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 18301
+          },
+          {
+            "path": "/minigame/acorn-ascent/index.html",
+            "type": "Document",
+            "status": 200,
+            "bytes": 11698
+          },
+          {
+            "path": "/portfolio-analytics.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 10221
+          },
+          {
+            "path": "/minigame/acorn-ascent/style.css",
+            "type": "Stylesheet",
+            "status": 200,
+            "bytes": 9967
+          },
+          {
+            "path": "/arcade-app/favicon-mascot-v3.ico",
+            "type": "Other",
+            "status": 200,
+            "bytes": 9099
+          },
+          {
+            "path": "/minigame/acorn-ascent/assets/acorn.webp",
+            "type": "Image",
+            "status": 200,
+            "bytes": 6349
+          },
+          {
+            "path": "/retro-rewarded-ads.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 5974
+          },
+          {
+            "path": "/retro-rewards.js",
+            "type": "Script",
+            "status": 200,
+            "bytes": 4669
+          }
+        ],
+        "blockedHosts": [
+          "cdn.jsdelivr.net",
+          "fonts.googleapis.com",
+          "pagead2.googlesyndication.com"
+        ],
+        "pageErrors": []
+      },
+      "warm": {
+        "loadedAt": 1414.6000000014901,
+        "playableMs": 1271.199999999255,
+        "lcpMs": 648,
+        "layoutShift": 0,
+        "idleRafFps": 60.02233389149336,
+        "viewportWidthPx": 390,
+        "horizontalOverflowPx": 0,
+        "navigationVisible": true,
+        "timedOut": false,
+        "initialBytes": 105,
+        "imageBytes": 0,
+        "audioBytes": 0,
+        "scriptMs": 574.871,
+        "jsHeapBytes": 1969904,
+        "incomplete": [],
+        "failed": [],
+        "largest": [
+          {
+            "path": "/minigame/acorn-ascent/index.html",
+            "type": "Document",
+            "status": 200,
+            "bytes": 105
+          }
+        ],
+        "blockedHosts": [
+          "cdn.jsdelivr.net",
+          "fonts.googleapis.com",
+          "pagead2.googlesyndication.com"
+        ],
+        "pageErrors": []
+      }
+    }
+  ]
+}

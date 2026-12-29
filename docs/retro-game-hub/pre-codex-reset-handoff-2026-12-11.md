@@ -154,3 +154,8 @@ This supersedes earlier phone-testing and Ferret Life assumptions; previous reco
 ### Future game backlog
 
 Jira GH-162 Solitaire (Klondike), GH-163 FreeCell, GH-164 non-wagering Plinko, GH-165 original SkiFree-style skiing/yeti chase. Future only, not part of current Codex usage window.
+
+
+## December 12 single-Codex-thread reset addendum
+
+**Current release coordination and exact PR heads:** [single-Codex reset handoff](./single-codex-reset-handoff-2026-12-12.md). This is the superseding operational handoff for the one-thread workflow. Historical inventory, scores and testing evidence above remain retained for traceability; do not treat them as fresh release approval. New draft candidates include Ferret #159, Coastline #166, Plinko #167/#169, Solitaire #171/#173, Rink #168, Grass Snake #170, Brick #172, Tic-Tac-Toe #174 and Cut the Cheese #175. Browser/emulated/seeded tests are distinct from physical Android and real hosted Auth acceptance. No gameplay PR or production SQL was merged or deployed as part of this documentation update.

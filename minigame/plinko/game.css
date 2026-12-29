@@ -1,0 +1,51 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: #f3f6ff;
+  background: radial-gradient(ellipse at top, #241950, #090923 70%) fixed;
+  font: 1rem/1.35 system-ui, sans-serif;
+}
+main { width: min(100%, 430px); margin: auto; padding: 12px; text-align: center; }
+header, section { display: flex; align-items: center; justify-content: space-between; }
+header { text-align: left; flex-wrap: wrap; gap: 8px; }
+header a { display: inline-flex; min-height: 44px; align-items: center; text-transform: uppercase; letter-spacing: .17em; color: #69fff2; font: bold .75rem monospace; }
+h1 { margin: 0; font: italic 1000 2.4rem/.95 system-ui; letter-spacing: .04em; text-shadow: 2px 3px #df368b, 4px 5px #682bb6; }
+button {
+  color: inherit;
+  background: #201944;
+  border: 1px solid #8572c9;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  font: bold 1rem system-ui;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus-visible { outline: 3px solid #ffe460; outline-offset: 3px; }
+section { margin: 14px 0 3px; padding: 6px 0; background: #0c0b29; border-radius: 12px; }
+section div { flex: 1; text-transform: uppercase; font: bold .8rem monospace; color: #d6cbff; }
+b { display: block; font-size: 1.35rem; color: #70fff0; }
+#total { color: #ffe460; }
+#save, #help { color: #cfcaed; font-size: .85rem; }
+#board {
+  display: block;
+  width: min(100%, max(254px, (100svh - 326px) * .875));
+  margin: 9px auto 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #9471ff;
+  box-shadow: 0 0 18px #7445ef44;
+  cursor: crosshair;
+}
+svg { display: block; width: 100%; }
+text { font: bold 18px monospace; text-anchor: middle; fill: #140f32; }
+.hit rect { stroke: white; stroke-width: 4; }
+p { margin: 8px auto; }
+[role=status] { color: #ffe460; font-weight: bold; }
+#action { background: #69fff2; color: #110d30; width: 100%; box-shadow: 0 4px #2697aa; text-transform: uppercase; letter-spacing: .08em; }
+#action[aria-disabled=true] { background: #aaa8cc; box-shadow: none; }
+#help { margin-top: 12px; }
+@media (orientation: landscape) and (min-width: 600px) {
+  main { display: grid; width: min(100%, 820px); grid-template-columns: 1fr 1fr; column-gap: 24px; align-content: center; min-height: 100svh; }
+  #board { grid-area: 1 / 1 / 5 / 2; width: min(100%, 81svh); margin: auto; }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+<base href="/minigame/bugged-out/index.html">
+  <link rel="icon" href="/arcade-app/favicon-mascot-v3.ico" sizes="16x16 24x24 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/arcade-app/favicon-mascot-v3.png">
+
+    <!-- AdSense -->
+    <script
+      async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9258275639543826"
+      crossorigin="anonymous"
+    ></script>
+    <!-- Google tag (gtag.js) -->
+    <script defer src="/portfolio-analytics.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bugged Out!</title>
+    <link rel="stylesheet" href="style.css?v=android1128" />
+
+  <!-- Shared Retro Games Hub navigation -->
+  <script src="../../retro-arcade-header.js?v=20261127-shared-xp" data-game-id="bugged-out" data-layout="normal" defer></script>
+  <!-- Google-supported fixed-height ad slot; never crop or resize a filled ad. -->
+  <style id="retro-compact-ad-sizes">
+    ins.adsbygoogle.retro-compact-ad-unit {
+      display: block;
+      width: 100%;
+      max-width: 320px;
+      height: 50px;
+      margin-inline: auto;
+    }
+  </style>
+<link rel="canonical" href="https://michellew.io/gamehub/bugged-out/">
+<meta property="og:url" content="https://michellew.io/gamehub/bugged-out/">
+<meta name="twitter:url" content="https://michellew.io/gamehub/bugged-out/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bugged Out!">
+<meta name="twitter:title" content="Bugged Out!">
+<meta property="og:description" content="Pastel tower defense vs. waves of desert bugs.">
+<meta name="twitter:description" content="Pastel tower defense vs. waves of desert bugs.">
+<meta property="og:image" content="https://michellew.io/images/bugged-thumb.png">
+<meta name="twitter:image" content="https://michellew.io/images/bugged-thumb.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+  <body>
+    <div id="ui" data-arcade-gameplay="">
+      <h1>Bugged Out!</h1>
+      <div id="stats">
+        <span id="wave">Wave: 1</span>
+        <span id="health">Health: 🍓3/3</span>
+        <span id="score">Score: 0</span>
+        <span id="upgrade-count">Upgrades: 0</span>
+      </div>
+    </div>
+    <p class="game-instructions">Select + to place a tower, then start the wave. Towers fire automatically. Select a tower to spend one upgrade token or a numbered spot to unlock it for three.</p>
+    <canvas id="gameCanvas" width="800" height="500" data-arcade-gameplay=""></canvas>
+    <p id="garden-result" role="status" hidden></p>
+    <button id="startWaveBtn">Start Wave</button>
+    <p id="bugged-save-status" role="status">Progress saves between waves on this device.</p>
+    <button type="button" id="bugged-retry" hidden>Retry Wave</button>
+    <button type="button" id="bugged-reset">Start New Garden</button>
+
+    <section class="ad-section" aria-label="Advertisement" data-arcade-display-ad="">
+      <p class="ad-label">Advertisement</p>
+
+      <ins
+        class="adsbygoogle retro-compact-ad-unit"
+        style="display:block"
+        data-ad-client="ca-pub-9258275639543826"
+        data-ad-slot="4366267404"
+
+
+      ></ins>
+
+      <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </section>
+    <script src="/retro-run-random.js"></script>
+    <script src="/retro-objectives.js"></script>
+    <script src="main.js?v=android-xp1"></script>
+  </body>
+</html>

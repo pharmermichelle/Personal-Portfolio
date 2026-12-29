@@ -36,8 +36,16 @@
     ["Higher or Lower", "higher-or-lower", "minigame/retro-classics/index.html?game=cards"],
     ["Rock Paper Scissors", "rock-paper-scissors", "minigame/retro-classics/index.html?game=rps"],
     ["Tic-Tac-Toe", "tic-tac-toe", "minigame/retro-classics/index.html?game=ttt"],
+    ["Solitaire","solitaire","minigame/solitaire/index.html"],
+    ["FreeCell","freecell","minigame/freecell/index.html"],
+    ["Snowbound Sprint","snowbound","minigame/snowbound/index.html"],
+    ["Plinko", "plinko", "minigame/plinko/index.html"],
+    ["Neon Dispatch", "neon-dispatch", "minigame/neon-dispatch/index.html"],
     ["Backyard Cornhole", "backyard-cornhole", "minigame/retro-classics/index.html?game=cornhole"]
   ];
+  const studio=window.costumeStudio(renderAvatar);
+  const cards=window.cardPress([...GAMES,["Focus Garden","focus-garden","minigame/focus-garden/index.html"]],()=>outfitAvatarSVG(selected));
+  const identity=window.createIdentity(GAMES,studio,cards);
   const avatars = [
     {key:"chrome-byte", name:"Chrome Byte", type:"Friendly robot", color:"#b6e5fa", dark:"#5583b2", eyes:"#101b46"},
     {key:"zorp-scout", name:"Zorp Scout", type:"Three-eyed alien", color:"#89f6a5", dark:"#3b9f79", eyes:"#253454"},
@@ -52,7 +60,7 @@
   const byId = id => document.getElementById(id);
   const escapeAttr = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   let selected = avatars[0], client=null, user=null, equippedShirt=false, shirtOwned=false, equippedHat=false, hatOwned=false;
-  let gearOwned=new Set(),gearEquipped={},gearPending=false,levelShowAll=false,currentPlayerLevel=1,thanksgivingSeconds=0;
+  let gearOwned=new Set(),gearEquipped={},gearPending=false,currentPlayerLevel=1,thanksgivingSeconds=0;
 
   const heads = {
     "chrome-byte": a => '<rect x="43" y="30" width="94" height="77" rx="18" fill="'+a.color+'" stroke="#34235c" stroke-width="6"/><rect x="51" y="57" width="78" height="34" rx="7" fill="#193255"/><rect x="61" y="66" width="19" height="13" rx="4" fill="#5af5eb"/><rect x="99" y="66" width="19" height="13" rx="4" fill="#5af5eb"/><path d="M75 85h30" stroke="#fdb9e6" stroke-width="4"/><rect x="83" y="12" width="14" height="23" rx="5" fill="'+a.color+'"/><circle cx="90" cy="10" r="9" fill="#fff05f"/><rect x="34" y="60" width="12" height="24" rx="5" fill="'+a.dark+'"/><rect x="134" y="60" width="12" height="24" rx="5" fill="'+a.dark+'"/>',
@@ -85,19 +93,28 @@
       + (!small?'<path d="M18 19l4-8 4 8 9 3-9 3-4 8-4-8-9-3ZM147 119l3-7 3 7 7 3-7 3-3 7-3-7-7-3Z" fill="#fff07b"/>':"")
       + '</svg>';
   }
-  function outfitAvatarSVG(a,size){
+  function outfitAvatarSVG(a,size,values,gear=gearEquipped){
     const base=avatarSVG(a,size);
     const wearable=window.RetroGearWearables;
-    return wearable ? wearable.inject(base,gearEquipped) : base;
+    const svg=wearable ? wearable.inject(base,gear) : base;
+    return studio.dress(svg,{...gear,hat:equippedHat||gear.hat,shirt:equippedShirt||gear.shirt},values,!!values||gear!==gearEquipped);
   }
   function status(message, kind="") {
     const el=byId("save-status");
     el.textContent=message;
     el.className="save-status "+kind;
   }
+  let lastPortrait;
   function renderAvatar() {
-    byId("avatar-preview").innerHTML=outfitAvatarSVG(selected);
-    byId("mini-portrait").innerHTML=outfitAvatarSVG(selected, "small");
+    const portrait=outfitAvatarSVG(selected);
+    if(portrait!==lastPortrait)cards.invalidate();
+    lastPortrait=portrait;
+    byId("avatar-preview").innerHTML=portrait;
+    byId("look").innerHTML=byId("avatar-preview").innerHTML;
+    byId("look").setAttribute("aria-label",selected.name+" in "+byId("costume-set").selectedOptions[0].text);
+    studio.gallery(values=>outfitAvatarSVG(selected,"small",values));
+    updateCollection();
+    byId("mini-portrait").innerHTML=byId("gear-look").innerHTML=portrait;
     byId("avatar-preview").setAttribute("aria-label", selected.name+", full-body "+selected.type+(equippedHat?" wearing a cheese wedge hat":""));
     byId("avatar-name").textContent=selected.name;
     byId("avatar-type").textContent=selected.type+" / Level "+currentPlayerLevel+" look";
@@ -119,7 +136,7 @@
   // Personal stats are read from account-scoped Supabase tables. An unverified save or
   // client-reported activity NEVER counts as a verified score or grants XP.
   let statsRequest=0;
-  const statLabels=["GAME","VISITS","RECORDED TIME","XP","SAVED PROGRESS","VERIFIED BEST","RANK"];
+  const statLabels=["GAME","VISITS","RECORDED TIME","XP","SAVED PROGRESS","VERIFIED BEST"];
   const formatTime=seconds=>{
     const mins=Math.floor(Math.max(0,Number(seconds)||0)/60);
     if(!mins)return seconds>0?"Under 1m":"—";
@@ -162,6 +179,7 @@
       const saved=saves.get(id);
       const score=scores.get(id);
       const gameXP=xp.get(id);
+      if(!a&&!saved&&score===undefined&&gameXP===undefined)continue;
       const tr=document.createElement("tr");
       const values=[
         title,
@@ -169,8 +187,7 @@
         a&&Number(a.active_seconds)>0?formatTime(a.active_seconds):"—",
         gameXP===undefined?"—":gameXP.toLocaleString()+" XP",
         describeSave(id,saved),
-        score===undefined?"—":score.toLocaleString(),
-        "Not live"
+        score===undefined?"—":score.toLocaleString()
       ];
       values.forEach((value,i)=>{
         const td=document.createElement("td");
@@ -186,10 +203,11 @@
       });
       body.append(tr);
     }
+    body.closest("table").hidden=!body.rows.length;
   }
-  async function loadAccountXP(account) {
-    const {readAccountXP}=await import("./retro-xp-ledger.js?v=1");
-    const result=await readAccountXP(client,account,()=>user?.id===account);
+  async function loadAccountXP(account, evidence=false) {
+    const {readAccountXP}=await import("./retro-xp-ledger.js?v=2");
+    const result=await readAccountXP(client,account,()=>user?.id===account,evidence);
     if(result.error)throw result.error;
     return result;
   }
@@ -223,13 +241,19 @@
       if(Number.isFinite(v))scores.set(row.game_id,Math.max(v,scores.get(row.game_id)??-Infinity));
     }
     renderGames({activity,saves,xp,scores});
+    const known=GAMES.filter(([,id])=>Number(activity.get(id)?.active_seconds)>0);
+    known.sort((a,b)=>activity.get(b[1]).active_seconds-activity.get(a[1]).active_seconds);
+    const best=GAMES.find(([,id])=>scores.has(id));
+    cards.update({played:known.length?'Most played · '+known[0][0]:null,
+      best:best?best[0]+' · '+scores.get(best[1]):null});
     const ids=new Set([...activity.keys(),...saves.keys(),...xp.keys(),...scores.keys()]);
     const seconds=rawActivity.reduce((sum,row)=>sum+Math.max(0,Number(row.active_seconds)||0),0);
     byId("games-tracked").textContent=String(ids.size);
     byId("total-time").textContent=formatTime(seconds);
     if(marker)marker.textContent=errors.length
       ? "Some stats are unavailable ("+errors.join(", ")+"). Other available records are shown."
-      : "Visits and estimated visible game time begin with the new tracker. Existing saves and XP are preserved; earlier playtime cannot be recovered.";
+      : "Recorded visits and estimated playtime are shown for games with account activity. Only verified scores appear as bests.";
+    if(!ids.size&&!errors.length)marker.textContent="No game records yet. Play while signed in to start tracking.";
     const countNote=byId("games-tracked-note");
     if(countNote)countNote.textContent="Games with an account record";
     const timeNote=byId("total-time-note");
@@ -244,24 +268,27 @@
     if(marker)marker.textContent="Sign in to view your recorded activity and saves.";
   }
   function updateAuthUI() {
+    const year=new Date(user?.created_at).getUTCFullYear();
+    if(Number.isFinite(year))cards.update({year:"Member since "+year});
     byId("save-profile").disabled=!user;
     byId("save-name").disabled=!user;
     byId("sign-in-link").style.display=user?"none":"inline-flex";
-    byId("account-status").textContent=user?"Signed in • Account settings":"Not signed in";
+    byId("account-status").textContent=user?"Private · Signed in":"Private · Guest";
+    if(user)byId("display-name").textContent="Player";
     if(!user) {
       byId("display-name").textContent="Guest Player";
       byId("player-level").textContent="—";
       byId("xp-text").textContent="Sign in to see your saved XP";
       const progress=byId("xp-current-progress");
-      if(progress)progress.textContent="Account not connected. Your existing XP is saved on your account, not lost.";
+      if(progress)progress.textContent="";
       const bar=byId("xp-progress-fill");
-      if(bar)bar.style.width="0%";
-      for(const key of ["total-time","badge-count","games-tracked","overall-rank"]){
+      bar.style.width="0%";bar.parentElement.setAttribute("aria-valuenow","0");
+      for(const key of ["total-time","badge-count","games-tracked"]){
         const element=byId(key);if(element)element.textContent="—";
       }
       const stats=byId("game-stats-status");
       if(stats)stats.textContent="Sign in to load your saved game stats and XP.";
-      status("You are viewing the guest preview. Sign in to load your existing arcade XP and character.");
+      status("Sign in to save account changes.");
     }
   }
   function setRewardStatus(text) {
@@ -272,7 +299,7 @@
     const account=user.id;
     try {
       const [xp,badges,inventory,equipped,thanksgiving]=await Promise.all([
-        loadAccountXP(account),
+        loadAccountXP(account,true),
         client.from("earned_badges").select("badge_id,earned_at").eq("user_id",account),
         client.from("player_inventory").select("cosmetic_id,awarded_at").eq("user_id",account),
         client.from("equipped_cosmetics").select("cosmetic_id,slot").eq("user_id",account),
@@ -282,10 +309,6 @@
       if(thanksgiving.error)console.warn("Event progress unavailable:",thanksgiving.error.message);
       if(!user||user.id!==account)return;
       const total=(xp.data||[]).reduce((n,item)=>n+Number(item.amount||0),0);
-      const acornXP=(xp.data||[]).filter(item=>item.game_id==="acorn-ascent")
-        .reduce((n,item)=>n+Number(item.amount||0),0);
-      const cheeseXP=(xp.data||[]).filter(item=>item.game_id==="cut-the-cheese")
-        .reduce((n,item)=>n+Number(item.amount||0),0);
       const level=Math.floor(Math.sqrt(total/50))+1;
        currentPlayerLevel=level;
       const levelStart=50*(level-1)*(level-1),levelEnd=50*level*level;
@@ -293,12 +316,12 @@
       byId("player-level").textContent=String(level);
       byId("xp-text").textContent=total+" XP total";
       const progress=byId("xp-current-progress");
-      if(progress)progress.textContent=earnedThisLevel+" / "+neededForNext+" XP to next player level · "+acornXP+" Acorn XP · "+cheeseXP+" Cheese XP";
+      progress.textContent=(levelEnd-total)+" XP to level "+(level+1);
       const bar=byId("xp-progress-fill");
-      if(bar)bar.style.width=Math.min(100,100*earnedThisLevel/neededForNext)+"%";
-      byId("badge-count").textContent=String((badges.data||[]).length);
-      byId("badge-note").textContent="Official account badges";
-      const earned=(badges.data||[]).some(x=>x.badge_id==="acorn-complete");
+      const percent=Math.min(100,100*earnedThisLevel/neededForNext);
+      bar.style.width=percent+"%";bar.parentElement.setAttribute("aria-valuenow",String(Math.round(percent)));
+      byId("badge-count").textContent=String(identity.rewards(badges.data||[],inventory.data||[],xp.data||[]));
+      cards.update({level:"Level "+level+" · "+total+" XP"});
       gearOwned=new Set((inventory.data||[]).map(x=>x.cosmetic_id).filter(id=>window.RetroGearWearables?.get(id)));
       thanksgivingSeconds=Number(thanksgiving.data?.eligible_seconds||0);
       gearEquipped={};
@@ -307,7 +330,7 @@
           gearEquipped[item.slot]=item.cosmetic_id;
         }
       }
-      renderGearWardrobe();
+      recentGear=new Set((inventory.data||[]).filter(row=>Date.now()-Date.parse(row.awarded_at)<7*86400000).map(row=>row.cosmetic_id));
       const hasShirt=(inventory.data||[]).some(x=>x.cosmetic_id==="shirt-acorn-ascent");
       shirtOwned=hasShirt;
       const shirt=byId("acorn-shirt-card");
@@ -320,12 +343,6 @@
        equippedShirt=hasShirt&&(equipped.data||[]).some(x=>x.slot==="shirt"&&x.cosmetic_id==="shirt-acorn-ascent");
        button.textContent=equippedShirt?"Equipped ✓":"Wear This Shirt";
        renderAvatar();
-      }
-      const badge=byId("acorn-earned-badge");
-      if(badge){
-       badge.hidden=!earned;
-       byId("badge-details").textContent=earned?
-        "Oakward Bound unlocked! All ten branches mastered.":"Earn Oakward Bound by completing all ten Acorn Ascent branches.";
       }
       const hasHat=(inventory.data||[]).some(x=>x.cosmetic_id==="hat-cheese-wedge");
       hatOwned=hasHat;
@@ -340,26 +357,68 @@
         button.textContent=equippedHat?"Remove Hat ✓":"Wear This Hat";
         renderAvatar();
       }
-      const cheeseBadge=(badges.data||[]).some(x=>x.badge_id==="cheese-ten-levels");
-      byId("cheese-earned-badge").hidden=!cheeseBadge;
-      const cheeseClears=(xp.data||[]).filter(item=>item.game_id==="cut-the-cheese").length;
-      byId("cheese-badge-details").textContent=cheeseBadge?
-        "Big Cheese earned! Your cheese wedge hat is now in the wardrobe.":
-        cheeseClears+" / 10 distinct signed-in level clears toward Big Cheese.";
-      setRewardStatus("Account rewards loaded • "+acornXP+" Acorn XP • "+cheeseXP+" Cheese XP • "+gearOwned.size+" progression cosmetics");
+      renderGearWardrobe();updateCollection();
+      setRewardStatus("");
       renderAvatar();
-    }catch(e){setRewardStatus("Rewards unavailable: "+(e.message||"Try again")); }
+    }catch{if(user?.id===account)setRewardStatus("Rewards unavailable. Please retry.");}
   }
+  let recentGear=new Set();
+  function filterGear(){
+    const owned=byId("gear-filter").value==="owned",kind=byId("gear-kind").value;
+    const list=byId("closet-items");
+    let count=0;
+    for(const card of list.children){
+      card.hidden=owned!==card.matches(".is-owned,.unlocked") || !!kind&&card.dataset.kind!==kind;
+      if(!card.hidden)count++;
+    }
+    byId("closet-empty").textContent=count?"":owned?"No pieces here yet. Choose Unlockables to see how to earn them.":"No locked pieces in this category.";
+  }
+  byId("gear-kind").onchange=filterGear;
+  function suggestions(){
+    return (window.RetroGearWearables?.items||[]).filter(item=>
+      gearOwned.has(item.id)&&!gearEquipped[item.kind]&&
+      !(item.kind==="hat"&&equippedHat)&&!(item.kind==="shirt"&&equippedShirt));
+  }
+  function updateCollection(){
+    const total=(window.RetroGearWearables?.items||[]).filter(item=>item.active||gearOwned.has(item.id)).length+2;
+    const count=gearOwned.size+Number(hatOwned)+Number(shirtOwned);
+    byId("owned-count").textContent=user?count+" / "+total+" account pieces collected":"Sign in to see account gear.";
+    byId("gear-progress").max=total;
+    byId("gear-progress").value=count;
+    byId("gear-progress").hidden=!user;
+    byId("shuffle-owned").disabled=!suggestions().length||gearPending;
+    byId("gear-trial").hidden=true;
+    byId("gear-preview").replaceChildren();
+    byId("trial-label").replaceChildren();
+    filterGear();
+  }
+  byId("gear-filter").onchange=filterGear;
+  byId("dismiss-trial").onclick=()=>{byId("gear-trial").hidden=true;byId("shuffle-owned").focus();};
+  byId("shuffle-owned").onclick=()=>{
+    const trial={...gearEquipped},items=suggestions(),buttons=[];
+    for(const slot of new Set(items.map(item=>item.kind))){
+      const pool=items.filter(item=>item.kind===slot);
+      const item=pool[Math.floor(Math.random()*pool.length)];
+      trial[slot]=item.id;
+      const button=document.createElement("button");
+      button.textContent="Wear "+item.title;
+      button.onclick=()=>toggleGearWearable(item,button);
+      buttons.push(button);
+    }
+    if(!buttons.length)return;
+    byId("gear-preview").innerHTML=outfitAvatarSVG(selected,null,undefined,trial);
+    byId("trial-label").replaceChildren(...buttons);
+    byId("gear-trial").hidden=false;
+  };
   function renderGearWardrobe(){
     const catalog=window.RetroGearWearables?.items||[];
     const gameItems=catalog.filter(item=>item.category==="game"&&(item.active||gearOwned.has(item.id)));
     const levelItems=catalog.filter(item=>item.category==="level");
     const eventItems=catalog.filter(item=>item.category==="event");
-    const game=byId("gear-wardrobe-grid"),levels=byId("level-wardrobe-grid"),events=byId("event-wardrobe-grid");
-    if(!game||!levels||!events)return;
     function card(item,description){
       const owned=gearOwned.has(item.id),worn=gearEquipped[item.kind]===item.id;
       const el=document.createElement("article");
+      el.dataset.kind=item.kind;el.dataset.item=item.id;
       el.className="gear-reward-card"+(owned?" is-owned":" is-locked");
       const art=document.createElement("div");
       art.className="gear-reward-art";art.style.setProperty("--reward-color",item.color);
@@ -379,24 +438,30 @@
       }
       return el;
     }
-    byId("gear-rewards-summary").textContent=user
-      ? gameItems.filter(item=>item.active&&gearOwned.has(item.id)).length+" / "+gameItems.filter(item=>item.active).length+" game milestone rewards earned"
-      : "Sign in to unlock game rewards.";
-    game.replaceChildren(...gameItems.map(item=>card(item,
-      item.unlockText||(item.active?"First eligible Rush clear of Room "+item.level:"Previously earned legacy reward"))));
-    const owned=levelItems.filter(item=>gearOwned.has(item.id)).length;
-    byId("level-outfits-count").textContent=owned+" shirts owned";
-    byId("level-outfits-summary").textContent=user
-      ? "Player Level "+currentPlayerLevel+" • "+owned+" of 49 level shirts unlocked"
-      : "Sign in to unlock new shirts with XP.";
-    const shown=levelShowAll?levelItems:levelItems.slice(0,Math.max(8,Math.min(49,currentPlayerLevel+3)));
-    levels.replaceChildren(...shown.map(item=>card(item,"Account Level "+item.level+" • "+(50*(item.level-1)*(item.level-1)).toLocaleString()+" total XP")));
-    const more=byId("level-wardrobe-more");
-    more.hidden=levelShowAll?false:shown.length>=levelItems.length;
-    more.textContent=levelShowAll?"Show Fewer Shirts":"Show All "+levelItems.length+" Level Shirts";
-    events.replaceChildren(...eventItems.map(item=>card(item,
-      item.kind==="hat"?"30 minutes on Thanksgiving":"Play on Thanksgiving")));
-    const eventProgress=byId("thanksgiving-progress");
+    const list=byId("closet-items"), wearing=[];
+    const cards=[
+      ...gameItems.map(item=>card(item,item.unlockText||(item.active?"First eligible Rush clear of Room "+item.level:"Previously earned legacy reward"))),
+      ...levelItems.map(item=>card(item,"Account Level "+item.level+" • "+(50*(item.level-1)*(item.level-1)).toLocaleString()+" total XP")),
+      ...eventItems.map(item=>card(item,item.kind==="hat"?"30 minutes on Thanksgiving":"Play on Thanksgiving"))
+    ];
+    for(const [key,id,kind,worn] of [["acorn-shirt","shirt-acorn-ascent","shirt",equippedShirt],["cheese-hat","hat-cheese-wedge","hat",equippedHat]]){
+      const el=byId(key+"-card");
+      el.dataset.item=id;el.dataset.kind=kind;
+      el.querySelector("button").textContent=worn?"Remove":"Wear";
+      cards.push(el);
+    }
+    for(const el of cards){
+      const owned=el.matches(".is-owned,.unlocked");
+      const worn=owned&&el.querySelector("button").textContent==="Remove";
+      el.classList.toggle("wearing",worn);
+      if(worn)wearing.push(el.querySelector("strong").textContent);
+      el.querySelector("b").textContent=worn?"✓ Equipped":owned?(recentGear.has(el.dataset.item)?"★ New":"Owned"):"Locked";
+      el.querySelector("span").hidden=owned;
+    }
+    list.replaceChildren(...cards.sort((a,b)=>Number(b.classList.contains("wearing"))-Number(a.classList.contains("wearing"))||Number(recentGear.has(b.dataset.item))-Number(recentGear.has(a.dataset.item))));
+    byId("wearing").textContent=wearing.join(" · ")||"Base outfit";
+    filterGear();
+    const eventProgress=document.createElement("span");
     const dateParts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const datePart=type=>dateParts.find(part=>part.type===type)?.value||"";
     const easternDate=datePart("year")+"-"+datePart("month")+"-"+datePart("day");
@@ -404,6 +469,13 @@
     if(!user)eventProgress.textContent="Sign in to track Thanksgiving rewards.";
     else if(easternDate<"2026-11-26")eventProgress.textContent="Starts November 26 • 0 / 30 eligible minutes";
     else eventProgress.textContent=(easternDate>"2026-11-26"?"Event ended • ":"Thanksgiving activity • ")+minutes+" / 30 eligible minutes across games.";
+    for(const el of cards){
+      const info=el.querySelector("span");
+      if(info.hidden)continue;
+      const category=window.RetroGearWearables?.get(el.dataset.item)?.category;
+      if(category==="level")info.textContent+=" · Your level "+currentPlayerLevel;
+      if(category==="event")info.textContent+=" · "+eventProgress.textContent;
+    }
   }
   async function toggleGearWearable(item,button){
     if(!user||!client||gearPending||!gearOwned.has(item.id))return;
@@ -424,8 +496,12 @@
       window.dispatchEvent(new Event("retro-arcade-avatar-updated"));
       setRewardStatus(item.title+" outfit updated.");
     }catch(error){
-      setRewardStatus("Could not update hockey outfit: "+(error.message||"Please try again."));
-    }finally{gearPending=false;renderGearWardrobe();}
+      if(user?.id===account)setRewardStatus("Could not update outfit. Try again.");
+    }finally{
+      gearPending=false;renderGearWardrobe();updateCollection();
+      if(user?.id===account && document.activeElement===document.body)
+        byId("closet-items").querySelector('[data-item="'+CSS.escape(item.id)+'"] button')?.focus();
+    }
   }
   async function equipAcornShirt() {
     if(!client||!user||!shirtOwned)return;
@@ -442,7 +518,7 @@
         if(error)throw error;
       }
       await loadRewards();
-    }catch(e){setRewardStatus("Could not update outfit: "+e.message);}
+    }catch(e){if(user?.id===id)setRewardStatus("Could not update outfit. Try again.");}
     finally{button.disabled=false;}
   }
   async function equipCheeseHat() {
@@ -460,27 +536,32 @@
         if(error)throw error;
       }
       await loadRewards();
-    }catch(e){setRewardStatus("Could not update hat: "+e.message);}
+    }catch(e){if(user?.id===id)setRewardStatus("Could not update hat. Try again.");}
     finally{button.disabled=false;}
   }
   async function loadProfile() {
     if(!user)return;
-    const {data,error}=await client.from("profiles").select("username,avatar_key,is_public").eq("id",user.id).maybeSingle();
-    if(error){status("Couldn't load account profile: "+error.message,"error");return;}
+    const account=user.id;
+    const {data,error}=await client.from("profiles").select("username,avatar_key,is_public").eq("id",account).maybeSingle();
+    if(user?.id!==account)return;
+    if(error){status("Could not load the account profile.","error");return;}
     if(data){
       savedProfile={username:data.username||null,avatar_key:data.avatar_key||null,is_public:data.is_public===true};
+      cards.update({name:/^[A-Za-z0-9_]{3,24}$/.test(data.username||"")?data.username:null});
       if(data.username){byId("username").value=data.username;byId("display-name").textContent=data.username;}
       if(data.avatar_key){
         const found=avatars.find(a=>a.key===data.avatar_key);
         if(found){selected=found;renderAvatar();}
       }
-      byId("profile-public").checked=data.is_public===true;
-      status("Your account is connected. Choose a character and save changes.");
-    }else status("Welcome! Choose your character and arcade name, then save to finish setting up.");
+      byId("private-only").disabled=!savedProfile.is_public;
+      byId("privacy-status").textContent=savedProfile.is_public?"An earlier public preference is saved. Clear it to stay private.":"Private preference saved.";
+      status("");
+    }else {byId("privacy-status").textContent="New profiles start private.";status("Welcome! Choose your character and arcade name, then save to finish setting up.");}
   }
   let savedProfile={username:null,avatar_key:null,is_public:false};
   async function saveProfile(part){
     if(!client||!user){status("Sign in to save your profile.","error");return;}
+    const account=user.id;
     const isName=part==="name";
     const btn=byId(isName?"save-name":"save-profile");
     const username=byId("username").value.trim();
@@ -488,38 +569,56 @@
     btn.disabled=true;
     status(isName?"Saving your arcade name…":"Saving your avatar…");
     try{
-      const changes=isName?{username,is_public:byId("profile-public").checked}:{avatar_key:selected.key};
+      const changes=isName?{username}:{avatar_key:selected.key};
       // Update only the chosen section; never overwrite unsaved changes in the other editor.
-      const {data,error}=await client.from("profiles").update(changes).eq("id",user.id).select("id");
+      const {data,error}=await client.from("profiles").update(changes).eq("id",account).select("id");
+      if(user?.id!==account)return;
       if(error)throw error;
       if(!data?.length){
-        const fallback={id:user.id,username:isName?username:(savedProfile.username||username),avatar_key:isName?(savedProfile.avatar_key||selected.key):selected.key,is_public:isName?byId("profile-public").checked:savedProfile.is_public};
+        const fallback={id:user.id,username:isName?username:(savedProfile.username||username),avatar_key:isName?(savedProfile.avatar_key||selected.key):selected.key,is_public:false};
         if(!/^[A-Za-z0-9_]{3,24}$/.test(fallback.username)){throw new Error("Choose a valid arcade name first, then save your avatar.");}
         const inserted=await client.from("profiles").upsert(fallback,{onConflict:"id"});
+        if(user?.id!==account)return;
         if(inserted.error)throw inserted.error;
         Object.assign(savedProfile,fallback);
       }else Object.assign(savedProfile,changes);
-      if(isName)byId("display-name").textContent=username;
+      if(isName){byId("display-name").textContent=username;cards.update({name:username});}
       status(isName?"Arcade name saved!":"Avatar saved! Your new character is ready for the arcade.","success");
-    }catch(e){status("Couldn't save: "+(e.message||"Please try again."),"error");}
+    }catch{if(user?.id===account)status("Could not save. Check the name and try again.","error");}
     finally{btn.disabled=!user;}
   }
+  byId("private-only").onclick=async()=>{
+    if(!user)return;
+    const account=user.id;
+    byId("private-only").disabled=true;
+    try{
+      const {data,error}=await client.from("profiles").update({is_public:false}).eq("id",account).select("is_public");
+      if(user?.id!==account)return;
+      if(error||data?.[0]?.is_public!==false)throw Error();
+      savedProfile.is_public=false;
+      byId("privacy-status").textContent="Private preference saved.";
+    }catch{
+      if(user?.id!==account)return;
+      byId("privacy-status").textContent="Could not confirm privacy. Please retry.";
+      byId("private-only").disabled=false;
+    }
+  };
   async function start(){
     setupOptions();renderGames();renderGearWardrobe();
     byId("save-profile").addEventListener("click",()=>saveProfile("avatar"));
     byId("save-name").addEventListener("click",()=>saveProfile("name"));
     byId("equip-acorn-shirt").addEventListener("click",equipAcornShirt);
-     byId("level-wardrobe-more").addEventListener("click",()=>{levelShowAll=!levelShowAll;renderGearWardrobe();});
     byId("equip-cheese-hat").addEventListener("click",equipCheeseHat);
     window.addEventListener("focus",()=>{if(user)void loadGameStats(user.id);});
     document.addEventListener("visibilitychange",()=>{if(!document.hidden&&user)void loadGameStats(user.id);});
-    if(!window.supabase || !window.supabase.createClient){status("Account connection is unavailable right now. Character preview still works.","error");return;}
+    if(!window.supabase || !window.supabase.createClient){identity.account();status("Account connection is unavailable right now. Character preview still works.","error");return;}
     try{
       client=window.supabase.createClient(PROJECT_URL,ANON_KEY,{auth:{storageKey:"sb-dxemotgroklcjsbunspg-auth-token",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
       const {data,error}=await client.auth.getSession();
-      if(error && !/session missing|auth session missing/i.test(error.message||""))status("Account connection issue: "+error.message,"error");
+      if(error && !/session missing|auth session missing/i.test(error.message||""))status("Account connection issue. Please sign in again.","error");
       user=data?.session?.user||null;
       updateAuthUI();
+      identity.account(user?.id);
       
       let revision=0;
       client.auth.onAuthStateChange((event,session)=>{
@@ -528,21 +627,29 @@
         if(current!==revision||event==="INITIAL_SESSION"&&!session?.user&&user)return;
         const next=session?.user||null;
         if(next?.id===user?.id)return;
+        user=null;updateAuthUI();
+        savedProfile={username:null,avatar_key:null,is_public:false};
+        byId("private-only").disabled=true;
+        byId("privacy-status").textContent="Sign in to check your saved preference.";
+        byId("username").value="";
+        selected=avatars[0];
+        identity.account(next?.id);
+        for(const [card,label] of [["acorn-shirt-card","acorn-shirt-state"],["cheese-hat-card","cheese-hat-state"]]){
+          byId(card).classList.remove("unlocked");
+          byId(card).classList.add("locked");
+          byId(label).textContent="LOCKED";
+        }
+        recentGear.clear();equippedShirt=false;shirtOwned=false;equippedHat=false;hatOwned=false;gearOwned=new Set();gearEquipped={};currentPlayerLevel=1;thanksgivingSeconds=0;renderGearWardrobe();renderAvatar();clearGameStats();
+        byId("player-level").textContent="—";byId("xp-text").textContent="Sign in for XP";
+        byId("badge-count").textContent="—";setRewardStatus("Sign in to view your rewards");
+        byId("equip-acorn-shirt").hidden=true;
+        byId("equip-cheese-hat").hidden=true;
         user=next;updateAuthUI();
         if(user){void loadProfile().then(loadRewards);void loadGameStats(user.id);}
-        else{
-          equippedShirt=false;shirtOwned=false;equippedHat=false;hatOwned=false;gearOwned=new Set();gearEquipped={};currentPlayerLevel=1;thanksgivingSeconds=0;renderGearWardrobe();renderAvatar();clearGameStats();
-          byId("player-level").textContent="—";byId("xp-text").textContent="Sign in for XP";
-          byId("badge-count").textContent="—";setRewardStatus("Sign in to view your rewards");
-          byId("equip-acorn-shirt").hidden=true;
-          byId("equip-cheese-hat").hidden=true;
-          byId("cheese-earned-badge").hidden=true;
-          byId("acorn-earned-badge").hidden=true;
-        }
         },0);
       });
       if(user){await Promise.all([loadProfile(),loadRewards(),loadGameStats(user.id)]);}
-    }catch(e){status("Account service unavailable. You can still preview every avatar.","error");}
+    }catch(e){if(!user)identity.account();status("Account service unavailable. You can still preview every avatar.","error");}
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true}); else void start();
 })();
