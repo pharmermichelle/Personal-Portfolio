@@ -137,6 +137,7 @@ function modal(title,html,actions){
 const count=()=>beds.filter((_,i)=>record.best[i]).length;
 const medals=()=>beds.filter((_,i)=>record.best[i]?.length===target(i)).length;
 const chapter=i=>i<10?'Seedlings':i<17?'Oak grove':i<24?'Rain pools':i<30?'Fairy rings':'Moon meadow';
+let coaching=true;
 let current,par,state,path,flowers,helpStep=0,usedHint=false;
 function load(i){
   current=record.current=i;
@@ -156,11 +157,11 @@ const greetings={
 };
 function instruction(){
   if(complete(state))return 'All pots are blooming! Replay or visit your next garden.';
-  if(current===0){
-    if(!path.length)return 'Move Pip right onto the purple weed. Tap it or press →.';
-    if(state.compost&&state.at===12)return 'One compost! Move right again to feed the pink bud.';
+  if(current===0&&coaching){
+    if(!path.length)return 'Pip’s 2027 trail · Move Pip right. Tap the purple weed or press →.';
+    if(state.compost&&state.at===12)return 'Pip: One compost! Take your time. Move right to feed the pink bud.';
   }
-  if(path.length===1&&current===0&&!state.compost)return 'Move right, then turn toward the weed. Undo for a shorter trail.';
+  if(coaching&&path.length===1&&current===0&&!state.compost)return 'Pip: Move right, then turn toward the weed. Undo is okay!';
   if(!path.length){
     if(current===-1)return 'Today’s trail · '+new Date(day*86400000).toISOString().slice(0,10)+' UTC. Match par for a daily star.';
     if(greetings[current]&&!record.legacy[current])return greetings[current];
@@ -212,6 +213,7 @@ function render(text,changed=-1){
   $('undo').disabled=!path.length||finished;
   $('hint').textContent=finished?(current===39?'Journal':current<0?'Return':'Next bed'):'Hint';
   $('reset').textContent=finished?'Replay':'Restart';
+  $('skip').hidden=current!==0||finished||!coaching;
   const prompt=text||instruction();
   if($('message').textContent!==prompt)$('message').textContent=prompt;
   board.setAttribute('aria-label',`Garden. Pip at row ${Math.floor(state.at/5)+1}, column ${state.at%5+1}. ${state.compost} compost. ${flowers.size} of ${total} blooms. Arrow keys move.`);
@@ -300,19 +302,28 @@ function move(d){
   const stamp=current>=0&&!previous&&finishedChapter(chapters.find(([a,b])=>current>=a&&current<b));
   const gift=gifts.find(([n])=>oldGold<n&&medals()>=n);
   const finale=current>=0&&!previous&&count()===beds.length;
+  // One note per clear, using earned progress so replays stay quiet.
+  const note=finale?'Homecoming! You restored the garden. Look how far you’ve come!'
+    :current>=0&&!previous&&count()===1?'Every new beginning starts with one small step.'
+    :stamp?'Look how far you’ve come, one trail at a time!'
+    :current>=0&&!previous&&count()===20?'Half the garden restored! Growth takes time. You’re right where you need to be.'
+    :gift?['Your first golden bloom! Small steps today, beautiful things tomorrow.',
+      'Five golden blooms! Patience pays off.', 'New year. New roots. New possibilities.',
+      'Twenty golden blooms! Look how far you’ve come!', 'Every bed shines. You grew at your own pace.'][gifts.indexOf(gift)]
+    :'';
   const celebration=finale||stamp||gift?
     gardenScene():art('F').replace('<svg ','<svg class="stamp" ');
   const ending='<p>Forty trails lead home. Pip hangs a tiny lamp at the gate. Under it, a sign reads “Come in, there’s room to grow.”</p>';
   modal(finale?'The garden lights up':path.length===par?'Golden bloom!':'Garden in bloom',
-    celebration+(finale?ending:'')+`<p>${path.length} steps · Par ${par} · ${count()} of 40 beds</p>`+
+    (note?`<p class="pip-note">Pip: ${note}</p>`:'')+celebration+(finale?ending:'')+`<p>${path.length} steps · Par ${par} · ${count()} of 40 beds</p>`+
     (gift?'<p>New in Pip’s glade · '+gift[1]+'!</p>':'')+
     (newStar?'<p>Daily star · '+record.dailyGold+' perfect days</p>':'')+
     (twins?'<p>Secret found · Full pockets! Pip carried two compost.</p>':'')+
     (previous?'<p>'+(previous.length>path.length?'New best! Saved '+(previous.length-path.length)+' steps.':'Personal best · '+previous.length+' steps')+'</p>':'')+
     (stamp?'<p>New journal stamp · '+chapter(current)+' complete! '+chapterNote(chapters.findIndex(([a,b])=>current>=a&&current<b))+'</p>':'')+
     (secret?'<p>Secret found · Moonwalker — a perfect mushroom crossing!</p>':'')+
-    (path.length>par?'<p>Try a shorter trail for a golden bloom.</p>':'<p>You found a shortest trail.</p>'),
-    finale?[['Visit the glade',glade],['Daily garden',()=>$('daily').click()],['Journal',journal]]:
+    (path.length>par?'<p>Progress, not perfection. Match par for gold.</p>':'<p>You found a shortest trail.</p>'),
+    finale?[['Visit the glade',glade],['Daily garden',()=>$('daily').click()],['Journal',journal],['Stay']]:
     [[$('hint').textContent,next],['Replay',restart],['Glade',glade],['Stay']]);
 }
 function restart(){delete record.paths[current];load(current);save()}
@@ -413,9 +424,10 @@ $('daily').onclick=()=>{
   if(current>=0)record.returnTo=current;
   load(-1);save();
 };
+$('skip').onclick=()=>{coaching=false;render();board.querySelector('.pip').focus()};
 $('help').onclick=()=>modal('Pip’s field guide',items(Object.keys(guide))+
   '<p>Tap an outlined tile, swipe on the board or use arrow keys. Z undoes a step. Hint gives a clue, then a direction. Par is the fewest steps. You can use Undo and Hint and still earn gold.</p><p>The daily garden changes at midnight UTC on reload. Progress stays on this browser.</p>',
-  [['Resume'],['Try tutorial',()=>{load(0);restart()}]]);
+  [['Resume'],['Try tutorial',()=>{coaching=true;load(0);restart()}]]);
 function syncAudio(){
   $('audio').textContent=record.sound?'Sound on':'Sound off';
   $('audio').setAttribute('aria-pressed',String(record.sound));
