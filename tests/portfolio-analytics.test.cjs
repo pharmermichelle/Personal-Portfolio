@@ -6,6 +6,7 @@ const vm = require('node:vm');
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const exempt = {
+  "after-hours/index.html": "Unlisted couples app with separate authentication and no portfolio analytics.",
   "rambling/index.html": "Private journal and sketchbook. No advertising or analytics.",
   "daycurrent.html": "Local-first task workspace; intentionally no analytics or external scripts.",
   "arcade-app/offline.html": "Service worker offline fallback, deliberately free of analytics.",
@@ -141,5 +142,14 @@ test('productivity ads are confined to public listings and never run in app shel
     const document={querySelector:()=>({dataset:{adClient:'test'}}),createElement:()=>({}),head:{append:script=>scripts.push(script)}};
     vm.runInNewContext(loader,{window,document,location:new URL('https://michellew.io/'+file)});
     assert.equal(scripts.length,Number(eligible),file);
+  }
+});
+test('After Hours stays isolated and unlisted during playtesting', () => {
+  const entry = fs.readFileSync(path.join(root,'after-hours/index.html'),'utf8');
+  assert.match(entry, /name="robots" content="noindex,nofollow/);
+  assert.match(entry, /<iframe src="https:\/\/afterhours\.michellew\.io\/#notes"/);
+  assert.doesNotMatch(entry, /<script|adsbygoogle|portfolio-analytics/i);
+  for(const file of ['index.html','sitemap.xml']){
+    assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'), /after-hours\/|afterhours\.michellew\.io/i);
   }
 });
