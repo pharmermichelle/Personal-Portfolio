@@ -97,6 +97,16 @@ await p.fill('#gamecode',['let score = 0;','const goal = 5;','function catchStar
 await tap('#run');for(let n=0;n<(i===2?3:1);n++)await tap('#sky button')
 await complete(i)
 }
+ await open('python-playground')
+for(let i=0;i<3;i++){
+const starter=await p.inputValue('#py')
+await p.fill('#py','import js');await tap('#run');assert.match(await p.innerText('#feedback'),/syntax/)
+await p.fill('#py',starter.replace(' + ',' * ').replace(' > ',' >= ').replace('range(2)','range(3)').replace('+=','-='))
+await tap('#run')
+await p.waitForFunction(()=>!document.querySelector('#console').textContent.includes('Loading'),null,{timeout:15000})
+console.log(await p.innerText('#console'))
+await complete(i)
+}
 /* next */
 assert.deepEqual(errors,[])
 console.log('Learning checks passed')
