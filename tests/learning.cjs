@@ -64,6 +64,15 @@ for(const n of (i===2?'12120':path))await p.locator('#board .row').first().locat
 await p.getByText('Run',{exact:true}).click()
 await complete(i)
 }
+ await open('geometry-quest')
+async function tap(selector,n=0){await p.locator(selector).nth(n).evaluate(b=>b.click())}
+for(const [i,paths] of [['00','0000'],['12','023'],['011','222']].entries()){
+for(const path of paths){
+for(const n of path)await tap(i===1?'#shape button':'#board .row button',+n)
+await tap('#verify')
+}
+await complete(i)
+}
 /* next */
 assert.deepEqual(errors,[])
 console.log('Learning checks passed')

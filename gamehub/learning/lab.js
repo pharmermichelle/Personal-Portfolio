@@ -1,3 +1,4 @@
+import "./geometry.js";
 import "./robot.js";
 import "./editor.js";
 import "./word.js";
