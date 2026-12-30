@@ -61,13 +61,16 @@ register(
         op = match[i === 2 ? 3 : 2];
       worker = new Worker("./python-worker.js", { type: "module" });
       output.textContent = "Loading local Python…";
+      const active = worker;
       function failed() {
+        if (active !== worker) return;
         stop();
         output.textContent = "Python unavailable. Try running again.";
       }
       worker.onerror = failed;
       timer = setTimeout(failed, 12000);
       worker.onmessage = ({ data }) => {
+        if (active !== worker) return;
         if (!data) return failed();
         stop();
         output.textContent = data.join(" → ") || "No turns";

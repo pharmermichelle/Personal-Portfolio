@@ -6,9 +6,10 @@ const base =
 function editor(starter, validate) {
   return ({ i, board, $, finish, feedback, signal }) => {
     board.innerHTML =
-      '<label>Project code • 3000 characters max<textarea id="code" rows="6" maxlength="3000" spellcheck="false"></textarea></label><p>Use made-up details. Edits stay here until you reset or leave.</p><iframe sandbox title="Live project" referrerpolicy="no-referrer"></iframe><div class="row"><button id="check">Check project</button><button id="stop">Stop preview</button><button id="download">Download HTML</button></div>';
+      '<label>Project code • 3000 characters max<textarea id="code" rows="6" maxlength="3000" spellcheck="false"></textarea></label><p>Use made-up details. Edits stay here until you reset or leave.</p><template><iframe sandbox title="Live project" referrerpolicy="no-referrer"></iframe></template><div class="row"><button id="check">Check project</button><button id="stop">Stop preview</button><button id="download">Download HTML</button></div>';
     const code = $("code"),
-      frame = board.querySelector("iframe");
+      slot = board.querySelector("template"),
+      frame = slot.content.firstElementChild;
     code.value = starter[i];
     let source = "",
       problem = "",
@@ -21,32 +22,38 @@ function editor(starter, validate) {
     }
     signal.addEventListener("abort", () => clearTimeout(timer));
     function preview() {
-      stop();
+      clearTimeout(timer);
       try {
-        const [body, css, why] = validate(code.value, i);
+        const [body, css, why] = validate(code.value.trim(), i);
         problem = why;
         source =
           '<!doctype html><html lang="en"><head>' +
           policy +
-          "<title>My pixel page</title><style>" +
+          '<meta name="viewport" content="width=device-width,initial-scale=1"><title>My pixel page</title><style>' +
           base +
           css +
           "</style></head><body>" +
           body +
           "</body></html>";
-        frame.srcdoc = source;
+        if (frame.getAttribute("srcdoc") !== source) frame.srcdoc = source;
         $("download").disabled = false;
         feedback("");
       } catch (e) {
+        stop();
         problem = e.message;
         feedback(problem);
       }
     }
-    $("motion").addEventListener("click", () => {
-      if(source && !code.readOnly) preview()
-    }, {signal})
+    $("motion").addEventListener(
+      "click",
+      () => {
+        if (source && !code.readOnly) preview();
+      },
+      { signal },
+    );
     code.oninput = () => {
-      stop();
+      clearTimeout(timer);
+      $("download").disabled = true;
       timer = setTimeout(preview, 180);
     };
     $("stop").onclick = () => {
@@ -68,6 +75,7 @@ function editor(starter, validate) {
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
     preview();
+    slot.replaceWith(frame);
   };
 }
 function html(text, i) {
