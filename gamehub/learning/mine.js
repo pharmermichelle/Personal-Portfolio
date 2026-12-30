@@ -1,8 +1,6 @@
 import { register } from "./catalog.js";
 register(
   "math-mine",
-  "Math Mine",
-  "Route a drill through whole and fractional ore seams.",
   [
     [
       "Whole numbers",

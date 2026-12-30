@@ -1,8 +1,6 @@
 import { register } from "./catalog.js";
 register(
   "cash-register-rush",
-  "Cash Register Rush",
-  "Scan baskets, apply coupons and count out change.",
   [
     [
       "Basket totals",

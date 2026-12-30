@@ -216,3 +216,91 @@ iframe {
   background: #124740;
   color: #beffb3;
 }
+[hidden] {
+  display: none !important;
+}
+summary {
+  cursor: pointer;
+  padding: 0.8rem 0;
+  font-weight: 700;
+}
+input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  box-shadow: none;
+  vertical-align: middle;
+  accent-color: #342780;
+}
+#alien {
+  color: #ffcf6a;
+  line-height: 1.1;
+  font-size: 1.8rem;
+  height: 56px;
+}
+#target mark {
+  background: #93ffde;
+  color: #18204f;
+}
+.reduced #alien {
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #alien {
+    transform: none !important;
+  }
+}
+.entry svg {
+  float: left;
+  width: 44px;
+  margin-right: 0.8rem;
+  background: #362771;
+  padding: 5px;
+  border-radius: 5px;
+}
+.grid article:nth-child(2) svg {
+  background: #812b63;
+}
+.entry:hover {
+  background: #e0daff;
+}
+.hero {
+  background:
+    radial-gradient(#ffffff66 1px, transparent 1.5px) 0 0/33px 33px,
+    linear-gradient(#342780, #8842ac);
+}
+#board button {
+  margin-bottom: 0.3rem;
+}
+#level {
+  width: 100%;
+}
+@media (max-width: 500px) {
+  body {
+    padding: 0.75rem;
+  }
+  header button,
+  nav a {
+    font-size: 1rem;
+    padding: 0.5rem;
+  }
+  nav {
+    gap: 0.25rem;
+  }
+  article {
+    padding: 0.8rem;
+  }
+  .hero svg {
+    width: 85px;
+  }
+  .hero {
+    justify-content: center;
+    text-align: center;
+  }
+  .stage {
+    padding: 0.6rem;
+  }
+  h1 {
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,8 +1,6 @@
 import { register } from "./catalog.js";
 register(
   "type-invaders",
-  "Type Invaders",
-  "Defend the stars with accurate keystrokes.",
   [
     [
       "Home row",
@@ -32,14 +30,16 @@ register(
       remaining = 30,
       timer;
     board.innerHTML =
-      '<div class="stage"><div id="alien">▟▀▙</div><output id="target"></output>' +
+      '<div class="stage"><div aria-hidden="true" id="alien">▟▀▙</div><output id="target"></output>' +
       icon("ship") +
       '<p id="status"></p><div id="time"></div></div><label>Fire lasers <input id="fire" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1"></label> <button id="pause">Pause</button>';
     const fire = $("fire"),
       pause = $("pause");
     pause.hidden = practice;
     function paint() {
-      $("target").textContent = waves[wave];
+      const hit = document.createElement("mark");
+      hit.textContent = waves[wave].slice(0, pos);
+      $("target").replaceChildren(hit, waves[wave].slice(pos));
       $("status").textContent =
         "Wave " +
         (wave + 1) +

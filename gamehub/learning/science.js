@@ -1,8 +1,6 @@
 import { register } from "./catalog.js";
 register(
   "science-lab-99",
-  "Science Lab '99",
-  "Run virtual experiments from cells to solar orbits.",
   [
     [
       "Matter",

@@ -42,6 +42,9 @@ function editor(starter, validate) {
         feedback(problem);
       }
     }
+    $("motion").addEventListener("click", () => {
+      if(source && !code.readOnly) preview()
+    }, {signal})
     code.oninput = () => {
       stop();
       timer = setTimeout(preview, 180);
@@ -121,8 +124,6 @@ function html(text, i) {
 }
 register(
   "homepage-hero",
-  "Homepage Hero",
-  "Code and keep a personal HTML page.",
   [
     [
       "Heading",
@@ -141,7 +142,6 @@ register(
     ],
   ],
   editor(["Pixel Park", "<h1>Pixel Park</h1>", ""], html),
-  "lab",
 );
 function css(text, i) {
   const rules = {};
@@ -214,8 +214,6 @@ function css(text, i) {
 const titleRule = "h1 { color: #412673; font-size: 32px; }";
 register(
   "style-studio",
-  "Style Studio",
-  "Design a colorful interactive club page.",
   [
     [
       "Type and color",
@@ -234,5 +232,4 @@ register(
     ],
   ],
   editor(["h1 { }", titleRule + "\nmain { }", ""], css),
-  "lab",
 );

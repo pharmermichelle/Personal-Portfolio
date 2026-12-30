@@ -1,8 +1,6 @@
 import { register } from "./catalog.js";
 register(
   "geometry-quest",
-  "Geometry Quest",
-  "Build shapes, reflect tiles and stack unit cubes.",
   [
     [
       "Angles",

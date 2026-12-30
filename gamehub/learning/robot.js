@@ -1,8 +1,6 @@
 import { register } from "./catalog.js";
 register(
   "robot-logic",
-  "Robot Logic",
-  "Program a rover with visual command blocks.",
   [
     [
       "Sequence",
@@ -116,5 +114,4 @@ register(
     });
     draw();
   },
-  "lab",
 );

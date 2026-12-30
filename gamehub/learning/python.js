@@ -1,3 +1,4 @@
+import { keepsake } from "./keepsake.js";
 import { register } from "./catalog.js";
 const exercises = [
   ["coins = 3\nprint(coins + 4)", /^coins = (\d)\nprint\(coins ([+*]) (\d)\)$/],
@@ -12,8 +13,6 @@ const exercises = [
 ];
 register(
   "python-playground",
-  "Python Playground",
-  "Run Python in a local treasure adventure.",
   [
     [
       "Gold",
@@ -80,6 +79,12 @@ register(
           ][i]
         ) {
           code.readOnly = $("run").disabled = $("stop").disabled = true;
+          if (i === 2)
+            keepsake(
+              board,
+              "energy.py",
+              "energy = 3\nfor turn in range(3):\n    energy -= 1\n    print(energy)\n",
+            );
           finish();
         } else
           feedback(
@@ -93,5 +98,4 @@ register(
       worker.postMessage({ i, a, b, op });
     };
   },
-  "lab",
 );

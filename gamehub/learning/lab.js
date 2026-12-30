@@ -1,14 +1,3 @@
-import "./detective.js";
-import "./python.js";
-import "./script.js";
-import "./science.js";
-import "./cash.js";
-import "./geometry.js";
-import "./robot.js";
-import "./editor.js";
-import "./word.js";
-import "./mine.js";
-import "./typing.js";
 import { catalog } from "./catalog.js";
 const $ = (id) => document.getElementById(id),
   main = $("main");
@@ -77,7 +66,9 @@ function done(g, i) {
   return state[g.id + i] === true;
 }
 function count(g) {
-  return g.lessons.filter((_, i) => done(g, i)).length;
+  return Array.from({ length: g.levelCount }, (_, i) => done(g, i)).filter(
+    Boolean,
+  ).length;
 }
 function room(id, title) {
   return (
@@ -90,7 +81,19 @@ function room(id, title) {
         (g) =>
           '<a class="entry" href="' +
           g.href +
-          '"><b>' +
+          '">' +
+          icon(
+            {
+              "type-invaders": "ship",
+              "math-mine": "gem",
+              "word-wizard": "hat",
+              "script-arcade": "ship",
+              "geometry-quest": "gem",
+              "science-lab-99": "ship",
+              "debug-detective": "hat",
+            }[g.id],
+          ) +
+          "<b>" +
           g.title +
           " ↗</b>" +
           g.desc +
@@ -118,20 +121,33 @@ function home() {
           " · " +
           count(g) +
           " / " +
-          g.lessons.length +
+          g.levelCount +
           " lessons</a>",
       )
       .join("") +
     "</article></div>";
   if (location.hash === "#journey") $("journey").scrollIntoView();
 }
-function render() {
+let generation = 0;
+async function render() {
+  const version = ++generation;
   session?.abort();
   const g = catalog.find((g) => g.href === location.hash);
   main.focus();
   window.scrollTo(0, 0);
   document.title = g ? g.title + " | Retro Learning Lab" : "Retro Learning Lab";
   if (!g) return home();
+  if (!g.play) {
+    main.textContent = "Loading " + g.title + "…";
+    try {
+      await g.load();
+    } catch {
+      if (version === generation)
+        main.textContent = "Could not load this lesson. Refresh to try again.";
+      return;
+    }
+    if (version !== generation) return;
+  }
   const next = g.lessons.findIndex((_, i) => !done(g, i));
   main.innerHTML =
     "<h1>" +
@@ -151,6 +167,7 @@ function render() {
       )
       .join("") +
     '</select></label><label><input type="checkbox" id="practice"> Untimed practice (no saves)</label><button id="reset">Restart</button></div><div id="lesson"></div></article>';
+  main.querySelector("article").dataset.game = g.id;
   $("level").value = Math.max(0, next);
   $("level").onchange = $("practice").onchange = $("reset").onclick = start;
   function start() {
@@ -183,14 +200,13 @@ function render() {
           : "Lesson complete! " +
               count(g) +
               " of " +
-              g.lessons.length +
+              g.levelCount +
               " complete.",
       );
       const button = document.createElement("button");
-      button.textContent =
-        i + 1 < g.lessons.length ? "Next lesson" : "Play again";
+      button.textContent = i + 1 < g.levelCount ? "Next lesson" : "Play again";
       button.onclick = () => {
-        $("level").value = (i + 1) % g.lessons.length;
+        $("level").value = (i + 1) % g.levelCount;
         start();
         $("level").focus();
       };
@@ -210,7 +226,13 @@ function render() {
     });
   }
   start();
+  performance.mark("retro-game-playable");
 }
 settings();
+document.querySelector(".skip").onclick = (event) => {
+  event.preventDefault();
+  main.focus();
+  main.scrollIntoView();
+};
 window.onhashchange = render;
 render();

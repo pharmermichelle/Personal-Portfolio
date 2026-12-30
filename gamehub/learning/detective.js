@@ -18,8 +18,6 @@ const cases = [
 ];
 register(
   "debug-detective",
-  "Debug Detective",
-  "Repair markup, styles and a broken clue counter.",
   [
     [
       "HTML",
@@ -71,5 +69,4 @@ register(
       finish();
     };
   },
-  "lab",
 );

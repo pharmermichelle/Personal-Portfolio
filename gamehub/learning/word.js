@@ -1,8 +1,6 @@
 import { register } from "./catalog.js";
 register(
   "word-wizard",
-  "Word Wizard",
-  "Cast spells by restoring a magical dictionary.",
   [
     [
       "Spelling",

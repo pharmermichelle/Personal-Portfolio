@@ -1,3 +1,4 @@
+import { keepsake } from "./keepsake.js";
 import { register } from "./catalog.js";
 // Interpret only bounded integer operations. No learner source is evaluated.
 export function parseGame(source) {
@@ -22,8 +23,6 @@ const starter =
   "let score = 2;\nconst goal = 3;\nfunction catchStar() {\n  score -= 1;\n}";
 register(
   "script-arcade",
-  "Script Arcade",
-  "Program a playable star catcher with JavaScript.",
   [
     [
       "Variables",
@@ -89,10 +88,36 @@ register(
           if (i === 2) reading.textContent = "You win! Score " + game.score;
           $("run").disabled = code.readOnly = true;
           $("stop").disabled = true;
+          if (i === 2)
+            keepsake(
+              board,
+              "star-catcher.html",
+              `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Star Catcher</title>
+<style>body{background:#241e4b;color:white;font:22px monospace;text-align:center}button{font:inherit;background:#ffdf63;padding:15px}</style>
+<h1>Star Catcher</h1><p id="points" role="status">Catch stars to reach 5 points</p>
+<button id="star">★ Catch</button>
+<script>
+let score = 0;
+const goal = 5;
+function catchStar() {
+  score += 2;
+  if (score >= goal) win();
+}
+const star=document.getElementById('star')
+function win(){star.textContent='You win! Replay'}
+star.onclick=()=>{
+ if(score>=goal){score=0;star.textContent='★ Catch'}
+ else catchStar()
+ document.getElementById('points').textContent=score+' / '+goal
+ star.style.marginLeft=(score%3)*15+'%'
+}
+</script></html>`,
+            );
           finish();
         }
       };
     };
   },
-  "lab",
 );
