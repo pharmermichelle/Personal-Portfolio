@@ -203,3 +203,6 @@ textarea {
     #4c2e50 20px 40px
   );
 }
+.forest {
+  background: linear-gradient(135deg, #143f43, #503068);
+}

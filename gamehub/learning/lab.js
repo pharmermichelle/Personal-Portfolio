@@ -1,3 +1,4 @@
+import "./word.js";
 import "./mine.js";
 import "./typing.js";
 import { catalog } from "./catalog.js";

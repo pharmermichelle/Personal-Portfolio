@@ -28,7 +28,16 @@ else await complete(i)
 }}
  await open('math-mine')
 for(const [i,paths] of [['002','001','012'],['02','002','000'],['02','001','002']].entries()){
-for(const path of paths)for(const n of path)await p.locator('#board button').nth(+n).click()
+for(const path of paths)for(const n of path)await p.locator('#board button').nth(+n).evaluate(b=>b.click())
+await complete(i)
+}
+ await open('word-wizard')
+for(const [i,words] of [['flame','spark','magic'],['moon','wand','cloak'],['fragile','vanish','ancient']].entries()){
+for(const word of words){
+if(!i)await p.click('#hide')
+await p.fill('#spell','x');await p.press('#spell','Enter');assert.match(await p.innerText('#feedback'),/Letter 1/)
+await p.fill('#spell',word);await p.press('#spell','Enter')
+}
 await complete(i)
 }
 /* next */
