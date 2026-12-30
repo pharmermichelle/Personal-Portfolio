@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Retro Learning Lab</title>
+    <link rel="stylesheet" href="lab.css" />
+    <script type="module" src="lab.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to activities</a>
+    <header>
+      <nav>
+        <a href="/gamehub/">← Game Hub</a> <a href="./">Lab home</a>
+        <a href="#journey">My Learning Journey</a>
+      </nav>
+      <div>
+        <button id="sound" aria-pressed="false">Sound off</button>
+        <button id="motion" aria-pressed="false">Reduce motion</button>
+      </div>
+    </header>
+    <p id="notice" role="status"></p>
+    <main id="main" tabindex="-1"></main>
+    <footer>Local saves only • No account needed • No ads</footer>
+  </body>
+</html>
