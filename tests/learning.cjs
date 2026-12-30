@@ -58,6 +58,12 @@ for(let i=0;i<3;i++){
 await project('h1{color:#225577;font-size:32px;transition:transform 0.2s}'+(i?'main{display:grid;grid-template-columns:1fr 1fr}':'')+(i===2?'h1:hover{transform:scale(1.2)}':''),'h1{color:url(https://example.com)}')
 await complete(i)
 }
+ await open('robot-logic')
+for(const [i,path] of ['0010','212','22220'].entries()){
+for(const n of (i===2?'12120':path))await p.locator('#board .row').first().locator('button').nth(+n).evaluate(b=>b.click())
+await p.getByText('Run',{exact:true}).click()
+await complete(i)
+}
 /* next */
 assert.deepEqual(errors,[])
 console.log('Learning checks passed')
