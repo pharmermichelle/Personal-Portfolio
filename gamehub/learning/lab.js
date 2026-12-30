@@ -1,3 +1,4 @@
+import "./typing.js";
 import { catalog } from "./catalog.js";
 const $ = (id) => document.getElementById(id),
   main = $("main");

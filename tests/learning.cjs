@@ -1,0 +1,33 @@
+const {chromium}=require('@playwright/test'),assert=require('node:assert/strict')
+;(async()=>{
+const browser=await chromium.launch({executablePath:process.env.RETRO_TEST_CHROMIUM||'/usr/bin/chromium'})
+try{
+const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:360,height:800}})
+p.setDefaultTimeout(2500)
+const errors=[]
+p.on('pageerror',e=>errors.push(e))
+const url='http://127.0.0.1:4177/gamehub/learning/'
+await p.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort())
+async function open(id){await p.goto(url+'#'+id);await p.waitForSelector('#level');await fit()}
+async function fit(){assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}
+async function complete(i){
+assert.match(await p.innerText('#feedback'),/Lesson complete/)
+await p.reload()
+assert.equal(await p.inputValue('#level'),String((i+1)%3))
+await fit()
+}
+await open('type-invaders')
+await p.check('#practice')
+await p.fill('#fire','x');assert.match(await p.innerText('#feedback'),/Try f/)
+for(let mode of [true,false]){
+if(!mode)await p.uncheck('#practice')
+for(let i=0;i<(mode?1:3);i++){
+for(let j=0;j<3;j++)await p.locator('#fire').pressSequentially(await p.innerText('#target'))
+if(mode){assert.match(await p.innerText('#feedback'),/Great practice/);assert.equal(await p.evaluate(()=>localStorage.length),0)}
+else await complete(i)
+}}
+/* next */
+assert.deepEqual(errors,[])
+console.log('Learning checks passed')
+}finally{await browser.close()}
+})()
