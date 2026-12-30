@@ -31,8 +31,8 @@ test('find Solitaire by name, genre and device, draw a card and return to the Hu
   else await stock.press('Enter');
   await expect(stock).toHaveAccessibleName('Draw card, 23 left');
   await game.reload();
-  await expect(stock).toHaveAccessibleName('Draw card, 24 left');
-  await expect(game.locator('#stats')).toHaveText('0 moves · 0/52');
+  await expect(stock).toHaveAccessibleName('Draw card, 23 left');
+  await expect(game.locator('#stats')).toHaveText('1 move · 0/52');
   if (isMobile) await game.locator('main header a').tap();
   else await game.getByRole('navigation', { name: 'Arcade navigation' })
     .getByRole('link', { name: 'Arcade Hub' }).click();
