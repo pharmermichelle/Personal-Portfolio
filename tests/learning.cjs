@@ -90,6 +90,13 @@ await tap('#record')
 }
 await complete(i)
 }
+ await open('script-arcade')
+for(let i=0;i<3;i++){
+await p.fill('#gamecode','while(true){}');await tap('#run');assert.match(await p.innerText('#feedback'),/starter/)
+await p.fill('#gamecode',['let score = 0;','const goal = 5;','function catchStar() {','  score += 2;',...(i===2?['  if (score >= goal) win();']:[]),'}'].join(String.fromCharCode(10)))
+await tap('#run');for(let n=0;n<(i===2?3:1);n++)await tap('#sky button')
+await complete(i)
+}
 /* next */
 assert.deepEqual(errors,[])
 console.log('Learning checks passed')
