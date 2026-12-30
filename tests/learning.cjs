@@ -73,6 +73,15 @@ await tap('#verify')
 }
 await complete(i)
 }
+ await open('cash-register-rush')
+for(const [i,paths] of [['0111','00113'],['001','2'],['00','1']].entries()){
+for(const path of paths){
+await tap('#pay');assert.match(await p.innerText('#feedback'),/due/)
+for(const n of path)await tap('#board .row button',+n)
+await tap('#pay')
+}
+await complete(i)
+}
 /* next */
 assert.deepEqual(errors,[])
 console.log('Learning checks passed')

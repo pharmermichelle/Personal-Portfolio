@@ -1,3 +1,4 @@
+import "./cash.js";
 import "./geometry.js";
 import "./robot.js";
 import "./editor.js";
