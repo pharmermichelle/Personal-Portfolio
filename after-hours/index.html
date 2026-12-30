@@ -5,11 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://afterhours.michellew.io; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yM1z4MBgOBa/6INXkgR5poQWq1LeVxiMDf5BzZwhWNI='; img-src 'self'; manifest-src 'self'; frame-src https://afterhours.michellew.io; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#19121d">
+  <meta name="apple-mobile-web-app-title" content="After Hours">
+  <meta name="application-name" content="After Hours">
+  <link rel="icon" type="image/png" sizes="192x192" href="./ah-192.png">
+  <link rel="apple-touch-icon" href="./ah-180.png">
+  <link rel="manifest" href="./after-hours.webmanifest">
   <title>After Hours</title>
   <style>html,body,iframe{margin:0;width:100%;height:100%;border:0;display:block;background:#090e20}</style>
 </head>
 <body>
-  <iframe src="https://afterhours.michellew.io/#notes" title="After Hours" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+  <iframe title="After Hours" allow="clipboard-write https://afterhours.michellew.io; web-share https://afterhours.michellew.io" referrerpolicy="no-referrer"></iframe>
+  <script>const frame=document.querySelector('iframe');
+const origin='https://afterhours.michellew.io/';
+function openInvitation(){
+  const hash=location.hash;
+  const valid=/^#join=[0-9a-f]{32}$/i.test(hash);
+  const join=hash.startsWith('#join=');
+  const reload=performance.getEntriesByType('navigation')[0]?.type==='reload';
+  frame.src=origin+(join?(valid?hash:'#join=invalid'):reload?'#resume':'#notes');
+  if(join)history.replaceState(null,'',location.pathname);
+}
+openInvitation();
+window.addEventListener('hashchange',openInvitation);</script>
 </body>
 </html>

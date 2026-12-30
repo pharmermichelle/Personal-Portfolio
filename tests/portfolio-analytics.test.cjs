@@ -147,8 +147,18 @@ test('productivity ads are confined to public listings and never run in app shel
 test('After Hours stays isolated and unlisted during playtesting', () => {
   const entry = fs.readFileSync(path.join(root,'after-hours/index.html'),'utf8');
   assert.match(entry, /name="robots" content="noindex,nofollow/);
-  assert.match(entry, /<iframe src="https:\/\/afterhours\.michellew\.io\/#notes"/);
-  assert.doesNotMatch(entry, /<script|adsbygoogle|portfolio-analytics/i);
+  assert.match(entry, /<iframe title="After Hours"/);
+  assert.doesNotMatch(entry, /<script\s|adsbygoogle|portfolio-analytics/i);
+  const scripts=[...entry.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.equal(scripts.length,1);
+  const script=scripts[0][1];
+  const digest=require('node:crypto').createHash('sha256').update(script).digest('base64');
+  assert.ok(entry.includes("script-src 'sha256-"+digest+"'"));
+  assert.ok(script.includes("const origin='https://afterhours.michellew.io/'"));
+  assert.doesNotMatch(script,/fetch\(|XMLHttpRequest|sendBeacon|document.cookie/);
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,'after-hours/after-hours.webmanifest'),'utf8'));
+  assert.equal(manifest.scope,'/after-hours/');
+  assert.equal(manifest.start_url,manifest.scope);
   for(const file of ['index.html','sitemap.xml']){
     assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'), /after-hours\/|afterhours\.michellew\.io/i);
   }
