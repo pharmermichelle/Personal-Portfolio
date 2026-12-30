@@ -82,6 +82,14 @@ await tap('#pay')
 }
 await complete(i)
 }
+ await open('science-lab-99')
+for(const [i,paths] of [['1','3'],['201','210'],['1','4']].entries()){
+for(const path of paths){
+for(const n of path)await tap('#board .row button',+n)
+await tap('#record')
+}
+await complete(i)
+}
 /* next */
 assert.deepEqual(errors,[])
 console.log('Learning checks passed')
