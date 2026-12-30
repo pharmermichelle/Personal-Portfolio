@@ -206,3 +206,9 @@ textarea {
 .forest {
   background: linear-gradient(135deg, #143f43, #503068);
 }
+iframe {
+  width: 100%;
+  height: 200px;
+  background: white;
+  margin: 0.6rem 0;
+}

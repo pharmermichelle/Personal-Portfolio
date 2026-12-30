@@ -1,3 +1,4 @@
+import "./editor.js";
 import "./word.js";
 import "./mine.js";
 import "./typing.js";

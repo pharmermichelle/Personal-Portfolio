@@ -40,6 +40,19 @@ await p.fill('#spell',word);await p.press('#spell','Enter')
 }
 await complete(i)
 }
+ await open('homepage-hero')
+async function project(source,bad){
+await p.fill('#code',bad);await p.click('#check');assert.equal(await p.locator('#download').isDisabled(),true)
+await p.fill('#code',source);await p.click('#check');assert.equal(await p.locator('iframe').getAttribute('sandbox'),'')
+assert.match(await p.innerText('#feedback'),/Lesson complete/)
+await p.frameLocator('iframe').locator('h1').waitFor()
+await Promise.all([p.waitForEvent('download'),p.click('#download')])
+await p.click('#stop');assert.equal(await p.locator('iframe').getAttribute('srcdoc'),null)
+}
+for(let i=0;i<3;i++){
+await project('<h1>Sky</h1>'+(i?'<p><strong>Stars</strong></p>':'')+(i===2?'<ul><li>a</li><li>b</li></ul>':''),'<img src="https://example.com/">')
+await complete(i)
+}
 /* next */
 assert.deepEqual(errors,[])
 console.log('Learning checks passed')
