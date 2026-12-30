@@ -26,6 +26,11 @@ for(let j=0;j<3;j++)await p.locator('#fire').pressSequentially(await p.innerText
 if(mode){assert.match(await p.innerText('#feedback'),/Great practice/);assert.equal(await p.evaluate(()=>localStorage.length),0)}
 else await complete(i)
 }}
+ await open('math-mine')
+for(const [i,paths] of [['002','001','012'],['02','002','000'],['02','001','002']].entries()){
+for(const path of paths)for(const n of path)await p.locator('#board button').nth(+n).click()
+await complete(i)
+}
 /* next */
 assert.deepEqual(errors,[])
 console.log('Learning checks passed')
