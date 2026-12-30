@@ -53,6 +53,11 @@ for(let i=0;i<3;i++){
 await project('<h1>Sky</h1>'+(i?'<p><strong>Stars</strong></p>':'')+(i===2?'<ul><li>a</li><li>b</li></ul>':''),'<img src="https://example.com/">')
 await complete(i)
 }
+await open('style-studio')
+for(let i=0;i<3;i++){
+await project('h1{color:#225577;font-size:32px;transition:transform 0.2s}'+(i?'main{display:grid;grid-template-columns:1fr 1fr}':'')+(i===2?'h1:hover{transform:scale(1.2)}':''),'h1{color:url(https://example.com)}')
+await complete(i)
+}
 /* next */
 assert.deepEqual(errors,[])
 console.log('Learning checks passed')

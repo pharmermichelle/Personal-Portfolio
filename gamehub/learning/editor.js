@@ -143,3 +143,96 @@ register(
   editor(["Pixel Park", "<h1>Pixel Park</h1>", ""], html),
   "lab",
 );
+function css(text, i) {
+  const rules = {};
+  if (text.length > 3000 || !/^[a-z0-9#.:;{}()\s-]*$/i.test(text))
+    throw Error("Use simple CSS rules without links or imports.");
+  const allowed = {
+    color: /^#[a-f0-9]{6}$/i,
+    "font-size": /^(1[6-9]|[23]\d|4[0-8])px$/,
+    display: /^grid$/,
+    "grid-template-columns": /^1fr 1fr$/,
+    transition: /^transform 0\.[1-9]s$/,
+    transform: /^scale\(1\.[1-3]\)$/,
+  };
+  let rest = text.trim();
+  while (rest) {
+    const match = /^(h1|main|h1:hover)\s*\{([^{}]*)\}/.exec(rest);
+    if (!match)
+      throw Error("Start a rule with h1, main or h1:hover and use braces.");
+    const [, selector, body] = match;
+    rest = rest.slice(match[0].length).trim();
+    const rule = (rules[selector] ??= {});
+    for (const declaration of body.split(";")) {
+      if (!declaration.trim()) continue;
+      const parts = declaration.split(":").map((s) => s.trim());
+      const [name, value] = parts;
+      if (
+        parts.length !== 2 ||
+        !Object.hasOwn(allowed, name) ||
+        !allowed[name].test(value)
+      )
+        throw Error(
+          "Check " +
+            name +
+            " and its value against the hint. Separate declarations with semicolons.",
+        );
+      rule[name] = value;
+    }
+  }
+  const h = rules.h1,
+    m = rules.main;
+  const problem =
+    !h?.color || !h["font-size"]
+      ? "Set both heading color and font-size."
+      : i > 0 && (!m?.display || !m["grid-template-columns"])
+        ? "Set main to grid with two equal columns."
+        : i === 2 && (!h.transition || !rules["h1:hover"]?.transform)
+          ? "Transition transform on h1, then scale on hover."
+          : "";
+  const safe = Object.entries(rules)
+    .map(
+      ([s, props]) =>
+        (s === "h1:hover" ? "h1:hover,h1:focus" : s) +
+        "{" +
+        Object.entries(props)
+          .map(([k, v]) => k + ":" + v)
+          .join(";") +
+        "}",
+    )
+    .join("");
+  const reduce = document.body.classList.contains("reduced");
+  return [
+    '<h1 tabindex="0">Star Club</h1><main><p>Moon</p><p>Sun</p></main>',
+    safe +
+      (reduce
+        ? "h1{transition:none!important;transform:none!important}"
+        : "@media(prefers-reduced-motion:reduce){h1{transition:none!important;transform:none!important}}"),
+    problem,
+  ];
+}
+const titleRule = "h1 { color: #412673; font-size: 32px; }";
+register(
+  "style-studio",
+  "Style Studio",
+  "Design a colorful interactive club page.",
+  [
+    [
+      "Type and color",
+      "Style h1 with a six-digit hex color and a 16–48px font-size. Pick a dark color on cream.",
+      "Try h1 { color: #223377; font-size: 30px; }",
+    ],
+    [
+      "Layout",
+      "Arrange the two main items in equal columns. Each fr takes one share of free space.",
+      "main { display: grid; grid-template-columns: 1fr 1fr; }",
+    ],
+    [
+      "Motion",
+      "Build both rules again. Add a smooth transition to h1 and make it grow on hover. Tap or focus to try it with motion enabled.",
+      "Use transition: transform 0.3s; in h1 and h1:hover { transform: scale(1.1); }. Include color, font-size and the two-column main grid.",
+    ],
+  ],
+  editor(["h1 { }", titleRule + "\nmain { }", ""], css),
+  "lab",
+);
