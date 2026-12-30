@@ -138,6 +138,40 @@ const count=()=>beds.filter((_,i)=>record.best[i]).length;
 const medals=()=>beds.filter((_,i)=>record.best[i]?.length===target(i)).length;
 const chapter=i=>i<10?'Seedlings':i<17?'Oak grove':i<24?'Rain pools':i<30?'Fairy rings':'Moon meadow';
 let coaching=true;
+const seenTips=new Set();
+const welcome='Welcome! Pick the purple weed for compost. Then feed the pink bud.';
+const compostTips=[
+  'One step closer! Take a breath and look for the pink bud.',
+  'A little care adds up. Which bud will you tend first?',
+  'Give yourself time to trace a path to the next flower.',
+  'Keep going at your own pace. Every flower starts small.',
+  'Your goal is growing. Look for a route to the next bud.'
+];
+const reflections=[
+  'Pick a goal you care about. What’s one small step you can take today?',
+  'Some roots grow quietly. Give your goal time, too.',
+  'A bend in the trail still gets you closer. Try a different way toward your goal.',
+  'You made room for another flower. What could you make time for this week?',
+  'You kept going. Think of one thing that feels easier now.'
+];
+
+// Share the status area with hints. Never cover a cell, take focus or start a timer.
+function announce(text,bubble=false){
+  const dismiss=$('dismiss');
+  if(!bubble&&document.activeElement===dismiss)board.querySelector('.pip')?.focus({preventScroll:true});
+  dismiss.hidden=!bubble;
+  $('guidance').classList.toggle('speech',bubble);
+  if($('message').textContent!==text)$('message').textContent=text;
+}
+function tip(id,text){
+  if(current<0||!coaching||seenTips.has(id))return;
+  seenTips.add(id);
+  announce('Pip: '+text,true);
+}
+$('dismiss').onclick=()=>{
+  announce(instruction());
+  board.querySelector('.pip').focus({preventScroll:true});
+};
 let current,par,state,path,flowers,helpStep=0,usedHint=false;
 function load(i){
   current=record.current=i;
@@ -214,8 +248,8 @@ function render(text,changed=-1){
   $('hint').textContent=finished?(current===39?'Journal':current<0?'Return':'Next bed'):'Hint';
   $('reset').textContent=finished?'Replay':'Restart';
   $('skip').hidden=current!==0||finished||!coaching;
-  const prompt=text||instruction();
-  if($('message').textContent!==prompt)$('message').textContent=prompt;
+  announce(text||instruction());
+  if(!text&&current===0&&!path.length&&!record.best[0])tip('welcome',welcome);
   board.setAttribute('aria-label',`Garden. Pip at row ${Math.floor(state.at/5)+1}, column ${state.at%5+1}. ${state.compost} compost. ${flowers.size} of ${total} blooms. Arrow keys move.`);
   legend();
   const wasFocused=board.contains(document.activeElement);
@@ -259,7 +293,10 @@ function next(){
   load(target);save();
 }
 function react(mood,text){
-  if(text)$('message').textContent=text;
+  if(text){
+    announce(text);
+    if(mood==='oops'&&current>=0&&!complete(state))tip('blocked'+current,text+' Take your time. A different turn can help.');
+  }
   const pip=board.querySelector('.pip');
   pip.dataset.mood=mood;
   pip.onanimationend=e=>{if(e.target===pip)delete pip.dataset.mood};
@@ -285,6 +322,9 @@ function move(d){
     const pip=board.children[state.at];
     pip.dataset.direction=d;
     react(target==='.'?'travel':'happy');
+    if(target==='W'&&current>0&&current%4===2&&!record.best[current]&&Object.keys(directions).some(k=>step(state,k))){
+      tip('compost'+current,'Compost collected! '+compostTips[Math.floor(current/4)%compostTips.length]);
+    }
     return;
   }
   const oldGold=medals();
@@ -304,12 +344,13 @@ function move(d){
   const finale=current>=0&&!previous&&count()===beds.length;
   // One note per clear, using earned progress so replays stay quiet.
   const note=finale?'Homecoming! You restored the garden. Look how far you’ve come!'
-    :current>=0&&!previous&&count()===1?'Every new beginning starts with one small step.'
-    :stamp?'Look how far you’ve come, one trail at a time!'
-    :current>=0&&!previous&&count()===20?'Half the garden restored! Growth takes time. You’re right where you need to be.'
+    :current>=0&&!previous&&count()===1?'Your first flower! Choose a personal goal and tend it one small step at a time.'
+    :current>=0&&!previous&&count()===20?'Half the garden restored! Your patience grew twenty flowers.'
+    :stamp?'Another chapter in bloom! Look how far you’ve come, one trail at a time!'
     :gift?['Your first golden bloom! Small steps today, beautiful things tomorrow.',
       'Five golden blooms! Patience pays off.', 'New year. New roots. New possibilities.',
       'Twenty golden blooms! Look how far you’ve come!', 'Every bed shines. You grew at your own pace.'][gifts.indexOf(gift)]
+    :current>=0&&!previous&&count()%3===0?reflections[(count()/3-1)%reflections.length]
     :'';
   const celebration=finale||stamp||gift?
     gardenScene():art('F').replace('<svg ','<svg class="stamp" ');
@@ -338,7 +379,9 @@ $('hint').onclick=()=>{
   if(!route){
     let undo=1;
     while(undo<path.length&&!solve(replay(layout(current),path.slice(0,-undo))))undo++;
-    $('message').textContent='This trail is blocked. Undo '+undo+' step'+(undo===1?'':'s')+' to find a new route.';
+    const advice='This trail is blocked. Undo '+undo+' step'+(undo===1?'':'s')+' to find a new route.';
+    announce(advice);
+    tip('rewind'+current,advice+' You can keep what worked.');
     return;
   }
   if(!helpStep++){
@@ -356,11 +399,11 @@ $('hint').onclick=()=>{
     if(current===5&&!record.legacy[current]&&state.compost<2&&!flowers.size)
       clue='You can gather both weeds before feeding a bud.';
     if(route.length===1)clue='One more step. Look for the last pink bud.';
-    $('message').textContent=clue+' Hint again for one step.';
+    announce(clue+' Hint again for one step.');
   }else{
     const i=state.at+directions[route[0]];
     board.children[i].classList.add('suggest');
-    $('message').textContent='Try '+route[0]+' onto '+labels[state.cells[i]].toLowerCase()+'.';
+    announce('Try '+route[0]+' onto '+labels[state.cells[i]].toLowerCase()+'.');
   }
 };
 
@@ -427,7 +470,7 @@ $('daily').onclick=()=>{
 $('skip').onclick=()=>{coaching=false;render();board.querySelector('.pip').focus()};
 $('help').onclick=()=>modal('Pip’s field guide',items(Object.keys(guide))+
   '<p>Tap an outlined tile, swipe on the board or use arrow keys. Z undoes a step. Hint gives a clue, then a direction. Par is the fewest steps. You can use Undo and Hint and still earn gold.</p><p>The daily garden changes at midnight UTC on reload. Progress stays on this browser.</p>',
-  [['Resume'],['Try tutorial',()=>{coaching=true;load(0);restart()}]]);
+  [['Resume'],['Try tutorial',()=>{coaching=true;load(0);restart();announce('Pip: Move Pip right onto the purple weed for compost. Then feed the pink bud.',true)}]]);
 function syncAudio(){
   $('audio').textContent=record.sound?'Sound on':'Sound off';
   $('audio').setAttribute('aria-pressed',String(record.sound));
@@ -435,6 +478,7 @@ function syncAudio(){
 $('audio').onclick=()=>{record.sound=!record.sound;if(record.sound)sound('W');else silence();syncAudio();save()};
 document.addEventListener('keydown',e=>{
   if(dialog.open||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+  if(e.key==='Escape'&&!$('dismiss').hidden){$('dismiss').click();return}
   if(e.key==='z'||e.key==='Z')$('undo').click();
   const d=e.key.replace('Arrow','').toLowerCase();
   if(Object.hasOwn(directions,d)){e.preventDefault();move(d)}
@@ -451,7 +495,7 @@ board.onpointerup=e=>{
   move(Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up'));
 };
 load(record.current);
-if(notice)$('message').textContent=notice;
+if(notice)announce(notice);
 $('save').textContent=readOnly?'Session only':'On this device';
 performance.mark('retro-game-playable');
 

@@ -106,7 +106,7 @@ test('late-game trail, tutorial replay and reduced motion',async({page,isMobile}
   await page.keyboard.press('Escape');
   await page.click('#help');
   await page.getByRole('button',{name:'Try tutorial'}).click();
-  await expect(page.locator('#message')).toContainText('Move Pip');
+  await expect(page.locator('#message')).toContainText('Move Pip right onto the purple weed for compost');
   expect(await page.locator('.pip svg').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
 });
 test('daily completion survives reload and rotates on a new UTC day',async({page})=>{
@@ -310,6 +310,7 @@ test('directional hints finish all 40 beds at par and persist both secrets',asyn
         document.dispatchEvent(new KeyboardEvent('keydown',{key}));
       }
       const dialog=document.querySelector('dialog[open]');
+      if(i===19&&!dialog.querySelector('.pip-note')?.textContent.includes('Half the garden'))throw Error('Missing halfway note');
       if(dialog.textContent.includes('New journal stamp'))stamps.push(i+1);
       if(i<39)dialog.querySelector('button').click();
     }
@@ -401,6 +402,8 @@ test('2027 coaching and a stable inline ad on the public route',async({page,isMo
   await expect(page.locator('#message')).not.toContainText('2027');
   await page.click('#help');
   await page.getByText('Try tutorial').click();
+  await expect(page.locator('#guidance.speech')).toContainText('purple weed for compost');
+  await page.keyboard.press('Escape');
   await expect(page.locator('#message')).toContainText('2027');
   for(let i=0;i<2;i++){
     await page.keyboard.press('ArrowRight');
@@ -408,4 +411,39 @@ test('2027 coaching and a stable inline ad on the public route',async({page,isMo
     await expect(page.locator('.pip-note')).toHaveCount(i===0?1:0);
     if(!i)await page.locator('dialog').getByText('Replay',{exact:true}).click();
   }
+});
+
+test('Pip welcomes, encourages a blocked move once and yields to hints',async({page,isMobile})=>{
+  await page.goto('/gamehub/focus-garden/');
+  const speech=page.locator('#guidance.speech');
+  const close=page.getByRole('button',{name:'Dismiss Pip’s message'});
+  await expect(speech).toContainText(/Welcome!.*purple weed for compost.*pink bud/);
+  await expect(page.locator('dialog')).not.toBeVisible();
+  if(isMobile)await close.tap();else await page.keyboard.press('Escape');
+  await expect(page.locator('.pip')).toBeFocused();
+  await expect(speech).toHaveCount(0);
+  await page.click('#board button:first-child');
+  await expect(speech).toContainText('Take your time');
+  await expect(page.locator('#moves')).toContainText('0 steps');
+  await page.click('#board button:first-child');
+  await expect(speech).toHaveCount(0);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#message')).toContainText('One compost');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('dialog .pip-note')).toContainText('personal goal');
+  await page.getByRole('button',{name:'Next bed'}).last().click();
+  await page.click('#map');
+  await page.locator('.grid button').nth(2).click();
+  await page.evaluate(async()=>{
+    const {solve,start}=await import('/minigame/focus-garden/engine.mjs');
+    const {beds}=await import('/minigame/focus-garden/beds.mjs');
+    for(const d of solve(start(beds[2].layout))){
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Arrow'+d[0].toUpperCase()+d.slice(1)}));
+      if(document.querySelector('.speech'))break;
+    }
+  });
+  await expect(speech).toContainText('Compost collected!');
+  await page.click('#hint');
+  await expect(speech).toHaveCount(0);
+  await expect(page.locator('#message')).toContainText('Hint again');
 });

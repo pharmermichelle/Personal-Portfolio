@@ -213,3 +213,20 @@ header,.heading,.bar,.foot{flex-wrap:wrap}
 @media(prefers-reduced-motion:no-preference){
  dialog[open] .pip-note{animation:arrive .24s ease-out}
 }
+#guidance.speech{
+  display:flex;align-items:center;gap:4px;padding:5px 5px 5px 12px;
+  background:#e2f3d8;color:#193e34;border:2px solid currentColor;
+  border-radius:18px 18px 18px 4px;margin-block:6px;
+}
+.speech #message{min-height:0;font-size:1rem;line-height:1.35}
+#dismiss{flex:0 0 44px;padding:0;font-size:24px;box-shadow:none;border-radius:50%}
+dialog .pip-note{font-size:1rem;line-height:1.45}
+@media(prefers-reduced-motion:no-preference){
+  .speech{animation:arrive .2s ease-out}
+}
+@media(max-height:640px) and (max-width:760px){
+  .journal{row-gap:4px}
+  .game{margin-top:6px}
+  #guidance.speech{padding:2px 3px 2px 7px;gap:2px;margin:3px 0}
+  .speech #message{font-size:.9375rem;line-height:1.25}
+}
