@@ -1,3 +1,4 @@
+import "./detective.js";
 import "./python.js";
 import "./script.js";
 import "./science.js";

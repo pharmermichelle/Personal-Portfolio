@@ -107,6 +107,13 @@ await p.waitForFunction(()=>!document.querySelector('#console').textContent.incl
 console.log(await p.innerText('#console'))
 await complete(i)
 }
+ await open('debug-detective')
+for(let i=0;i<3;i++){
+await tap('#inspect');assert.match(await p.innerText('#report'),/line/)
+const s=await p.inputValue('#repair')
+await p.fill('#repair',s.replace('h2','h1').replace(' = red',': red').replace('==','=').replace('-=','+=').replace('> ','>= '))
+await tap('#inspect');await complete(i)
+}
 /* next */
 assert.deepEqual(errors,[])
 console.log('Learning checks passed')
