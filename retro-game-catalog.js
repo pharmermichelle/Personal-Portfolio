@@ -18,7 +18,7 @@ window.RetroGameCatalog = [
     title: "Solitaire",
     href: "minigame/solitaire/index.html",
     img: "",
-    desc: "Play draw-one Klondike. Build alternating runs and complete all four suits.",
+    desc: "Play draw-one or draw-three Klondike. Build alternating runs and complete all four suits.",
     genre: ["cards", "classics"],
     platform: ["desktop", "mobile"],
   },

@@ -17,8 +17,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Solitaire">
 <meta name="twitter:title" content="Solitaire">
-<meta property="og:description" content="Play draw-one Klondike. Build alternating runs and complete all four suits.">
-<meta name="twitter:description" content="Play draw-one Klondike. Build alternating runs and complete all four suits.">
+<meta property="og:description" content="Play draw-one or draw-three Klondike. Build alternating runs and complete all four suits.">
+<meta name="twitter:description" content="Play draw-one or draw-three Klondike. Build alternating runs and complete all four suits.">
 <meta property="og:image" content="https://michellew.io/images/retro-game-hub-social.jpg">
 <meta name="twitter:image" content="https://michellew.io/images/retro-game-hub-social.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -36,14 +36,17 @@
   <div class="tools">
     <button id="undo" disabled>Undo</button>
     <button id="hint">Hint</button>
+    <button id="mode" aria-haspopup="dialog">Draw 1</button>
     <details>
       <summary>How to play</summary>
-      <p>Move all 52 cards to the four suit piles, from ace to king. Tap the deck to draw one card. Tap the empty deck to turn the discard pile over again.</p>
+      <p>Move all 52 cards to the four suit piles, from ace to king. Tap the deck to draw one card or a group of up to three. Only the top discard is playable. Use the Draw button to change modes with a new deal. Tap the empty deck to turn the discard pile over again.</p>
       <p>Select a card or run, then its destination. Build columns downward in alternating colors. Only kings can start empty columns. You can move a suit pile’s top card back to a column.</p>
       <p>Tab between cards. Use Enter or Space to select and move. Press Escape to cancel a selection. New deal shuffles a fresh deck.</p>
+      <p>Unfinished deals resume in this browser. Resumed deals are local only. Start a new deal while signed in for verified rewards.</p>
     </details>
   </div>
   <p id="message" role="status"></p>
+  <small id="save-status" role="note" hidden></small>
   <section id="table" aria-label="Klondike card table"></section>
   <div id="won" hidden>
     <h2>All four suits complete!</h2>
@@ -52,7 +55,7 @@
 </main>
 <dialog aria-labelledby="question">
   <h2 id="question">Replace this deal?</h2>
-  <form method="dialog"><button autofocus>Keep playing</button><button value="restart">Restart this deal</button><button value="deal">Deal new cards</button></form>
+  <form method="dialog"><button autofocus>Keep playing</button><button value="restart">Restart this deal</button><button value="deal">Deal new cards</button><button id="switch" value="switch">Deal draw-three</button></form>
 </dialog>
 <div data-retro-arcade-header-slot></div>
 </body>

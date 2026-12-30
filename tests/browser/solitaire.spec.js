@@ -76,3 +76,68 @@ test('complete a controlled deal through the card controls and replay', async ({
   await page.locator('#again').click();
   await expect(page.locator('#stats')).toHaveText('0 moves · 0/52');
 });
+
+test('draw-three resumes on the public route, undoes a batch and recycles', async ({ page }) => {
+  await page.goto('/gamehub/solitaire/');
+  await page.locator('#mode').click();
+  await page.locator('#switch').click();
+  const stock = page.locator('.pile').first().locator('button');
+  await expect(stock).toHaveAccessibleName(/three cards, 24 left/);
+  await stock.click();
+  const board = await page.locator('#table').innerText();
+  await page.reload();
+  await expect(page.locator('#save-status')).toContainText('Resumed locally');
+  expect(await page.locator('#table').innerText()).toBe(board);
+  await expect(stock).toHaveAccessibleName(/three cards, 21 left/);
+  await page.locator('#undo').click();
+  await expect(stock).toHaveAccessibleName(/three cards, 24 left/);
+  for (let i = 0; i < 8; i++) await stock.click();
+  await expect(stock).toHaveAccessibleName('Recycle discard');
+  await stock.click();
+  await expect(stock).toHaveAccessibleName(/three cards, 24 left/);
+  await page.locator('#mode').click();
+  await page.locator('#switch').click();
+  await expect(stock).toHaveAccessibleName('Draw card, 24 left');
+  expect(await page.evaluate(() => localStorage.getItem('retro.solitaire.deal.v1'))).toBeNull();
+});
+
+test('draw-three win generates an accepted replay and a resumed deal never submits', async ({ page }) => {
+  const { challenge } = require('../replay-fixture.cjs');
+  const deal = challenge('solitaire');
+  const stock = deal.opening.piles[0];
+  for (let i = 0; i < stock.length; i += 3) [stock[i], stock[i+2]] = [stock[i+2], stock[i]];
+  await page.route('**/retro-verified-run.js', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `window.verifiedRun = (_, install) => ({
+      prepare() { queueMicrotask(() => install(${JSON.stringify(deal)})); },
+      begin() {}, finish(actions) { window.submission = actions; }
+    });`
+  }));
+  await page.goto('/minigame/solitaire/');
+  await page.locator('#mode').click();
+  await page.locator('#switch').click();
+  await expect(page.locator('#mode')).toHaveText('Draw 3');
+  const play = (end) => page.evaluate(end => {
+    const top = n => document.querySelectorAll('.pile')[n].querySelector('button:last-child').click();
+    for (let i = 0; i < end; i++) {
+      if (i >= 28 && (i - 28) % 3 === 0) top(0);
+      top(i < 28 ? 6 + Math.floor((Math.sqrt(8*i+1)-1)/2) : 1);
+      top(2 + Math.floor(i/13));
+    }
+    return window.submission;
+  }, end);
+  const proof = await play(52);
+  const { verify } = await import('../../supabase/functions/retro-rewards/replay.mjs');
+  expect(verify('solitaire', deal, proof)).toBe(0);
+  await page.locator('#again').click();
+  await play(51);
+  await page.reload();
+  await expect(page.locator('#stats')).toContainText('51/52');
+  await page.evaluate(() => {
+    const piles = document.querySelectorAll('.pile');
+    piles[1].querySelector('button').click();
+    piles[5].querySelector('button').click();
+  });
+  await expect(page.locator('#won')).toBeVisible();
+  expect(await page.evaluate(() => window.submission)).toBeUndefined();
+});
