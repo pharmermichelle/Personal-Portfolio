@@ -55,7 +55,7 @@ test('groups the featured registry entries and preserves category filters and de
 });
 
 test('positions experience and guides visitors to the three flagship projects', async ({ page }, info) => {
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Oncology operations and workflow support.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Healthcare operations and team leadership.');
   const hero = page.locator('.rp-hero');
   await expect(page.locator('.rp-hero + #work')).toHaveCount(1);
   await expect(hero.getByRole('link', { name: 'View Experience' })).toHaveAttribute('href', 'resume.html');
@@ -198,5 +198,46 @@ test('productivity apps have working private launches and unavailable downloads'
     await expect(page).toHaveURL(origin+route);
     await expect(page.locator('main')).toBeVisible();
     await expect(page.locator('script[src*="sponsor"],script[src*="adsbygoogle"],script[src*="portfolio-analytics"],ins.adsbygoogle')).toHaveCount(0);
+  }
+});
+
+test('Experience starts complete, filters by stable IDs and exposes earned credentials', async ({ page }, info) => {
+  await page.goto(origin + '/resume.html');
+  const visible = page.locator('#experience article:visible');
+  await expect(visible).toHaveCount(10);
+  await expect(page.locator('#hope')).toContainText('Founder | Digital Product & Operations Lead');
+  await expect(page.locator('#certifications')).toContainText('SheCodes Bootcamp · In Progress');
+  await expect(page.locator('.earned a')).toHaveCount(5);
+  const employer = page.locator('#employer');
+  const skill = page.locator('#skill');
+  await employer.selectOption('gala-games');
+  await expect(visible).toHaveCount(1);
+  await expect(visible).toContainText('Interim Product Manager');
+  await skill.selectOption('healthcare');
+  await expect(visible).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('No matching');
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(visible).toHaveCount(10);
+  const keys = await skill.locator('option[value]:not([value=""])').evaluateAll(options => options.map(o => o.value));
+  expect(new Set(keys).size).toBe(20);
+  for (const key of keys) {
+    await skill.selectOption(key);
+    const expected = page.locator(`#experience article[data-skills~="${key}"]`);
+    expect(await expected.count()).toBeGreaterThan(0);
+    await expect(visible).toHaveCount(await expected.count());
+    await expect(page.locator('.examples li:visible')).toHaveCount(await page.locator(`.examples li[data-skills~="${key}"]`).count());
+  }
+  await skill.selectOption('');
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(mode => {
+      document.body.classList.remove('light-mode', 'dark-mode');
+      document.body.classList.add(mode + '-mode');
+      document.documentElement.style.fontSize = '200%';
+    }, theme);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    if (process.env.PORTFOLIO_AXE_PATH && info.project.use.browserName === 'chromium') {
+      await page.addScriptTag({ path: process.env.PORTFOLIO_AXE_PATH });
+      expect(await page.evaluate(async () => (await axe.run()).violations.map(v => [v.id, v.nodes[0].target]))).toEqual([]);
+    }
   }
 });
