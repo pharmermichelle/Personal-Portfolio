@@ -1,5 +1,4 @@
 import { dungeon, chase } from "./games.js";
-import { keepsake } from "./keepsake.js";
 const gamePage = (
   source,
 ) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Star Chase</title>
@@ -31,7 +30,7 @@ export function program(id, k) {
         ? "the printed result (without quotes)."
         : "the final value of the last variable changed."),
     hint,
-    play({ board, feedback, finish, signal }) {
+    play({ board, keepsake, feedback, finish, signal }) {
       board.innerHTML =
         '<label>Complete the code<textarea rows="9" maxlength="1000" spellcheck="false"></textarea></label><label>Prediction <input maxlength="32" autocomplete="off"></label> <button id="testcode">Test</button> <button id="halt">Stop</button><div class="stage"></div>';
       const code = board.querySelector("textarea"),

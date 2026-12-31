@@ -101,6 +101,20 @@ const science = [
     "Period squared equals distance cubed in these units.",
   ],
 ];
+const explanations = [
+  "Water releases latent heat as ice crystals form.",
+  "Vapor pressure reaches the surrounding pressure at a lower temperature.",
+  "A phase change rearranges molecules without creating new ones.",
+  "Plants use sugars for cellular respiration, even in the dark.",
+  "Rabbits eat grass, and drought and other factors affect regrowth.",
+  "Oxygenated blood returns to the left atrium.",
+  "Elastic recoil moves air out during quiet breathing.",
+  "The colon absorbs water from remaining material.",
+  "Rotation is a spin. An orbit is a path around another body.",
+  "At a solstice the two hemispheres tilt in opposite directions relative to the Sun.",
+  "Force is proportional to the product of the two masses.",
+  "The square root of four cubed is eight.",
+];
 const follow = [
   ["Freezing releases heat to the surroundings.", "yes"],
   ["Lower pressure generally lowers the boiling point.", "yes"],
@@ -288,7 +302,7 @@ export function lesson(id, k, practice) {
     if (lab) {
       const [q, a, b, h] = science[k];
       return j
-        ? [h, follow[k][0], follow[k][1], ["yes", "no"]]
+        ? [explanations[k], follow[k][0], follow[k][1], ["yes", "no"]]
         : [h, q, a, [a, b]];
     }
     const [hint, prompt, value] = numeric(id, k, n);
@@ -323,7 +337,8 @@ export function lesson(id, k, practice) {
           const ok =
             choices || word || type
               ? value === answer
-              : /^-?\d*\.?\d+$/.test(value) && Number(value) === Number(answer);
+              : /^-?(?:\d+|\d*\.\d{1,2})$/.test(value) &&
+                Number(value) === Number(answer);
           if (!ok) {
             if (type || word) {
               let i = 0;

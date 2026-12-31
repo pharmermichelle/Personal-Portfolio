@@ -1,4 +1,3 @@
-import { keepsake } from "./keepsake.js";
 import { register } from "./catalog.js";
 const exercises = [
   ["coins = 3\nprint(coins + 4)", /^coins = (\d)\nprint\(coins ([+*]) (\d)\)$/],
@@ -30,7 +29,7 @@ register(
       "range(3) repeats three times. Use -= to subtract.",
     ],
   ],
-  ({ i, board, $, feedback, finish, signal }) => {
+  ({ i, board, $, keepsake, feedback, finish, signal }) => {
     board.innerHTML =
       '<label>Python • edit single digits and operators only<textarea maxlength="300" rows="7" id="py" spellcheck="false"></textarea></label><button id="run">Run Python</button> <button id="stop">Stop</button><output class="stage" id="console"></output>';
     const code = $("py"),

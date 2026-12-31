@@ -1,4 +1,3 @@
-import { keepsake } from "./keepsake.js";
 import { register } from "./catalog.js";
 // Interpret only bounded integer operations. No learner source is evaluated.
 export function parseGame(source) {
@@ -40,7 +39,7 @@ register(
       "After the score line add a line with two spaces then if (score >= goal) win();",
     ],
   ],
-  ({ i, board, $, feedback, finish }) => {
+  ({ i, board, $, keepsake, feedback, finish }) => {
     board.innerHTML =
       '<label>JavaScript • edit the marked values or add the if line using the exact spacing in the hint<textarea rows="8" maxlength="500" spellcheck="false" id="gamecode"></textarea></label><button id="run">Run game</button> <button id="stop">Stop</button><div class="stage" id="sky"></div>';
     const code = $("gamecode"),
