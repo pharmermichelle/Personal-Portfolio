@@ -2,7 +2,9 @@ const { chromium } = require("@playwright/test"),
   assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch({
-    executablePath: process.env.RETRO_TEST_CHROMIUM || "/usr/bin/chromium",
+    executablePath:
+      process.env.RETRO_TEST_CHROMIUM ||
+      (process.env.CI ? undefined : "/usr/bin/chromium"),
   });
   try {
     const p = await browser.newPage({
@@ -38,7 +40,7 @@ const { chromium } = require("@playwright/test"),
     async function complete(i) {
       assert.match(await p.innerText("#feedback"), /Lesson complete/);
       await p.reload();
-      assert.equal(await p.inputValue("#level"), String((i + 1) % 3));
+      assert.equal(await p.inputValue("#level"), String(i + 1));
       await fit();
     }
     await open("type-invaders");
@@ -251,7 +253,7 @@ const { chromium } = require("@playwright/test"),
     assert.equal(
       await p
         .locator("#journey a")
-        .filter({ hasText: "3 / 3 lessons" })
+        .filter({ hasText: "3 / 15 lessons" })
         .count(),
       12,
     );

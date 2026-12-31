@@ -2,7 +2,9 @@ const { chromium } = require("@playwright/test"),
   assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch({
-    executablePath: process.env.RETRO_TEST_CHROMIUM || "/usr/bin/chromium",
+    executablePath:
+      process.env.RETRO_TEST_CHROMIUM ||
+      (process.env.CI ? undefined : "/usr/bin/chromium"),
   });
   try {
     const page = await browser.newPage();
@@ -104,6 +106,22 @@ const { chromium } = require("@playwright/test"),
         );
       }
     }
+    for (const [game, bad] of [
+      ["homepage-hero", '<a href="https://example.invalid">X</a>'],
+      ["style-studio", "body { background-color:url(/probe) }"],
+      ["script-arcade", "parent.canary=0"],
+      ["python-playground", "import js"],
+    ]) {
+      await page.goto(url + "#" + game);
+      await page.waitForSelector('article[data-game="' + game + '"]');
+      await page.selectOption("#level", "14");
+      await page.locator("#board textarea").fill(bad);
+      await page.locator("#check,#testcode").click();
+      assert.ok(await page.innerText("#feedback"));
+      if (await page.locator("iframe").count())
+        assert.equal(await page.getAttribute("iframe", "srcdoc"), null);
+    }
+    await page.selectOption("#level", "0");
     await page.click("#reset");
     const py = page.locator("#py");
     await py.fill("coins = 3\nprint(coins * 4)");
@@ -129,7 +147,7 @@ const { chromium } = require("@playwright/test"),
         body: String.raw`
 import {loadMicroPython} from './runtime/micropython.mjs'
 const py=await loadMicroPython({url:new URL('./runtime/micropython.wasm',location.href).href,heapsize:262144,stdout:s=>postMessage(Number(s))})
-py.runPython("try:\n    bytearray(1048576)\nexcept MemoryError:\n    print(6*7)") 
+py.runPython("try:\n    bytearray(1048576)\nexcept MemoryError:\n    print(6*7)")
 `,
       }),
     );
@@ -137,11 +155,17 @@ py.runPython("try:\n    bytearray(1048576)\nexcept MemoryError:\n    print(6*7)"
       () =>
         new Promise((resolve, reject) => {
           const w = new Worker("./heap-check.js", { type: "module" });
+          const timer = setTimeout(() => {
+            w.terminate();
+            reject(Error("Heap check deadline"));
+          }, 15000);
           w.onmessage = (e) => {
+            clearTimeout(timer);
             w.terminate();
             resolve(e.data);
           };
           w.onerror = () => {
+            clearTimeout(timer);
             w.terminate();
             reject(Error("Heap fixture failed"));
           };
