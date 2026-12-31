@@ -45,4 +45,5 @@ jobs:
           node tests/learning.cjs
           node tests/learning-expansion.cjs
           node tests/learning-security.cjs
+          node tests/discovery.cjs
       - run: npm run test:browser -- --workers=2

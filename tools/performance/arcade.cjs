@@ -68,7 +68,7 @@ async function listGames(browser) {
     });
     const page = await context.newPage();
     await page.goto(origin + (learning ? '/gamehub/learning/' : '/retro-game-hub.html'), { waitUntil: 'domcontentloaded' });
-    const links = page.locator(learning ? '.grid article:nth-child(-n+2) a.entry' : '#gallery .game-tile-link');
+    const links = page.locator(learning ? '.grid article:not(#journey) a.entry' : '#gallery .game-tile-link');
     await links.first().waitFor({ state: 'attached' });
     const games = await links.evaluateAll((anchors, learning) => anchors.map((anchor) => ({
       name: learning ? anchor.hash.slice(1) : anchor.getAttribute('aria-label').replace(/^Play /, ''),

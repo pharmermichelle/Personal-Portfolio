@@ -6,8 +6,15 @@ const { chromium } = require('@playwright/test');
 
 const learning = process.env.RETRO_PERF_LEARNING === '1';
 const hubPath = learning ? '/gamehub/learning/' : '/retro-game-hub.html';
-const linkSelector = learning ? '.grid article:nth-child(-n+2) a.entry' : '#gallery .game-tile-link';
+const linkSelector = learning ? '.grid article:not(#journey) a.entry' : '#gallery .game-tile-link';
 const lessonActions = {
+  'trail-through-time': '.station button:enabled',
+  'globe-trotter': '.station button:enabled',
+  'ecosystem-explorer': '.station button:enabled',
+  'circuit-city': '.station button:enabled',
+  'grammar-galaxy': '.station button:enabled',
+  'memory-museum': '.station button:enabled',
+
   "type-invaders": "#fire",
   "math-mine": "#board button",
   "word-wizard": "#hide",

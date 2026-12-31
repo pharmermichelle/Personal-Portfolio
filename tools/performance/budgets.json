@@ -1558,5 +1558,185 @@
         "heapGrowthBytes": 2000000
       }
     }
+  },
+  "/gamehub/learning/#trail-through-time": {
+    "title": "Trail Through Time",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#globe-trotter": {
+    "title": "Globe Trotter",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#ecosystem-explorer": {
+    "title": "Ecosystem Explorer",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#circuit-city": {
+    "title": "Circuit City",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#grammar-galaxy": {
+    "title": "Grammar Galaxy",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#memory-museum": {
+    "title": "Memory Museum",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
   }
 }
