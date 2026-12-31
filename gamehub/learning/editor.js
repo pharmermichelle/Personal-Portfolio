@@ -3,7 +3,7 @@ const policy =
   '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; base-uri &apos;none&apos;; form-action &apos;none&apos;">';
 const base =
   "body{font:20px system-ui;background:#fff4ce;color:#2d205a;padding:12px;overflow-wrap:anywhere}h1{font-family:monospace}";
-function editor(starter, validate) {
+export function editor(starter, validate) {
   return ({ i, board, $, finish, feedback, signal }) => {
     board.innerHTML =
       '<label>Project code • 3000 characters max<textarea id="code" rows="6" maxlength="3000" spellcheck="false"></textarea></label><p>Use made-up details. Edits stay here until you reset or leave.</p><template><iframe sandbox title="Live project" referrerpolicy="no-referrer"></iframe></template><div class="row"><button id="check">Check project</button><button id="stop">Stop preview</button><button id="download">Download HTML</button></div>';

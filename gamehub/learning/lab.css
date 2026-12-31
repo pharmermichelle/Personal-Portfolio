@@ -304,3 +304,24 @@ input[type="checkbox"] {
     overflow-wrap: anywhere;
   }
 }
+.row > label {
+  min-width: 0;
+  max-width: 100%;
+}
+.row > label:first-child:has(select) {
+  flex: 1 1 250px;
+}
+#level {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#board output {
+  overflow-wrap: anywhere;
+}
+#board .stage button {
+  margin: 0.25rem;
+}
+#board pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

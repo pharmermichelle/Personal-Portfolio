@@ -159,6 +159,8 @@ async function render() {
           '<option value="' +
           i +
           '">' +
+          ["Beginner", "Intermediate", "Advanced"][Math.floor(i / 5)] +
+          " " +
           (i + 1) +
           " · " +
           title +
@@ -170,14 +172,38 @@ async function render() {
   main.querySelector("article").dataset.game = g.id;
   $("level").value = Math.max(0, next);
   $("level").onchange = $("practice").onchange = $("reset").onclick = start;
-  function start() {
+  async function start() {
     session?.abort();
     session = new AbortController();
     const i = +$("level").value,
       practice = $("practice").checked;
-    const [title, guide, hint] = g.lessons[i];
+    const current = session;
+    let play = g.play;
+    let [title, guide, hint] = g.lessons[i];
+    if (i >= 3) {
+      $("lesson").textContent = "Opening workshop…";
+      try {
+        const workshop = await (g.room === "arcade"
+          ? import("./missions.js")
+          : import("./workshop.js"));
+        if (current.signal.aborted) return;
+        ({ guide, hint, play } = workshop.lesson(g.id, i - 3, practice));
+      } catch (e) {
+        console.error(e);
+        if (!current.signal.aborted)
+          $("lesson").textContent =
+            "Could not open the workshop. Restart to retry.";
+        return;
+      }
+    }
+    const path = ["Beginner", "Intermediate", "Advanced"][Math.floor(i / 5)];
+
     $("lesson").innerHTML =
-      "<p>" +
+      "<p><strong>" +
+      path +
+      " · " +
+      ((i % 5) + 1) +
+      "/5</strong></p><p>" +
       guide +
       '</p><section id="board"></section><p role="status" id="feedback"></p><details><summary>Hint</summary>' +
       hint +
@@ -186,13 +212,14 @@ async function render() {
       $("feedback").textContent = msg;
     }
     function finish() {
-      session.abort();
+      if (current.signal.aborted) return;
+      current.abort();
       ding();
       if (!practice) {
         state[g.id + i] = true;
         save();
         $("level").selectedOptions[0].textContent =
-          i + 1 + " · " + title + " ✓";
+          path + " " + (i + 1) + " · " + title + " ✓";
       }
       feedback(
         practice
@@ -213,7 +240,7 @@ async function render() {
       $("feedback").after(button);
       button.focus();
     }
-    g.play({
+    play({
       i,
       practice,
       finish,
