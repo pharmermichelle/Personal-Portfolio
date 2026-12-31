@@ -56,3 +56,8 @@
   background: var(--home-quiet);
   border-radius: .4rem;
 }
+
+/* Keep foreground and background colors in sync during theme changes. */
+body.recruiter-home :is(.portfolio-nav, .experience, footer) a {
+  transition-property: transform;
+}

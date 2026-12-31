@@ -229,11 +229,14 @@ test('Experience starts complete, filters by stable IDs and exposes earned crede
   }
   await skill.selectOption('');
   for (const theme of ['light', 'dark']) {
-    await page.evaluate(mode => {
-      document.body.classList.remove('light-mode', 'dark-mode');
-      document.body.classList.add(mode + '-mode');
-      document.documentElement.style.fontSize = '200%';
-    }, theme);
+    if (theme === 'dark') {
+      await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    }
+    await expect(page.locator('body')).toHaveClass(new RegExp(theme + '-mode'));
+    await page.addStyleTag({ content: 'html {font-size: 200%}' });
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter(animation => animation instanceof CSSTransition)
+      .map(animation => animation.finished.catch(() => {}))));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     if (process.env.PORTFOLIO_AXE_PATH && info.project.use.browserName === 'chromium') {
       await page.addScriptTag({ path: process.env.PORTFOLIO_AXE_PATH });
