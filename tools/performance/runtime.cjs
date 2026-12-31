@@ -4,6 +4,23 @@ const { readFile, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { chromium } = require('@playwright/test');
 
+const learning = process.env.RETRO_PERF_LEARNING === '1';
+const hubPath = learning ? '/gamehub/learning/' : '/retro-game-hub.html';
+const linkSelector = learning ? '.grid article:nth-child(-n+2) a.entry' : '#gallery .game-tile-link';
+const lessonActions = {
+  "type-invaders": "#fire",
+  "math-mine": "#board button",
+  "word-wizard": "#hide",
+  "homepage-hero": "#code",
+  "style-studio": "#code",
+  "robot-logic": "#board button",
+  "geometry-quest": "#board button",
+  "cash-register-rush": "#board button",
+  "science-lab-99": "#board button:nth-child(2)",
+  "script-arcade": "#gamecode",
+  "python-playground": "#py",
+  "debug-detective": "#repair"
+};
 const port = Number(process.env.RETRO_PERF_PORT || 4195);
 const origin = 'http://127.0.0.1:' + port;
 const profile = process.env.RETRO_PERF_PROFILE || 'mid';
@@ -146,6 +163,17 @@ async function tap(page, selector, desktopOnly = false) {
 }
 
 async function interact(page, route, mode, desktopOnly) {
+  if (learning) {
+    const id = new URL(page.url()).hash.slice(1);
+    const control = page.locator(lessonActions[id]).first();
+    await control.tap({ timeout: 5000 });
+    if (id === 'type-invaders') await control.press('f');
+    if (await control.evaluate(el => el.tagName === 'TEXTAREA')) {
+      await control.press('End');
+      await control.press('Space');
+    }
+    return;
+  }
   if (route.startsWith('claws-vs-paws')) {
     const tip = page.locator('#overlay:not([hidden]) #modalBtn');
     for (let index = 0; index < 4 && await tip.isVisible(); index += 1) await tip.tap({ timeout: 2500 });
@@ -194,7 +222,7 @@ async function measure(browser, game) {
   await instrument(context);
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
-  const result = { game: game.name, route: url.pathname + url.search, desktopOnly };
+  const result = { game: game.name, route: url.pathname + url.search + (learning ? url.hash : ''), desktopOnly };
   const inPlay = new Map();
   let recording = false;
   cdp.on('Network.requestWillBeSent', event => {
@@ -246,7 +274,7 @@ async function measure(browser, game) {
       inputSamples: runtime.inputs.length, p95InputToCallbackMs: percentile(runtime.inputs, .95),
       layoutShift: runtime.shift, canvasCount: runtime.canvasCount, canvasCalls: runtime.canvasCalls, before, after, gameplayRequests: [...inPlay.values()],
     });
-    await page.goto(origin + '/retro-game-hub.html', { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.goto(origin + hubPath, { waitUntil: 'domcontentloaded', timeout: 15000 });
     await cdp.send('HeapProfiler.collectGarbage');
     result.afterReturn = await counters(cdp, page);
   } catch (error) {
@@ -258,14 +286,14 @@ async function measure(browser, game) {
 }
 
 async function switchGames(browser, games, cycles) {
-  const routes = new Set([
+  const routes = new Set(learning ? ['#type-invaders', '#homepage-hero', '#robot-logic'] : [
     '/minigame/retro-classics/index.html?game=2048',
     '/minigame/neon-pong/index.html',
     '/minigame/inbox-hero.html',
   ]);
   const rotation = games.filter(game => {
     const url = new URL(game.url);
-    return routes.has(url.pathname + url.search);
+    return routes.has(learning ? url.hash : url.pathname + url.search);
   });
   if (rotation.length !== routes.size) throw new Error('Rotation fixtures must exist in the catalog');
   const context = await browser.newContext({
@@ -284,8 +312,8 @@ async function switchGames(browser, games, cycles) {
       uploadThroughput: low ? 75000 : 125000,
     });
     const samples = [];
-    await page.goto(origin + '/retro-game-hub.html', { waitUntil: 'domcontentloaded' });
-    await page.locator('#gallery .game-tile-link').first().waitFor({ state: 'attached' });
+    await page.goto(origin + hubPath, { waitUntil: 'domcontentloaded' });
+    await page.locator(linkSelector).first().waitFor({ state: 'attached' });
     await cdp.send('HeapProfiler.collectGarbage');
     const hub = await counters(cdp, page);
     for (let cycle = 1; cycle <= cycles; cycle += 1) {
@@ -293,8 +321,8 @@ async function switchGames(browser, games, cycles) {
         const url = new URL(game.url);
         await page.goto(game.url, { waitUntil: 'domcontentloaded' });
         await interact(page, url.pathname.replace(/^\/minigame\//, ''), url.searchParams.get('game'), false);
-        await page.goto(origin + '/retro-game-hub.html', { waitUntil: 'domcontentloaded' });
-        await page.locator('#gallery .game-tile-link').first().waitFor({ state: 'attached' });
+        await page.goto(origin + hubPath, { waitUntil: 'domcontentloaded' });
+        await page.locator(linkSelector).first().waitFor({ state: 'attached' });
         await cdp.send('HeapProfiler.collectGarbage');
         samples.push({ cycle, game: game.name, returnedToHub: await counters(cdp, page) });
       }
@@ -322,12 +350,12 @@ async function main() {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     await instrument(context);
     const hub = await context.newPage();
-    await hub.goto(origin + '/retro-game-hub.html');
-    const links = hub.locator('#gallery .game-tile-link');
+    await hub.goto(origin + hubPath);
+    const links = hub.locator(linkSelector);
     await links.first().waitFor({ state: 'attached' });
-    const games = await links.evaluateAll(items => items.map(link => ({
-      name: link.getAttribute('aria-label').replace(/^Play /, ''), url: link.href,
-    })));
+    const games = await links.evaluateAll((items, learning) => items.map(link => ({
+      name: learning ? link.hash.slice(1) : link.getAttribute('aria-label').replace(/^Play /, ''), url: link.href,
+    })), learning);
     await context.close();
     const output = process.argv[2] || 'arcade-runtime.json';
     const results = { profile, seconds, browser: browser.version(), instrumented: Boolean(process.env.RETRO_PERF_INSTRUMENT), settled: Boolean(process.env.RETRO_PERF_SETTLED), games: [] };
@@ -342,7 +370,7 @@ async function main() {
     for (const game of games) {
       if (new URL(game.url).origin !== origin) throw new Error('Catalog route escaped loopback');
       if (filter && !filter.some(value => game.name.toLowerCase().includes(value))) continue;
-      if (completed.has(new URL(game.url).pathname + new URL(game.url).search)) continue;
+      if (completed.has(new URL(game.url).pathname + new URL(game.url).search + (learning ? new URL(game.url).hash : ''))) continue;
       const result = await measure(browser, game);
       results.games.push(result);
       console.error(result.game, result.p95FrameMs ?? result.error);
