@@ -6,6 +6,7 @@ const vm = require('node:vm');
 const {execFileSync} = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const exempt = {
+  "gamehub/learning/index.html": "Ad-free learning activities for children and adults. No analytics or tracking.",
   "after-hours/index.html": "Unlisted couples app with separate authentication and no portfolio analytics.",
   "rambling/index.html": "Private journal and sketchbook. No advertising or analytics.",
   "daycurrent.html": "Local-first task workspace; intentionally no analytics or external scripts.",

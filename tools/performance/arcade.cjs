@@ -4,6 +4,7 @@ const path = require('node:path');
 const { writeFile } = require('node:fs/promises');
 const { chromium } = require('@playwright/test');
 
+const learning = process.env.RETRO_PERF_LEARNING === '1';
 const port = Number(process.env.RETRO_PERF_PORT || 4183);
 const origin = 'http://127.0.0.1:' + port;
 const profiles = {
@@ -66,13 +67,13 @@ async function listGames(browser) {
       return route.abort('blockedbyclient');
     });
     const page = await context.newPage();
-    await page.goto(origin + '/retro-game-hub.html', { waitUntil: 'domcontentloaded' });
-    const links = page.locator('#gallery .game-tile-link');
+    await page.goto(origin + (learning ? '/gamehub/learning/' : '/retro-game-hub.html'), { waitUntil: 'domcontentloaded' });
+    const links = page.locator(learning ? '.grid article:not(#journey) a.entry' : '#gallery .game-tile-link');
     await links.first().waitFor({ state: 'attached' });
-    const games = await links.evaluateAll((anchors) => anchors.map((anchor) => ({
-      name: anchor.getAttribute('aria-label').replace(/^Play /, ''),
+    const games = await links.evaluateAll((anchors, learning) => anchors.map((anchor) => ({
+      name: learning ? anchor.hash.slice(1) : anchor.getAttribute('aria-label').replace(/^Play /, ''),
       url: anchor.href,
-    })));
+    })), learning);
     assert(games.length && new Set(games.map(({ url }) => url)).size === games.length);
     assert(games.every(({ url }) => new URL(url).origin === origin));
     return games;
@@ -110,6 +111,7 @@ async function measure(context, game) {
   let timedOut = false;
   try {
     const response = await page.goto(game.url, { waitUntil: 'load', timeout });
+    if (learning) await page.locator('#board').waitFor({ timeout });
     assert(response?.ok(), 'Catalog route did not return a successful response');
   } catch (error) {
     if (error.name !== 'TimeoutError') throw error;
@@ -137,7 +139,7 @@ async function measure(context, game) {
       idleRafFps: frames / ((performance.now() - start) / 1000),
       viewportWidthPx: innerWidth,
       horizontalOverflowPx: Math.max(0, document.documentElement.scrollWidth - innerWidth),
-      navigationVisible: Boolean(document.querySelector('#retro-arcade-header')?.getClientRects().length),
+      navigationVisible: Boolean(document.querySelector('#retro-arcade-header, #learning-nav')?.getClientRects().length),
     };
   });
   const { metrics } = await cdp.send('Performance.getMetrics');

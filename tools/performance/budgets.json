@@ -1198,5 +1198,545 @@
         "heapGrowthBytes": 2000000
       }
     }
+  },
+  "/gamehub/learning/#type-invaders": {
+    "title": "Type Invaders",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#math-mine": {
+    "title": "Math Mine",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#word-wizard": {
+    "title": "Word Wizard",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#homepage-hero": {
+    "title": "Homepage Hero",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#style-studio": {
+    "title": "Style Studio",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#robot-logic": {
+    "title": "Robot Logic",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#geometry-quest": {
+    "title": "Geometry Quest",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#cash-register-rush": {
+    "title": "Cash Register Rush",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#science-lab-99": {
+    "title": "Science Lab 99",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#script-arcade": {
+    "title": "Script Arcade",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#python-playground": {
+    "title": "Python Playground",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#debug-detective": {
+    "title": "Debug Detective",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#trail-through-time": {
+    "title": "Trail Through Time",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#globe-trotter": {
+    "title": "Globe Trotter",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#ecosystem-explorer": {
+    "title": "Ecosystem Explorer",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#circuit-city": {
+    "title": "Circuit City",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#grammar-galaxy": {
+    "title": "Grammar Galaxy",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
+  },
+  "/gamehub/learning/#memory-museum": {
+    "title": "Memory Museum",
+    "canvas": false,
+    "profiles": {
+      "low": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 50,
+        "p95InputMs": 180,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      },
+      "mid": {
+        "coldBytes": 95000,
+        "warmBytes": 50000,
+        "lcpMs": 2500,
+        "heapBytes": 5000000,
+        "cls": 0.1,
+        "p95FrameMs": 34,
+        "p95InputMs": 125,
+        "loadMs": 4000,
+        "firstActionMs": 4000,
+        "heapGrowthBytes": 2000000
+      }
+    }
   }
 }
