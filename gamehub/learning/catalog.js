@@ -96,9 +96,57 @@ export const catalog = [
     "lab",
     () => import("./detective.js"),
   ),
+  entry(
+    "trail-through-time",
+    "Trail Through Time",
+    "Build timelines and make decisions using period evidence.",
+    "discovery",
+    () => import("./discovery/time.js"),
+  ),
+  entry(
+    "globe-trotter",
+    "Globe Trotter",
+    "Plot courses to capitals and landmarks on a world grid.",
+    "discovery",
+    () => import("./discovery/globe.js"),
+  ),
+  entry(
+    "ecosystem-explorer",
+    "Ecosystem Explorer",
+    "Restore habitats and balance food webs.",
+    "discovery",
+    () => import("./discovery/eco.js"),
+  ),
+  entry(
+    "circuit-city",
+    "Circuit City",
+    "Build, test and repair virtual circuits.",
+    "discovery",
+    () => import("./discovery/circuit.js"),
+  ),
+  entry(
+    "grammar-galaxy",
+    "Grammar Galaxy",
+    "Assemble sentences and repair the station log.",
+    "discovery",
+    () => import("./discovery/grammar.js"),
+  ),
+  entry(
+    "memory-museum",
+    "Memory Museum",
+    "Reconstruct exhibits using patterns and logic.",
+    "discovery",
+    () => import("./discovery/memory.js"),
+  ),
 ];
 export function register(id, lessons, play) {
   const item = catalog.find((g) => g.id === id);
+  if (item.room === "discovery") {
+    if (lessons.length !== item.levelCount)
+      throw Error("Incomplete adventure: " + id);
+    Object.assign(item, { lessons, play });
+    return;
+  }
   if (lessons.length !== 3) throw Error("Unexpected lesson count for " + id);
   const topics = paths[id].split("|");
   if (topics.length !== 12) throw Error("Expected twelve missions");

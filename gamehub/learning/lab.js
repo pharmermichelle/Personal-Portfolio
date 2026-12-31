@@ -1,3 +1,4 @@
+import { badge } from "./discovery/art.js";
 import { catalog } from "./catalog.js";
 const $ = (id) => document.getElementById(id),
   main = $("main");
@@ -82,17 +83,19 @@ function room(id, title) {
           '<a class="entry" href="' +
           g.href +
           '">' +
-          icon(
-            {
-              "type-invaders": "ship",
-              "math-mine": "gem",
-              "word-wizard": "hat",
-              "script-arcade": "ship",
-              "geometry-quest": "gem",
-              "science-lab-99": "ship",
-              "debug-detective": "hat",
-            }[g.id],
-          ) +
+          (g.room === "discovery"
+            ? badge(g.id)
+            : icon(
+                {
+                  "type-invaders": "ship",
+                  "math-mine": "gem",
+                  "word-wizard": "hat",
+                  "script-arcade": "ship",
+                  "geometry-quest": "gem",
+                  "science-lab-99": "ship",
+                  "debug-detective": "hat",
+                }[g.id],
+              )) +
           "<b>" +
           g.title +
           " ↗</b>" +
@@ -110,7 +113,8 @@ function home() {
     '</div><div class="grid">' +
     room("lab", "Computer Lab") +
     room("arcade", "After School Arcade") +
-    '<article><h2>Discovery Room</h2><b>Coming later</b><p>Trail Through Time • Globe Trotter • Ecosystem Explorer • Circuit City • Grammar Galaxy • Memory Museum</p></article><article id="journey"><h2>My Learning Journey</h2>' +
+    room("discovery", "Discovery Room") +
+    '<article id="journey"><h2>My Learning Journey</h2>' +
     catalog
       .map(
         (g) =>
@@ -180,7 +184,7 @@ async function render() {
     const current = session;
     let play = g.play;
     let [title, guide, hint] = g.lessons[i];
-    if (i >= 3) {
+    if (i >= 3 && g.room !== "discovery") {
       $("lesson").textContent = "Opening workshop…";
       try {
         const workshop = await (g.room === "arcade"
