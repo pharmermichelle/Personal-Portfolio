@@ -205,7 +205,7 @@ test('productivity apps have working private launches and unavailable downloads'
 test('Experience starts complete, filters by stable IDs and exposes earned credentials', async ({ page }, info) => {
   await page.goto(origin + '/resume.html');
   const visible = page.locator('#experience article:visible');
-  await expect(visible).toHaveCount(9);
+  await expect(visible).toHaveCount(11);
   await expect(page.locator('#hope')).toContainText('Founder | Digital Product & Operations Lead');
   await expect(page.locator('#certifications')).toContainText('SheCodes Bootcamp · In Progress');
   await expect(page.locator('.earned a')).toHaveCount(5);
@@ -218,7 +218,7 @@ test('Experience starts complete, filters by stable IDs and exposes earned crede
   await expect(visible).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText('No matching');
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(visible).toHaveCount(9);
+  await expect(visible).toHaveCount(11);
   const keys = await skill.locator('option[value]:not([value=""])').evaluateAll(options => options.map(o => o.value));
   expect(new Set(keys).size).toBe(20);
   for (const key of keys) {
@@ -276,4 +276,75 @@ test('project evidence filters, case study links and responsive layout', async (
   await page.goto(origin + '/resume.html');
   await expect(page.locator('#hope a[href="projects.html#hope-hotfixes"]')).toBeVisible();
   await expect(page.locator('.examples li')).toHaveCount(10);
+});
+
+test('oncology employers filter independently and clinical details expand by keyboard', async ({ page }) => {
+  await page.goto(origin + '/resume.html#oncology');
+  const employer = page.locator('#employer');
+  for (const id of ['berkshire', 'carolinas', 'oncology']) {
+    await employer.selectOption(id);
+    await expect(page.locator('#experience article:visible')).toHaveCount(1);
+    await expect(page.locator('#' + id)).toBeVisible();
+  }
+  const oncology = page.locator('#oncology');
+  await expect(oncology).toContainText('15+ technicians');
+  const pump = oncology.locator('summary').filter({ hasText: 'infusion pump' });
+  await pump.press('Enter');
+  await expect(oncology.getByText(/orders reviewed and approved by pharmacists/)).toBeVisible();
+  await page.evaluate(() => document.querySelectorAll('#oncology details').forEach(d => d.open = true));
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#skill').selectOption('qa');
+  await expect(oncology).toBeHidden();
+  await employer.selectOption('berkshire');
+  await expect(page.locator('#berkshire')).toContainText('user acceptance testing');
+});
+
+test('Gala support, analytics and product work remain accessible by skill and keyboard', async ({ page }) => {
+  await page.goto(origin + '/resume.html#gala-games');
+  const gala = page.locator('#gala-games');
+  await page.locator('#employer').selectOption('gala-games');
+  for (const key of ['support', 'data', 'analytics', 'implementation', 'technical', 'qa', 'product', 'training']) {
+    await page.locator('#skill').selectOption(key);
+    await expect(gala).toBeVisible();
+  }
+  await expect(gala).toContainText('Volunteer moderator until early 2022');
+  await expect(gala).toContainText('Interim Product Manager');
+  for (const summary of await gala.locator('summary').all()) {
+    await summary.press('Enter');
+    await expect(summary.locator('..')).toHaveAttribute('open', '');
+  }
+  await expect(gala.getByText(/Used SQL in Databricks/)).toBeVisible();
+  await expect(gala.getByText(/Maintained the Google Sheets configurations/)).toBeVisible();
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('consulting contract is discoverable, scoped and keyboard accessible', async ({ page }) => {
+  await expect(page.locator('#about')).toContainText('At Opsgility');
+  await page.getByRole('link', { name: 'View Experience', exact: true }).click();
+  await page.locator('#employer').selectOption('opsgility');
+  const contract = page.locator('#opsgility');
+  await expect(contract).toContainText('Independent Consultant, Customer Success');
+  await expect(contract).toContainText('May – Jun 2025 · Contract');
+  await expect(contract).not.toContainText(/%|\bretention\b|\bCSAT\b/i);
+  for (const key of ['consulting', 'implementation', 'data', 'analytics', 'operations', 'process', 'training', 'support', 'technical']) {
+    await page.locator('#skill').selectOption(key);
+    await expect(contract).toBeVisible();
+    await expect(page.locator('#experience article:visible')).toHaveCount(1);
+  }
+  await expect(contract.locator('details')).toHaveCount(7);
+  await expect(contract.locator('details[open]')).toHaveCount(0);
+  for (const summary of await contract.locator('summary').all()) {
+    await summary.press('Enter');
+    await expect(summary.locator('..')).toHaveAttribute('open', '');
+  }
+  await expect(contract.getByText(/SQL with AI assistance/)).toBeVisible();
+  await expect(contract.getByText(/invoicing reports/)).toBeVisible();
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#skill').selectOption('healthcare');
+  await expect(contract).toBeHidden();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.locator('#experience article:visible')).toHaveCount(11);
 });

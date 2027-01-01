@@ -61,3 +61,12 @@
 body.recruiter-home :is(.portfolio-nav, .experience, footer) a {
   transition-property: transform;
 }
+
+.experience article details { border-top: 1px solid var(--home-line); }
+.experience article summary {
+  color: var(--home-link);
+  cursor: pointer;
+  padding-block: .8rem;
+  font-weight: 650;
+}
+.experience article details ul { margin-top: 0; }
