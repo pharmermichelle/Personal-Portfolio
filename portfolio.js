@@ -32,17 +32,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     let count = 0;
     cards.forEach(card => {
-      const featured = showGroups && card.dataset.featured === "true";
-      (featured ? featuredGrid : categoryGrid).append(card);
       card.hidden = card.dataset.visibility !== "listed" ||
         (category !== "all" && !categories(card).includes(category)) ||
         (skill.value !== "" && !card.dataset.skills.split(" ").includes(skill.value));
       if (!card.hidden) count++;
     });
-    featuredSection.hidden = !showGroups;
+    featuredSection.hidden = !featuredGrid.querySelector(".project-card:not([hidden])");
+    document.getElementById("portfolio-featured-heading").textContent =
+      showGroups ? "Featured Projects" : "Featured matches";
     caseStudy.hidden = !showGroups;
-    categoryGrid.parentElement.hidden = !count;
-    document.getElementById("more-heading").textContent = showGroups ? "Supporting projects" : "Matching projects";
+    categoryGrid.parentElement.hidden = !categoryGrid.querySelector(".project-card:not([hidden])");
+    document.getElementById("more-heading").textContent = showGroups ? "Supporting projects" : "Supporting matches";
     status.textContent = count ? `Showing ${count} of ${cards.length} projects` :
       "No matching projects. Choose All projects to reset.";
   }

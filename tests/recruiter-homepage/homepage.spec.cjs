@@ -38,7 +38,9 @@ test('groups the featured registry entries and preserves category filters and de
     await button.press('Enter');
     await expect(button).toBeFocused();
     await expect(button).toHaveAttribute('aria-pressed', 'true');
-    await expect(featured).toBeHidden();
+    await expect(page.locator('#portfolio-featured-heading')).toHaveText('Featured matches');
+    await expect(page.locator('#portfolio-featured-grid [data-project-id]')).toHaveCount(4);
+    await expect(page.locator('#portfolio-category-grid [data-project-id]')).toHaveCount(6);
     await expect(registry.locator('[data-visibility="hidden"]:visible')).toHaveCount(0);
     const visible = registry.locator('.project-card:visible');
     expect(await visible.count()).toBeGreaterThan(0);
