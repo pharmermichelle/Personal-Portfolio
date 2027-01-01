@@ -4,6 +4,7 @@ const path = require('node:path');
 
 const repository = path.resolve(__dirname, '../..');
 const origin = 'http://portfolio-home.test';
+const featured = ['puck-in-play', 'home-hub', 'retro-hub', 'rambling', 'captains-book'];
 const projects = [
   ['Patient Care Journey', 'patient-care-journey', 'Clear the authorization denial'],
   ['Community Operations Console', 'community-operations-console', 'Reply to the member'],
@@ -26,21 +27,22 @@ test.beforeEach(async ({ page }) => {
 test('groups the featured registry entries and preserves category filters and deep links', async ({ page }) => {
   await page.goto(origin + '/projects.html');
   const registry = page.locator('#portfolio-project-list');
-  const featured = registry.getByRole('region', { name: 'Featured Projects' });
-  const featuredCards = featured.locator('[data-project-id]:visible');
-  const expected = ['patient-care-journey', 'safety-incident-management', 'community-operations-console', 'clearledger'];
+  const featuredRegion = registry.getByRole('region', { name: 'Featured Projects' });
+  const featuredCards = featuredRegion.locator('[data-project-id]:visible');
+  const expected = featured;
+  await expect(registry.locator('#patient-care-journey, #community-operations-console, #safety-incident-management, #clearledger')).toHaveCount(0);
   const ids = cards => cards.evaluateAll(elements => elements.map(card => card.dataset.projectId));
   const allIds = await ids(registry.locator('[data-project-id]'));
   expect(new Set(allIds).size).toBe(allIds.length);
   expect(await ids(featuredCards)).toEqual(expected);
-  for (const category of ['professional', 'productivity', 'hobby']) {
+  for (const category of ['professional', 'independent', 'productivity', 'hobby']) {
     const button = page.locator(`button[data-filter="${category}"]`);
     await button.press('Enter');
     await expect(button).toBeFocused();
     await expect(button).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#portfolio-featured-heading')).toHaveText('Featured matches');
-    await expect(page.locator('#portfolio-featured-grid [data-project-id]')).toHaveCount(4);
-    await expect(page.locator('#portfolio-category-grid [data-project-id]')).toHaveCount(6);
+    await expect(page.locator('#portfolio-featured-grid [data-project-id]')).toHaveCount(5);
+    await expect(page.locator('#portfolio-category-grid [data-project-id]')).toHaveCount(2);
     await expect(registry.locator('[data-visibility="hidden"]:visible')).toHaveCount(0);
     const visible = registry.locator('.project-card:visible');
     expect(await visible.count()).toBeGreaterThan(0);
@@ -52,17 +54,17 @@ test('groups the featured registry entries and preserves category filters and de
   expect((await ids(registry.locator('[data-project-id]'))).sort()).toEqual(allIds.sort());
   await page.goto(origin + '/projects.html?filter=games#puck-in-play');
   await expect(page.locator('#puck-in-play')).toBeVisible();
-  await expect(page.locator('button[data-filter="professional"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('button[data-filter="independent"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('positions experience and guides visitors to the three flagship projects', async ({ page }, info) => {
+test('positions experience and guides visitors to five independent projects', async ({ page }, info) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Healthcare operations and team leadership.');
   const hero = page.locator('.rp-hero');
   await expect(page.locator('.rp-hero + #work')).toHaveCount(1);
   await expect(hero.getByRole('link', { name: 'View Experience' })).toHaveAttribute('href', 'resume.html');
   await expect(hero.getByRole('link', { name: 'Contact me' })).toHaveAttribute('href', 'contact.html');
   const cards = page.locator('.rp-card');
-  await expect(cards.getByRole('heading')).toHaveText([...projects.map(([title]) => title), 'ClearLedger']);
+  await expect(cards.getByRole('heading')).toHaveText(['Puck in Play', 'Home Hub', 'Retro Game Hub', 'Rambling', 'Captain’s Book Viewer']);
   const arcade = page.locator('#work').getByRole('link', { name: /Retro Game Hub Press Start/i });
   await expect(arcade).toBeVisible();
   await expect(arcade).toHaveAttribute('href', 'retro-game-hub.html');
@@ -77,12 +79,13 @@ test('positions experience and guides visitors to the three flagship projects', 
     await expect(button).toHaveCSS('background-color', 'rgb(23, 19, 53)');
   }
   await page.goto(origin);
-  for (const [index, [, id, guideHeading]] of projects.entries()) {
-    const card = cards.nth(index);
+  for (const [index, id] of featured.entries()) {
+    await expect(cards.nth(index).getByRole('link')).toHaveAttribute('href', 'projects.html#' + id);
+  }
+  // Preserved applications still work independently of professional placement.
+  for (const [, id, guideHeading] of projects) {
     const base = '/projects/' + id + '/';
-    for (const [label, suffix] of [['Launch Demo', ''], ['Guided Walkthrough', '?guide=1'], ['Case Study', 'case-study.html']]) {
-      const action = card.getByRole('link', { name: new RegExp('^' + label) });
-      await expect(action).toHaveAttribute('href', base.slice(1) + suffix);
+    for (const suffix of ['', '?guide=1', 'case-study.html']) {
       const response = await page.goto(origin + base + suffix);
       expect(response.ok()).toBe(true);
       if (suffix === '?guide=1') await expect(page.getByRole('heading', { name: guideHeading })).toBeVisible();
@@ -186,7 +189,10 @@ test('flagship case studies expose guided walkthroughs without mobile overflow',
 });
 
 test('productivity apps have working private launches and unavailable downloads', async ({page})=>{
-  for(const [id,route] of [['rambling','/rambling/'],['clearledger','/projects/clearledger/app/'],['daycurrent','/daycurrent.html'],['captains-book','/projects/captains-book/index.html']]){
+  await page.goto(origin + '/projects/clearledger/app/');
+  await expect(page.locator('main')).toBeVisible();
+  await expect(page.locator('script[src*="sponsor"],script[src*="adsbygoogle"],script[src*="portfolio-analytics"],ins.adsbygoogle')).toHaveCount(0);
+  for(const [id,route] of [['rambling','/rambling/'],['daycurrent','/daycurrent.html'],['captains-book','/projects/captains-book/index.html']]){
     await page.goto(origin+'/projects.html');
     const card=page.locator('#portfolio-project-list #'+id);
     await card.scrollIntoViewIfNeeded();
@@ -249,17 +255,23 @@ test('Experience starts complete, filters by stable IDs and exposes earned crede
 test('project evidence filters, case study links and responsive layout', async ({ page }, info) => {
   await page.goto(origin + '/projects.html');
   const cards = page.locator('.project-card:visible');
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(8);
   await expect(page.locator('#hope-hotfixes a[href="resume.html#hope"]')).toBeVisible();
   const skill = page.locator('#project-skill');
-  await skill.selectOption('healthcare');
+  await skill.selectOption('events');
+  await expect(cards).toHaveCount(2);
+  await page.locator('[data-filter="professional"]').click();
   await expect(cards).toHaveCount(1);
-  await expect(cards).toContainText('Patient Care Journey');
+  await expect(cards).toContainText('Gala Games');
+  await expect(page.locator('#hope-hotfixes')).toBeHidden();
+  await page.locator('[data-filter="independent"]').click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Puck in Play');
   await page.locator('[data-filter="productivity"]').click();
   await expect(cards).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText('No matching');
   await page.locator('[data-filter="all"]').click();
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(8);
   await page.evaluate(() => document.querySelectorAll('details').forEach(el => el.open = true));
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await page.getByRole('button', { name: 'Switch to dark mode' }).click();
@@ -274,8 +286,9 @@ test('project evidence filters, case study links and responsive layout', async (
     }
   }
   await page.goto(origin + '/resume.html');
+  await expect(page.locator('#hope details')).toHaveCount(7);
   await expect(page.locator('#hope a[href="projects.html#hope-hotfixes"]')).toBeVisible();
-  await expect(page.locator('.examples li')).toHaveCount(10);
+  await expect(page.locator('.examples li')).toHaveCount(7);
 });
 
 test('oncology employers filter independently and clinical details expand by keyboard', async ({ page }) => {
@@ -347,4 +360,44 @@ test('consulting contract is discoverable, scoped and keyboard accessible', asyn
   await expect(contract).toBeHidden();
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.locator('#experience article:visible')).toHaveCount(11);
+});
+
+test('AI contracts distinguish review from approval and support keyboard access', async ({ page }) => {
+  await expect(page.locator('#about')).toContainText('AI evaluation');
+  await page.getByRole('link', { name: 'View Experience', exact: true }).click();
+  await page.locator('#employer').selectOption('ai-projects');
+  const role = page.locator('#ai-projects');
+  await expect(role).toContainText('Began February 2024');
+  for (const skill of ['qa', 'data', 'technical', 'process', 'safety', 'ai']) {
+    await page.locator('#skill').selectOption(skill);
+    await expect(role).toBeVisible();
+    await expect(page.locator('#experience article:visible')).toHaveCount(1);
+  }
+  await expect(role.locator('details')).toHaveCount(7);
+  await expect(role.locator('details[open]')).toHaveCount(0);
+  for (const summary of await role.locator('summary').all()) await summary.press('Enter');
+  await expect(role.locator('details[open]')).toHaveCount(7);
+  await expect(role).toContainText('forward satisfactory submissions for final approval');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#skill').selectOption('healthcare');
+  await expect(role).toBeHidden();
+});
+
+test('Gala employment links preserve the three live event studies', async ({ page }) => {
+  await page.goto(origin + '/projects.html#gala-live-ops');
+  await expect(page.locator('[data-filter="professional"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#gala-live-ops a[href="live-ops.html"]').click();
+  await expect(page).toHaveTitle(/Gala Games/);
+  for (const topic of ['coffee', 'daily', 'banana']) {
+    await page.locator('a[href="live-ops/' + topic + '.html"]:visible').click();
+    await expect(page).toHaveTitle(/Gala Games/);
+    await expect(page.locator('.live-ops-nav a[href="../resume.html#gala-games"]')).toBeVisible();
+    await page.locator('.live-ops-nav a[href="../live-ops.html"]').click();
+  }
+  await page.locator('a[href="resume.html#gala-games"]').click();
+  await page.locator('#employer').selectOption('gala-games');
+  await page.locator('#skill').selectOption('events');
+  await expect(page.locator('#gala-games a[href="live-ops.html"]')).toBeVisible();
+  await page.locator('#employer').selectOption('hope');
+  await expect(page.locator('a[href="live-ops.html"]:visible')).toHaveCount(0);
 });

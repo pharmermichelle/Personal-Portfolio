@@ -7,12 +7,12 @@
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Explore Michelle Waite’s healthcare workflow simulations, data tools and Hope &amp; Hotfixes technical operations case study." />
+    <meta name="description" content="Explore Michelle Waite’s live event technology, local applications and independent product work." />
     <link rel="canonical" href="https://michellew.io/projects.html" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://michellew.io/projects.html" />
     <meta property="og:title" content="Michelle Waite | Professional Projects | Healthcare Operations and Technology" />
-    <meta property="og:description" content="Explore Michelle Waite’s healthcare workflow simulations, data tools and Hope &amp; Hotfixes technical operations case study." />
+    <meta property="og:description" content="Explore Michelle Waite’s live event technology, local applications and independent product work." />
     <!-- Google tag (gtag.js) -->
     <script defer src="/portfolio-analytics.js"></script>
 
@@ -59,19 +59,18 @@
     <main id="main" class="recruiter-main portfolio-work" tabindex="-1">
       <div class="rp-wrap rp-section" id="projects">
         <p class="rp-eyebrow">Michelle Waite · Professional projects</p>
-        <h1>Healthcare workflows and digital tools</h1>
-        <p>My oncology experience shapes the questions I ask when designing software. Who owns the next step? Which records count? How can a new team member practice safely?</p>
-        <p>I built these independent demonstrations with fictional records. The healthcare prototypes illustrate workflows and are for demonstration only. Please use sample data only.</p>
-        <p><a href="#hope-hotfixes">Hope &amp; Hotfixes · How I manage products, access and releases ↓</a></p>
+        <h1>From a practical need to a working system</h1>
+        <p>In oncology I learned to ask who needs information, when they need it and what happens if a system stops working. Explore my independent builds and the live events I ran as a Gala Games employee.</p>
+        <p><a href="#hope-hotfixes">Hope &amp; Hotfixes · How I develop and test products</a></p>
         <div class="project-filter-nav" role="group" aria-label="Filter projects" hidden>
           <button type="button" data-filter="all" aria-pressed="true">All projects</button>
-          <button type="button" data-filter="professional" aria-pressed="false">Professional</button>
+          <button type="button" data-filter="professional" aria-pressed="false">Employment case studies</button>
+          <button type="button" data-filter="independent" aria-pressed="false">Independent projects</button>
           <button type="button" data-filter="productivity" aria-pressed="false">Productivity</button>
           <button type="button" data-filter="hobby" aria-pressed="false">Creative technology</button>
           <label>Skill
             <select id="project-skill">
               <option value="">All skills</option>
-              <option value="healthcare">Healthcare operations</option>
               <option value="operations">Operational management</option>
               <option value="training">Training &amp; instructional design</option>
               <option value="implementation">Implementation &amp; onboarding</option>
@@ -96,115 +95,139 @@
           <section id="portfolio-featured-projects" aria-labelledby="portfolio-featured-heading">
             <h2 id="portfolio-featured-heading">Featured Projects</h2>
             <div class="projects-grid" id="portfolio-featured-grid">
-          <article class="project-card rp-card" id="patient-care-journey" data-project-id="patient-care-journey" data-section="professional" data-categories="professional" data-visibility="listed" data-featured="true" data-skills="development healthcare implementation process data training analytics operations qa">
-            <p class="rp-category">Healthcare operations · Prototype</p>
-            <h3>Patient Care Journey Sandbox</h3>
-            <p>When an insurer denies authorization, who owns the next step? I designed a fictional referral workflow that connects intake, coverage, scheduling and follow-up. The dashboard counts the initial decision once and tracks appeals separately.</p>
-            <p><strong>Professional use</strong> · A patient access team can see who owns the next action and distinguish first decisions from appeals.</p>
-            <p><strong>Technology</strong> · JavaScript modules, HTML, CSS and browser storage</p>
+          <article class="project-card rp-card" id="puck-in-play" data-project-id="puck-in-play" data-section="independent" data-categories="independent" data-visibility="listed" data-featured="true" data-skills="development events technical operations implementation support process">
+            <p class="rp-category">Live Event Technology &amp; Operations</p>
+            <h3>Puck in Play</h3>
+            <p>At an arena with limited usher coverage, spectators needed to know when to wait and when to move. I built and operated offline signs at exits and stairways for about 30 games over one season.</p>
             <details>
-              <summary>Walkthrough and evidence</summary>
-              <p>Open a denied referral. Identify the next owner, work through the appeal and check the original decision in the performance view. A completed visit still needs documented follow-up before closure.</p>
-              <p>Nine model tests passed, including conflicting appointments, missing dates and appeal counts. The browser demo illustrates reporting logic with fictional records. No patient outcomes were measured.</p>
-              <ul class="competencies"><li>Software development</li><li>Healthcare operations</li><li>Implementation &amp; onboarding</li><li>Process improvement</li><li>Data operations &amp; quality</li><li>Training &amp; instructional design</li><li>Analytics &amp; reporting</li><li>Operational management</li><li>Software QA &amp; testing</li></ul>
+              <summary>The problem and pilot approval</summary>
+              <p>With analog scoreboards and no jumbotron, the venue had few ways to explain hockey etiquette during play. My family and I approached team and venue ownership and received permission to try the system.</p>
             </details>
-            <p>Related experience · <a href="resume.html#oncology">Oncology pharmacy</a></p>
-            <div class="actions">
-              <a href="projects/patient-care-journey/?guide=1" class="rp-button button-filled rp-primary" aria-label="Launch Demo · Patient Care Journey Sandbox">Launch Demo</a>
-              <a href="projects/patient-care-journey/case-study.html" class="rp-button button-outline" aria-label="Read Case Study · Patient Care Journey Sandbox">Read Case Study</a>
-            </div>
+            <details>
+              <summary>Requirements and architecture</summary>
+              <p>One operator needed to switch all signs between stop and go without internet access. I built a local web app with team colors, a score header, league ticker, intermission carousel and countdowns.</p>
+            </details>
+            <details>
+              <summary>Conceptual layout · Local network</summary>
+              <p>Operator tablet → private wireless router ↔ Raspberry Pi web host. Kiosk tablets at exits and stairways connected through the same router. The Pi and router stayed on one side of the arena.</p>
+            </details>
+            <details>
+              <summary>Installation and readiness</summary>
+              <p>I purchased low-cost tablets and brackets. About an hour before each game I installed them, configured the Pi and wireless network, launched the application and checked the browsers in kiosk mode.</p>
+            </details>
+            <details>
+              <summary>Live operation</summary>
+              <p>As primary operator, I changed the signs with play, entered game and league scores manually, ran timers and triggered goal animations and the anthem flag display.</p>
+            </details>
+            <details>
+              <summary>Incident response</summary>
+              <p>Some displays disconnected, especially at busier games. Depending on the interruption, I restarted a tablet or the Pi, reset the router and reloaded affected screens after connectivity returned. I checked that updates reached them again.</p>
+            </details>
+            <details>
+              <summary>Results and lessons</summary>
+              <p>I heard positive comments from spectators and staff during the season. The experience taught me to plan for recovery at individual screens as well as the central host. That distinction matters when supporting teams across multiple workstations.</p>
+            </details>
+            <ul class="competencies"><li>Software development</li><li>Live events</li><li>Technical operations</li><li>Operational management</li><li>Implementation &amp; onboarding</li><li>Customer success &amp; support</li><li>Process improvement</li></ul>
+            <p><a href="resume.html#independent-digital">Related experience</a></p>
           </article>
-          <article class="project-card rp-card" id="safety-incident-management" data-project-id="safety-incident-management" data-section="professional" data-categories="professional" data-visibility="listed" data-featured="true" data-skills="development safety process data training operations qa">
-            <p class="rp-category">Safety training · Prototype</p>
-            <h3>Safety &amp; Incident Management System</h3>
-            <p>A near miss can be easy to report and hard to close responsibly. I designed a medication-label scenario that connects investigation notes, preventive work and evidence of completion. Staff acknowledgments refer to a specific procedure version.</p>
-            <p><strong>Professional use</strong> · A supervisor can use the exercise to teach when to close an investigation and when to request evidence.</p>
-            <p><strong>Technology</strong> · HTML, CSS, JavaScript and browser storage</p>
+          <article class="project-card rp-card" id="home-hub" data-project-id="home-hub" data-section="independent" data-categories="independent productivity" data-visibility="listed" data-featured="true" data-skills="development technical data safety implementation product process">
+            <p class="rp-category">Self-Hosted Household Management Platform</p>
+            <h3>Home Hub</h3>
+            <p>I designed and coded a shared household planner without AI assistance. Four people could use their own accounts on phones and tablets, even without internet service.</p>
             <details>
-              <summary>Walkthrough and evidence</summary>
-              <p>Start with the label discrepancy. Try to close the record with work outstanding. Complete the investigation, document the action and review what changed in the record.</p>
-              <p>Six model tests passed, including closure requirements, revision history and version-specific acknowledgment. Department identities are simulated. The demo provides no formal electronic signatures or regulatory reporting.</p>
-              <ul class="competencies"><li>Software development</li><li>Safety, privacy &amp; compliance</li><li>Process improvement</li><li>Data operations &amp; quality</li><li>Training &amp; instructional design</li><li>Operational management</li><li>Software QA &amp; testing</li></ul>
+              <summary>Hardware and local hosting</summary>
+              <p>I purchased and assembled a Raspberry Pi, connected a separate display, installed the software and configured Visual Studio Code and a private wireless router. The Pi hosts the application locally.</p>
             </details>
-            <p>Related experience · <a href="resume.html#oncology">Oncology pharmacy</a></p>
-            <div class="actions">
-              <a href="projects/safety-incident-management/?guide=1" class="rp-button button-filled rp-primary" aria-label="Launch Demo · Safety &amp; Incident Management System">Launch Demo</a>
-              <a href="projects/safety-incident-management/case-study.html" class="rp-button button-outline" aria-label="Read Case Study · Safety &amp; Incident Management System">Read Case Study</a>
-            </div>
+            <details>
+              <summary>Shared data and individual access</summary>
+              <p>I used HTML, CSS, JavaScript and JSON. Shared information persisted after shutdown and remained available across devices. I built a calendar, meal plans, reminders, chores and task lists with personalized themes and age-appropriate screens.</p>
+            </details>
+            <details>
+              <summary>Approvals and privacy</summary>
+              <p>Children could suggest weekend activities for an adult to approve. Only adults could open the budget. Designing those rules taught me to separate who can propose, approve and view information. The household system is private.</p>
+            </details>
+            <ul class="competencies"><li>Software development</li><li>Technical operations</li><li>Data operations &amp; quality</li><li>Safety, privacy &amp; compliance</li><li>Implementation &amp; onboarding</li><li>Digital product management</li><li>Process improvement</li></ul>
+            <p><a href="resume.html#independent-digital">Related experience</a></p>
           </article>
-          <article class="project-card rp-card" id="community-operations-console" data-project-id="community-operations-console" data-section="professional" data-categories="professional" data-visibility="listed" data-featured="true" data-skills="development community support operations training qa process safety analytics">
-            <p class="rp-category">Customer operations · Simulation</p>
-            <h3>Community Operations Console</h3>
-            <p>Support teams need to distinguish a reply to a customer from an internal note. I designed a queue where an operator can triage a request, escalate an incident and use quality reviews to improve a knowledge article. Only a member-facing reply counts toward first response.</p>
-            <p><strong>Professional use</strong> · A trainer can explain response-time reporting and turn a quality finding into a coaching exercise.</p>
-            <p><strong>Technology</strong> · JavaScript modules, HTML, CSS and versioned local storage</p>
+          <article class="project-card rp-card" id="retro-hub" data-project-id="retro-hub" data-section="hobby" data-categories="independent hobby" data-visibility="listed" data-featured="true" data-skills="development training technical product community safety data qa ai">
+            <p class="rp-category">Product ownership and testing</p>
+            <h3>Retro Game Hub</h3>
+            <p>I coded early games and the original arcade interface. I later directed AI-assisted work on the multiplayer lobby, its supporting services, leaderboards and achievements.</p>
             <details>
-              <summary>Walkthrough and evidence</summary>
-              <p>Choose service quality. Compare the response with the guidance, record coaching feedback and revise the article. On a narrow screen, move between the queue and the conversation.</p>
-              <p>Seven model tests passed, including transfer acceptance, response timing and independent moderation review. The local demo uses fictional communications and simulated roles.</p>
-              <ul class="competencies"><li>Software development</li><li>Community operations</li><li>Customer success &amp; support</li><li>Operational management</li><li>Training &amp; instructional design</li><li>Software QA &amp; testing</li><li>Process improvement</li><li>Safety, privacy &amp; compliance</li><li>Analytics &amp; reporting</li></ul>
+              <summary>What I test</summary>
+              <p>I play through a small change, log defects in Jira and retest controls, artwork and tutorials. Readability and navigation are part of the requirements.</p>
             </details>
-            <p>Related experience · <a href="resume.html#gala-games">Gala Games</a></p>
-            <div class="actions">
-              <a href="projects/community-operations-console/?guide=1" class="rp-button button-filled rp-primary" aria-label="Launch Demo · Community Operations Console">Launch Demo</a>
-              <a href="projects/community-operations-console/case-study.html" class="rp-button button-outline" aria-label="Read Case Study · Community Operations Console">Read Case Study</a>
-            </div>
+            <details>
+              <summary>Platform direction</summary>
+              <p>The public Hub links to achievements and leaderboards. My longer-term goal is a connected experience with customizable profiles, social lobbies, shared tables, competitive play and progress that follows each player. These are design goals, not a promise of live multiplayer access.</p>
+            </details>
+            <ul class="competencies"><li>Software development</li><li>Training &amp; instructional design</li><li>Technical operations</li><li>Digital product management</li><li>Community operations</li><li>Safety, privacy &amp; compliance</li><li>Data operations &amp; quality</li><li>Software QA &amp; testing</li><li>AI evaluation &amp; assisted development</li></ul>
+            <p><a href="resume.html#hope">Related experience</a></p>
+              <a class="arcade-cta arcade-cabinet explore-arcade-link" href="retro-game-hub.html"><span class="arcade-cabinet-icon" aria-hidden="true">🕹️</span><span class="arcade-cabinet-content"><span class="arcade-cabinet-title">Retro Game Hub</span><span class="arcade-cabinet-start">Press Start <span aria-hidden="true">▶</span></span></span></a>
           </article>
-          <article class="project-card rp-card" id="clearledger" data-project-id="clearledger" data-section="productivity" data-categories="productivity professional" data-visibility="listed" data-featured="true" data-skills="development data analytics safety product qa">
-            <p class="rp-category">Data operations · Working application</p>
-            <h3>ClearLedger</h3>
-            <p>Moving money between accounts can make a spending report misleading. I built ClearLedger to organize transactions, bills and balances and let users compare payment plans. Sample data and an import guide let someone explore the calculations before using their own records.</p>
-            <p><strong>Professional use</strong> · A data analyst can check reporting rules against sample transactions and explain changes in a forecast.</p>
-            <p><strong>Technology</strong> · JavaScript, local browser storage and JSON imports</p>
-            <img src="images/productivity/clearledger.jpg" alt="Sample cash and net balance charts with projected balances." width="1100" height="770" loading="lazy" decoding="async">
-            <p class="tool-privacy"><strong>No account required.</strong> Data stays in this browser. Works offline after setup. <a class="secondary-link" href="projects/clearledger/">Installation &amp; privacy guide</a></p>
+          <article class="project-card rp-card" id="rambling" data-project-id="rambling" data-section="productivity" data-categories="independent productivity" data-visibility="listed" data-featured="true" data-skills="development product safety">
+            <p class="rp-category">Personal Writing &amp; Journaling Application</p>
+            <h3>Rambling</h3>
+            <p>I designed Rambling for my own writing. Themes, quick notes and templates let me move between free writing and structured journals. Entries stay in the local browser.</p>
+            <img src="images/productivity/rambling.jpg" alt="Rambling library showing a guided mindfulness journal and a favorite seaside entry." width="1100" height="770" loading="lazy" decoding="async">
+            <p class="tool-privacy"><strong>No account required.</strong> Entries and sketches stay in this browser. Works offline after setup. <a href="/projects/rambling/">Installation &amp; backups</a> · <a href="/privacy-policies-apps/rambling-privacy.html">Privacy policy</a></p>
             <details>
               <summary>Walkthrough and evidence</summary>
-              <p>Start with the sample accounts. Compare a transfer with a purchase, then change a payment assumption. Compare the projected payoff dates and return to the original history.</p>
-              <p>The progress test suite passed checks for transfers, month-end dates, balances and unchanged source data. The web app stores records locally. Forecasts illustrate assumptions, not realized savings.</p>
-              <ul class="competencies"><li>Software development</li><li>Data operations &amp; quality</li><li>Analytics &amp; reporting</li><li>Safety, privacy &amp; compliance</li><li>Digital product management</li><li>Software QA &amp; testing</li></ul>
+              <p>Use fictional notes to try a prompt, tag an entry and retrieve it by search. Explain the limits of local storage before anyone relies on it.</p>
+              <p>The web workspace is accessible without an account. Local storage alone does not guarantee confidentiality or recovery.</p>
+              <ul class="competencies"><li>Software development</li><li>Digital product management</li><li>Safety, privacy &amp; compliance</li></ul>
             </details>
-            <p>Related experience · <a href="resume.html#hope">Hope &amp; Hotfixes</a></p>
+            <p>Related experience · <a href="resume.html#independent-digital">Independent technical projects</a></p>
             <div class="actions">
-              <a href="projects/clearledger/app/" class="rp-button button-filled rp-primary" aria-label="Launch Free Web App · ClearLedger">Launch Free Web App</a>
+              <a href="/rambling/" class="rp-button button-filled rp-primary" aria-label="Launch Free Web App · Rambling">Launch Free Web App</a>
               <button type="button" disabled>Download — Coming Soon</button>
-              <a href="projects/clearledger/app/import-guide.html">JSON import guide</a>
+            </div>
+          </article>
+          <article class="project-card rp-card" id="captains-book" data-project-id="captains-book" data-section="productivity" data-categories="independent productivity" data-visibility="listed" data-featured="true" data-skills="development product support">
+            <p class="rp-category">Manuscript Visualization Tool</p>
+            <h3>Captain’s Book Viewer</h3>
+            <p>I designed a book-style preview for authors assembling a manuscript. Import PNG, JPEG or WebP pages, reorder them, review the sequence and export a PDF.</p>
+            <img src="images/productivity/captains-book.jpg" alt="The Quiet Tide, a sample illustrated cover displayed in the book reader." width="1100" height="770" loading="lazy" decoding="async">
+            <p class="tool-privacy"><strong>No account required.</strong> Data stays in this browser. Works offline after setup. </p>
+            <details>
+              <summary>Walkthrough and evidence</summary>
+              <p>Import two sample images. Change their order, navigate by keyboard and compare the exported sequence with the preview.</p>
+              <p>The viewer keeps imported pages on the device. Keyboard controls are a specific accessibility feature. No formal conformance or accessible-PDF certification is claimed.</p>
+              <ul class="competencies"><li>Software development</li><li>Digital product management</li><li>Customer success &amp; support</li></ul>
+            </details>
+            <p>Related experience · <a href="resume.html#independent-digital">Independent technical projects</a></p>
+            <div class="actions">
+              <a href="projects/captains-book/index.html" class="rp-button button-filled rp-primary" aria-label="Launch Free Web App · Captain&#x27;s Book Viewer">Launch Free Web App</a>
+              <button type="button" disabled>Download — Coming Soon</button>
             </div>
           </article>
             </div>
+          </section>
+          <section id="employment-cases" aria-labelledby="employment-title">
+            <h2 id="employment-title">Employment case studies</h2>
+            <article class="project-card rp-card" id="gala-live-ops" data-project-id="gala-live-ops" data-section="professional" data-categories="professional" data-visibility="listed" data-featured="false" data-skills="events community operations product marketing analytics support qa">
+              <h3>Gala Games · Live Ops</h3>
+              <p>As a Gala Games employee, I ran recurring Town Star events, coordinated player communications and adjusted event design using player feedback and participation data.</p>
+              <p><a href="live-ops.html">View the Live Ops case studies</a> · <a href="resume.html#gala-games">Gala Games experience</a></p>
+            </article>
           </section>
           <section id="hope-hotfixes" aria-labelledby="hope-heading">
             <p class="rp-eyebrow">Independent product case study</p>
             <h2 id="hope-heading">Hope &amp; Hotfixes</h2>
-            <p>I run the Retro Game Hub, Arcade and a set of productivity tools. One design decision affects both onboarding and support. When someone changes devices, what follows their account and what stays in the browser?</p>
-            <p><a href="resume.html#hope">Founder | Digital Product &amp; Operations Lead · View my experience</a></p>
+            <p>I started with Home Hub to apply what I was learning about software. As my projects grew, I began using AI to help implement features. I still decide what to build, how it should work and what needs another pass.</p>
             <div class="operations-grid">
-              <div>
-                <h3>Account access and privacy</h3>
-                <p>I manage guest access, registration, authentication and password recovery. I configure Supabase and PostgreSQL permissions for profiles and saved progress. I separate local progress from account awards and provide privacy, blocking and reporting controls. Some social features have restricted access.</p>
-              </div>
-              <div>
-                <h3>Onboarding and support</h3>
-                <p>I design interactive interfaces and guided practice, test keyboard navigation and check that tutorials fit small screens. When progress appears missing, I check the sign-in state and storage location. For local tools such as ClearLedger, I explain backup and import steps.</p>
-              </div>
-              <div>
-                <h3>Development and quality assurance</h3>
-                <p>I set requirements and priorities in Jira, write code and direct AI-assisted development. I review generated changes, reproduce defects and add automated regression checks. I use feedback and analytics to decide which problems to investigate.</p>
-              </div>
-              <div>
-                <h3>Infrastructure and releases</h3>
-                <p>I manage GitHub branches, Cloudflare services, domains and integrations. I review changes before deployment, coordinate releases and verify the live workflows. In a healthcare rollout, I would use that process to check access, rehearse handoffs and prepare support staff before launch.</p>
-              </div>
+              <div><h3>Design and access</h3><p>For After Hours, I defined requirements for sign-in, recovery, privacy, saved information and partner interactions. I delegated implementation to AI tools. I also plan tutorials and how people can take turns asynchronously.</p></div>
+              <div><h3>Testing and updates</h3><p>I document designs in Notion, track defects in Jira and use GitHub to manage changes. I check small screens and retest the steps that caused problems. Early versions often go directly live, so I keep changes small.</p></div>
             </div>
-            <p><a href="retro-game-hub.html">Explore the Hub</a> · <a href="arcade-floor.html">Visit the Arcade</a> · <a href="daycurrent.html">Try Daycurrent</a></p>
+            <p><a href="resume.html#hope">Founder | Digital Product &amp; Operations Lead · View my experience</a> · <a href="arcade-floor.html">Visit the Arcade</a></p>
           </section>
           <section aria-labelledby="more-heading">
             <h2 id="more-heading">Supporting projects</h2>
             <div class="projects-grid" id="portfolio-category-grid">
-          <article class="project-card rp-card" id="daycurrent" data-project-id="daycurrent" data-section="productivity" data-categories="productivity" data-visibility="listed" data-featured="false" data-skills="development operations process training product implementation">
+          <article class="project-card rp-card" id="daycurrent" data-project-id="daycurrent" data-section="productivity" data-categories="independent productivity" data-visibility="listed" data-featured="false" data-skills="development operations process training product implementation">
             <p class="rp-category">Working web app · Workflow planning</p>
             <h3>Daycurrent</h3>
-            <p>I built Daycurrent to make recurring work visible before it becomes overdue. Users define routines, preview the next 24 hours and select one priority. Guided practice introduces the workflow without requiring an account.</p>
+            <p>Daycurrent was designed to make recurring work visible before it becomes overdue. Users define routines, preview the next 24 hours and select one priority. Guided practice introduces the workflow without requiring an account.</p>
 
             <img src="images/productivity/daycurrent.jpg" alt="Example tasks around a moonlit clock with a list of daily priorities." width="1100" height="770" loading="lazy" decoding="async">
             <p class="tool-privacy"><strong>No account required.</strong> Data stays in this browser. Works offline after setup. </p>
@@ -220,43 +243,10 @@
               <button type="button" disabled>Download — Coming Soon</button>
             </div>
           </article>
-          <article class="project-card rp-card" id="puck-in-play" data-project-id="puck-in-play" data-section="professional" data-categories="professional" data-visibility="listed" data-featured="false" data-skills="development events technical operations implementation">
-            <p class="rp-category">Live technical operations</p>
-            <h3>Puck in Play</h3>
-            <p>Arena staff needed to keep scores, schedules and sponsor messages readable across connected screens. I developed and refined game-state controls and local-network displays, adjusted layouts during arena use and troubleshot connectivity during live events.</p>
-            <p>I operated 14 connected displays at 18+ hockey games in the 2025–26 season.</p>
-            <details>
-              <summary>Walkthrough and evidence</summary>
-              <p>Read how I adjusted the playoff display under time pressure and what happened when I layered new CSS over earlier rules.</p>
-              <p>The display counts describe the scale of the live setup.</p>
-              <ul class="competencies"><li>Software development</li><li>Live events</li><li>Technical operations</li><li>Operational management</li><li>Implementation &amp; onboarding</li></ul>
-            </details>
-            <p>Related experience · <a href="resume.html#independent-digital">Independent web &amp; Android projects</a></p>
-            <div class="actions">
-              <a href="https://hopeandhotfixes.wordpress.com/2026/04/20/hope-hotfixes-the-css-pile-up/" class="rp-button button-filled rp-primary" aria-label="Read the build story · Puck in Play">Read the build story</a>
-            </div>
-          </article>
-          <article class="project-card rp-card" id="retro-hub" data-project-id="retro-hub" data-section="hobby" data-categories="hobby professional" data-visibility="listed" data-featured="false" data-skills="development training technical product community safety data qa analytics support implementation ai">
-            <p class="rp-category">Independent product leadership</p>
-            <h3>Retro Game Hub · Account access and support</h3>
-            <p>I lead an independent web platform where users can start as guests, create accounts and recover access. I define requirements, write and review code with AI assistance, manage Supabase permissions and coordinate releases. I separate device progress from account awards so support questions can be traced to the right record.</p>
-
-            <details>
-              <summary>Walkthrough and evidence</summary>
-              <p>Compare guest and signed-in journeys. Walk through a recovery request and explain which information belongs on the device. Discuss how an interrupted save should be handled without exposing private account data.</p>
-              <p>The platform includes recovery, reporting and blocking controls. Regression coverage includes small-screen tutorials. Some social access is restricted. I review release readiness before rollout.</p>
-              <ul class="competencies"><li>Software development</li><li>Training &amp; instructional design</li><li>Technical operations</li><li>Digital product management</li><li>Community operations</li><li>Safety, privacy &amp; compliance</li><li>Data operations &amp; quality</li><li>Software QA &amp; testing</li><li>Analytics &amp; reporting</li><li>Customer success &amp; support</li><li>Implementation &amp; onboarding</li><li>AI evaluation &amp; assisted development</li></ul>
-            </details>
-            <p>Related experience · <a href="resume.html#hope">Hope &amp; Hotfixes</a></p>
-            <div class="actions">
-              <a class="arcade-cta arcade-cabinet explore-arcade-link" href="retro-game-hub.html"><span class="arcade-cabinet-icon" aria-hidden="true">🕹️</span><span class="arcade-cabinet-content"><span class="arcade-cabinet-title">Retro Game Hub</span><span class="arcade-cabinet-start">Press Start <span aria-hidden="true">▶</span></span></span></a>
-              <a href="#hope-hotfixes">Read the operations case study</a>
-            </div>
-          </article>
-          <article class="project-card rp-card" id="hope-blog" data-project-id="hope-blog" data-section="professional" data-categories="professional hobby" data-visibility="listed" data-featured="false" data-skills="marketing training">
+          <article class="project-card rp-card" id="hope-blog" data-project-id="hope-blog" data-section="independent" data-categories="independent hobby" data-visibility="listed" data-featured="false" data-skills="marketing training">
             <p class="rp-category">Technical documentation</p>
             <h3>Hope &amp; Hotfixes · Technical writing</h3>
-            <p>I write short explanations of development problems for readers who need to understand what changed. I connect a user’s feedback to a design decision and explain how I checked the result.</p>
+            <p>I write short explanations of development problems for readers who need to understand what changed. I describe a design decision and explain how I checked the result.</p>
 
             <details>
               <summary>Walkthrough and evidence</summary>
@@ -267,44 +257,6 @@
             <p>Related experience · <a href="resume.html#hope">Hope &amp; Hotfixes</a></p>
             <div class="actions">
               <a href="https://hopeandhotfixes.wordpress.com" class="rp-button button-filled rp-primary" aria-label="Read the articles · Hope &amp; Hotfixes · Technical writing">Read the articles</a>
-            </div>
-          </article>
-          <article class="project-card rp-card" id="captains-book" data-project-id="captains-book" data-section="productivity" data-categories="productivity" data-visibility="listed" data-featured="false" data-skills="development product support">
-            <p class="rp-category">Working web app · Accessible document workflows</p>
-            <h3>Captain&#x27;s Book Viewer</h3>
-            <p>I built a browser tool for arranging image files into a page sequence. Users can review the pages offline, remove an image using keyboard controls and export the result as a PDF.</p>
-
-            <img src="images/productivity/captains-book.jpg" alt="The Quiet Tide, a sample illustrated cover displayed in the book reader." width="1100" height="770" loading="lazy" decoding="async">
-            <p class="tool-privacy"><strong>No account required.</strong> Data stays in this browser. Works offline after setup. </p>
-            <details>
-              <summary>Walkthrough and evidence</summary>
-              <p>Import two sample images. Change their order, navigate by keyboard and compare the exported sequence with the preview.</p>
-              <p>The viewer keeps imported pages on the device. Keyboard controls are a specific accessibility feature. No formal conformance or accessible-PDF certification is claimed.</p>
-              <ul class="competencies"><li>Software development</li><li>Digital product management</li><li>Customer success &amp; support</li></ul>
-            </details>
-            <p>Related experience · <a href="resume.html#independent-digital">Independent web &amp; Android projects</a></p>
-            <div class="actions">
-              <a href="projects/captains-book/index.html" class="rp-button button-filled rp-primary" aria-label="Launch Free Web App · Captain&#x27;s Book Viewer">Launch Free Web App</a>
-              <button type="button" disabled>Download — Coming Soon</button>
-            </div>
-          </article>
-          <article class="project-card rp-card" id="rambling" data-project-id="rambling" data-section="productivity" data-categories="productivity" data-visibility="listed" data-featured="false" data-skills="development product safety">
-            <p class="rp-category">Working web app · Privacy and onboarding</p>
-            <h3>Rambling</h3>
-            <p>I developed a writing and sketching workspace with guided prompts, tags and search. Entries stay on the device. That design makes offline use possible and makes it important to explain what happens when someone changes devices.</p>
-
-            <img src="images/productivity/rambling.jpg" alt="Rambling library showing a guided mindfulness journal and a favorite seaside entry." width="1100" height="770" loading="lazy" decoding="async">
-            <p class="tool-privacy"><strong>No account required.</strong> Entries and sketches stay in this browser. Works offline after setup. <a href="/projects/rambling/">Installation &amp; backups</a> · <a href="/privacy-policies-apps/rambling-privacy.html">Privacy policy</a></p>
-            <details>
-              <summary>Walkthrough and evidence</summary>
-              <p>Use fictional notes to try a prompt, tag an entry and retrieve it by search. Explain the limits of local storage before anyone relies on it.</p>
-              <p>The web workspace is accessible without an account. Local storage alone does not guarantee confidentiality or recovery.</p>
-              <ul class="competencies"><li>Software development</li><li>Digital product management</li><li>Safety, privacy &amp; compliance</li></ul>
-            </details>
-            <p>Related experience · <a href="resume.html#independent-digital">Independent web &amp; Android projects</a></p>
-            <div class="actions">
-              <a href="/rambling/" class="rp-button button-filled rp-primary" aria-label="Launch Free Web App · Rambling">Launch Free Web App</a>
-              <button type="button" disabled>Download — Coming Soon</button>
             </div>
           </article>
             </div>
@@ -327,7 +279,7 @@
           <h2>Help Test Upcoming Apps</h2>
 
           <p>
-            Rambling is free on the web. The Android edition has a separate Google Play beta. Testers help confirm
+            Rambling and Captain’s Book Viewer are available on the web. I’m recruiting testers for planned Android releases. Testers will help confirm
             that apps install correctly, work across real devices, and are
             understandable before public release.
           </p>
@@ -449,6 +401,6 @@
       </div>
     </footer>
 
-    <script src="portfolio.js?v=projects-2027"></script>
+    <script src="portfolio.js?v=employment-2027"></script>
   </body>
 </html>

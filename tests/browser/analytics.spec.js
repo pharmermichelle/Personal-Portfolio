@@ -42,12 +42,18 @@ test('each live-shaped cabinet click emits one arcade entry with the correct sou
 test('featured link, game launch, search usage and supported round completion are recorded', async ({ page }) => {
   await page.goto(site + '/projects.html');
   await page.evaluate(() => document.addEventListener('click', event => event.preventDefault(), { once: true }));
-  await page.locator('#portfolio-featured-grid #patient-care-journey .button-filled').click();
+  await page.locator('#portfolio-featured-grid #rambling .button-filled').click();
   expect((await events(page)).at(-1)).toEqual(['project_open', expect.objectContaining({
-    project_id: 'patient-care-journey', placement: 'featured',
+    project_id: 'rambling', placement: 'featured',
   })]);
   await page.evaluate(() => document.addEventListener('click', event => event.preventDefault(), { once: true }));
-  await page.locator('#portfolio-featured-grid #patient-care-journey .button-outline').click();
+  // Exercise legacy case-study tracking without promoting the app in the portfolio.
+  await page.evaluate(() => {
+    const link = document.createElement('a');
+    link.href = '/projects/patient-care-journey/case-study.html';
+    document.querySelector('#portfolio-featured-grid').append(link);
+    link.click();
+  });
   expect((await events(page)).at(-1)).toEqual(['case_study_open', expect.objectContaining({
     project_id: 'patient-care-journey', placement: 'featured',
   })]);
