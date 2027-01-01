@@ -3,6 +3,8 @@
 Grow every bud. Tap the adjacent weed for one compost, then step onto the pot to spend it. Every square you leave becomes a leaf that blocks your return. Plan the last flower first. You can leave spare soil.
 
 - Tap or click a neighboring square, swipe in a straight line on the board or use an arrow key. Z undoes a whole step. Restart clears the current trail after confirmation. Try tutorial in Guide revisits the first bed.
+- Pip’s messages appear below the board. Keep playing, tap × or press Escape to dismiss a message. Hints take priority. Skip tutorial quiets the in-play tips for this visit. Guide → Try tutorial brings them back.
+- On selected trails, collecting compost prompts a short reminder to pause or plan. First clears, chapter stamps and the halfway mark bring encouragement in the usual results window. These messages never change your rewards or ask you to enter a personal goal.
 - Push acorns onto bare soil. Pick up the dewdrop to drain water. A mushroom takes you to its partner and removes both.
 - Ask for a hint once for a clue and again for a direction. A trapped trail gets rewind guidance. There is no timer. The journal lets you skip ahead.
 - Finish a bed to plant a flower. Match the shortest route (par) for gold. Each chapter attracts wildlife. Open Pip’s glade to change the shell, habitat, season, light and rain. In winter rain turns into snow. These choices cost no flowers.

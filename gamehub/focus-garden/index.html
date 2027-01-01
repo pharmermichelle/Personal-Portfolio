@@ -48,7 +48,10 @@
 <section class="game" aria-label="Garden puzzle">
 <div class="heading"><div><small id="chapter"></small><h2 id="name"></h2></div><div id="counts"></div></div>
 <div id="board" role="group" aria-label="Garden. Move Pip with arrow keys or choose a neighboring square."></div>
-<div id="message" role="status">Pip’s 2027 trail · Move Pip right. Tap the purple weed or press →.</div>
+<div id="guidance">
+  <div id="message" role="status" aria-atomic="true">Collect a purple weed for compost, then feed a pink bud.</div>
+  <button id="dismiss" aria-label="Dismiss Pip’s message" hidden>×</button>
+</div>
 <div id="location" aria-live="polite" aria-atomic="true"></div>
 <div class="bar"><button id="undo">↶ Undo</button><button id="hint">Hint</button><button id="reset">Restart</button></div>
 <div class="foot"><span id="moves"></span><span id="save"></span></div>
