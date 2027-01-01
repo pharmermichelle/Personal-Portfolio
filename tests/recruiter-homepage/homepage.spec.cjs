@@ -348,3 +348,24 @@ test('consulting contract is discoverable, scoped and keyboard accessible', asyn
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(page.locator('#experience article:visible')).toHaveCount(11);
 });
+
+test('AI contracts distinguish review from approval and support keyboard access', async ({ page }) => {
+  await expect(page.locator('#about')).toContainText('AI evaluation');
+  await page.getByRole('link', { name: 'View Experience', exact: true }).click();
+  await page.locator('#employer').selectOption('ai-projects');
+  const role = page.locator('#ai-projects');
+  await expect(role).toContainText('Began February 2024');
+  for (const skill of ['qa', 'data', 'technical', 'process', 'safety', 'ai']) {
+    await page.locator('#skill').selectOption(skill);
+    await expect(role).toBeVisible();
+    await expect(page.locator('#experience article:visible')).toHaveCount(1);
+  }
+  await expect(role.locator('details')).toHaveCount(7);
+  await expect(role.locator('details[open]')).toHaveCount(0);
+  for (const summary of await role.locator('summary').all()) await summary.press('Enter');
+  await expect(role.locator('details[open]')).toHaveCount(7);
+  await expect(role).toContainText('forward satisfactory submissions for final approval');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('#skill').selectOption('healthcare');
+  await expect(role).toBeHidden();
+});
