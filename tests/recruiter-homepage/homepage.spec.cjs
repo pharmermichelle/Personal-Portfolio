@@ -35,7 +35,7 @@ test('groups the featured registry entries and preserves category filters and de
   const allIds = await ids(registry.locator('[data-project-id]'));
   expect(new Set(allIds).size).toBe(allIds.length);
   expect(await ids(featuredCards)).toEqual(expected);
-  for (const category of ['professional', 'productivity', 'hobby']) {
+  for (const category of ['professional', 'independent', 'productivity', 'hobby']) {
     const button = page.locator(`button[data-filter="${category}"]`);
     await button.press('Enter');
     await expect(button).toBeFocused();
@@ -54,7 +54,7 @@ test('groups the featured registry entries and preserves category filters and de
   expect((await ids(registry.locator('[data-project-id]'))).sort()).toEqual(allIds.sort());
   await page.goto(origin + '/projects.html?filter=games#puck-in-play');
   await expect(page.locator('#puck-in-play')).toBeVisible();
-  await expect(page.locator('button[data-filter="professional"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('button[data-filter="independent"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('positions experience and guides visitors to five independent projects', async ({ page }, info) => {
@@ -255,17 +255,23 @@ test('Experience starts complete, filters by stable IDs and exposes earned crede
 test('project evidence filters, case study links and responsive layout', async ({ page }, info) => {
   await page.goto(origin + '/projects.html');
   const cards = page.locator('.project-card:visible');
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
   await expect(page.locator('#hope-hotfixes a[href="resume.html#hope"]')).toBeVisible();
   const skill = page.locator('#project-skill');
   await skill.selectOption('events');
+  await expect(cards).toHaveCount(2);
+  await page.locator('[data-filter="professional"]').click();
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Gala Games');
+  await expect(page.locator('#hope-hotfixes')).toBeHidden();
+  await page.locator('[data-filter="independent"]').click();
   await expect(cards).toHaveCount(1);
   await expect(cards).toContainText('Puck in Play');
   await page.locator('[data-filter="productivity"]').click();
   await expect(cards).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText('No matching');
   await page.locator('[data-filter="all"]').click();
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
   await page.evaluate(() => document.querySelectorAll('details').forEach(el => el.open = true));
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await page.getByRole('button', { name: 'Switch to dark mode' }).click();
@@ -375,4 +381,23 @@ test('AI contracts distinguish review from approval and support keyboard access'
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('#skill').selectOption('healthcare');
   await expect(role).toBeHidden();
+});
+
+test('Gala employment links preserve the three live event studies', async ({ page }) => {
+  await page.goto(origin + '/projects.html#gala-live-ops');
+  await expect(page.locator('[data-filter="professional"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#gala-live-ops a[href="live-ops.html"]').click();
+  await expect(page).toHaveTitle(/Gala Games/);
+  for (const topic of ['coffee', 'daily', 'banana']) {
+    await page.locator('a[href="live-ops/' + topic + '.html"]:visible').click();
+    await expect(page).toHaveTitle(/Gala Games/);
+    await expect(page.locator('.live-ops-nav a[href="../resume.html#gala-games"]')).toBeVisible();
+    await page.locator('.live-ops-nav a[href="../live-ops.html"]').click();
+  }
+  await page.locator('a[href="resume.html#gala-games"]').click();
+  await page.locator('#employer').selectOption('gala-games');
+  await page.locator('#skill').selectOption('events');
+  await expect(page.locator('#gala-games a[href="live-ops.html"]')).toBeVisible();
+  await page.locator('#employer').selectOption('hope');
+  await expect(page.locator('a[href="live-ops.html"]:visible')).toHaveCount(0);
 });

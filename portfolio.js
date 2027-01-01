@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const categoryGrid = document.getElementById("portfolio-category-grid") || registry;
   const buttons = Array.from(document.querySelectorAll(".project-filter-nav button[data-filter]"));
   const cards = Array.from(registry.querySelectorAll(".project-card[data-project-id]"));
-  const aliases = new Map([["all","all"],["professional","professional"],["productivity","productivity"],["hobby","hobby"],["apps","productivity"],["games","hobby"],["writing","all"],["webdev","all"],["fav","all"]]);
+  const aliases = new Map([["all","all"],["professional","professional"],["independent","independent"],["productivity","productivity"],["hobby","hobby"],["apps","productivity"],["games","hobby"],["writing","all"],["webdev","all"],["fav","all"]]);
   const skill = document.getElementById("project-skill");
   const status = document.getElementById("project-count");
   const caseStudy = document.getElementById("hope-hotfixes");
@@ -37,14 +37,15 @@ document.addEventListener("DOMContentLoaded", () => {
         (skill.value !== "" && !card.dataset.skills.split(" ").includes(skill.value));
       if (!card.hidden) count++;
     });
+    document.getElementById("employment-cases").hidden = document.getElementById("gala-live-ops").hidden;
     featuredSection.hidden = !featuredGrid.querySelector(".project-card:not([hidden])");
     document.getElementById("portfolio-featured-heading").textContent =
       showGroups ? "Featured Projects" : "Featured matches";
     caseStudy.hidden = !showGroups;
     categoryGrid.parentElement.hidden = !categoryGrid.querySelector(".project-card:not([hidden])");
     document.getElementById("more-heading").textContent = showGroups ? "Supporting projects" : "Supporting matches";
-    status.textContent = count ? `Showing ${count} of ${cards.length} projects` :
-      "No matching projects. Choose All projects to reset.";
+    status.textContent = count ? `Showing ${count} of ${cards.length} entries` :
+      "No matching entries. Choose All projects to reset.";
   }
 
   buttons.forEach(button => button.addEventListener("click", () => {
