@@ -28,8 +28,7 @@ test('groups the featured registry entries and preserves category filters and de
   const registry = page.locator('#portfolio-project-list');
   const featured = registry.getByRole('region', { name: 'Featured Projects' });
   const featuredCards = featured.locator('[data-project-id]:visible');
-  const expected = ['patient-care-journey', 'community-operations-console', 'safety-incident-management',
-    'puck-in-play', 'clearledger', 'daycurrent', 'captains-book', 'rambling', 'retro-hub'];
+  const expected = ['patient-care-journey', 'safety-incident-management', 'community-operations-console', 'clearledger'];
   const ids = cards => cards.evaluateAll(elements => elements.map(card => card.dataset.projectId));
   const allIds = await ids(registry.locator('[data-project-id]'));
   expect(new Set(allIds).size).toBe(allIds.length);
@@ -61,8 +60,8 @@ test('positions experience and guides visitors to the three flagship projects', 
   await expect(hero.getByRole('link', { name: 'View Experience' })).toHaveAttribute('href', 'resume.html');
   await expect(hero.getByRole('link', { name: 'Contact me' })).toHaveAttribute('href', 'contact.html');
   const cards = page.locator('.rp-card');
-  await expect(cards.getByRole('heading')).toHaveText([...projects.map(([title]) => title), 'Retro Game Hub']);
-  const arcade = cards.last().getByRole('link', { name: /Retro Game Hub Press Start/i });
+  await expect(cards.getByRole('heading')).toHaveText([...projects.map(([title]) => title), 'ClearLedger']);
+  const arcade = page.locator('#work').getByRole('link', { name: /Retro Game Hub Press Start/i });
   await expect(arcade).toBeVisible();
   await expect(arcade).toHaveAttribute('href', 'retro-game-hub.html');
   await expect(arcade).toHaveCSS('background-color', 'rgb(23, 19, 53)');
@@ -187,7 +186,7 @@ test('flagship case studies expose guided walkthroughs without mobile overflow',
 test('productivity apps have working private launches and unavailable downloads', async ({page})=>{
   for(const [id,route] of [['rambling','/rambling/'],['clearledger','/projects/clearledger/app/'],['daycurrent','/daycurrent.html'],['captains-book','/projects/captains-book/index.html']]){
     await page.goto(origin+'/projects.html');
-    const card=page.locator('#portfolio-featured-grid #'+id);
+    const card=page.locator('#portfolio-project-list #'+id);
     await card.scrollIntoViewIfNeeded();
     await expect(card.getByRole('button',{name:'Download — Coming Soon'})).toBeDisabled();
     await expect.poll(()=>card.locator('img').evaluate(img=>img.naturalWidth)).toBe(1100);
@@ -204,7 +203,7 @@ test('productivity apps have working private launches and unavailable downloads'
 test('Experience starts complete, filters by stable IDs and exposes earned credentials', async ({ page }, info) => {
   await page.goto(origin + '/resume.html');
   const visible = page.locator('#experience article:visible');
-  await expect(visible).toHaveCount(10);
+  await expect(visible).toHaveCount(9);
   await expect(page.locator('#hope')).toContainText('Founder | Digital Product & Operations Lead');
   await expect(page.locator('#certifications')).toContainText('SheCodes Bootcamp · In Progress');
   await expect(page.locator('.earned a')).toHaveCount(5);
@@ -217,7 +216,7 @@ test('Experience starts complete, filters by stable IDs and exposes earned crede
   await expect(visible).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText('No matching');
   await page.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(visible).toHaveCount(10);
+  await expect(visible).toHaveCount(9);
   const keys = await skill.locator('option[value]:not([value=""])').evaluateAll(options => options.map(o => o.value));
   expect(new Set(keys).size).toBe(20);
   for (const key of keys) {
@@ -243,4 +242,36 @@ test('Experience starts complete, filters by stable IDs and exposes earned crede
       expect(await page.evaluate(async () => (await axe.run()).violations.map(v => [v.id, v.nodes[0].target]))).toEqual([]);
     }
   }
+});
+
+test('project evidence filters, case study links and responsive layout', async ({ page }, info) => {
+  await page.goto(origin + '/projects.html');
+  const cards = page.locator('.project-card:visible');
+  await expect(cards).toHaveCount(10);
+  await expect(page.locator('#hope-hotfixes a[href="resume.html#hope"]')).toBeVisible();
+  const skill = page.locator('#project-skill');
+  await skill.selectOption('healthcare');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Patient Care Journey');
+  await page.locator('[data-filter="productivity"]').click();
+  await expect(cards).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('No matching');
+  await page.locator('[data-filter="all"]').click();
+  await expect(cards).toHaveCount(10);
+  await page.evaluate(() => document.querySelectorAll('details').forEach(el => el.open = true));
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark') await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await expect(page.locator('body')).toHaveClass(new RegExp(theme + '-mode'));
+    await page.addStyleTag({ content: 'html {font-size: 200%}' });
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {}))));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (process.env.PORTFOLIO_AXE_PATH && info.project.use.browserName === 'chromium') {
+      await page.addScriptTag({ path: process.env.PORTFOLIO_AXE_PATH });
+      expect(await page.evaluate(async () => (await axe.run()).violations.map(v => [v.id, v.nodes[0].target]))).toEqual([]);
+    }
+  }
+  await page.goto(origin + '/resume.html');
+  await expect(page.locator('#hope a[href="projects.html#hope-hotfixes"]')).toBeVisible();
+  await expect(page.locator('.examples li')).toHaveCount(10);
 });
