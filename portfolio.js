@@ -11,44 +11,68 @@ badges.forEach((badge) => {
 });
 document.addEventListener("DOMContentLoaded", () => {
   const registry = document.getElementById("portfolio-project-list");
-  if (!registry) return;
+  if (!registry || !document.getElementById("project-skill")) return;
   const featuredSection = document.getElementById("portfolio-featured-projects");
   const featuredGrid = document.getElementById("portfolio-featured-grid");
   const categoryGrid = document.getElementById("portfolio-category-grid") || registry;
   const buttons = Array.from(document.querySelectorAll(".project-filter-nav button[data-filter]"));
   const cards = Array.from(registry.querySelectorAll(".project-card[data-project-id]"));
   const aliases = new Map([["all","all"],["professional","professional"],["productivity","productivity"],["hobby","hobby"],["apps","productivity"],["games","hobby"],["writing","all"],["webdev","all"],["fav","all"]]);
-  const labels = { professional: "Professional", productivity: "Productivity", hobby: "Hobbies & Creative Technology", archive: "Archive" };
-  const order = ["professional", "productivity", "hobby", "archive"];
-  const categories = card => (card.dataset.categories || card.dataset.section || "").split(/\s+/).filter(Boolean);
-  cards.sort((a,b) => order.indexOf(a.dataset.section) - order.indexOf(b.dataset.section));
-  cards.forEach(card => {
-    if (card.dataset.visibility !== "listed") return;
-    const label = document.createElement("p");
-    label.className = "portfolio-category-label";
-    label.textContent = categories(card).map(category => labels[category]).filter(Boolean).join(" · ") || "Project";
-    card.prepend(label);
-  });
+  const skill = document.getElementById("project-skill");
+  const status = document.getElementById("project-count");
+  const caseStudy = document.getElementById("hope-hotfixes");
+  const categories = card => (card.dataset.categories || card.dataset.section).split(" ");
+  let category = "all";
+
   function applyFilter(value) {
-    const category = aliases.get(value) || "all";
+    category = aliases.get(value) || "all";
+    const showGroups = category === "all" && !skill.value;
     buttons.forEach(button => {
-      const active = button.dataset.filter === category;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", String(active));
+      button.setAttribute("aria-pressed", String(button.dataset.filter === category));
     });
+    let count = 0;
     cards.forEach(card => {
-      const listed = card.dataset.visibility === "listed";
-      const featured = featuredGrid && category === "all" && listed && card.dataset.featured === "true";
-      (featured ? featuredGrid : categoryGrid).append(card);
-      card.hidden = !listed ||
-        (category !== "all" && !categories(card).includes(category));
+      card.hidden = card.dataset.visibility !== "listed" ||
+        (category !== "all" && !categories(card).includes(category)) ||
+        (skill.value !== "" && !card.dataset.skills.split(" ").includes(skill.value));
+      if (!card.hidden) count++;
     });
-    if (featuredSection) featuredSection.hidden = !featuredGrid?.childElementCount;
+    featuredSection.hidden = !featuredGrid.querySelector(".project-card:not([hidden])");
+    document.getElementById("portfolio-featured-heading").textContent =
+      showGroups ? "Featured Projects" : "Featured matches";
+    caseStudy.hidden = !showGroups;
+    categoryGrid.parentElement.hidden = !categoryGrid.querySelector(".project-card:not([hidden])");
+    document.getElementById("more-heading").textContent = showGroups ? "Supporting projects" : "Supporting matches";
+    status.textContent = count ? `Showing ${count} of ${cards.length} projects` :
+      "No matching projects. Choose All projects to reset.";
   }
-  buttons.forEach(button => button.addEventListener("click", () => applyFilter(button.dataset.filter)));
-  const requested = new URLSearchParams(window.location.search).get("filter");
-  const anchored = cards.find(card => card.id && "#" + card.id === window.location.hash && card.dataset.visibility === "listed");
-  applyFilter(anchored ? anchored.dataset.section : requested || "all");
+
+  buttons.forEach(button => button.addEventListener("click", () => {
+    if (button.dataset.filter === "all") skill.value = "";
+    applyFilter(button.dataset.filter);
+  }));
+  skill.addEventListener("change", () => applyFilter(category));
+  document.querySelector(".project-filter-nav").hidden = false;
+
+  function restoreDestination() {
+    const hash = window.location.hash;
+    const anchored = cards.find(card => "#" + card.id === hash);
+    skill.value = "";
+    applyFilter(hash === "#hope-hotfixes" ? "all" :
+      anchored?.dataset.section || new URLSearchParams(window.location.search).get("filter"));
+    if (anchored || hash === "#hope-hotfixes") document.querySelector(hash).scrollIntoView();
+  }
+  // A repeat click on the current fragment does not fire hashchange.
+  document.querySelectorAll('a[href="#hope-hotfixes"]').forEach(link => {
+    link.addEventListener("click", () => {
+      if (caseStudy.hidden) {
+        skill.value = "";
+        applyFilter("all");
+      }
+    });
+  });
+  window.addEventListener("hashchange", restoreDestination);
+  restoreDestination();
 });
 
 document.addEventListener("DOMContentLoaded", () => {

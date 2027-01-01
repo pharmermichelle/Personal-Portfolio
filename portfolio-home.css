@@ -111,8 +111,8 @@ body.dark-mode .recruiter-main {
 }
 .rp-actions { margin-top: 1.4rem; }
 /* Feature the passion project after the three professional demos. */
-.rp-arcade-feature { grid-column: 1 / -1; }
-.rp-arcade-feature .arcade-cta { max-width: 100%; overflow-wrap: anywhere; }
+.rp-operations { margin-top: 2rem; }
+.rp-operations .arcade-cta { max-width: 100%; overflow-wrap: anywhere; }
 
 .recruiter-main .rp-button, .recruiter-main .rp-text-link {
   display: inline-flex;
@@ -183,7 +183,8 @@ body .recruiter-main .rp-closing { background: #123746; color: white; }
 @media (min-width: 780px) {
   .rp-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); gap: clamp(1rem, 4vw, 3rem); }
   .rp-hero figure { display: block; width: 100%; }
-  .rp-competencies, .rp-projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rp-competencies { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rp-projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rp-lower { grid-template-columns: 1.25fr 1fr; gap: 3rem; }
 }
 
