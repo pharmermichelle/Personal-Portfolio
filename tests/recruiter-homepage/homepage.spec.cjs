@@ -123,7 +123,15 @@ test('preserves navigation, local destinations, downloads and social metadata', 
   await fs.access(path.join(repository, 'images/portrait-navy.jpg'));
   await navigation.getByRole('link', { name: 'Experience', exact: true }).click();
   const downloads = page.locator('a[download].resume-download');
-  await expect(downloads).toHaveCount(3);
+  await expect(downloads).toHaveCount(5);
+  await expect(downloads.first()).toContainText('Healthcare Operations & Leadership');
+  const paths = await downloads.evaluateAll(links => links.map(link => link.getAttribute('href')));
+  expect(new Set(paths).size).toBe(5);
+  expect(paths.join(' ')).not.toMatch(/master|review/i);
+  for (const [legacy, index] of [['Michelle Waite Resume - 8_25.pdf', 0], ['Michelle_Waite_Community_Resume_2.pdf', 4], ['Michelle_Waite_Resume_Live-Ops.pdf', 4]]) {
+    const original = await fs.readFile(path.join(repository, 'images', legacy));
+    expect(original.equals(await fs.readFile(path.join(repository, paths[index])))).toBe(true);
+  }
   for (const link of await downloads.all()) await fs.access(path.join(repository, await link.getAttribute('href')));
 });
 
@@ -215,6 +223,8 @@ test('Experience starts complete, filters by stable IDs and exposes earned crede
   await expect(page.locator('#hope')).toContainText('Founder | Digital Product & Operations Lead');
   await expect(page.locator('#certifications')).toContainText('SheCodes Bootcamp · In Progress');
   await expect(page.locator('.earned a')).toHaveCount(5);
+  await expect(page.locator('a[href="#earned-certificates"]')).toHaveCount(1);
+  await expect(page.locator('#earned-certificates a')).toHaveCount(5);
   const employer = page.locator('#employer');
   const skill = page.locator('#skill');
   await employer.selectOption('gala-games');
@@ -352,7 +362,7 @@ test('consulting contract is discoverable, scoped and keyboard accessible', asyn
     await summary.press('Enter');
     await expect(summary.locator('..')).toHaveAttribute('open', '');
   }
-  await expect(contract.getByText(/SQL with AI assistance/)).toBeVisible();
+  await expect(contract.getByText(/AI-assisted SQL to help consolidate training records and reconciled the results against original records/)).toBeVisible();
   await expect(contract.getByText(/invoicing reports/)).toBeVisible();
   await page.addStyleTag({ content: 'html { font-size: 200% }' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -367,7 +377,7 @@ test('AI contracts distinguish review from approval and support keyboard access'
   await page.getByRole('link', { name: 'View Experience', exact: true }).click();
   await page.locator('#employer').selectOption('ai-projects');
   const role = page.locator('#ai-projects');
-  await expect(role).toContainText('Began February 2024');
+  await expect(role).toContainText('Prior assignments beginning in February 2024');
   for (const skill of ['qa', 'data', 'technical', 'process', 'safety', 'ai']) {
     await page.locator('#skill').selectOption(skill);
     await expect(role).toBeVisible();
@@ -400,4 +410,32 @@ test('Gala employment links preserve the three live event studies', async ({ pag
   await expect(page.locator('#gala-games a[href="live-ops.html"]')).toBeVisible();
   await page.locator('#employer').selectOption('hope');
   await expect(page.locator('a[href="live-ops.html"]:visible')).toHaveCount(0);
+});
+
+test('retail, restaurant and instruction evidence stays scoped by employer and skill', async ({page}) => {
+  await expect(page.locator('#about > p')).toBeVisible();
+  await expect(page.locator('#about > p')).toContainText('healthcare operations');
+  await expect(page.locator('#about details')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#about')).toContainText('At Palmetto Goodwill');
+  await expect(page.locator('#about')).not.toContainText('adjust staffing');
+  await page.getByRole('link', {name:'View Experience', exact:true}).click();
+  for (const [id, skill, heading, count] of [
+    ['palmetto-goodwill', 'process', 'Retail Associate', 3],
+    ['hospitality', 'service', 'Romano’s Macaroni Grill · Shift Lead', 5],
+    ['snowboard', 'operations', 'Lead Snowboard Instructor', 3]
+  ]) {
+    await page.locator('#employer').selectOption(id);
+    await page.locator('#skill').selectOption(skill);
+    const entry = page.locator('#experience article:visible');
+    await expect(entry).toHaveAttribute('id',id);
+    await expect(entry).toContainText(heading);
+    await expect(entry.locator('details')).toHaveCount(count);
+    for (const summary of await entry.locator('summary').all()) await summary.press('Enter');
+    await expect(entry.locator('details[open]')).toHaveCount(count);
+    await expect(entry).not.toContainText(/production targets|staff scheduling|shift coverage|trained chefs|safety lead/i);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await expect(page.locator('#hospitality summary').filter({hasText:'Shift Lead'})).toHaveCount(1);
+  await page.getByRole('button',{name:'Clear filters'}).click();
+  await expect(page.locator('#experience article:visible')).toHaveCount(11);
 });

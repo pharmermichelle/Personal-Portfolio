@@ -70,3 +70,26 @@ body.recruiter-home :is(.portfolio-nav, .experience, footer) a {
   font-weight: 650;
 }
 .experience article details ul { margin-top: 0; }
+
+.experience .downloads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: stretch;
+}
+.experience .downloads .resume-download {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  text-align: left;
+  text-decoration: none;
+  width: auto;
+  margin: 0;
+  padding: 1rem;
+}
+.experience .downloads .resume-download:first-child { grid-column: 1 / -1; }
+.experience .download-label {
+  margin-top: auto;
+  text-decoration: underline;
+  font-weight: 600;
+  font-size: .95rem;
+}

@@ -197,6 +197,8 @@ body .recruiter-main .rp-closing { background: #123746; color: white; }
   overflow-wrap: anywhere;
 }
 .recruiter-main + footer a { white-space: normal; }
+/* Switch text and background together while the saved theme loads. */
+.recruiter-home .footer-socials a { transition-property: border-color; }
 
 /* Keep the home navigation and disclosed portfolio material in the viewport. */
 .recruiter-home .portfolio-nav .nav-inner { flex-wrap: wrap; }

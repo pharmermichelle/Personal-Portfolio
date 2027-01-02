@@ -54,7 +54,16 @@
   const destinations = { "/": "home", "/index.html": "home", "/resume.html": "resume",
     "/projects.html": "projects", "/hobbies.html": "hobbies", "/contact.html": "contact" };
   const sourcePage = destinations[page.pathname] || "other";
-  const resumes = {"Michelle Waite Resume - 8_25.pdf":"general","Michelle_Waite_Community_Resume_2.pdf":"community","Michelle_Waite_Resume_Live-Ops.pdf":"live_ops"};
+  const resumes = {
+    "Michelle Waite Resume - 8_25.pdf": "general",
+    "Michelle_Waite_Community_Resume_2.pdf": "community",
+    "Michelle_Waite_Resume_Live-Ops.pdf": "live_ops",
+    "Michelle_Waite_Healthcare_Operations.pdf": "healthcare_operations",
+    "Michelle_Waite_Implementation_Training.pdf": "implementation",
+    "Michelle_Waite_Customer_Success.pdf": "support",
+    "Michelle_Waite_Consulting_Data.pdf": "consulting",
+    "Michelle_Waite_Community_Product.pdf": "community_product"
+  };
   const schemas = {
     game_select:{game_id:gameIds}, game_engage:{game_id:gameIds}, game_complete:{game_id:gameIds}, game_reset_click:{game_id:gameIds},
     game_filter:{filter_name:filters}, experience_filter:{filter_name:skills}, project_filter:{filter_name:["all","professional","productivity","hobby"]},
