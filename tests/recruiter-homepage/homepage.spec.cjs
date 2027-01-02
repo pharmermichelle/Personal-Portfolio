@@ -362,7 +362,7 @@ test('consulting contract is discoverable, scoped and keyboard accessible', asyn
     await summary.press('Enter');
     await expect(summary.locator('..')).toHaveAttribute('open', '');
   }
-  await expect(contract.getByText(/SQL with AI assistance/)).toBeVisible();
+  await expect(contract.getByText(/AI-assisted SQL to help consolidate training records and reconciled the results against original records/)).toBeVisible();
   await expect(contract.getByText(/invoicing reports/)).toBeVisible();
   await page.addStyleTag({ content: 'html { font-size: 200% }' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
