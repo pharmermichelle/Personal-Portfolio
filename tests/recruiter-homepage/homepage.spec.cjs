@@ -215,6 +215,8 @@ test('Experience starts complete, filters by stable IDs and exposes earned crede
   await expect(page.locator('#hope')).toContainText('Founder | Digital Product & Operations Lead');
   await expect(page.locator('#certifications')).toContainText('SheCodes Bootcamp · In Progress');
   await expect(page.locator('.earned a')).toHaveCount(5);
+  await expect(page.locator('a[href="#earned-certificates"]')).toHaveCount(1);
+  await expect(page.locator('#earned-certificates a')).toHaveCount(5);
   const employer = page.locator('#employer');
   const skill = page.locator('#skill');
   await employer.selectOption('gala-games');
@@ -400,4 +402,29 @@ test('Gala employment links preserve the three live event studies', async ({ pag
   await expect(page.locator('#gala-games a[href="live-ops.html"]')).toBeVisible();
   await page.locator('#employer').selectOption('hope');
   await expect(page.locator('a[href="live-ops.html"]:visible')).toHaveCount(0);
+});
+
+test('retail, restaurant and instruction evidence stays scoped by employer and skill', async ({page}) => {
+  await expect(page.locator('#about')).toContainText('At Palmetto Goodwill');
+  await expect(page.locator('#about')).not.toContainText('adjust staffing');
+  await page.getByRole('link', {name:'View Experience', exact:true}).click();
+  for (const [id, skill, heading, count] of [
+    ['palmetto-goodwill', 'process', 'Retail Associate', 3],
+    ['hospitality', 'service', 'Romano’s Macaroni Grill · Shift Lead', 5],
+    ['snowboard', 'operations', 'Lead Snowboard Instructor', 3]
+  ]) {
+    await page.locator('#employer').selectOption(id);
+    await page.locator('#skill').selectOption(skill);
+    const entry = page.locator('#experience article:visible');
+    await expect(entry).toHaveAttribute('id',id);
+    await expect(entry).toContainText(heading);
+    await expect(entry.locator('details')).toHaveCount(count);
+    for (const summary of await entry.locator('summary').all()) await summary.press('Enter');
+    await expect(entry.locator('details[open]')).toHaveCount(count);
+    await expect(entry).not.toContainText(/production targets|staff scheduling|shift coverage|trained chefs|safety lead/i);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await expect(page.locator('#hospitality summary').filter({hasText:'Shift Lead'})).toHaveCount(1);
+  await page.getByRole('button',{name:'Clear filters'}).click();
+  await expect(page.locator('#experience article:visible')).toHaveCount(11);
 });
