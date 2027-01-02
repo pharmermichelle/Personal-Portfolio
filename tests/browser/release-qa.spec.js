@@ -21,16 +21,18 @@ test('arcade coffee CTA fits and preserves its destination', async ({ page, isMo
   }
 });
 
-test('GH-123 Experience renders its content and downloads the three intended PDFs', async ({ page }) => {
+test('GH-123 Experience renders its content and downloads the five targeted PDFs', async ({ page }) => {
   await page.goto('/resume.html');
   await expect(page.getByRole('heading', { level: 1, name: /Experience across healthcare operations/ })).toBeVisible();
   for (const title of ['Resume & Summary', 'Explore My Experience', 'Certifications', 'Core Skills']) {
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   }
   const files = [
-    ['Download Full Resume', 'Michelle Waite Resume - 8_25.pdf'],
-    ['Download Community Resume', 'Michelle_Waite_Community_Resume_2.pdf'],
-    ['Download Live-Ops Resume', 'Michelle_Waite_Resume_Live-Ops.pdf'],
+    ['Healthcare Operations & Leadership', 'Michelle_Waite_Healthcare_Operations.pdf'],
+    ['Healthcare Implementation & Training', 'Michelle_Waite_Implementation_Training.pdf'],
+    ['Customer Success & Technical Support', 'Michelle_Waite_Customer_Success.pdf'],
+    ['Consulting, Data & Process Improvement', 'Michelle_Waite_Consulting_Data.pdf'],
+    ['Community & Digital Product Operations', 'Michelle_Waite_Community_Product.pdf'],
   ];
   for (const [link, filename] of files) {
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: link }).click()]);

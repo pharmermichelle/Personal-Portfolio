@@ -123,7 +123,15 @@ test('preserves navigation, local destinations, downloads and social metadata', 
   await fs.access(path.join(repository, 'images/portrait-navy.jpg'));
   await navigation.getByRole('link', { name: 'Experience', exact: true }).click();
   const downloads = page.locator('a[download].resume-download');
-  await expect(downloads).toHaveCount(3);
+  await expect(downloads).toHaveCount(5);
+  await expect(downloads.first()).toContainText('Healthcare Operations & Leadership');
+  const paths = await downloads.evaluateAll(links => links.map(link => link.getAttribute('href')));
+  expect(new Set(paths).size).toBe(5);
+  expect(paths.join(' ')).not.toMatch(/master|review/i);
+  for (const [legacy, index] of [['Michelle Waite Resume - 8_25.pdf', 0], ['Michelle_Waite_Community_Resume_2.pdf', 4], ['Michelle_Waite_Resume_Live-Ops.pdf', 4]]) {
+    const original = await fs.readFile(path.join(repository, 'images', legacy));
+    expect(original.equals(await fs.readFile(path.join(repository, paths[index])))).toBe(true);
+  }
   for (const link of await downloads.all()) await fs.access(path.join(repository, await link.getAttribute('href')));
 });
 
@@ -369,7 +377,7 @@ test('AI contracts distinguish review from approval and support keyboard access'
   await page.getByRole('link', { name: 'View Experience', exact: true }).click();
   await page.locator('#employer').selectOption('ai-projects');
   const role = page.locator('#ai-projects');
-  await expect(role).toContainText('Began February 2024');
+  await expect(role).toContainText('Prior assignments beginning in February 2024');
   for (const skill of ['qa', 'data', 'technical', 'process', 'safety', 'ai']) {
     await page.locator('#skill').selectOption(skill);
     await expect(role).toBeVisible();
@@ -405,6 +413,9 @@ test('Gala employment links preserve the three live event studies', async ({ pag
 });
 
 test('retail, restaurant and instruction evidence stays scoped by employer and skill', async ({page}) => {
+  await expect(page.locator('#about > p')).toBeVisible();
+  await expect(page.locator('#about > p')).toContainText('healthcare operations');
+  await expect(page.locator('#about details')).not.toHaveAttribute('open', '');
   await expect(page.locator('#about')).toContainText('At Palmetto Goodwill');
   await expect(page.locator('#about')).not.toContainText('adjust staffing');
   await page.getByRole('link', {name:'View Experience', exact:true}).click();
